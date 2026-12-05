@@ -154,7 +154,7 @@ check("D1 real data: usage_tracker / usage_group valid", realProblems.length ===
 const featureAttrs = [];
 const walkTalents = (owner, talents) => Object.entries(talents || {}).forEach(([k, t]) => {
   if (t.usage_tracker || t.usage_group) {
-    ["long_rest", "scene", "session"].forEach((c) => { if ((Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c)) featureAttrs.push({ attr: `used_${c}_${owner}_${k}`, rest: `${owner}_${k}`, counter: t.usage_tracker === "counter" }); });
+    ["long_rest", "scene", "session"].forEach((c) => { if ((Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c)) featureAttrs.push({ attr: `used_${c}_${owner}_${k}`, rest: `${owner}_${k}`, counter: t.usage_tracker === "counter", strain: t.strain }); });
   }
 });
 Object.entries(RW.careerDataMap).forEach(([c, d]) => walkTalents(c, d.talents));
@@ -196,7 +196,9 @@ check("L10 counter is hidden by default", /input\.sheet-tracker-counter\s*\{[^}]
 check("L10s and shown only while the box is checked", /input\.sheet-tracker-checkbox:checked\s*~\s*input\.sheet-tracker-counter\s*\{[^}]*display:\s*(block|inline-block|flex)/.test(css));
 
 /* C. Counter, on the real pilot talent (Strain 1d4) */
-const pilot = featureAttrs.find((f) => f.counter);
+// The pilot must be a dice-Strain counter: section C asserts per-die results. Picking the first counter of any kind broke when
+// Scramble Protocol (a fixed 2 Strain) became the first counter in map order.
+const pilot = featureAttrs.find((f) => f.counter && f.strain === "1d4");
 const P = pilot ? pilot.attr : "used_scene_arcane_gunslinger_disruptive_round";
 const U = P + "_uses";
 const fire = (attr, prev, next) => HANDLERS.filter((h) => h.events.includes(`change:${attr}`)).forEach((h) => h.fn({ sourceAttribute: attr, previousValue: prev, newValue: next }));

@@ -9,6 +9,8 @@
  *   D  data       Combat Medic's Golden Hour Doctrine ticked without Triage Commander is unticked, its XP
  *                 refunded through the real watcher, its flags cleared and a Sheet / Career / Unticked row logged
  *   C  cascade    a dependent of an unmet talent goes with it; usage boxes and counters are zeroed
+ *   R  retired    Codeweaver's retired Backdoor Ritual and Veil-Reactor Stabilizer are unticked, zeroed, refunded and logged
+ *                 as "talent retired"; an unmet capstone in the same pass gets its own row; the new chain is untouched
  *   S  scope      a secondary-career talent is reconciled, a talent of an inactive career is left alone
  *   I  idempotent a second run changes nothing and logs nothing; a legal character is never written to
  *   L  log        rows are By Sheet, written with opts.always before the creation lock, split at eight per tier
@@ -172,6 +174,64 @@ run();
 eq("I3 legal character: root stays ticked, no recalculation tick fired", [STORE.zz_test_root, STORE.xpledger_recalc_tick], ["1", undefined]);
 eq("I4 legal character: no rows", rows().length, 0);
 
+/* ── R. Retired talents, on the real Codeweaver data ───────────────── */
+const cw = CDM.codeweaver;
+check("R0 Codeweaver declares retired_talents", !!cw?.retired_talents && Object.keys(cw.retired_talents).sort().join() === "backdoor_ritual,veil_reactor_stabilizer", JSON.stringify(Object.keys(cw?.retired_talents || {})));
+check("R0b a retired key is never also a live talent", Object.keys(cw.retired_talents).every(k => !cw.talents[k]));
+const br = cw.retired_talents.backdoor_ritual;
+const cwBase = { char_creation_lock: "1", primary_career: "codeweaver" };
+/* A character who bought Backdoor Ritual: it is cleared, its boxes zeroed, refunded and logged as retired. */
+reset({ ...cwBase, codeweaver_backdoor_ritual: "1", show_codeweaver_backdoor_ritual: "1", used_scene_codeweaver_backdoor_ritual: "1" });
+run();
+eq("R1 retired talent unticked", STORE.codeweaver_backdoor_ritual, "0");
+eq("R2 its tracker mirror cleared", STORE.show_codeweaver_backdoor_ritual, "0");
+eq("R3 its scene usage box zeroed", STORE.used_scene_codeweaver_backdoor_ritual, "0");
+lr = rows();
+eq("R4 exactly one log row", lr.length, 1);
+eq("R5 by Sheet, Career, Unticked", [lr[0]?.log_by, lr[0]?.log_area, lr[0]?.log_change], [TRANS["changelog_by_sheet-u"], TRANS["changelog_area_career-u"], TRANS["changelog_change_unticked-u"]]);
+check("R6 detail names the talent, tier, refund and the retired reason (not the prerequisite reason)",
+  (lr[0]?.log_detail || "").includes(TRANS[br.name_key]) && lr[0].log_detail.includes(`${TRANS["changelog_tier-u"]} ${br.tier}:`) &&
+  lr[0].log_detail.includes(`${br.cost} XP refunded`) && lr[0].log_detail.includes(TRANS["changelog_detail_retired-u"]) && !lr[0].log_detail.includes(TRANS["changelog_detail_unmet-u"]), lr[0]?.log_detail);
+check("R7 the retired name key still resolves", !!TRANS[br.name_key]);
+const afterR = JSON.stringify(STORE); run();
+eq("R8 idempotent: a second run changes nothing", JSON.stringify(STORE), afterR); eq("R8b and logs nothing", rows().length, 1);
+/* Both retired talents at once share one row (same tier), a different cadence is still cleared. */
+reset({ ...cwBase, codeweaver_backdoor_ritual: "1", codeweaver_veil_reactor_stabilizer: "1", used_session_codeweaver_veil_reactor_stabilizer: "1" });
+run();
+eq("R9 both cleared", [STORE.codeweaver_backdoor_ritual, STORE.codeweaver_veil_reactor_stabilizer], ["0", "0"]);
+eq("R9b the session box of the second is zeroed", STORE.used_session_codeweaver_veil_reactor_stabilizer, "0");
+lr = rows(); eq("R9c one tier-4 row names both", lr.length, 1);
+check("R9d with the summed refund", (lr[0]?.log_detail || "").includes("40 XP refunded"), lr[0]?.log_detail);
+/* A retired talent plus an unmet prerequisite in one pass: two rows (reasons differ), nothing lost. */
+reset({ ...cwBase, codeweaver_backdoor_ritual: "1", codeweaver_protocol_ascendance: "1" });
+run();
+eq("R10 the unmet capstone is unticked too (it now needs Accelerated Execution)", STORE.codeweaver_protocol_ascendance, "0");
+lr = rows(); eq("R10b two rows, one per reason", lr.length, 2);
+check("R10c one row says retired and one says prerequisite no longer met", lr.some(r => r.log_detail.includes(TRANS["changelog_detail_retired-u"])) && lr.some(r => r.log_detail.includes(TRANS["changelog_detail_unmet-u"])));
+/* The new chain is legal and is never touched. */
+const tick = (...ks) => Object.fromEntries(ks.map(k => [`codeweaver_${k}`, "1"]));
+const stays = (label, ticked) => { reset({ ...cwBase, ...tick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`codeweaver_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+stays("R11 the chain through Accelerated Execution to Protocol Ascendance stays ticked", ["signal_sync", "code_injection", "arc_thread_override", "accelerated_execution", "protocol_ascendance"]);
+/* A character who never held a retired talent is not written a row by it. */
+reset({ ...cwBase, codeweaver_signal_sync: "1" }); run();
+eq("R12 no retired talent held, no row", rows().length, 0);
+/* System Sovereignty Protocol: Command Injection OR Accelerated Execution, each through its own chain. */
+stays("R13 System Sovereignty Protocol through Command Injection", ["veil_thread_tap", "arc_sigil_link", "subroutine_leash", "command_injection", "system_sovereignty_protocol"]);
+stays("R13b System Sovereignty Protocol through Accelerated Execution alone", ["signal_sync", "code_injection", "arc_thread_override", "accelerated_execution", "system_sovereignty_protocol"]);
+reset({ ...cwBase, ...tick("command_injection", "system_sovereignty_protocol") }); run();
+eq("R13c Command Injection without its own prerequisite (Subroutine Leash) takes the capstone with it", [STORE.codeweaver_command_injection, STORE.codeweaver_system_sovereignty_protocol], ["0", "0"]);
+/* Reality Patch: Emergency Safeguard OR Live Patch Redirect. */
+stays("R14 Reality Patch through Live Patch Redirect", ["signal_sync", "code_injection", "arc_thread_override", "live_patch_redirect", "reality_patch"]);
+stays("R14b Reality Patch through Emergency Safeguard (any one Tier 3 talent suffices)", ["signal_sync", "code_injection", "arc_thread_override", "emergency_safeguard", "reality_patch"]);
+reset({ ...cwBase, ...tick("emergency_safeguard", "reality_patch") }); run();
+eq("R14c Emergency Safeguard with no Tier 3 talent is unticked, and Reality Patch with it", [STORE.codeweaver_emergency_safeguard, STORE.codeweaver_reality_patch], ["0", "0"]);
+reset({ ...cwBase, ...tick("reality_patch", "veil_reactor_stabilizer") }); run();
+eq("R15 a retired talent does not satisfy Reality Patch", STORE.codeweaver_reality_patch, "0");
+/* The old chain: a Protocol Ascendance bought on Backdoor Ritual is cleared on both counts. */
+reset({ ...cwBase, ...tick("signal_sync", "code_injection", "arc_thread_override", "backdoor_ritual", "protocol_ascendance") }); run();
+eq("R16 old chain: Backdoor Ritual retired, Protocol Ascendance no longer met, the rest stays", ["signal_sync", "code_injection", "arc_thread_override", "backdoor_ritual", "protocol_ascendance"].map(k => STORE[`codeweaver_${k}`]), ["1", "1", "1", "0", "0"]);
+lr = rows(); eq("R16b two rows: one retired, one unmet", lr.map(r => r.log_detail.includes(TRANS["changelog_detail_retired-u"]) ? "retired" : "unmet").sort(), ["retired", "unmet"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",
@@ -226,7 +286,7 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
 check("W1 no separate reconciler or rule function", !/reconcileCareerPrerequisites|careerUnmetTalents/.test(code));
 check("W1b updateCareerTalentEnables is still called on open from initCareers", /initCareers[\s\S]{0,3000}?updateCareerTalentEnables\(primary\)/.test(code));
 const keys = Object.keys(TRANS);
-["changelog_change_unticked-u", "changelog_detail_refunded-u", "changelog_detail_unmet-u"].forEach(k => {
+["changelog_change_unticked-u", "changelog_detail_refunded-u", "changelog_detail_retired-u", "changelog_detail_unmet-u"].forEach(k => {
   check(`W2 ${k} exists`, TRANS[k] !== undefined);
   const i = keys.indexOf(k);
   check(`W3 ${k} in alphabetical position`, i > 0 && keys[i - 1] < k && (i === keys.length - 1 || keys[i + 1] > k));

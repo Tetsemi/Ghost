@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic"]
+MIGRATED = ["combat_medic", "codeweaver"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -28,14 +28,66 @@ for ck in MIGRATED:
         s = st.get(k)
         if not s: continue
         for f, a, b in [("tier", m["tier"], s["tier"]), ("cost", m["cost"], s["cost"]), ("capstone", m["capstone"], s["capstone"]),
-                        ("economy", m["economy"], s["type"]["economy"]), ("strain", m["strain"], s["strain"]), ("usage_limit", m["usage_limit"], s["usage_limit"]),
+                        ("economy", m["economy"], s["type"]["economy"]), ("strain", m["strain"] or "", s["strain"]), ("usage_limit", m["usage_limit"], s["usage_limit"]),
                         ("usage_tracker", m.get("usage_tracker"), s.get("usage_tracker")), ("usage_group", m.get("usage_group"), s.get("usage_group")),
                         ("prerequisite", canon(m.get("prerequisite")), canon(s.get("prerequisite"))),
-                        ("prerequisiteAll", canon(m.get("prerequisiteAll")), canon(s.get("prerequisiteAll")))]:
+                        ("prerequisiteAll", canon(m.get("prerequisiteAll")), canon(s.get("prerequisiteAll"))),
+                        ("prerequisiteAny", m.get("prerequisiteAny"), s.get("prerequisiteAny"))]:
             check(f"{ck}.{k}: {f}", a == b, f"file {a!r} sheet {b!r}")
         txt = tr[s["rule_text_key"]]; x = rawc[k]
         check(f"{ck}.{k}: rules text carries the file's description", txt.endswith(" — " + x["description"]))
         check(f"{ck}.{k}: rules text carries the file's activation, cost and usage",
               txt.startswith("Type: " + x["activation"]) and f" • Cost: {'—' if x['cost']=='None' else x['cost']} • Usage: {x['usage']} — " in txt)
+
+# ---------------------------------------------------------------- four-layer lockstep for each migrated career
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from careerlib import tracker_block, find_tracker_block, dash
+H = open(html, encoding="utf8", newline="").read().replace("\r\n", "\n")
+C = open(os.path.splitext(html)[0] + ".css", encoding="utf8", newline="").read().replace("\r\n", "\n")
+def lockstep(ck):
+    talents = sheet[ck]["talents"]; retired = sheet[ck].get("retired_talents", {})
+    cad = lambda t: t["usage_limit"] or "none"
+    check(f"{ck}: no key is both live and retired", not (set(talents) & set(retired)))
+    for k, r in retired.items():
+        check(f"{ck}.{k}: retired entry carries name_key/tier/cost/usage_limit", all(f in r for f in ("name_key", "tier", "cost", "usage_limit")), r)
+        check(f"{ck}.{k}: retired name key kept for the change log", r["name_key"] in tr)
+        check(f"{ck}.{k}: retired rules text removed", f"career_{ck}_{k}_rules-u" not in tr)
+        check(f"{ck}.{k}: no markup survives (row, tracker, css, attr)", not re.search(rf"(attr_(?:show_|used_\w+?_)?{ck}_{k}\b|career_{ck}_{k}_rules-u|sheet-{ck}-{dash(k)}\b|key: career_{ck}_{k} )", H + C))
+    for k, t in talents.items():
+        rows = re.findall(rf"<!-- Career Talent: [^\n]*? \| key: career_{ck}_{k} \| cost: (\d+) XP \| cadence: (\w+) \|", H)
+        check(f"{ck}.{k}: exactly one Careers-tab row", len(rows) == 1, rows)
+        if len(rows) == 1: check(f"{ck}.{k}: row comment states cost and cadence", rows[0] == (str(t["cost"]), cad(t)), rows)
+        m = re.search(rf'key: career_{ck}_{k} \|[^\n]*-->\n[^\n]*\n(.*?)\n\t+</div>', H, re.S)
+        body = m.group(1) if m else ""
+        want = t.get("prerequisite"); want = [want] if isinstance(want, str) and want else (want or [])
+        got = re.findall(rf'data-i18n="career_{ck}_(\w+?)-u"', body.split("sheet-career-talent-description")[1] if "sheet-career-talent-description" in body else "")
+        got = [g for g in got if g != k and not g.endswith("_rules")]
+        check(f"{ck}.{k}: prerequisite spans name the same talents as the data", sorted(got) == sorted(want), f"markup {got} data {want}")
+        a = t.get("prerequisiteAny"); has_any = f"career_talent_any_one_tier{a['tier']}_talent-u" in body if a else "career_talent_any_one_tier" in body
+        check(f"{ck}.{k}: Any-Tier-N span present iff prerequisiteAny", has_any == bool(a))
+        check(f"{ck}.{k}: enable flag present iff the talent has a prerequisite", (f'name="attr_{ck}_{k}_enabled"' in body) == bool(want or a))
+        for key in (t["name_key"], t["rule_text_key"]): check(f"{ck}.{k}: translation key {key}", key in tr)
+    for tier in sorted({t["tier"] for t in talents.values()}):
+        ih = f"CAREER {ck.upper().replace(chr(95), chr(32))} TALENTS: INDEX (Tier {tier})"; i = H.index(ih); blk = H[i:H.index("<!-- ====", i + 120)]
+        listed = re.findall(rf"career_{ck}_(\w+?) \((\d+) XP, (\w+)\)", blk)
+        exp = sorted((k, str(t["cost"]), cad(t)) for k, t in talents.items() if t["tier"] == tier)
+        check(f"{ck}: tier {tier} INDEX lists exactly the tier's talents with cost and cadence", listed == exp, f"{listed} vs {exp}")
+    for c_ in ("scene", "session"):
+        loc = find_tracker_block(H, c_, ck)
+        want_keys = sorted(k for k, t in talents.items() if t["usage_limit"] == c_)
+        check(f"{ck}: {c_} tracker block exists iff a talent has that cadence", bool(loc) == bool(want_keys))
+        if loc:
+            names_ = {k: tr.get(t["name_key"], k) for k, t in talents.items()}
+            check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(tracker_block(ck, talents, names_, c_, "\t" * 7).split("\n")))
+        title = c_.capitalize(); hh = f"/* Career Talent Tracker - {sheet[ck]['name']} - {title} */\n"
+        if hh in C:
+            s0 = C.index(hh) + len(hh); sel = C[s0:C.index(" {\n\tdisplay: flex;\n}\n", s0)].split(",\n")
+            got = sorted(re.search(r'attr_show_' + ck + r'_(\w+)"', x).group(1) for x in sel)
+            check(f"{ck}: {c_} CSS reveal rules match the cadence list", got == want_keys, f"{got} vs {want_keys}")
+        else: check(f"{ck}: {c_} CSS block absent only when no talent has that cadence", not want_keys)
+    for k, t in talents.items():
+        if t.get("usage_tracker") == "counter":
+            check(f"{ck}.{k}: counter talent has its _uses input", f'name="attr_used_{t["usage_limit"]}_{ck}_{k}_uses"' in H)
+for ck in MIGRATED: lockstep(ck)
 print(f"\nFAIL — {len(fails)} failure(s)" if fails else f"\nPASS — {len(MIGRATED)} migrated career(s) match the trees file")
 sys.exit(1 if fails else 0)

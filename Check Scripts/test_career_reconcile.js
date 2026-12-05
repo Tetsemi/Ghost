@@ -35,13 +35,16 @@ const HANDLERS = [];
 let CAPTURE = null;
 const on = (ev, fn) => { if (CAPTURE) CAPTURE.push({ events: String(ev).split(/\s+/), fn }); };
 const getAttrs = (keys, cb) => { const o = {}; keys.forEach(k => { o[k] = STORE[k] !== undefined ? STORE[k] : ""; }); cb(o); };
+/* Observed in the Roll20 sandbox 2026-12-05: a { silent: true } write still delivers change events to the
+   sheet's watchers (sourceType "sheetworker"). The harness does the same, so a handler that would duplicate a
+   row or restore Strain on a silent write shows up here instead of in the sandbox. */
 const setAttrs = (obj, opt, cb) => {
-  const silent = !!(opt && typeof opt === "object" && opt.silent);
+  const silent = false;
   const done = typeof opt === "function" ? opt : cb;
   const changed = [];
   Object.keys(obj).forEach(k => { const nv = String(obj[k]); if (STORE[k] !== nv) { changed.push([k, STORE[k], nv]); } STORE[k] = nv; });
   WRITES++;
-  if (!silent) changed.forEach(([k, pv, nv]) => HANDLERS.filter(h => h.events.includes(`change:${k}`)).forEach(h => h.fn({ sourceAttribute: k, previousValue: pv, newValue: nv, sourceType: "player" })));
+  if (!silent) changed.forEach(([k, pv, nv]) => HANDLERS.filter(h => h.events.includes(`change:${k}`)).forEach(h => h.fn({ sourceAttribute: k, previousValue: pv, newValue: nv, sourceType: "sheetworker" })));
   if (typeof done === "function") done();
 };
 const getSectionIDs = (sec, cb) => { const ids = new Set(); const re = new RegExp(`^${sec}_(-[^_]+)_`); Object.keys(STORE).forEach(k => { const m = k.match(re); if (m) ids.add(m[1]); }); cb([...ids]); };
@@ -53,10 +56,10 @@ Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs, removeRepeati
 let W;
 try {
   W = new Function(worker + `
-return { updateCareerTalentEnables, registerPrimaryCareerXPWatcher, registerSecondaryCareerXPWatcher, careerDataMap };`)();
+return { updateCareerTalentEnables, registerChangeLogWatchers, registerPrimaryCareerXPWatcher, registerSecondaryCareerXPWatcher, careerDataMap };`)();
 } catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 say("module loaded and evaluated without error");
-CAPTURE = HANDLERS; W.registerPrimaryCareerXPWatcher(); W.registerSecondaryCareerXPWatcher(); CAPTURE = null;
+CAPTURE = HANDLERS; W.registerPrimaryCareerXPWatcher(); W.registerSecondaryCareerXPWatcher(); W.registerChangeLogWatchers(); CAPTURE = null;
 
 const CDM = W.careerDataMap;
 const rows = () => { const o = []; getSectionIDs("repeating_changelog", ids => ids.forEach(id => { const p = `repeating_changelog_${id}_`; const r = {}; Object.keys(STORE).filter(k => k.startsWith(p)).forEach(k => { r[k.slice(p.length)] = STORE[k]; }); o.push(r); })); return o.sort((a, b) => (+a.log_time) - (+b.log_time)); };
@@ -111,19 +114,26 @@ check("D0 Combat Medic declares golden_hour_doctrine", !!cm?.talents?.golden_hou
 const gh = cm.talents.golden_hour_doctrine;
 const ghPre = [].concat(gh.prerequisite || [], gh.prerequisiteAll || []);
 check("D0 Golden Hour Doctrine names Triage Commander", ghPre.includes("triage_commander"), JSON.stringify(ghPre));
-reset({ primary_career: "combat_medic", combat_medic_golden_hour_doctrine: "1", combat_medic_golden_hour_doctrine_enabled: "0", show_combat_medic_golden_hour_doctrine: "1", used_session_combat_medic_golden_hour_doctrine: "1" });
+reset({ char_creation_lock: "1", primary_career: "combat_medic", combat_medic_golden_hour_doctrine: "1", combat_medic_golden_hour_doctrine_enabled: "0", show_combat_medic_golden_hour_doctrine: "1", used_session_combat_medic_golden_hour_doctrine: "1" });
 run();
 eq("D1 talent unticked", STORE.combat_medic_golden_hour_doctrine, "0");
 eq("D2 tracker mirror cleared", STORE.show_combat_medic_golden_hour_doctrine, "0");
 eq("D3 session usage box zeroed", STORE.used_session_combat_medic_golden_hour_doctrine, "0");
 eq("D4 XP refunded through the real watcher (base -5, nothing ticked)", STORE.primary_career_xp_spent, "-5");
 let lr = rows();
-eq("D5 one log row (written before the creation lock, so opts.always bypassed the gate)", lr.length, 1);
+eq("D5 exactly one log row: the sheet writes its summary and the toggle watcher adds no second Removed row", lr.length, 1);
 eq("D6 by Sheet", lr[0]?.log_by, TRANS["changelog_by_sheet-u"]);
 eq("D7 area Career", lr[0]?.log_area, TRANS["changelog_area_career-u"]);
 eq("D8 change Unticked", lr[0]?.log_change, TRANS["changelog_change_unticked-u"]);
 check("D9 detail names the talent, the refund and the reason",
   (lr[0]?.log_detail || "").includes(TRANS[gh.name_key]) && lr[0].log_detail.includes(`${gh.cost} XP refunded`) && lr[0].log_detail.includes("prerequisite no longer met"), lr[0]?.log_detail);
+
+/* The row is written even before Character Creation is locked (opts.always). */
+reset({ primary_career: "combat_medic", combat_medic_golden_hour_doctrine: "1" });
+run();
+eq("D11 logged before the creation lock", rows().length, 1);
+reset({ char_creation_lock: "1", primary_career: "combat_medic", combat_medic_golden_hour_doctrine: "1", combat_medic_golden_hour_doctrine_enabled: "0", show_combat_medic_golden_hour_doctrine: "1", used_session_combat_medic_golden_hour_doctrine: "1" });
+run();
 
 /* ── I. Idempotence, and a legal character is never written to ────── */
 {
@@ -139,7 +149,7 @@ CDM.zz_test = { name: "zz", talents: {
   top: { tier: 3, cost: 30, name_key: "k_top", prerequisite: "mid", usage_limit: ["session", "scene"] },
   ghost_root: { tier: 1, cost: 10, name_key: "k_gr", prerequisite: "never_there" }
 } };
-reset({ primary_career: "zz_test", zz_test_root: "1", zz_test_mid: "1", zz_test_top: "1",
+reset({ char_creation_lock: "1", primary_career: "zz_test", zz_test_root: "1", zz_test_mid: "1", zz_test_top: "1",
   used_scene_zz_test_mid: "1", used_scene_zz_test_mid_uses: "3", used_session_zz_test_top: "1", used_scene_zz_test_top: "1" });
 run();
 eq("C1 independent talent kept", STORE.zz_test_root, "1");
@@ -154,7 +164,7 @@ check("C8 tier 2 row carries its own refund", /Tier 2: .*- 20 XP refunded/.test(
 check("C9 tier 3 row carries its own refund", /Tier 3: .*- 30 XP refunded/.test(lr[1]?.log_detail || ""), lr[1]?.log_detail);
 
 /* ── I (cont). A legal character is never unticked ──────────────── */
-reset({ primary_career: "zz_test", zz_test_root: "1" });
+reset({ char_creation_lock: "1", primary_career: "zz_test", zz_test_root: "1" });
 run();
 eq("I3 legal character: root stays ticked, no recalculation tick fired", [STORE.zz_test_root, STORE.xpledger_recalc_tick], ["1", undefined]);
 eq("I4 legal character: no rows", rows().length, 0);
@@ -172,7 +182,7 @@ eq("S4 secondary XP refunded through the real watcher", STORE.secondary_career_x
 
 /* ── L. Chunking at eight per tier ────────────────────────────────── */
 CDM.zz_many = { name: "zz", talents: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`t${i}`, { tier: 1, cost: 5, name_key: `k_t${i}`, prerequisite: "missing" }])) };
-reset({ primary_career: "zz_many", ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`zz_many_t${i}`, "1"])) });
+reset({ char_creation_lock: "1", primary_career: "zz_many", ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`zz_many_t${i}`, "1"])) });
 run();
 lr = rows();
 eq("L1 ten talents in one tier make two rows", lr.length, 2);

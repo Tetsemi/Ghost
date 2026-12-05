@@ -79597,6 +79597,7 @@ const registerChangeLogWatchers = () => {
 		if (!change) return;
 		const d = changeLogDescribeToggle(eventInfo.sourceAttribute || "");
 		if (!d) return;
+		if (debug_on_trace) console.log("[changelog toggle]", eventInfo.sourceAttribute, "sourceType:", eventInfo.sourceType, "prev:", prev, "next:", next, "->", change, "by", byOf(eventInfo), (change === "removed" && d.area === "career" && eventInfo.sourceType !== "player") ? "(no row: skipped, the sheet logs its own summary)" : "");
 		/* A career talent unticked by the sheet itself is always written by a routine that logs its own summary row
 		   (Clear Inactive Careers, the prerequisite reconcile in updateCareerTalentEnables). Roll20 still delivers a
 		   change event for those writes even when they are silent, so logging it here would duplicate the summary. */

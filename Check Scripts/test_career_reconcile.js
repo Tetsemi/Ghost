@@ -12,6 +12,9 @@
  *   S  scope      a secondary-career talent is reconciled, a talent of an inactive career is left alone
  *   I  idempotent a second run changes nothing and logs nothing; a legal character is never written to
  *   L  log        rows are By Sheet, written with opts.always before the creation lock, split at eight per tier
+ *   G  guard      the only functions that call logChange are the toggle watcher and the two career summary writers;
+ *                 a new caller fails here until it is classified, and the watcher keeps the rule that skips sheet unticks;
+ *                 Clear Inactive Careers, run with events dispatched on silent writes, logs one Cleared row and no Removed rows
  *   W  wiring     no second function exists (the rule lives in updateCareerTalentEnables), the three translation keys exist in position
  *
  * Usage: node test_career_reconcile.js ghost_of_arcadia.html
@@ -56,7 +59,7 @@ Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs, removeRepeati
 let W;
 try {
   W = new Function(worker + `
-return { updateCareerTalentEnables, registerChangeLogWatchers, registerPrimaryCareerXPWatcher, registerSecondaryCareerXPWatcher, careerDataMap };`)();
+return { updateCareerTalentEnables, cleanupInactiveCareers, registerChangeLogWatchers, registerPrimaryCareerXPWatcher, registerSecondaryCareerXPWatcher, careerDataMap };`)();
 } catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 say("module loaded and evaluated without error");
 CAPTURE = HANDLERS; W.registerPrimaryCareerXPWatcher(); W.registerSecondaryCareerXPWatcher(); W.registerChangeLogWatchers(); CAPTURE = null;
@@ -189,6 +192,35 @@ eq("L1 ten talents in one tier make two rows", lr.length, 2);
 check("L2 first row holds eight", (lr[0]?.log_detail.match(/\bt\d\b/g) || []).length === 8, lr[0]?.log_detail);
 check("L3 refunds add up (40 + 10)", /- 40 XP refunded/.test(lr[0]?.log_detail || "") && /- 10 XP refunded/.test(lr[1]?.log_detail || ""));
 delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
+
+
+/* ── G. Guard: who may write the Change Log ───────────────────────── */
+{
+  /* The toggle watcher logs player ticks and unticks. updateCareerTalentEnables and cleanupInactiveCareers unick
+     career talents themselves and write one summary row, so the watcher skips non-player career unticks. A new
+     function that calls logChange must be classified against that rule: if it unticks career talents it needs a
+     summary row of its own, otherwise the watcher's skip would leave it unlogged. Add it to ALLOWED once decided. */
+  const ALLOWED = { registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer" };
+  const tops = [...code.matchAll(/^const (\w+) = /gm)].map(m => [m.index, m[1]]);
+  const callers = new Set();
+  for (const m of code.matchAll(/(?<![\w.])logChange\(/g)) {
+    const owner = tops.filter(([i]) => i < m.index).pop();
+    callers.add(owner ? owner[1] : "(top level)");
+  }
+  callers.delete("logChange");
+  callers.forEach(c => check(`G1 ${c} calls logChange but is not classified`, ALLOWED[c] !== undefined, "decide whether it unticks career talents, then add it to ALLOWED"));
+  Object.keys(ALLOWED).forEach(c => check(`G2 ${c} still calls logChange`, callers.has(c)));
+  check("G3 the watcher skips sheet-originated career unticks", /change === "removed" && d\.area === "career" && eventInfo\.sourceType !== "player"\) return;/.test(code));
+  /* Clear Inactive Careers end to end, events dispatched on silent writes */
+  reset({ char_creation_lock: "1", primary_career: "combat_medic", combat_medic_ready: "1" });
+  const idle = Object.keys(CDM).find(c => c !== "combat_medic" && Object.keys(CDM[c].talents || {}).length > 2);
+  Object.keys(CDM[idle].talents).slice(0, 3).forEach(k => { STORE[`${idle}_${k}`] = "1"; });
+  W.cleanupInactiveCareers();
+  const cr = rows();
+  eq("G4 Clear Inactive Careers logs one row", cr.length, 1);
+  eq("G5 it is the Cleared row, By Player", [cr[0]?.log_change, cr[0]?.log_by], [TRANS["changelog_change_cleared-u"], TRANS["changelog_by_player-u"]]);
+  eq("G6 the talents were cleared", Object.keys(CDM[idle].talents).slice(0, 3).map(k => STORE[`${idle}_${k}`]), ["0", "0", "0"]);
+}
 
 /* ── W. Wiring ────────────────────────────────────────────────────── */
 check("W1 no separate reconciler or rule function", !/reconcileCareerPrerequisites|careerUnmetTalents/.test(code));

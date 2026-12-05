@@ -79562,6 +79562,10 @@ const registerChangeLogWatchers = () => {
 		if (!change) return;
 		const d = changeLogDescribeToggle(eventInfo.sourceAttribute || "");
 		if (!d) return;
+		/* A career talent unticked by the sheet itself is always written by a routine that logs its own summary row
+		   (Clear Inactive Careers, the prerequisite reconcile in updateCareerTalentEnables). Roll20 still delivers a
+		   change event for those writes even when they are silent, so logging it here would duplicate the summary. */
+		if (change === "removed" && d.area === "career" && eventInfo.sourceType !== "player") return;
 		logChange([{ by: byOf(eventInfo), area: d.area, change, subject: d.subject, detail: d.detail }]);
 	});
 

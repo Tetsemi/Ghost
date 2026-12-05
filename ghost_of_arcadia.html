@@ -13041,7 +13041,7 @@
 												<!-- ================== CAREER COMBAT MEDIC TALENTS: INDEX (Tier 2) (key | cost, cadence) ================== -->
 												<!-- - career_combat_medic_medical_override (10 XP, scene) -->
 												<!-- - career_combat_medic_painkiller_protocol (10 XP, none) -->
-												<!-- - career_combat_medic_pressure_seal (10 XP, session) -->
+												<!-- - career_combat_medic_pressure_seal (10 XP, scene) -->
 												<!-- - career_combat_medic_stay_with_me (10 XP, scene) -->
 												<!-- - career_combat_medic_tactical_redeployment (10 XP, scene) -->
 												<!-- ============================================================================================================== -->
@@ -13070,7 +13070,7 @@
 													<span class="sheet-career-talent-prereq" data-i18n="career_combat_medic_injector_harness-u"></span>
 												</div>
 
-												<!-- Career Talent: Pressure Seal | key: career_combat_medic_pressure_seal | cost: 10 XP | cadence: session | attrs: attr_combat_medic_pressure_seal, attr_combat_medic_pressure_seal_lockflag | i18n: career_combat_medic_pressure_seal-u | — | career_combat_medic_pressure_seal_rules-u -->
+												<!-- Career Talent: Pressure Seal | key: career_combat_medic_pressure_seal | cost: 10 XP | cadence: scene | attrs: attr_combat_medic_pressure_seal, attr_combat_medic_pressure_seal_lockflag | i18n: career_combat_medic_pressure_seal-u | — | career_combat_medic_pressure_seal_rules-u -->
 												<div class="sheet-career-talent-row">
 													<input type="hidden" name="attr_combat_medic_pressure_seal_enabled" value="0"/>
 													<input type="hidden" name="attr_combat_medic_pressure_seal_lockflag" value="0"/>
@@ -13162,11 +13162,7 @@
 													<input type="checkbox" name="attr_combat_medic_quickdraw_injector" value="1" class="sheet-career-talent-checkbox"/>
 													<label class="sheet-career-talent-label"><span data-i18n="career_combat_medic_quickdraw_injector-u"></span></label>
 													<span class="sheet-career-talent-description" data-i18n="career_combat_medic_quickdraw_injector_rules-u"></span>
-													<span class="sheet-career-talent-prereq">
-														<span data-i18n="career_combat_medic_injector_harness-u"></span>
-														<span data-i18n="career_talent_or-u">or</span><!-- or/and/any/all -->
-														<span data-i18n="career_combat_medic_painkiller_protocol-u"></span>
-													</span>
+													<span class="sheet-career-talent-prereq" data-i18n="career_combat_medic_painkiller_protocol-u"></span>
 												</div>
 
 												<!-- Career Talent: Surgical Clarity | key: career_combat_medic_surgical_clarity | cost: 15 XP | cadence: session | attrs: attr_combat_medic_surgical_clarity, attr_combat_medic_surgical_clarity_lockflag | i18n: career_combat_medic_surgical_clarity-u | — | career_combat_medic_surgical_clarity_rules-u -->
@@ -13190,11 +13186,7 @@
 													<input type="checkbox" name="attr_combat_medic_veil_immunologist" value="1" class="sheet-career-talent-checkbox"/>
 													<label class="sheet-career-talent-label"><span data-i18n="career_combat_medic_veil_immunologist-u"></span></label>
 													<span class="sheet-career-talent-description" data-i18n="career_combat_medic_veil_immunologist_rules-u"></span>
-													<span class="sheet-career-talent-prereq">
-														<span data-i18n="career_combat_medic_pressure_seal-u"></span>
-														<span data-i18n="career_talent_or-u">or</span><!-- or/and/any/all -->
-														<span data-i18n="career_combat_medic_vital_scan_overlay-u"></span>
-													</span>
+													<span class="sheet-career-talent-prereq" data-i18n="career_combat_medic_pressure_seal-u"></span>
 												</div>
 
 											</div>
@@ -13337,7 +13329,7 @@
 													<input type="checkbox" name="attr_combat_medic_golden_hour_doctrine" value="1" class="sheet-career-talent-checkbox sheet-capstone-checkbox"/>
 													<label class="sheet-career-talent-label"><span data-i18n="career_combat_medic_golden_hour_doctrine-u"></span></label>
 													<span class="sheet-career-talent-description" data-i18n="career_combat_medic_golden_hour_doctrine_rules-u"></span>
-													<span class="sheet-career-talent-prereq" data-i18n="career_combat_medic_combat_revive-u"></span>
+													<span class="sheet-career-talent-prereq" data-i18n="career_combat_medic_triage_commander-u"></span>
 												</div>
 
 												<!-- Career Talent: Last Measure Injection | key: career_combat_medic_last_measure_injection | cost: 30 XP | cadence: session | attrs: attr_combat_medic_last_measure_injection, attr_combat_medic_last_measure_injection_lockflag | i18n: career_combat_medic_last_measure_injection-u | — | career_combat_medic_last_measure_injection_rules-u -->
@@ -24953,6 +24945,7 @@
 							<!-- - career_combat_medic_injector_harness (5 XP, scene) -->
 							<!-- - career_combat_medic_medical_override (10 XP, scene) -->
 							<!-- - career_combat_medic_pain_doesnt_matter (5 XP, scene) -->
+							<!-- - career_combat_medic_pressure_seal (10 XP, scene) -->
 							<!-- - career_combat_medic_quickdraw_injector (15 XP, scene) -->
 							<!-- - career_combat_medic_stay_with_me (10 XP, scene) -->
 							<!-- - career_combat_medic_tactical_redeployment (10 XP, scene) -->
@@ -24987,6 +24980,13 @@
 							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_medic-pain-doesnt-matter">
 								<input type="checkbox" name="attr_used_scene_combat_medic_pain_doesnt_matter" class="sheet-tracker-checkbox"/>
 								<span class="sheet-tracker-label" data-i18n="career_combat_medic_pain_doesnt_matter-u"></span>
+							</div>
+
+							<!-- Tracker Career Talent: Pressure Seal | key: pressure_seal | cost: 10 XP | cadence: scene | attrs: attr_show_combat_medic_pressure_seal, attr_used_scene_combat_medic_pressure_seal | i18n: career_combat_medic_pressure_seal-u -->
+							<input type="hidden" name="attr_show_combat_medic_pressure_seal"/>
+							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_medic-pressure-seal">
+								<input type="checkbox" name="attr_used_scene_combat_medic_pressure_seal" class="sheet-tracker-checkbox"/>
+								<span class="sheet-tracker-label" data-i18n="career_combat_medic_pressure_seal-u"></span>
 							</div>
 
 							<!-- Tracker Career Talent: Quickdraw Injector | key: quickdraw_injector | cost: 15 XP | cadence: scene | attrs: attr_show_combat_medic_quickdraw_injector, attr_used_scene_combat_medic_quickdraw_injector | i18n: career_combat_medic_quickdraw_injector-u -->
@@ -28162,7 +28162,6 @@
 							<!-- - career_combat_medic_last_measure_injection (30 XP, session) -->
 							<!-- - career_combat_medic_miracle_protocol (30 XP, session) -->
 							<!-- - career_combat_medic_no_one_dies_today (30 XP, session) -->
-							<!-- - career_combat_medic_pressure_seal (10 XP, session) -->
 							<!-- - career_combat_medic_surgical_clarity (15 XP, session) -->
 							<!-- - career_combat_medic_veil_immunologist (15 XP, session) -->
 							<!-- ======================================================================= -->
@@ -28228,13 +28227,6 @@
 							<div class="sheet-tracker-item sheet-tracker-session sheet-combat_medic-no-one-dies-today">
 								<input type="checkbox" name="attr_used_session_combat_medic_no_one_dies_today" class="sheet-tracker-checkbox"/>
 								<span class="sheet-tracker-label" data-i18n="career_combat_medic_no_one_dies_today-u"></span>
-							</div>
-
-							<!-- Tracker Career Talent: Pressure Seal | key: pressure_seal | cost: 10 XP | cadence: session | attrs: attr_show_combat_medic_pressure_seal, attr_used_session_combat_medic_pressure_seal | i18n: career_combat_medic_pressure_seal-u -->
-							<input type="hidden" name="attr_show_combat_medic_pressure_seal"/>
-							<div class="sheet-tracker-item sheet-tracker-session sheet-combat_medic-pressure-seal">
-								<input type="checkbox" name="attr_used_session_combat_medic_pressure_seal" class="sheet-tracker-checkbox"/>
-								<span class="sheet-tracker-label" data-i18n="career_combat_medic_pressure_seal-u"></span>
 							</div>
 
 							<!-- Tracker Career Talent: Surgical Clarity | key: surgical_clarity | cost: 15 XP | cadence: session | attrs: attr_show_combat_medic_surgical_clarity, attr_used_session_combat_medic_surgical_clarity | i18n: career_combat_medic_surgical_clarity-u -->
@@ -48227,7 +48219,7 @@ const careerDataMap = {
 				name_key: "career_combat_medic_field_stabilizer-u",
 				rule_text_key: "career_combat_medic_field_stabilizer_rules-u",
 				type: { economy: "free_action", tag: "setup" },
-				strain: "",
+				strain: "1",
 				usage_limit: "scene",
 				affected_skill: [ "first_aid", "medicine" ],
 				prerequisite: ""
@@ -48312,7 +48304,7 @@ const careerDataMap = {
 				rule_text_key: "career_combat_medic_pressure_seal_rules-u",
 				type: { economy: "action", tag: "stabilize" },
 				strain: "",
-				usage_limit: "session",
+				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "field_stabilizer"
 			},
@@ -48374,7 +48366,7 @@ const careerDataMap = {
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
-				prerequisite: ["injector_harness", "painkiller_protocol"]
+				prerequisite: "painkiller_protocol"
 			},
 			surgical_clarity: {
 				tier: 3,
@@ -48398,7 +48390,7 @@ const careerDataMap = {
 				strain: "",
 				usage_limit: "session",
 				affected_skill: [ "medicine" ],
-				prerequisite: ["pressure_seal", "vital_scan_overlay"]
+				prerequisite: "pressure_seal"
 			},
 			emergency_triage_net: {
 				tier: 4,
@@ -48482,7 +48474,7 @@ const careerDataMap = {
 				strain: "1d6",
 				usage_limit: "session",
 				affected_skill: [],
-				prerequisite: "combat_revive"
+				prerequisite: "triage_commander"
 			},
 			last_measure_injection: {
 				tier: 5,
@@ -48521,7 +48513,7 @@ const careerDataMap = {
 				prerequisite: "emergency_triage_net"
 			}
 		},
-		source: { doc: "careers-u", version: "2.260315", date: "2026-03-15", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
 	},
 	faceman: {
 		name: "Faceman",

@@ -8,11 +8,14 @@
  *   D  data       usage_tracker and usage_group appear only on entries with a tracked cadence and a valid value;
  *                 every group has two or more members that share a cadence; no talent is both counter and group
  *   L  lockstep   every career tracker attr has an HTML element, an attr_show_ input and a CSS reveal rule; every
- *                 counter or grouped talent has all three, whatever its owner; counters render as a number input
- *                 and every other tracked row as a checkbox; the tracked attr set is complete in HTML
- *   C  counter    a step up charges once per step (fixed and dice Strain); a jump charges every step; a step down,
- *                 an equal value, an empty field and a clear cost nothing; no previous value counts as 0; a blocked
- *                 use at 0 Strain restores the previous count; Clear Scene resets a counter without charging
+ *                 counter or grouped talent has all three, whatever its owner; a counter renders as a checkbox
+ *                 followed by a `_uses` number input (min 1) that CSS shows only while the box is checked; every
+ *                 other tracked row is a checkbox alone; the tracked attr set is complete in HTML
+ *   C  counter    ticking the box is the first use: the count becomes 1 (silently) and one use is charged; a step
+ *                 up of the count charges once per step (fixed and dice Strain); a jump charges every step; a step
+ *                 down, an equal value and an empty field cost nothing; a blocked step restores the previous count;
+ *                 a blocked tick unticks the box and zeroes the count; an untick or Clear Scene zeroes the count
+ *                 with no refund and no charge; the count is watched but is not a tracked box
  *   B  checkbox   the original path is unchanged: a tick charges, an untick does nothing
  *   G  group      ticking one member marks the others used silently and only the ticked one pays; unticking any
  *                 clears all; a blocked tick leaves every member unticked; Clear Scene clears all with no charge;
@@ -177,55 +180,81 @@ featureAttrs.forEach((f) => {
   check(`L4 counted/grouped talent has an element: ${f.attr}`, hasEl(f.attr));
   check(`L5 counted/grouped talent has an attr_show_ input: ${f.attr}`, hasShow(f.rest));
   check(`L6 counted/grouped talent has a CSS reveal rule: ${f.attr}`, hasReveal(f.rest));
-  const num = new RegExp(`<input[^>]*type="number"[^>]*name="attr_${f.attr}"|<input[^>]*name="attr_${f.attr}"[^>]*type="number"`).test(html);
-  const chk = new RegExp(`<input[^>]*type="checkbox"[^>]*name="attr_${f.attr}"|<input[^>]*name="attr_${f.attr}"[^>]*type="checkbox"`).test(html);
-  if (f.counter) { check(`L7 counter renders as a number input: ${f.attr}`, num && !chk); check(`L7c counter row uses sheet-tracker-counter: ${f.attr}`, new RegExp(`name="attr_${f.attr}"[^>]*class="sheet-tracker-counter"`).test(html)); }
-  else check(`L8 non-counter renders as a checkbox: ${f.attr}`, chk && !num);
+  const tag = (name, type) => new RegExp(`<input[^>]*type="${type}"[^>]*name="attr_${name}"|<input[^>]*name="attr_${name}"[^>]*type="${type}"`).test(html);
+  const chk = tag(f.attr, "checkbox"), num = tag(f.attr, "number");
+  const usesNum = tag(f.attr + "_uses", "number");
+  if (f.counter) {
+    check(`L7 counter has a checkbox and no number on the box attr: ${f.attr}`, chk && !num);
+    check(`L7u counter has a _uses number input: ${f.attr}`, usesNum);
+    check(`L7c the count uses sheet-tracker-counter and min 1: ${f.attr}`, new RegExp(`name="attr_${f.attr}_uses"[^>]*class="sheet-tracker-counter"[^>]*min="1"`).test(html));
+    const ib = html.indexOf(`name="attr_${f.attr}"`), iu = html.indexOf(`name="attr_${f.attr}_uses"`);
+    check(`L7o the checkbox precedes the count in its row: ${f.attr}`, ib > 0 && iu > ib && iu - ib < 600, `box ${ib}, count ${iu}`);
+  } else check(`L8 non-counter renders as a checkbox alone: ${f.attr}`, chk && !num && !usesNum);
 });
 check("L9 the feature is exercised by at least one real talent", featureAttrs.some((f) => f.counter), "no real talent uses a counter");
-check("L10 counter CSS rule exists", /input\.sheet-tracker-counter\s*\{/.test(css));
+check("L10 counter is hidden by default", /input\.sheet-tracker-counter\s*\{[^}]*display:\s*none/.test(css));
+check("L10s and shown only while the box is checked", /input\.sheet-tracker-checkbox:checked\s*~\s*input\.sheet-tracker-counter\s*\{[^}]*display:\s*(block|inline-block|flex)/.test(css));
 
 /* C. Counter, on the real pilot talent (Strain 1d4) */
 const pilot = featureAttrs.find((f) => f.counter);
 const P = pilot ? pilot.attr : "used_scene_arcane_gunslinger_disruptive_round";
+const U = P + "_uses";
 const fire = (attr, prev, next) => HANDLERS.filter((h) => h.events.includes(`change:${attr}`)).forEach((h) => h.fn({ sourceAttribute: attr, previousValue: prev, newValue: next }));
 const seed = (o) => { STORE = Object.assign({ name: "T", strain: "20", strain_max: "20" }, o || {}); MESSAGES = []; FIRED = []; };
 const realRandom = Math.random;
-check("C0 the pilot counter is registered on the tracker event", HANDLERS.some((h) => h.events.includes(`change:${P}`)));
+check("C0 the box is registered on the tracker event", HANDLERS.some((h) => h.events.includes(`change:${P}`)));
+check("C0u and so is the count", HANDLERS.some((h) => h.events.includes(`change:${U}`)));
+check("C0n but the count is not a tracked box", !["long_rest", "scene", "session"].some((c) => RW.getUsageLimitedTalentNames(c).includes(U)));
 
 Math.random = () => 0; // every die rolls 1
 seed({ [P]: "1" }); fire(P, "0", "1");
-eq("C1 0→1 charges one use", String(STORE.strain), "19");
-eq("C1m one chat line", MESSAGES.length, 1);
-check("C1l a single use carries no ×N label", !/×\d/.test(MESSAGES[0] || ""));
-seed({ [P]: "3" }); fire(P, "1", "3");
+eq("C1 ticking the box charges one use", String(STORE.strain), "19");
+eq("C1m with one chat line", MESSAGES.length, 1);
+check("C1l carrying no ×N label", !/×\d/.test(MESSAGES[0] || ""));
+eq("C1u and sets the count to 1", STORE[U], "1");
+eq("C1f without firing the count's own handler", FIRED.filter((a) => a === U).length, 0);
+seed({ [P]: "1", [U]: "3" }); fire(U, "1", "3");
 eq("C2 1→3 (a jump of two) charges two uses", String(STORE.strain), "18");
 eq("C2m still one chat line", MESSAGES.length, 1);
 check("C2l the line shows ×2", /×2/.test(MESSAGES[0] || ""), MESSAGES[0]);
+seed({ [P]: "1", [U]: "2" }); fire(U, "1", "2");
+eq("C2s a single step charges one use", String(STORE.strain), "19");
 Math.random = () => 0.999; // every die rolls 4
-seed({ [P]: "3" }); fire(P, "0", "3");
+seed({ [P]: "1", [U]: "3" }); fire(U, "0", "3");
 eq("C2d three uses of 1d4 at the maximum", String(STORE.strain), "8");
 Math.random = () => 0;
-seed({ [P]: "2" }); fire(P, "3", "2");
+seed({ [P]: "1", [U]: "2" }); fire(U, "3", "2");
 eq("C3 a step down charges nothing", String(STORE.strain), "20"); eq("C3m and posts nothing", MESSAGES.length, 0);
-seed({ [P]: "2" }); fire(P, "2", "2");
+eq("C3k and the box stays ticked", STORE[P], "1");
+seed({ [P]: "1", [U]: "2" }); fire(U, "2", "2");
 eq("C4 an equal value charges nothing", String(STORE.strain), "20");
-seed({ [P]: "" }); fire(P, "2", "");
+seed({ [P]: "1", [U]: "" }); fire(U, "2", "");
 eq("C5 an emptied field charges nothing", String(STORE.strain), "20");
-seed({ [P]: "abc" }); fire(P, "0", "abc");
+seed({ [P]: "1", [U]: "abc" }); fire(U, "2", "abc");
 eq("C5b a non-numeric value charges nothing", String(STORE.strain), "20");
-seed({ [P]: "1" }); fire(P, undefined, "1");
-eq("C6 no previous value counts as 0", String(STORE.strain), "19");
-seed({ strain: "0", [P]: "3" }); fire(P, "2", "3");
-eq("C7 a blocked use restores the previous count", STORE[P], "2");
+seed({ [P]: "1", [U]: "1" }); fire(U, undefined, "1");
+eq("C6 no previous count counts as 0", String(STORE.strain), "19");
+seed({ strain: "0", [P]: "1", [U]: "3" }); fire(U, "2", "3");
+eq("C7 a blocked step restores the previous count", STORE[U], "2");
+eq("C7k and keeps the box ticked", STORE[P], "1");
 eq("C7s and leaves Strain at 0", String(STORE.strain), "0");
 check("C7m and posts the blocked line", MESSAGES.length === 1 && /perk_roll_cannot_activate|cannot/i.test(MESSAGES[0] + TRANS["perk_roll_cannot_activate-u"]), MESSAGES[0]);
-seed({ [P]: "4" });
+seed({ strain: "0", [P]: "1" }); fire(P, "0", "1");
+eq("C7b a blocked tick unticks the box", STORE[P], "0");
+eq("C7c and leaves the count at 0", STORE[U], "0");
+eq("C7d posting only the blocked line", MESSAGES.length, 1);
+seed({ [P]: "0", [U]: "4" }); fire(P, "1", "0");
+eq("C8 unticking zeroes the count", STORE[U], "0");
+eq("C8s with no refund or charge", String(STORE.strain), "20"); eq("C8m and no chat line", MESSAGES.length, 0);
+seed({ [P]: "1", [U]: "4" });
 HANDLERS.filter((h) => h.events.includes("clicked:clear_scene_uses")).forEach((h) => h.fn({}));
-eq("C8 Clear Scene resets the counter", STORE[P], "0");
-eq("C8s without charging Strain", String(STORE.strain), "20");
-eq("C8m or posting a line", MESSAGES.length, 0);
-eq("C8f and clearing_tracker is released", STORE.clearing_tracker, "0");
+eq("C9 Clear Scene unticks the box", STORE[P], "0");
+eq("C9u and zeroes the count", STORE[U], "0");
+eq("C9s without charging Strain", String(STORE.strain), "20");
+eq("C9m or posting a line", MESSAGES.length, 0);
+eq("C9f and clearing_tracker is released", STORE.clearing_tracker, "0");
+STORE[P] = "1"; fire(P, "0", "1");
+eq("C10 the next scene's first tick charges again and restarts at 1", String(STORE.strain) + STORE[U], "191");
 
 /* B. Checkbox path: an existing Scene checkbox talent with fixed Strain */
 const cbCareer = "stormweaver";
@@ -273,11 +302,15 @@ const alone = A("syn_alone");
 seed({}); STORE[alone] = "1"; fire(alone, "0", "1");
 eq("G6 a group of one charges as a plain checkbox", String(STORE.strain), "19"); eq("G6m once", MESSAGES.length, 1);
 const fx = A("syn_fixed");
-seed({}); STORE[fx] = "3"; fire(fx, "0", "3");
-eq("G7 a fixed-Strain counter charges cost × uses", String(STORE.strain), "14");
-check("G7m the line shows ×3", /×3/.test(MESSAGES[0] || ""), MESSAGES[0]);
-seed({}); STORE[fx] = "1"; fire(fx, "3", "1");
-eq("G8 no refund on a step down", String(STORE.strain), "20");
+const fxu = fx + "_uses";
+check("G7z the synthetic count is on the tracker event", SW.trackerChangeEvent.includes(`change:${fxu}`));
+seed({}); STORE[fx] = "1"; fire(fx, "0", "1");
+eq("G7 ticking a fixed-Strain counter charges one cost", String(STORE.strain), "18"); eq("G7u and starts the count at 1", STORE[fxu], "1");
+STORE[fxu] = "3"; fire(fxu, "1", "3");
+eq("G7c a step of two charges cost × 2", String(STORE.strain), "14");
+check("G7m the line shows ×2", /×2/.test(MESSAGES[MESSAGES.length - 1] || ""), MESSAGES[MESSAGES.length - 1]);
+STORE[fxu] = "1"; fire(fxu, "3", "1");
+eq("G8 no refund on a step down", String(STORE.strain), "14");
 Math.random = realRandom;
 
 /* W. Wiring */
@@ -289,7 +322,8 @@ check("W2 usageGroupSiblings is declared after hasLimit, getUsageLimitedTalentNa
   dGroup > Math.max(dHas, dNames, dCareer, dAnc) && dHas > 0 && dNames > 0 && dCareer > 0 && dAnc > 0,
   `group ${dGroup}, hasLimit ${dHas}, names ${dNames}, career ${dCareer}, ancestry ${dAnc}`);
 check("W3 the tracker handler follows usageGroupSiblings", hTrack > dGroup && dGroup > 0, `handler ${hTrack}, group ${dGroup}`);
-check("W4 the handler passes the use count and restore value", /handleTrackerStrainDeduction\(\s*source\s*,\s*\{\s*uses:\s*next\s*-\s*prev\s*,\s*restore:\s*String\(prev\)\s*\}\s*\)/.test(code));
+check("W4 the handler passes the use count, restore value and the attr holding it", /handleTrackerStrainDeduction\(\s*box\s*,\s*\{\s*uses:\s*next\s*-\s*prev\s*,\s*restore:\s*String\(prev\)\s*,\s*restoreAttr:\s*source\s*\}\s*\)/.test(code));
+check("W6 a silent career cleanup zeroes counted talents' counts", /usage_tracker\s*===\s*"counter"\s*\)\s*\{[\s\S]{0,300}?_uses`\]\s*=\s*"0"/.test(code.slice(code.indexOf("const cleanupInactiveCareers"))));
 check("W5 propagated group writes are silent", /setAttrs\(\s*updates\s*,\s*\{\s*silent:\s*true\s*\}/.test(code));
 
 if (fails.length) { say(`FAIL — ${fails.length} check(s):`); fails.forEach((f) => say("  " + f)); process.exit(1); }

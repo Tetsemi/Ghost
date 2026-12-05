@@ -68992,12 +68992,6 @@ const updateCareerTalentEnables = (career) => {
     ];
 
     getAttrs(attrsToGet, function (values) {
-        const selected = new Set(
-            Object.entries(values)
-                .filter(([k, v]) => v === "1")
-                .map(([k]) => k.replace(`${career}_`, ""))
-        );
-
 		const updates = {};
 		const reverseMap = {};
 
@@ -69023,6 +69017,77 @@ const updateCareerTalentEnables = (career) => {
 		const lockFromPrereqAny = new Set();
 
 		const stillChecked = (k) => values[`${career}_${k}`] === "1";
+
+		// The talents a prerequisiteAny rule counts: the tier's other ticked talents, never the ones the entry names.
+		const tierPoolOf = (d) => {
+			const named = new Set([...orListOf(d), ...allListOf(d)]);
+			return allTalentKeys.filter(k => careerTalents[k].tier === d.prerequisiteAny.tier && !named.has(k) && stillChecked(k));
+		};
+
+		// The one prerequisite rule: EVERY field a talent carries must hold. The reconcile step and the enable flags both use it.
+		const prereqMet = (key) => {
+			const data = careerTalents[key];
+			const orList = orListOf(data);
+			if (orList.length && !orList.some(pr => stillChecked(pr))) return false;
+			if (!allListOf(data).every(pr => stillChecked(pr))) return false;
+			if (hasTierRule(data) && tierPoolOf(data).length < data.prerequisiteAny.count) return false;
+			return true;
+		};
+
+		// === Reconcile: a ticked talent whose prerequisites are not met is unticked and refunded.
+		// A rules or data change can leave one (Golden Hour Doctrine now needs Triage Commander). The enable flag
+		// below only ever LOCKS a box, so such a talent could never be cleared by the player. Repeat until nothing
+		// ticked depends on a talent just removed. The rule only gets easier to meet as more talents are ticked, so
+		// the result does not depend on the order the talents are visited.
+		const unticked = [];
+		for (let again = true; again; ) {
+			again = false;
+			allTalentKeys.forEach(key => {
+				if (stillChecked(key) && !prereqMet(key)) {
+					values[`${career}_${key}`] = "0";
+					unticked.push(key);
+					again = true;
+				}
+			});
+		}
+		if (unticked.length) {
+			const clears = {};
+			unticked.forEach(key => {
+				const lim = careerTalents[key].usage_limit ?? "";
+				clears[`${career}_${key}`] = "0";
+				["session", "scene"].forEach(c => {
+					if (!hasLimit(lim, c)) return;
+					clears[`used_${c}_${career}_${key}`] = "0";
+					if (careerTalents[key].usage_tracker === "counter") clears[`used_${c}_${career}_${key}_uses`] = "0";
+				});
+			});
+			// One Change Log row per tier and eight talents, By Sheet; opts.always because this is not a player action.
+			const name = (key) => changeLogLabel(careerTalents[key].name_key, key);
+			const logRows = [];
+			[...new Set(unticked.map(k => careerTalents[k].tier))].sort((a, b) => a - b).forEach(tier => {
+				const group = unticked.filter(k => careerTalents[k].tier === tier).sort((a, b) => name(a).localeCompare(name(b)));
+				for (let i = 0; i < group.length; i += 8) {
+					const chunk = group.slice(i, i + 8);
+					const refund = chunk.reduce((sum, k) => sum + (parseInt(careerTalents[k].cost, 10) || 0), 0);
+					logRows.push({
+						by: "sheet",
+						area: "career",
+						change: "unticked",
+						subject: changeLogCareerLabel(career),
+						detail: `${tr("changelog_tier-u")} ${tier}: ${chunk.map(name).join(", ")} - ${refund} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")} - ${tr("changelog_detail_unmet-u")}`
+					});
+				}
+			});
+			logChange(logRows, { always: true });
+			// Silent batch, like Clear Inactive Careers: no player-action logging and no Strain restore from the usage boxes.
+			// The recalculation tick makes the XP watchers refund; the second pass then finds nothing left to untick.
+			setAttrs(clears, { silent: true }, () => {
+				mirrorSkillCheckboxes();
+				setAttrs({ xpledger_recalc_tick: String(Date.now()) });
+				updateCareerTalentEnables(career);
+			});
+			return;
+		}
 
 		const isLocked = (target) => {
 			const visited = new Set();
@@ -69054,20 +69119,14 @@ const updateCareerTalentEnables = (career) => {
 				updates[`${career}_${key}_enabled`] = data.tier === 1 ? "1" : "0"; // Disable T2+ by default
 				continue;
 			}
-			const orMet = orList.length === 0 || orList.some(pr => selected.has(pr));
-			const allMet = allList.every(pr => selected.has(pr));
 			let tierSources = [];
-			let tierMet = true;
 			let tierTight = false; // true when un-ticking any source would drop below the required count
 			if (tierRule) {
-				const { tier, count } = data.prerequisiteAny;
-				const named = new Set([...orList, ...allList]);
-				const tierChecked = allTalentKeys.filter(k => careerTalents[k].tier === tier && !named.has(k) && stillChecked(k));
-				tierMet = tierChecked.length >= count;
-				tierSources = tierChecked.slice(0, count);
-				tierTight = tierChecked.length <= count;
+				const pool = tierPoolOf(data);
+				tierSources = pool.slice(0, data.prerequisiteAny.count);
+				tierTight = pool.length <= data.prerequisiteAny.count;
 			}
-			const unlocked = orMet && allMet && tierMet;
+			const unlocked = prereqMet(key);
 			updates[`${career}_${key}_enabled`] = unlocked ? "1" : "0";
 			if (tierRule) {
 				updates[`${career}_${key}_sources`] = tierSources.map(k => `${career}_${k}`).join(",");

@@ -40,13 +40,13 @@ def strain_of(cost):
     return None, cost
 
 def prereq_of(req, tier, ckey_of):
-    """-> dict of prerequisite / prerequisiteAll keys (talent keys), tier-count dropped when redundant"""
+    """-> dict of prerequisite / prerequisiteAll keys (talent keys) and prerequisiteAny, tier-count dropped only when a named talent makes it redundant"""
     out = {"prerequisite": ""}
-    named, anys = [], []
+    named, anys, mins = [], [], []
     for r in req["all"]:
         if "talent_id" in r: named.append(ckey_of(r["talent_id"]))
         elif "any" in r: anys.append([ckey_of(i["talent_id"]) for i in r["any"]])
-        elif "minimum_owned_in_tier" in r: pass
+        elif "minimum_owned_in_tier" in r: mins.append(r["minimum_owned_in_tier"])
         else: raise ValueError(f"unknown requirement {r}")
     if len(anys) > 1: raise ValueError("more than one any-list")
     if anys and named:
@@ -54,6 +54,11 @@ def prereq_of(req, tier, ckey_of):
     elif anys: out["prerequisite"] = anys[0]
     elif len(named) == 1: out["prerequisite"] = named[0]
     elif len(named) > 1: out["prerequisiteAll"] = named
+    # A tier count is redundant only when a named talent in the tier below already satisfies it. With nothing
+    # named ("Any Tier N Talent") the count IS the prerequisite.
+    if not named and not anys and mins:
+        m = mins[0]
+        out["prerequisiteAny"] = {"tier": m["tier"], "count": m["count"]}
     return out
 
 result = {}

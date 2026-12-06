@@ -71,7 +71,9 @@ const getSectionIDs = (sec, cb) => {
 };
 const removeRepeatingRow = (prefix) => { Object.keys(STORE).forEach((k) => { if (k.startsWith(prefix + "_")) delete STORE[k]; }); };
 const generateRowID = () => `-r${++ROWSEQ}`;
-const getTranslationByKey = (k) => TRANS[k];
+const MISSES = [];
+/* a lookup that misses is recorded: the career label once asked for `<career>-u` and silently fell back to the name */
+const getTranslationByKey = (k) => { if (TRANS[k] === undefined) MISSES.push(k); return TRANS[k]; };
 Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs, removeRepeatingRow, generateRowID, getTranslationByKey });
 
 let W;
@@ -141,9 +143,10 @@ eq("T1 career area", r.log_area, tr("changelog_area_career-u"));
 eq("T1 career change", r.log_change, tr("changelog_change_acquired-u"));
 eq("T1 career subject is the resolved display name", r.log_subject, tr(ct.name_key));
 check("T1 career detail names the career, tier and cost",
-  (r.log_detail || "").includes(tr(`${careerKey}-u`) !== `${careerKey}-u` ? tr(`${careerKey}-u`) : W.careerDataMap[careerKey].name)
+  (r.log_detail || "").includes(tr(`career_${careerKey}-u`) !== `career_${careerKey}-u` ? tr(`career_${careerKey}-u`) : W.careerDataMap[careerKey].name)
   && (r.log_detail || "").includes(`${tr("changelog_tier-u")} ${ct.tier}`)
   && (r.log_detail || "").includes(`${ct.cost} ${tr("changelog_xp-u")}`), r.log_detail);
+check("T1b no translation lookup missed while logging a career acquire", MISSES.length === 0, JSON.stringify(MISSES));
 eq("T1 By is Player for a player click", r.log_by, tr("changelog_by_player-u"));
 eq("T1 preview equals detail (CSS truncates, JS does not)", r.log_detail_preview, r.log_detail);
 check("T1 timestamp and When are written", /^\d{13,}$/.test(r.log_time || "") && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(r.log_when || ""), `${r.log_time} / ${r.log_when}`);

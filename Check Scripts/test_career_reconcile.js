@@ -55,7 +55,8 @@ const setAttrs = (obj, opt, cb) => {
 const getSectionIDs = (sec, cb) => { const ids = new Set(); const re = new RegExp(`^${sec}_(-[^_]+)_`); Object.keys(STORE).forEach(k => { const m = k.match(re); if (m) ids.add(m[1]); }); cb([...ids]); };
 const removeRepeatingRow = (p) => Object.keys(STORE).forEach(k => { if (k.startsWith(p + "_")) delete STORE[k]; });
 const generateRowID = () => `-r${++ROWSEQ}`;
-const getTranslationByKey = (k) => TRANS[k];
+const MISSES = [];
+const getTranslationByKey = (k) => { if (TRANS[k] === undefined) MISSES.push(k); return TRANS[k]; };
 Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs, removeRepeatingRow, generateRowID, getTranslationByKey });
 
 let W;
@@ -426,6 +427,9 @@ const keys = Object.keys(TRANS);
   check(`W3 ${k} in alphabetical position`, i > 0 && keys[i - 1] < k && (i === keys.length - 1 || keys[i + 1] > k));
 });
 check("W4 declared once", (code.match(/const updateCareerTalentEnables\s*=/g) || []).length === 1);
+
+/* The Change Log subject label must resolve through career_<key>-u; a bare <key>-u lookup misses and silently falls back to the name. */
+check("W5 no career key was looked up bare (<career>-u) by the Change Log", !MISSES.some(k => /-u$/.test(k) && Object.keys(CDM).includes(k.slice(0, -2))), JSON.stringify([...new Set(MISSES)].filter(k => Object.keys(CDM).includes(k.slice(0, -2)))));
 
 if (fails.length) { say(`FAIL (${fails.length})`); fails.forEach(f => say("  - " + f)); process.exit(1); }
 say("PASS");

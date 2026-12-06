@@ -367,6 +367,58 @@ mstays("MB15b Unspoken Influence to Rewrite Memory", ["unspoken_influence", "sha
 reset({ ...mbBase, ...mtick("redirect_aggression", "direct_control") }); run();
 eq("MB16 Redirect Aggression without Puppet String takes Direct Control with it", [STORE.mindbender_redirect_aggression, STORE.mindbender_direct_control], ["0", "0"]);
 
+/* ── G4. Sigilbound: thirteen retired talents, twelve survivors, three cadence changes, a dropped tier gate, on the real data ─────── */
+const sb = CDM.sigilbound;
+const SB_RETIRED = "arcane_lock,arcane_reversal,counterglyph,line_unbroken,mirror_sigil,reflective_ward,runesovereign,sigil_hardened,sigil_pulse,sigil_reservoir,sigilburst_protocol,veil_seal,wardmasters_command";
+check("SB0 Sigilbound retires exactly the thirteen replaced talents", !!sb?.retired_talents && Object.keys(sb.retired_talents).sort().join() === SB_RETIRED, JSON.stringify(Object.keys(sb?.retired_talents || {}).sort()));
+check("SB0b no retired key is live; the twelve survivors and the new gates are", Object.keys(sb.retired_talents).every(k => !sb.talents[k]) && ["aegis_absolute", "barrier_projection", "glyph_warder", "glyphstep", "null_field", "runesight", "sanctum_sigil", "sigil_of_anchoring", "stabilization_glyph", "strain_buffer", "warded_advance", "warding_matrix", "guardians_mark", "threshold_seal", "deflecting_ward"].every(k => !!sb.talents[k]));
+check("SB0c Sanctum Sigil lost its any-Tier-2 rule and takes either of two named talents", sb.talents.sanctum_sigil?.prerequisiteAny === undefined && JSON.stringify(sb.talents.sanctum_sigil?.prerequisite) === JSON.stringify(["stabilization_glyph", "sigil_of_anchoring"]), JSON.stringify(sb.talents.sanctum_sigil));
+check("SB0d Glyphstep is scene, Runesight has no usage limit, Glyph Warder gained a scene limit", sb.talents.glyphstep?.usage_limit === "scene" && !sb.talents.runesight?.usage_limit && sb.talents.glyph_warder?.usage_limit === "scene");
+const sbBase = { char_creation_lock: "1", primary_career: "sigilbound" };
+const sbtick = (...ks) => Object.fromEntries(ks.map(k => [`sigilbound_${k}`, "1"]));
+/* Character A: nearly the whole old tree. */
+const SB_A = ["arcane_lock", "glyphstep", "runesight", "sigil_hardened", "strain_buffer", "barrier_projection", "reflective_ward", "sigil_of_anchoring", "stabilization_glyph", "warded_advance", "arcane_reversal", "counterglyph", "null_field", "sanctum_sigil", "sigil_pulse", "glyph_warder", "mirror_sigil", "sigil_reservoir", "veil_seal", "warding_matrix", "aegis_absolute"];
+const SB_A_STAY = ["glyphstep", "runesight", "strain_buffer", "sigil_of_anchoring", "sanctum_sigil", "warding_matrix"];
+const SB_A_GONE = SB_A.filter(k => !SB_A_STAY.includes(k));
+const sbScene = ["arcane_lock", "barrier_projection", "reflective_ward", "stabilization_glyph", "warded_advance", "null_field", "sigil_pulse", "sigil_reservoir", "runesight", "sigil_of_anchoring", "sanctum_sigil", "warding_matrix"];
+const sbSession = ["glyphstep", "arcane_reversal", "counterglyph", "mirror_sigil", "veil_seal", "aegis_absolute"];
+const sbBoxes = { ...Object.fromEntries(sbScene.map(k => [`used_scene_sigilbound_${k}`, "1"])), ...Object.fromEntries(sbSession.map(k => [`used_session_sigilbound_${k}`, "1"])) };
+reset({ ...sbBase, ...sbtick(...SB_A), ...sbBoxes });
+run();
+eq("SB1 the fifteen are unticked", SB_A_GONE.map(k => STORE[`sigilbound_${k}`]), SB_A_GONE.map(() => "0"));
+eq("SB2 the six survivors stay ticked", SB_A_STAY.map(k => STORE[`sigilbound_${k}`]), SB_A_STAY.map(() => "1"));
+const sbBox = (k) => STORE[`used_scene_sigilbound_${k}`] === "1" || STORE[`used_session_sigilbound_${k}`] === "1";
+eq("SB3 every usage box of the removed is zeroed, in both cadences", SB_A_GONE.filter(sbBox), []);
+eq("SB3b the surviving talents keep their used boxes", ["runesight", "sigil_of_anchoring", "sanctum_sigil", "warding_matrix"].map(k => STORE[`used_scene_sigilbound_${k}`]).concat(STORE.used_session_sigilbound_glyphstep), ["1", "1", "1", "1", "1"]);
+lr = rows();
+eq("SB4 eight rows: T1 R, T2 R and U, T3 R and U, T4 R and U, T5 U", lr.map(gdetail).sort(), ["1R", "2R", "2U", "3R", "3U", "4R", "4U", "5U"]);
+const sbUnmet = lr.filter(r => !r.log_detail.includes(TRANS["changelog_detail_retired-u"])).map(r => r.log_detail).join(" | ");
+check("SB4b the unmet rows name the six kept talents", ["Barrier Projection", "Stabilization Glyph", "Warded Advance", "Null Field", "Glyph Warder", "Aegis Absolute"].every(n => sbUnmet.includes(n)) && !/Arcane Lock|Mirror Sigil/.test(sbUnmet), sbUnmet);
+eq("SB5 refunds total 220 XP", lr.reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0), 220);
+const afterSb = JSON.stringify(STORE), nSb = rows().length; run();
+eq("SB6 idempotent", [JSON.stringify(STORE), rows().length], [afterSb, nSb]);
+/* Character B: the old Tier 2 gate satisfied by a retired talent, and a survivor that falls without it. */
+reset({ ...sbBase, ...sbtick("runesight", "strain_buffer", "reflective_ward", "sanctum_sigil", "warding_matrix", "veil_seal", "wardmasters_command"),
+  used_scene_sigilbound_runesight: "1", used_scene_sigilbound_reflective_ward: "1", used_scene_sigilbound_sanctum_sigil: "1", used_scene_sigilbound_warding_matrix: "1", used_session_sigilbound_veil_seal: "1", used_session_sigilbound_wardmasters_command: "1" });
+run();
+eq("SB7 only Runesight and Strain Buffer remain", ["runesight", "strain_buffer", "reflective_ward", "sanctum_sigil", "warding_matrix", "veil_seal", "wardmasters_command"].map(k => STORE[`sigilbound_${k}`]), ["1", "1", "0", "0", "0", "0", "0"]);
+eq("SB8 the five boxes are zeroed", [STORE.used_scene_sigilbound_reflective_ward, STORE.used_scene_sigilbound_sanctum_sigil, STORE.used_scene_sigilbound_warding_matrix, STORE.used_session_sigilbound_veil_seal, STORE.used_session_sigilbound_wardmasters_command], ["0", "0", "0", "0", "0"]);
+lr = rows();
+eq("SB9 five rows: T2 R, T3 U, T4 R and U, T5 R", lr.map(gdetail).sort(), ["2R", "3U", "4R", "4U", "5R"]);
+eq("SB10 refunds total 95 XP", lr.reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0), 95);
+/* Sanctum Sigil needs one of two named talents now, not any Tier 2 talent. */
+reset({ ...sbBase, ...sbtick("glyphstep", "reflective_ward", "sanctum_sigil") }); run();
+eq("SB11 Sanctum Sigil falls with only a retired Tier 2 talent beneath it", [STORE.sigilbound_sanctum_sigil, STORE.sigilbound_reflective_ward], ["0", "0"]);
+/* The new chains are legal. */
+const sbstays = (label, ticked) => { reset({ ...sbBase, ...sbtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`sigilbound_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+sbstays("SB12 Glyphstep to Warding Matrix through Sigil of Anchoring and Sanctum Sigil", ["glyphstep", "sigil_of_anchoring", "sanctum_sigil", "warding_matrix"]);
+sbstays("SB13 Threshold Seal to Fortress Sigil through Barrier Projection, Spirit Boundary and Glyph Warder", ["threshold_seal", "barrier_projection", "spirit_boundary", "glyph_warder", "fortress_sigil"]);
+sbstays("SB14 Guardian's Mark to Guardian's Recall", ["guardians_mark", "warded_advance", "guardians_step", "shelter_the_vulnerable", "guardians_recall"]);
+sbstays("SB15 Guardian's Mark to Binding Sanctum through Stabilization Glyph, Sanctum Sigil and Unbroken Will", ["guardians_mark", "stabilization_glyph", "sanctum_sigil", "unbroken_will", "binding_sanctum"]);
+sbstays("SB16 Runesight to Aegis Absolute through Deflecting Ward, Null Field and Counterseal", ["runesight", "deflecting_ward", "null_field", "counterseal", "aegis_absolute"]);
+reset({ ...sbBase, ...sbtick("warding_matrix") }); run();
+eq("SB17 Warding Matrix without Sanctum Sigil is unticked as unmet", [STORE.sigilbound_warding_matrix, rows().length, rows().length ? gdetail(rows()[0]) : ""], ["0", 1, "4U"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

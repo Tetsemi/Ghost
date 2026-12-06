@@ -309,6 +309,63 @@ gstays("GS16 Death Sense to Dead Hands", ["death_sense", "shared_senses", "corps
 reset({ ...gsBase, ...gtick("deathmark", "the_last_word") }); run();
 eq("GS17 Deathmark without Deep Siphon takes The Last Word with it", [STORE.gravesinger_deathmark, STORE.gravesinger_the_last_word], ["0", "0"]);
 
+/* ── G3. Mindbender: twenty-one retired talents, four survivors, a renamed capstone and a cadence change, on the real data ─────── */
+const mb = CDM.mindbender;
+const MB_RETIRED = "cascade_failure,ego_death,emotional_contagion,emotional_surge,false_allegiance,fractured_reality,inevitable_choice,memory_fog,mind_bastion,overwhelming_urge,planted_certainty,press_the_advantage,psychic_aegis,psychic_lash,psychic_scream,psychic_shell,read_the_room,subtle_suggestion,thought_leech,turn_the_knife,unassailable_mind";
+check("MB0 Mindbender retires exactly the twenty-one replaced talents", !!mb?.retired_talents && Object.keys(mb.retired_talents).sort().join() === MB_RETIRED, JSON.stringify(Object.keys(mb?.retired_talents || {}).sort()));
+check("MB0b no retired key is live; the four survivors, the new gate and the renamed capstone are", Object.keys(mb.retired_talents).every(k => !mb.talents[k]) && ["mental_ward", "strain_buffer", "planted_impulse", "puppet_string", "leading_thought", "unassailable_minds"].every(k => !!mb.talents[k]));
+check("MB0c Planted Impulse needs Leading Thought, Puppet String is now a scene talent", mb.talents.planted_impulse?.prerequisite === "leading_thought" && mb.talents.puppet_string?.usage_limit === "scene");
+const mbBase = { char_creation_lock: "1", primary_career: "mindbender" };
+const mtick = (...ks) => Object.fromEntries(ks.map(k => [`mindbender_${k}`, "1"]));
+const mdetail = gdetail;
+/* Character A: retired chains, two kept talents whose prerequisite is gone, a retired capstone, two untouched survivors. */
+reset({ ...mbBase, ...mtick("psychic_lash", "emotional_surge", "psychic_scream", "emotional_contagion", "read_the_room", "thought_leech", "memory_fog", "subtle_suggestion", "planted_impulse", "puppet_string", "cascade_failure", "overwhelming_urge", "mental_ward", "strain_buffer"),
+  used_scene_mindbender_psychic_lash: "1", used_scene_mindbender_emotional_surge: "1", used_session_mindbender_psychic_scream: "1", used_scene_mindbender_emotional_contagion: "1",
+  used_scene_mindbender_read_the_room: "1", used_scene_mindbender_thought_leech: "1", used_scene_mindbender_memory_fog: "1", used_scene_mindbender_subtle_suggestion: "1",
+  used_scene_mindbender_planted_impulse: "1", used_session_mindbender_puppet_string: "1", used_session_mindbender_cascade_failure: "1", used_session_mindbender_overwhelming_urge: "1",
+  used_scene_mindbender_mental_ward: "1" });
+run();
+const MB_GONE = ["psychic_lash", "emotional_surge", "psychic_scream", "emotional_contagion", "read_the_room", "thought_leech", "memory_fog", "subtle_suggestion", "planted_impulse", "puppet_string", "cascade_failure", "overwhelming_urge"];
+eq("MB1 the twelve are unticked", MB_GONE.map(k => STORE[`mindbender_${k}`]), MB_GONE.map(() => "0"));
+eq("MB2 Mental Ward and Strain Buffer stay ticked", ["mental_ward", "strain_buffer"].map(k => STORE[`mindbender_${k}`]), ["1", "1"]);
+eq("MB3 every usage box of the removed is zeroed, including Puppet String's OLD session box", [
+  STORE.used_scene_mindbender_psychic_lash, STORE.used_scene_mindbender_emotional_surge, STORE.used_session_mindbender_psychic_scream, STORE.used_scene_mindbender_emotional_contagion,
+  STORE.used_scene_mindbender_read_the_room, STORE.used_scene_mindbender_thought_leech, STORE.used_scene_mindbender_memory_fog, STORE.used_scene_mindbender_subtle_suggestion,
+  STORE.used_scene_mindbender_planted_impulse, STORE.used_session_mindbender_puppet_string, STORE.used_session_mindbender_cascade_failure, STORE.used_session_mindbender_overwhelming_urge], MB_GONE.map(() => "0"));
+eq("MB3b Mental Ward keeps its used box", STORE.used_scene_mindbender_mental_ward, "1");
+lr = rows();
+const mbRetiredDetail = (r) => r.log_detail.includes(TRANS["changelog_detail_retired-u"]);
+eq("MB4 ten talents are logged retired, two as prerequisite no longer met (Planted Impulse, Puppet String)", [lr.filter(mbRetiredDetail).length, lr.filter(r => !mbRetiredDetail(r)).length > 0], [lr.filter(mbRetiredDetail).length, true]);
+const mbUnmet = lr.filter(r => !mbRetiredDetail(r)).map(r => r.log_detail).join(" | ");
+check("MB4b the unmet rows name Planted Impulse and Puppet String and nothing retired", /Planted Impulse/.test(mbUnmet) && /Puppet String/.test(mbUnmet) && !/Cascade Failure/.test(mbUnmet), mbUnmet);
+eq("MB5 refunds total 160 XP (170 ticked less the 10 that stays)", lr.reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0), 160);
+const afterM = JSON.stringify(STORE), nM = rows().length; run();
+eq("MB6 idempotent", [JSON.stringify(STORE), rows().length], [afterM, nM]);
+/* Character B: the renamed capstone and a retired chain under a surviving first-tier talent. */
+reset({ ...mbBase, ...mtick("mental_ward", "psychic_shell", "mind_bastion", "psychic_aegis", "unassailable_mind"),
+  used_scene_mindbender_mental_ward: "1", used_scene_mindbender_psychic_shell: "1", used_scene_mindbender_mind_bastion: "1", used_session_mindbender_psychic_aegis: "1", used_session_mindbender_unassailable_mind: "1" });
+run();
+eq("MB7 only Mental Ward remains", ["mental_ward", "psychic_shell", "mind_bastion", "psychic_aegis", "unassailable_mind"].map(k => STORE[`mindbender_${k}`]), ["1", "0", "0", "0", "0"]);
+eq("MB8 the four boxes are zeroed and Mental Ward's survives", [STORE.used_scene_mindbender_psychic_shell, STORE.used_scene_mindbender_mind_bastion, STORE.used_session_mindbender_psychic_aegis, STORE.used_session_mindbender_unassailable_mind, STORE.used_scene_mindbender_mental_ward], ["0", "0", "0", "0", "1"]);
+lr = rows();
+eq("MB9 all four are logged retired, one row per tier", lr.map(mdetail).sort(), ["2R", "3R", "4R", "5R"]);
+eq("MB10 refunds 10, 15, 20 and 30", lr.map(r => +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1]).sort((a, b) => a - b), [10, 15, 20, 30]);
+eq("MB10b the renamed capstone is the old key; the new key is untouched and unticked", [STORE.mindbender_unassailable_minds ?? "", STORE.show_mindbender_unassailable_mind], ["", "0"]);
+/* A surviving talent whose prerequisite is now a NEW talent, with and without it. */
+reset({ ...mbBase, ...mtick("planted_impulse") }); run();
+check("MB11 Planted Impulse alone is unticked as unmet, not retired", STORE.mindbender_planted_impulse === "0" && rows().length === 1 && mdetail(rows()[0]) === "2U", JSON.stringify(rows().map(mdetail)));
+reset({ ...mbBase, ...mtick("planted_impulse", "puppet_string"), used_session_mindbender_puppet_string: "1" }); run();
+eq("MB11b Puppet String goes with it and its old session box is cleared", [STORE.mindbender_puppet_string, STORE.used_session_mindbender_puppet_string], ["0", "0"]);
+/* The new chains are legal. */
+const mstays = (label, ticked) => { reset({ ...mbBase, ...mtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`mindbender_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+mstays("MB12 Leading Thought to Direct Control through Planted Impulse, Puppet String and Redirect Aggression", ["leading_thought", "planted_impulse", "puppet_string", "redirect_aggression", "direct_control"]);
+mstays("MB13 Read Their Priorities to Unassailable Minds (the renamed capstone)", ["read_their_priorities", "divert_attention", "interrupt_intention", "sever_influence", "unassailable_minds"]);
+mstays("MB14 Read Their Priorities to Mass Compulsion through Linked Suggestion", ["read_their_priorities", "borrowed_recognition", "delayed_suggestion", "linked_suggestion", "mass_compulsion"]);
+mstays("MB15 Unspoken Influence to Shared Consciousness", ["unspoken_influence", "shared_recollection", "borrowed_senses", "borrowed_expertise", "shared_consciousness"]);
+mstays("MB15b Unspoken Influence to Rewrite Memory", ["unspoken_influence", "shared_recollection", "mental_probe", "erase_encounter", "rewrite_memory"]);
+reset({ ...mbBase, ...mtick("redirect_aggression", "direct_control") }); run();
+eq("MB16 Redirect Aggression without Puppet String takes Direct Control with it", [STORE.mindbender_redirect_aggression, STORE.mindbender_direct_control], ["0", "0"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

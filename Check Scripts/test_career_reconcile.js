@@ -266,6 +266,49 @@ eq("D11 Phantom Sound alone: unticked, one row, 5 XP", [STORE.dreamshaper_phanto
 reset({ ...dsBase, ...dtick("phantom_threat") }); run();
 check("D12 Phantom Threat alone is retired, not read as a prerequisite failure", STORE.dreamshaper_phantom_threat === "0" && (rows()[0]?.log_detail || "").includes(TRANS["changelog_detail_retired-u"]), rows()[0]?.log_detail);
 
+/* ── G2. Gravesinger: nineteen retired talents, six survivors, two counters, on the real data ─────── */
+const gs = CDM.gravesinger;
+const GS_RETIRED = "army_of_dusk,corpse_anchor,dead_pull,death_curse,drain_momentum,entropy_aura,entropy_mark,grave_pact,hold_the_body,life_siphon,pale_dominion,pale_servant,pale_shroud,pale_sight,raise_the_dead,soul_harvest,soul_rend,vitality_tap,wither";
+check("GS0 Gravesinger retires exactly the nineteen replaced talents", !!gs?.retired_talents && Object.keys(gs.retired_talents).sort().join() === GS_RETIRED, JSON.stringify(Object.keys(gs?.retired_talents || {}).sort()));
+check("GS0b no retired key is live, and the six survivors are", Object.keys(gs.retired_talents).every(k => !gs.talents[k]) && ["death_sense", "pale_resonance", "strain_buffer", "deathmark", "death_knell", "the_last_word"].every(k => !!gs.talents[k]));
+check("GS0c Animate Corpse and Shared Senses are counters", gs.talents.animate_corpse?.usage_tracker === "counter" && gs.talents.shared_senses?.usage_tracker === "counter");
+const gsBase = { char_creation_lock: "1", primary_career: "gravesinger" };
+const gtick = (...ks) => Object.fromEntries(ks.map(k => [`gravesinger_${k}`, "1"]));
+const gdetail = (r) => (r.log_detail.match(/(\d+):/) || [])[1] + (r.log_detail.includes(TRANS["changelog_detail_retired-u"]) ? "R" : "U");
+/* Character 1: a retired chain through a surviving Tier 4, a retired capstone, and three untouched survivors. */
+reset({ ...gsBase, ...gtick("entropy_mark", "wither", "death_curse", "deathmark", "pale_dominion", "death_sense", "pale_resonance", "strain_buffer"),
+  used_scene_gravesinger_wither: "1", used_scene_gravesinger_deathmark: "1", used_session_gravesinger_pale_dominion: "1", used_scene_gravesinger_death_sense: "1" });
+run();
+eq("GS1 the five chain talents are unticked", ["entropy_mark", "wither", "death_curse", "deathmark", "pale_dominion"].map(k => STORE[`gravesinger_${k}`]), ["0", "0", "0", "0", "0"]);
+eq("GS2 the three untouched survivors stay ticked", ["death_sense", "pale_resonance", "strain_buffer"].map(k => STORE[`gravesinger_${k}`]), ["1", "1", "1"]);
+eq("GS3 usage boxes of the removed are zeroed, Death Sense keeps its used box", [STORE.used_scene_gravesinger_wither, STORE.used_scene_gravesinger_deathmark, STORE.used_session_gravesinger_pale_dominion, STORE.used_scene_gravesinger_death_sense], ["0", "0", "0", "1"]);
+lr = rows();
+eq("GS4 five rows: T1 T2 T3 T5 retired, T4 (Deathmark) prerequisite no longer met", lr.map(gdetail).sort(), ["1R", "2R", "3R", "4U", "5R"]);
+eq("GS5 refunds 5, 10, 15, 20 and 30", lr.map(r => +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1]).sort((a, b) => a - b), [5, 10, 15, 20, 30]);
+const afterG = JSON.stringify(STORE); run();
+eq("GS6 idempotent", [JSON.stringify(STORE), rows().length], [afterG, 5]);
+/* Character 2: a retired chain under a surviving capstone. */
+reset({ ...gsBase, ...gtick("vitality_tap", "drain_momentum", "life_siphon", "soul_rend", "death_knell"),
+  used_session_gravesinger_vitality_tap: "1", used_session_gravesinger_soul_rend: "1", used_session_gravesinger_death_knell: "1" });
+run();
+eq("GS7 all five unticked", ["vitality_tap", "drain_momentum", "life_siphon", "soul_rend", "death_knell"].map(k => STORE[`gravesinger_${k}`]), ["0", "0", "0", "0", "0"]);
+eq("GS8 the session boxes are zeroed", [STORE.used_session_gravesinger_vitality_tap, STORE.used_session_gravesinger_soul_rend, STORE.used_session_gravesinger_death_knell], ["0", "0", "0"]);
+lr = rows();
+eq("GS9 T1 to T4 retired, T5 (Death Knell) prerequisite no longer met", lr.map(gdetail).sort(), ["1R", "2R", "3R", "4R", "5U"]);
+eq("GS10 80 XP refunded in all", lr.reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0), 80);
+/* A surviving capstone alone, with a prerequisite that is now retired, is the sharpest case. */
+reset({ ...gsBase, ...gtick("death_knell") }); run();
+check("GS11 Death Knell alone is unticked as unmet, not retired", STORE.gravesinger_death_knell === "0" && rows().length === 1 && gdetail(rows()[0]) === "5U", JSON.stringify(rows().map(gdetail)));
+/* The new chains are legal. */
+const gstays = (label, ticked) => { reset({ ...gsBase, ...gtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`gravesinger_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+gstays("GS12 Borrowed Strength to The Last Word through Deathmark", ["borrowed_strength", "lingering_weakness", "deep_siphon", "deathmark", "the_last_word"]);
+gstays("GS13 Borrowed Strength to Death Knell through Stolen Recovery", ["borrowed_strength", "lingering_weakness", "deep_siphon", "stolen_recovery", "death_knell"]);
+gstays("GS14 the Animate Corpse chain to Command the Dead", ["animate_corpse", "quick_command", "practiced_movements", "efficient_command", "command_the_dead"]);
+gstays("GS15 the Pale Resonance passive chain", ["pale_resonance", "preserve_the_evidence", "persistent_servant"]);
+gstays("GS16 Death Sense to Dead Hands", ["death_sense", "shared_senses", "corpse_channel", "dead_hands"]);
+reset({ ...gsBase, ...gtick("deathmark", "the_last_word") }); run();
+eq("GS17 Deathmark without Deep Siphon takes The Last Word with it", [STORE.gravesinger_deathmark, STORE.gravesinger_the_last_word], ["0", "0"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

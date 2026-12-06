@@ -419,6 +419,64 @@ sbstays("SB16 Runesight to Aegis Absolute through Deflecting Ward, Null Field an
 reset({ ...sbBase, ...sbtick("warding_matrix") }); run();
 eq("SB17 Warding Matrix without Sanctum Sigil is unticked as unmet", [STORE.sigilbound_warding_matrix, rows().length, rows().length ? gdetail(rows()[0]) : ""], ["0", 1, "4U"]);
 
+/* ── G5. Soulmender: eighteen retired talents, seven survivors, a cadence flip and a tier move, on the real data ─────────────────── */
+const sm = CDM.soulmender;
+const SM_RETIRED = "corruption_wall,draw_out_the_taint,emergency_rite,full_purge,mass_restoration,mending_attunement,mending_overflow,purifying_presence,resonant_channel,restoration_without_end,soul_catch,soul_sovereign,soul_tether,stabilizing_touch,the_mending_holds,triage_read,veil_scar_mapping,wardens_grace";
+check("SM0 Soulmender retires exactly the eighteen replaced talents", !!sm?.retired_talents && Object.keys(sm.retired_talents).sort().join() === SM_RETIRED, JSON.stringify(Object.keys(sm?.retired_talents || {}).sort()));
+check("SM0b no retired key is live; the seven survivors and the new gates are", Object.keys(sm?.retired_talents || {}).every(k => !sm.talents[k]) && ["corruption_sense", "draw_back_from_the_edge", "purification_absolute", "read_the_wound", "restoration_surge", "strain_buffer", "the_body_remembers", "clean_closure", "steady_hands", "nerve_jolt"].every(k => sm.talents[k]));
+check("SM0c Restoration Surge is a scene talent behind Clean Closure", sm.talents.restoration_surge?.usage_limit === "scene" && sm.talents.restoration_surge?.prerequisite === "clean_closure", JSON.stringify(sm.talents.restoration_surge));
+check("SM0d The Body Remembers moved to Tier 5 as a 30 XP session capstone", sm.talents.the_body_remembers?.tier === 5 && sm.talents.the_body_remembers?.cost === 30 && sm.talents.the_body_remembers?.capstone === true && sm.talents.the_body_remembers?.usage_limit === "session", JSON.stringify(sm.talents.the_body_remembers));
+const smBase = { char_creation_lock: "1", primary_career: "soulmender" };
+const smtick = (...ks) => Object.fromEntries(ks.map(k => [`soulmender_${k}`, "1"]));
+const smBoxes = (scene, session) => ({ ...Object.fromEntries(scene.map(k => [`used_scene_soulmender_${k}`, "1"])), ...Object.fromEntries(session.map(k => [`used_session_soulmender_${k}`, "1"])) });
+const smBox = (k) => STORE[`used_scene_soulmender_${k}`] === "1" || STORE[`used_session_soulmender_${k}`] === "1";
+const smRefund = (lr) => lr.reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+/* Character A: the whole old tree through Tier 4 and one capstone. */
+const SM_A = ["corruption_sense", "mending_attunement", "read_the_wound", "stabilizing_touch", "strain_buffer", "draw_out_the_taint", "mending_overflow", "resonant_channel", "soul_catch", "triage_read", "emergency_rite", "purifying_presence", "restoration_surge", "soul_tether", "veil_scar_mapping", "corruption_wall", "full_purge", "mass_restoration", "the_body_remembers", "wardens_grace", "draw_back_from_the_edge"];
+const SM_A_STAY = ["corruption_sense", "read_the_wound", "strain_buffer"];
+const SM_A_GONE = SM_A.filter(k => !SM_A_STAY.includes(k));
+const smAScene = ["mending_attunement", "read_the_wound", "stabilizing_touch", "draw_out_the_taint", "mending_overflow", "resonant_channel", "triage_read", "emergency_rite", "soul_tether", "corruption_wall", "the_body_remembers"];
+const smASession = ["soul_catch", "restoration_surge", "veil_scar_mapping", "full_purge", "mass_restoration", "wardens_grace", "draw_back_from_the_edge"];
+reset({ ...smBase, ...smtick(...SM_A), ...smBoxes(smAScene, smASession) });
+run();
+eq("SM1 the eighteen are unticked", SM_A_GONE.map(k => STORE[`soulmender_${k}`]), SM_A_GONE.map(() => "0"));
+eq("SM2 the three survivors stay ticked", SM_A_STAY.map(k => STORE[`soulmender_${k}`]), SM_A_STAY.map(() => "1"));
+eq("SM3 every usage box of the removed is zeroed, in both cadences", SM_A_GONE.filter(smBox), []);
+eq("SM3b Read the Wound keeps its scene box", STORE.used_scene_soulmender_read_the_wound, "1");
+lr = rows();
+eq("SM4 six rows: T1 R, T2 R, T3 U and R, T4 R, T5 U", lr.map(gdetail).sort(), ["1R", "2R", "3R", "3U", "4R", "5U"]);
+const smUnmet = lr.filter(r => !r.log_detail.includes(TRANS["changelog_detail_retired-u"])).map(r => r.log_detail).join(" | ");
+check("SM4b the unmet rows name the three kept talents", ["Restoration Surge", "The Body Remembers", "Draw Back From the Edge"].every(n => smUnmet.includes(n)), smUnmet);
+/* The log reads each talent's CURRENT cost, so The Body Remembers (paid at 20 in Tier 4, now 30) is listed at 30: 275 here against a 265 XP change. */
+eq("SM5 refunds total 275 XP", smRefund(lr), 275);
+const afterSm = JSON.stringify(STORE), nSm = rows().length; run();
+eq("SM6 idempotent", [JSON.stringify(STORE), rows().length], [afterSm, nSm]);
+/* Character B: a chain to the other kept capstone, and Restoration Surge's session box under its new scene cadence. */
+const SM_B = ["corruption_sense", "mending_attunement", "strain_buffer", "draw_out_the_taint", "resonant_channel", "restoration_surge", "veil_scar_mapping", "full_purge", "purification_absolute"];
+const SM_B_STAY = ["corruption_sense", "strain_buffer"];
+const SM_B_GONE = SM_B.filter(k => !SM_B_STAY.includes(k));
+reset({ ...smBase, ...smtick(...SM_B), ...smBoxes(["mending_attunement", "draw_out_the_taint", "resonant_channel"], ["restoration_surge", "veil_scar_mapping", "full_purge", "purification_absolute"]) });
+run();
+eq("SM7 only Corruption Sense and Strain Buffer remain", [...SM_B_STAY, ...SM_B_GONE].map(k => STORE[`soulmender_${k}`]), [...SM_B_STAY.map(() => "1"), ...SM_B_GONE.map(() => "0")]);
+eq("SM8 all seven boxes are zeroed, including Restoration Surge's old session box", SM_B_GONE.filter(smBox), []);
+lr = rows();
+eq("SM9 six rows: T1 R, T2 R, T3 U and R, T4 R, T5 U", lr.map(gdetail).sort(), ["1R", "2R", "3R", "3U", "4R", "5U"]);
+eq("SM10 refunds total 105 XP", smRefund(lr), 105);
+/* A kept talent whose old prerequisite is retired falls with it. */
+reset({ ...smBase, ...smtick("resonant_channel", "restoration_surge") }); run();
+eq("SM11 Restoration Surge falls with only a retired Resonant Channel beneath it", [STORE.soulmender_restoration_surge, STORE.soulmender_resonant_channel], ["0", "0"]);
+/* The new chains are legal. */
+const smstays = (label, ticked) => { reset({ ...smBase, ...smtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`soulmender_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+smstays("SM12 Steady Hands to Living Renewal through Clean Closure, Restoration Surge and Restorative Buffer", ["steady_hands", "clean_closure", "restoration_surge", "restorative_buffer", "living_renewal"]);
+smstays("SM13 Nerve Jolt to Cascade Failure through Motor Disruption, Pain Interruption and System Shock", ["nerve_jolt", "motor_disruption", "pain_interruption", "system_shock", "cascade_failure"]);
+smstays("SM14 Corruption Sense to Purification Absolute through Guided Purification, Contain the Taint and Deep Extraction", ["corruption_sense", "guided_purification", "contain_the_taint", "deep_extraction", "purification_absolute"]);
+smstays("SM15 Read the Wound to Draw Back From the Edge through Triage Step, Functional Recovery and Emergency Intervention", ["read_the_wound", "triage_step", "functional_recovery", "emergency_intervention", "draw_back_from_the_edge"]);
+smstays("SM16 Steady Hands to The Body Remembers through Keep Breathing, Functional Recovery and Adaptive Recovery", ["steady_hands", "keep_breathing", "functional_recovery", "adaptive_recovery", "the_body_remembers"]);
+smstays("SM17b the other branch of the same gate: Keep Breathing through Read the Wound alone", ["read_the_wound", "keep_breathing"]);
+smstays("SM17 either named talent satisfies an OR gate: Emergency Intervention through Restoration Surge alone", ["steady_hands", "clean_closure", "restoration_surge", "emergency_intervention"]);
+reset({ ...smBase, ...smtick("the_body_remembers") }); run();
+eq("SM18 The Body Remembers without its new Tier 4 talents is unticked as unmet", [STORE.soulmender_the_body_remembers, rows().length, rows().length ? gdetail(rows()[0]) : ""], ["0", 1, "5U"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

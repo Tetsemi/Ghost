@@ -119,9 +119,12 @@ const careerAttr = `${careerKey}_${careerTalent}`;
 const tick = (attr, prev, next, sourceType) => fire(`change:${attr}`, { sourceAttribute: attr, previousValue: prev, newValue: next, sourceType: sourceType || "player" });
 
 /* ── G. Gating ───────────────────────────────────────────────────────── */
+reset({ changelog_log_creation: "0" });
+tick(careerAttr, "0", "1");
+eq("G1 no row before the creation lock when the player has unticked the option", rowsOf().length, 0);
 reset();
 tick(careerAttr, "0", "1");
-eq("G1 no row before the creation lock", rowsOf().length, 0);
+eq("G1b a row before the lock when the option was never touched (checked by default)", rowsOf().length, 1);
 reset(LOCKED);
 tick(careerAttr, "0", "1");
 eq("G2 a row after the creation lock", rowsOf().length, 1);
@@ -131,9 +134,10 @@ eq("G3 a row when the player opts in during creation", rowsOf().length, 1);
 reset();
 W.logChange([{ by: "sheet", area: "career", change: "cleared", subject: "x", detail: "y" }], { always: true });
 eq("G4 opts.always bypasses the gate", rowsOf().length, 1);
-reset();
+reset({ changelog_log_creation: "0" });
 W.logChange([{ by: "sheet", area: "career", change: "cleared", subject: "x", detail: "y" }]);
 eq("G5 logChange alone does not bypass the gate", rowsOf().length, 0);
+check("G6 the option's checkbox is checked by default in the markup", /<input type="checkbox" name="attr_changelog_log_creation" value="1" checked\/>/.test(html));
 
 /* ── T. Toggles ──────────────────────────────────────────────────────── */
 reset(LOCKED);
@@ -339,9 +343,9 @@ check("C2 the inactive career's talents are cleared", tIn.every((t) => STORE[`${
 check("C3 the active career's talents are untouched", tAct.every((t) => STORE[`${active}_${t}`] === "1"));
 runClear();
 eq("C4 a second clear logs nothing", rowsOf().length, 1);
-seedClear({});
+seedClear({ changelog_log_creation: "0" });
 runClear();
-eq("C5 before the lock the clear still clears but logs nothing", rowsOf().length, 0);
+eq("C5 before the lock with the option unticked the clear still clears but logs nothing", rowsOf().length, 0);
 check("C5 and the talents are still cleared", tIn.every((t) => STORE[`${inactive}_${t}`] === "0"));
 
 /* ── P. Pruning ──────────────────────────────────────────────────────── */

@@ -232,6 +232,40 @@ reset({ ...cwBase, ...tick("signal_sync", "code_injection", "arc_thread_override
 eq("R16 old chain: Backdoor Ritual retired, Protocol Ascendance no longer met, the rest stays", ["signal_sync", "code_injection", "arc_thread_override", "backdoor_ritual", "protocol_ascendance"].map(k => STORE[`codeweaver_${k}`]), ["1", "1", "1", "0", "0"]);
 lr = rows(); eq("R16b two rows: one retired, one unmet", lr.map(r => r.log_detail.includes(TRANS["changelog_detail_retired-u"]) ? "retired" : "unmet").sort(), ["retired", "unmet"]);
 
+/* ── D. Dreamshaper: the retired chain, survivors and a freed capstone, on the real data ─────────── */
+const ds = CDM.dreamshaper;
+check("D0 Dreamshaper retires exactly Phantom Sound and Phantom Threat", !!ds?.retired_talents && Object.keys(ds.retired_talents).sort().join() === "phantom_sound,phantom_threat", JSON.stringify(Object.keys(ds?.retired_talents || {})));
+check("D0b no retired key is also live, and the replacements are", Object.keys(ds.retired_talents).every(k => !ds.talents[k]) && !!ds.talents.distracting_echo && !!ds.talents.threatening_apparition);
+const dsBase = { char_creation_lock: "1", primary_career: "dreamshaper" };
+const dtick = (...ks) => Object.fromEntries(ks.map(k => [`dreamshaper_${k}`, "1"]));
+const dstays = (label, ticked) => { reset({ ...dsBase, ...dtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`dreamshaper_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+/* Group A: the whole old chain, usage boxes ticked. Two retired, three left without a prerequisite. */
+reset({ ...dsBase, ...dtick("phantom_sound", "phantom_threat", "false_terrain", "phantom_formation", "the_scene_is_mine"),
+  used_scene_dreamshaper_phantom_sound: "1", used_scene_dreamshaper_phantom_formation: "1", used_session_dreamshaper_the_scene_is_mine: "1" });
+run();
+eq("D1 all five unticked", ["phantom_sound", "phantom_threat", "false_terrain", "phantom_formation", "the_scene_is_mine"].map(k => STORE[`dreamshaper_${k}`]), ["0", "0", "0", "0", "0"]);
+eq("D2 their usage boxes zeroed", [STORE.used_scene_dreamshaper_phantom_sound, STORE.used_scene_dreamshaper_phantom_formation, STORE.used_session_dreamshaper_the_scene_is_mine], ["0", "0", "0"]);
+lr = rows();
+eq("D3 five rows: tiers 1 and 2 retired, tiers 3 to 5 unmet", lr.map(r => (r.log_detail.match(/(\d+):/) || [])[1] + (r.log_detail.includes(TRANS["changelog_detail_retired-u"]) ? "R" : "U")).sort(), ["1R", "2R", "3U", "4U", "5U"]);
+eq("D4 refunds 5, 10, 15, 20 and 30 (80 XP)", lr.map(r => +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1]).sort((a, b) => a - b), [5, 10, 15, 20, 30]);
+const afterD = JSON.stringify(STORE); run();
+eq("D5 idempotent: a second run changes nothing and logs nothing more", [JSON.stringify(STORE), rows().length], [afterD, 5]);
+/* The new chain is legal and re-ticking it is never refused. */
+dstays("D6 Distracting Echo, Threatening Apparition, False Terrain, Phantom Formation, The Scene Is Mine", ["distracting_echo", "threatening_apparition", "false_terrain", "phantom_formation", "the_scene_is_mine"]);
+/* Group B with Group A on one character: the capstone slot is freed once The Scene Is Mine goes. */
+reset({ ...dsBase, ...dtick("sensory_read", "exploit_misjudgment", "sensory_overload", "perceptual_isolation", "phantom_sound", "phantom_threat", "false_terrain", "phantom_formation", "the_scene_is_mine") });
+run();
+eq("D7 the Group B chain survives", ["sensory_read", "exploit_misjudgment", "sensory_overload", "perceptual_isolation"].map(k => STORE[`dreamshaper_${k}`]), ["1", "1", "1", "1"]);
+eq("D8 the capstone is unlocked for Total Perceptual Collapse once The Scene Is Mine is gone", [STORE.dreamshaper_the_scene_is_mine, STORE.dreamshaper_total_perceptual_collapse_lockflag], ["0", "0"]);
+/* A survivor with a changed cadence is not disturbed, and no row is written for it. */
+dstays("D9 Sensory Overload and Perceptual Isolation moved from session to scene", ["sensory_read", "exploit_misjudgment", "sensory_overload", "perceptual_isolation", "total_perceptual_collapse"]);
+dstays("D10 Layered Deception and Persistent Construct, which gain a scene limit", ["false_cue", "layered_deception", "persistent_construct"]);
+/* A retired talent alone, nothing above it, is the simple case. */
+reset({ ...dsBase, ...dtick("phantom_sound") }); run();
+eq("D11 Phantom Sound alone: unticked, one row, 5 XP", [STORE.dreamshaper_phantom_sound, rows().length, (rows()[0]?.log_detail || "").includes("5 XP refunded")], ["0", 1, true]);
+reset({ ...dsBase, ...dtick("phantom_threat") }); run();
+check("D12 Phantom Threat alone is retired, not read as a prerequisite failure", STORE.dreamshaper_phantom_threat === "0" && (rows()[0]?.log_detail || "").includes(TRANS["changelog_detail_retired-u"]), rows()[0]?.log_detail);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

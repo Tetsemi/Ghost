@@ -13088,7 +13088,10 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* --------------------------- NPC - End ------------------------------------------------------------*/
 
 /* ------------------------------------ Change Log - Start ------------------------------------ */
-/* Column widths sum to 813px: 125 + 60 + 90 + 150 + 200 + 188 */
+/* Column widths sum to 813px: 125 + 60 + 90 + 70 + 195 + 257 + 16.
+   Change = widest value (Removed, ~60px at 14px Arial) + input chrome. Subject = widest
+   career, ancestry, background, perk, flaw or talent name that fits (195px); the few longer
+   talent names clip in the input. Detail takes the remainder. */
 .ui-dialog .tab-content .charsheet .sheet-changelog {
 	background-color: var(--cs_bg_color);
 	color: var(--cs_txt_primary);
@@ -13151,14 +13154,48 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-changelog .changelog-when    { flex: 0 0 125px; }
 .ui-dialog .tab-content .charsheet .sheet-changelog .changelog-by      { flex: 0 0 60px; }
 .ui-dialog .tab-content .charsheet .sheet-changelog .changelog-area    { flex: 0 0 90px; }
-.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-change  { flex: 0 0 150px; }
-.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-subject { flex: 0 0 200px; }
-.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-detail  { flex: 0 0 188px; width: 188px; min-width: 0; max-width: 188px; position: relative; overflow: visible; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-change  { flex: 0 0 70px; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-subject { flex: 0 0 195px; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-detail  { flex: 0 0 257px; width: 257px; min-width: 0; max-width: 257px; position: relative; overflow: visible; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-toggle  { flex: 0 0 16px; }
 
 .ui-dialog .tab-content .charsheet .sheet-changelog .flex-cell input[type="text"] {
 	width: 100%;
 	min-width: 0;
 	box-sizing: border-box;
+}
+
+/* Per-row expand: the checkbox sits over the 16px toggle cell; ticked, the full Detail text wraps in a panel under the row */
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-changelog-item {
+	position: relative;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-changelog-item input[type="checkbox"].sheet-changelog-expand {
+	position: absolute;
+	right: 0;
+	top: 4px;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	padding: 0;
+	z-index: 1;
+	cursor: pointer;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-changelog-expanded {
+	display: none;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 4px 8px;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	background-color: var(--cs_ui_element_bg);
+	color: var(--cs_txt_primary);
+	border-bottom: 1px solid var(--cs_input_border);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-changelog-item input[type="checkbox"].sheet-changelog-expand:checked ~ .sheet-changelog-expanded {
+	display: block;
 }
 
 /* Detail cell: truncated preview, full text in the tooltip bubble */

@@ -379,7 +379,9 @@ const fs1 = html.match(/<fieldset class="repeating_changelog">([\s\S]*?)<\/field
 check("W8 the repeating_changelog fieldset exists", !!fs1);
 const declared = new Set([...(fs1 ? fs1[1] : "").matchAll(/name="attr_([a-z_]+)"/g)].map((m) => m[1]));
 check("W8 every written attr has an element", [...written].every((a) => declared.has(a)), `missing: ${[...written].filter((a) => !declared.has(a))}`);
-check("W8 every element has a writer", [...declared].every((a) => written.has(a)), `unwritten: ${[...declared].filter((a) => !written.has(a))}`);
+/* log_expand is the player-owned per-row expand toggle: declared, deliberately never written (W15 asserts the worker leaves it alone) */
+const PLAYER_OWNED = new Set(["log_expand"]);
+check("W8 every element has a writer", [...declared].every((a) => written.has(a) || PLAYER_OWNED.has(a)), `unwritten: ${[...declared].filter((a) => !written.has(a) && !PLAYER_OWNED.has(a))}`);
 
 /* translation keys */
 const tabBlock = (html.match(/<div class="sheet-tab-content sheet-changelog">([\s\S]*?)<!-- -{5,}|<div class="sheet-tab-content sheet-changelog">[\s\S]{0,6000}/) || [""])[0];
@@ -393,11 +395,26 @@ const absent = [...used].filter((k) => !TRANS[k]);
 check("W9 every translation key the tab and the writer use exists", absent.length === 0, absent.join(", "));
 
 /* column widths */
-const cols = ["when", "by", "area", "change", "subject", "detail"].map((c) => {
+const cols = ["when", "by", "area", "change", "subject", "detail", "toggle"].map((c) => {
   const m = css.match(new RegExp(`\\.sheet-changelog \\.changelog-${c}\\s*\\{\\s*flex:\\s*0 0 (\\d+)px`));
   return m ? +m[1] : NaN;
 });
 eq("W10 column widths sum to 813", cols.reduce((a, b) => a + b, 0), 813);
+
+/* per-row expand: the checkbox precedes the panel as a sibling, the panel is hidden until ticked, and the tooltip bubble is kept */
+const clItem = html.match(/<fieldset class="repeating_changelog">([\s\S]*?)<\/fieldset>/);
+const clBody = clItem ? clItem[1] : "";
+const clBox = clBody.indexOf('name="attr_log_expand"');
+const clPanel = clBody.indexOf('sheet-changelog-expanded');
+check("W12 expand checkbox is declared once, before the panel, with value 1",
+  (clBody.match(/name="attr_log_expand"/g) || []).length === 1 && clBox >= 0 && clBox < clPanel && /name="attr_log_expand" value="1"/.test(clBody));
+check("W13 the panel shows the same detail attr as the tooltip, and the tooltip bubble is kept",
+  (clBody.match(/name="attr_log_detail"/g) || []).length === 2 && /sheet-tooltip-bubble/.test(clBody));
+check("W14 the panel is hidden by default and shown only by the checked sibling rule",
+  /\.sheet-changelog-expanded\s*\{[^}]*display:\s*none/.test(css) &&
+  /sheet-changelog-expand:checked ~ \.sheet-changelog-expanded\s*\{\s*display:\s*block/.test(css));
+check("W15 the worker never writes log_expand (player-owned)", !/log_expand/.test(code));
+check("W16 the expand title key exists", !!TRANS["changelog_expand_title-u"]);
 
 /* declaration order: the registrar's inputs precede it */
 const at = (re) => { const m = code.search(re); return m < 0 ? Infinity : m; };

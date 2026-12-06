@@ -70784,27 +70784,35 @@ const initCareers = () => {
 		registerActiveSecondaryCareerWatchers();
 		registerCareerReadyWatchers();
 		registerCareerTabWatchers();
-		updateCareerReadyState();
-
-		getAttrs(["primary_career"], (values) => {
-			const primary = values.primary_career;
-			if (primary) updateCareerTalentEnables(primary);
-		});
-
-		getSectionIDs("repeating_secondarycareer", (ids) => {
-			const keys = ids.map(id => `repeating_secondarycareer_${id}_secondary_career`);
-			getAttrs(keys, (vals) => {
-				const uniqueCareers = Array.from(new Set(
-					ids
-						.map(id => (vals[`repeating_secondarycareer_${id}_secondary_career`] || "").trim())
-						.filter(Boolean)
-				));
-
-				uniqueCareers.forEach((career) => updateCareerTalentEnables(career));
-			});
-		});
 
 		if (debug_on) console.log("[initCareers] Initialization complete.");
+	});
+};
+
+/* Per-character career pass. initCareers is guarded to run once per worker session, which is right for registering watchers
+   but wrong for work that belongs to the character being opened: the Roll20 sandbox keeps one worker alive while sheets are
+   opened one after another, so anything hung off that guard reconciled the first character and skipped the rest.
+   Called from afterAllSets on every open. */
+const refreshCareersOnOpen = () => {
+	if (debug_on_trace) console.log("[refreshCareersOnOpen] Start");
+	updateCareerReadyState();
+
+	getAttrs(["primary_career"], (values) => {
+		const primary = values.primary_career;
+		if (primary) updateCareerTalentEnables(primary);
+	});
+
+	getSectionIDs("repeating_secondarycareer", (ids) => {
+		const keys = ids.map(id => `repeating_secondarycareer_${id}_secondary_career`);
+		getAttrs(keys, (vals) => {
+			const uniqueCareers = Array.from(new Set(
+				ids
+					.map(id => (vals[`repeating_secondarycareer_${id}_secondary_career`] || "").trim())
+					.filter(Boolean)
+			));
+
+			uniqueCareers.forEach((career) => updateCareerTalentEnables(career));
+		});
 	});
 };
 
@@ -70935,6 +70943,8 @@ const initializeSheetOnOpen = (eventInfo) => {
 		applyRaceState();
 		migrateRetiredAncestryTalents();	/* one-time attr migration for talents renamed 2026-07-04 */
 		migrateSharedGearQty();				/* one-time attr migration: static gear-row qty attrs split per row 2026-10-15 */
+		refreshCareersOnOpen();				/* per character: initCareers runs once per worker session, so a second character opened in the same
+										   session was never reconciled and kept unmet talents ticked */
 		updateBackgroundReadyStates();		/* on-open refresh — replaces dead sheet:opened registration */
 		applyAwakenedModeDisplay();			/* on-open refresh — replaces dead sheet:opened registration */
 		recalcPerkSummary();				/* on-open refresh: lockflags are stored and never self-heal */

@@ -361,7 +361,7 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
 
 /* ── W. Wiring ────────────────────────────────────────────────────── */
 check("W1 no separate reconciler or rule function", !/reconcileCareerPrerequisites|careerUnmetTalents/.test(code));
-check("W1b updateCareerTalentEnables is still called on open from initCareers", /initCareers[\s\S]{0,3000}?updateCareerTalentEnables\(primary\)/.test(code));
+check("W1b updateCareerTalentEnables is still called on open from refreshCareersOnOpen", /refreshCareersOnOpen = [\s\S]{0,3000}?updateCareerTalentEnables\(primary\)/.test(code));
 const keys = Object.keys(TRANS);
 ["changelog_change_unticked-u", "changelog_detail_refunded-u", "changelog_detail_retired-u", "changelog_detail_unmet-u"].forEach(k => {
   check(`W2 ${k} exists`, TRANS[k] !== undefined);

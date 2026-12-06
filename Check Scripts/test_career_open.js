@@ -9,8 +9,10 @@
  *   O1  first open     unmet and retired talents are unticked and refunded
  *   O2  second open    a second character opened in the SAME module instance gets the same treatment
  *   O3  third open     and so does a third, after the first character is opened again
- *   O4  registration   opening again registers no watcher twice
+ *   O4  registration   opening again registers no watcher twice: career events (O4) and the TOTAL handler count (O4b)
  *   O5  wiring         the pass is called from afterAllSets (comment-stripped source), and initCareers no longer calls it
+ *   O7  per character updateTrainedSkillsSummary and hydrateCareerPrereqText run on every open, not once per session
+ *                      (a second character must receive its <career>_prereq_text attrs and be wired in afterAllSets)
  *
  * Usage: node test_career_open.js ghost_of_arcadia.html
  */
@@ -72,10 +74,16 @@ open(B());
 eq("O2 a second character opened in the same session is reconciled", states(["vitality_tap", "drain_momentum", "life_siphon", "soul_rend", "death_knell"]), zeros(5));
 open(A());
 eq("O3 and a third, a character already seen", states(["entropy_mark", "wither", "death_curse", "deathmark", "pale_dominion"]), zeros(5));
+check("O4b opening again registers no handler twice, anywhere (total " + allFirst + ")", handlerCount() === allFirst, `${allFirst} -> ${handlerCount()}; grew: ` + Object.entries(H).filter(([k, v]) => v.length > (snap[k] || 0)).map(([k]) => k).slice(0, 6).join(", "));
 check("O4 opening again registers no career watcher twice", handlerCount(careerEvent) === afterFirst, `${afterFirst} -> ${handlerCount(careerEvent)}`);
 if (process.env.SHOW_GROWTH) say("handlers " + allFirst + " -> " + handlerCount() + "; grew: " + Object.entries(H).filter(([k, v]) => v.length > (snap[k] || 0)).map(([k]) => k).slice(0, 12).join(", "));
+check("O7a a later character receives its career prereq text", (STORE.gravesinger_prereq_text || "") !== "", "gravesinger_prereq_text is empty after the third open");
+const bootBody = code.slice(code.indexOf("const bootstrapGlobalWatchersOnce"), code.indexOf("const buildSheetMetaUpdates"));
+const aasBody = code.slice(code.indexOf("const afterAllSets"));
+check("O7b the bootstrap holds no per-character call", !/updateTrainedSkillsSummary\s*\(|hydrateCareerPrereqText\s*\(/.test(bootBody));
+check("O7c both are called from afterAllSets", /afterAllSets\s*=\s*\(\)\s*=>\s*\{[\s\S]{0,4000}?updateTrainedSkillsSummary\s*\(\s*\)\s*;[\s\S]{0,4000}?hydrateCareerPrereqText\s*\(\s*\)\s*;/.test(code) || /afterAllSets\s*=\s*\(\)\s*=>\s*\{[\s\S]{0,4000}?hydrateCareerPrereqText\s*\(\s*\)\s*;[\s\S]{0,4000}?updateTrainedSkillsSummary\s*\(\s*\)\s*;/.test(code));
 check("O5a the career pass is called from afterAllSets", /afterAllSets\s*=\s*\(\)\s*=>\s*\{[\s\S]{0,4000}?refreshCareersOnOpen\s*\(\s*\)\s*;/.test(code));
 check("O5b initCareers no longer calls updateCareerTalentEnables", !/const initCareers\s*=[\s\S]*?updateCareerTalentEnables\(/.test(code.slice(code.indexOf("const initCareers"), code.indexOf("const refreshCareersOnOpen"))));
 check("O6 no handler threw during the opens", ERRORS.length === 0, ERRORS.slice(0, 3).join(" | "));
 if (fails.length) { say(`FAIL — ${fails.length} failure(s)`); fails.forEach((f) => say("  " + f)); process.exit(1); }
-say("PASS — every sheet opened gets its career pass, and no watcher registers twice");
+say("PASS — every sheet opened gets its per-character passes, and no handler registers twice");

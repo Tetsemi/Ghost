@@ -67407,12 +67407,18 @@ const barrelMap = {
 let backgroundTalentWatchersRegistered = false;
 let talentWatchersRegistered = false;
 let careerWatcherInitialized = false;
+let grenadeManualWatchersRegistered = false;
+let vehicleManualWatchersRegistered = false;
+let weaponManualWatchersRegistered = false;
 let backgroundTabWatchersReady = false;
 let careerTabWatchersReady = false;
 let careerReadyWatchersReady = false;
 let BG_LIMITER_V2_REGISTERED = false;
 let careerReadyUpdateQueued = false;
 let sheetInitComplete = false;
+let sheetOpenCount = 0;
+let sheetOpenStart = 0;
+const perfMark = (label) => { if (debug_on_trace) console.log(`[perf] open #${sheetOpenCount} ${label} +${Date.now() - sheetOpenStart}ms`); };
 let MIRROR_SKILL_INDEX = null;
 
 /* Initialization Section - Start  */
@@ -70753,9 +70759,7 @@ const bootstrapGlobalWatchersOnce = () => {
   registerCareerTalentSummaryWatcher();
   registerMirrorSkillWatcher();
   registerTrainedSkillsSummaryWatcher();
-  updateTrainedSkillsSummary();
   registerBackgroundLockDropdownWatcher();
-  hydrateCareerPrereqText();
 };
 
 const buildSheetMetaUpdates = () => {
@@ -70890,13 +70894,17 @@ const applyTranslationsOnOpen = (done) => {
 };
 
 const initializeSheetOnOpen = (eventInfo) => {
+  sheetOpenCount++;
+  sheetOpenStart = Date.now();
   if (debug_on_trace) console.log("[initializeSheetOnOpen] Start", eventInfo || "");
   if (debug_on) console.log("[initializeSheetOnOpen]");
 
   bootstrapGlobalWatchersOnce();
+  perfMark("bootstrap returned");
 
   // Read the minimal “open context”
   getAttrs(["showracials", "new_character_flag", "background_xp", "selected_tab", "character_id", "background_choice", "awakened"], (values) => {
+    perfMark("open-context getAttrs returned");
     const race  = values.showracials || "unknown";
     const isNew = values.new_character_flag === "1";
 
@@ -70940,9 +70948,12 @@ const initializeSheetOnOpen = (eventInfo) => {
     };
 
     const afterAllSets = () => {
+		perfMark("afterAllSets reached");
 		applyRaceState();
 		migrateRetiredAncestryTalents();	/* one-time attr migration for talents renamed 2026-07-04 */
 		migrateSharedGearQty();				/* one-time attr migration: static gear-row qty attrs split per row 2026-10-15 */
+		updateTrainedSkillsSummary();	/* per character: the bootstrap runs once per worker session, so only the first character got this */
+		hydrateCareerPrereqText();		/* per character: same, a later character never received its _prereq_text attrs */
 		refreshCareersOnOpen();				/* per character: initCareers runs once per worker session, so a second character opened in the same
 										   session was never reconciled and kept unmet talents ticked */
 		updateBackgroundReadyStates();		/* on-open refresh — replaces dead sheet:opened registration */
@@ -71000,6 +71011,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 		initNpcDbRoll();
 		applyTranslationsOnOpen(() => {
 			if (debug_on_trace) console.log("[initializeSheetOnOpen] Done");
+			perfMark("done");
 				sheetInitComplete = true;
 		});
 	};
@@ -71012,7 +71024,8 @@ const initializeSheetOnOpen = (eventInfo) => {
 
     if (hasSilent) {
       setAttrs(silentInit, { silent: true }, () => {
-        if (hasNormal) setAttrs(normalUpdates, afterAllSets);
+        perfMark("silent setAttrs committed");
+        if (hasNormal) setAttrs(normalUpdates, () => { perfMark("normal setAttrs committed"); afterAllSets(); });
         else afterAllSets();
       });
     } else {
@@ -72079,6 +72092,11 @@ const initWeaponManualAttrs = () => {
    Mirrors every repeating_weaponsmdr watcher exactly, targeting
    repeating_weaponmanual instead.                                      */
 const registerWeaponManualWatchers = () => {
+	/* Registers handlers only; nothing here is per-character. The sandbox keeps one worker alive across
+	   sheets, so without this every open stacked another copy of every handler below. */
+	if (weaponManualWatchersRegistered) return;
+	weaponManualWatchersRegistered = true;
+
 	const S = "repeating_weaponmanual";
 	const id = (src) => { const m = (src || "").match(new RegExp(`^${S}_([^_]+)_`)); return m ? m[1] : null; };
 	const pad = (n) => n < 10 ? "0" + n : "" + n;
@@ -72437,6 +72455,11 @@ const registerWeaponManualWatchers = () => {
 
 /* ── Manual grenade section watchers ─────────────────────────────────── */
 const registerGrenadeManualWatchers = () => {
+	/* Registers handlers only; nothing here is per-character. The sandbox keeps one worker alive across
+	   sheets, so without this every open stacked another copy of every handler below. */
+	if (grenadeManualWatchersRegistered) return;
+	grenadeManualWatchersRegistered = true;
+
 	const S = "repeating_grenademanual";
 	const id = (src) => { const m = (src || "").match(new RegExp(`^${S}_([^_]+)_`)); return m ? m[1] : null; };
 
@@ -73655,6 +73678,11 @@ const initVehicleModPresets = () => {
 };
 
 const registerVehicleManualWatchers = () => {
+	/* Registers handlers only; nothing here is per-character. The sandbox keeps one worker alive across
+	   sheets, so without this every open stacked another copy of every handler below. */
+	if (vehicleManualWatchersRegistered) return;
+	vehicleManualWatchersRegistered = true;
+
 	const S  = "repeating_vehiclemanual";
 	const id = (src) => {
 		const m = (src || "").match(new RegExp(`^${S}_([^_]+)_`));

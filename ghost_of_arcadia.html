@@ -79752,8 +79752,11 @@ const logChange = (entries, opts = {}) => {
 		const iso = now.toISOString();
 		const when = `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
 		const attrs = {};
+		const rowIds = [];
 		entries.forEach((e, i) => {
-			const p = `repeating_changelog_${generateRowID()}_`;
+			const rowId = generateRowID();
+			rowIds.push(rowId);
+			const p = `repeating_changelog_${rowId}_`;
 			const detail = e.detail || "";
 			attrs[p + "log_time"] = String(now.getTime() + i);
 			attrs[p + "log_when"] = when;
@@ -79764,7 +79767,18 @@ const logChange = (entries, opts = {}) => {
 			attrs[p + "log_detail"] = detail;
 			attrs[p + "log_detail_preview"] = detail;
 		});
-		setAttrs(attrs, { silent: true }, () => pruneChangeLog());
+		// Diagnostic (a Change Log row was once missing after a reconcile and has not been reproduced on demand): what is about to be written,
+		// whether any generated row id repeats, and which written ids the section lists once the write has committed.
+		if (debug_on_trace) console.log("[logChange] writing", rowIds.length, "rows, unique ids:", new Set(rowIds).size, entries.map((e, i) => `${i}:${rowIds[i]}:${(e.detail || "").slice(0, 28)}`));
+		setAttrs(attrs, { silent: true }, () => {
+			if (debug_on_trace) {
+				getSectionIDs("repeating_changelog", (listed) => {
+					const missing = rowIds.map((id, i) => [id, i]).filter(([id]) => !listed.includes(id)).map(([id, i]) => `${i}:${id}`);
+					console.log("[logChange] committed, section lists", listed.length, "rows; written ids missing from it:", missing.length ? missing : "none");
+				});
+			}
+			pruneChangeLog();
+		});
 	});
 };
 

@@ -348,6 +348,50 @@ runClear();
 eq("C5 before the lock with the option unticked the clear still clears but logs nothing", rowsOf().length, 0);
 check("C5 and the talents are still cleared", tIn.every((t) => STORE[`${inactive}_${t}`] === "0"));
 
+/* ── R. Row ids ──────────────────────────────────────────────────────── */
+/* Roll20's generateRowID counts up from a random start and then replaces "_" with "Z". "_" follows "Z" in the id alphabet, so a run of
+   ids that crosses Y, Z, _ repeats one, and rows written in a single setAttrs under a repeated id overwrite each other. The generator
+   below is Roll20's own algorithm with the random start made explicit, so a run can be placed across the boundary. */
+const ID_ALPHA = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+const roll20Gen = (start, prefix = "-P8CCUYT") => {
+  const d = new Array(12).fill(0); d[11] = start; let first = true;
+  return () => {
+    if (!first) { let f = 11; for (; f >= 0 && d[f] === 63; f--) d[f] = 0; d[f]++; }
+    first = false;
+    return (prefix + d.map((i) => ID_ALPHA[i]).join("")).replace(/_/g, "Z");
+  };
+};
+const rowEntries = (n) => Array.from({ length: n }, (_, i) => ({ by: "sheet", area: "career", change: "unticked", subject: "S", detail: `Tier ${i + 1}` }));
+const savedGen = globalThis.generateRowID;
+const probe = roll20Gen(33), probeIds = Array.from({ length: 7 }, () => probe());
+check("R0 the stand-in reproduces Roll20: a run across the boundary repeats an id", new Set(probeIds).size === 6, probeIds.join(" "));
+let lostStarts = [];
+for (let start = 0; start < 64; start++) {
+  globalThis.generateRowID = roll20Gen(start, "-Q" + String(start).padStart(7, "0")); // a fresh millisecond bucket each time
+  reset(LOCKED);
+  W.logChange(rowEntries(7), { always: true });
+  const got = rowsOf().map((r) => r.log_detail).sort().join("|");
+  if (got !== rowEntries(7).map((e) => e.detail).sort().join("|")) lostStarts.push(start);
+}
+check("R1 seven rows are all written wherever the random start falls", lostStarts.length === 0, `lost rows when the start index was ${lostStarts}`);
+globalThis.generateRowID = roll20Gen(33);
+reset(LOCKED);
+W.logChange(rowEntries(7), { always: true });
+eq("R2 the run that repeats an id still writes every row", rowsOf().length, 7);
+/* Two calls in the same millisecond: Roll20 can hand the second call ids the first already used, and rows are not overwritten across calls either. */
+globalThis.generateRowID = roll20Gen(33, "-SAMEMS00");
+reset(LOCKED);
+W.logChange(rowEntries(3), { always: true });
+globalThis.generateRowID = roll20Gen(33, "-SAMEMS00"); // the same run again
+W.logChange(rowEntries(3).map((e) => ({ ...e, detail: "second " + e.detail })), { always: true });
+eq("R4 a second call in the same millisecond does not overwrite the first call's rows", rowsOf().length, 6);
+globalThis.generateRowID = () => "-same";
+reset(LOCKED);
+let hung = false;
+try { W.logChange(rowEntries(3), { always: true }); } catch (e) { hung = true; }
+check("R3 a generator that never varies terminates (bounded retries) instead of hanging", !hung);
+globalThis.generateRowID = savedGen;
+
 /* ── P. Pruning ──────────────────────────────────────────────────────── */
 const cap = W.CHANGELOG_MAX_ROWS;
 reset(LOCKED);

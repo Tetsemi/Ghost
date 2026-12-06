@@ -79743,6 +79743,24 @@ const pruneChangeLog = () => {
 
 /* entries: [{ by: "player" | "sheet", area, change, subject, detail }] where area and change are the
 	suffixes of the changelog_area_* / changelog_change_* translation keys. */
+/* Roll20's generateRowID counts up from a random start within each millisecond and then replaces "_" with "Z". "_" follows "Z" in the id
+	alphabet, so a run of ids that crosses Y, Z, _ repeats one. Rows written in one setAttrs under a repeated id overwrite each other and
+	the earlier row silently never exists, and two logChange calls in the same millisecond can repeat an id the same way. Ids from the same
+	millisecond share their first eight characters, so only that bucket is remembered; it resets when the millisecond moves on. */
+const rowIdState = { bucket: "", seen: new Set() };
+const uniqueRowId = () => {
+	let id = generateRowID();
+	for (let tries = 0; tries < 16; tries++) {
+		const bucket = id.slice(0, 8);
+		if (bucket !== rowIdState.bucket) { rowIdState.bucket = bucket; rowIdState.seen.clear(); }
+		if (!rowIdState.seen.has(id)) break;
+		if (debug_on_trace) console.log("[uniqueRowId] repeated id replaced:", id);
+		id = generateRowID();
+	}
+	rowIdState.seen.add(id);
+	return id;
+};
+
 const logChange = (entries, opts = {}) => {
 	if (!entries || !entries.length) return;
 	getAttrs(["char_creation_lock", "changelog_log_creation"], (v) => {
@@ -79754,7 +79772,7 @@ const logChange = (entries, opts = {}) => {
 		const attrs = {};
 		const rowIds = [];
 		entries.forEach((e, i) => {
-			const rowId = generateRowID();
+			const rowId = uniqueRowId();
 			rowIds.push(rowId);
 			const p = `repeating_changelog_${rowId}_`;
 			const detail = e.detail || "";
@@ -79767,14 +79785,14 @@ const logChange = (entries, opts = {}) => {
 			attrs[p + "log_detail"] = detail;
 			attrs[p + "log_detail_preview"] = detail;
 		});
-		// Diagnostic (a Change Log row was once missing after a reconcile and has not been reproduced on demand): what is about to be written,
-		// whether any generated row id repeats, and which written ids the section lists once the write has committed.
+		// Diagnostic: what is about to be written, whether any generated row id repeats, and whether each written row's own attrs are stored once the write has committed.
 		if (debug_on_trace) console.log("[logChange] writing", rowIds.length, "rows, unique ids:", new Set(rowIds).size, entries.map((e, i) => `${i}:${rowIds[i]}:${(e.detail || "").slice(0, 28)}`));
 		setAttrs(attrs, { silent: true }, () => {
 			if (debug_on_trace) {
-				getSectionIDs("repeating_changelog", (listed) => {
-					const missing = rowIds.map((id, i) => [id, i]).filter(([id]) => !listed.includes(id)).map(([id, i]) => `${i}:${id}`);
-					console.log("[logChange] committed, section lists", listed.length, "rows; written ids missing from it:", missing.length ? missing : "none");
+				// getSectionIDs does not yet list the rows just written inside this callback, so read the rows' own attrs back instead.
+				getAttrs(rowIds.map((id) => `repeating_changelog_${id}_log_time`), (stored) => {
+					const missing = rowIds.map((id, i) => [id, i]).filter(([id]) => !stored[`repeating_changelog_${id}_log_time`]).map(([id, i]) => `${i}:${id}`);
+					console.log("[logChange] committed; written rows with no stored log_time:", missing.length ? missing : "none");
 				});
 			}
 			pruneChangeLog();

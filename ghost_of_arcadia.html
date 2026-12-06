@@ -77525,7 +77525,9 @@ on(trackerChangeEvent, (eventInfo) => {
   getAttrs(["clearing_tracker"], (g) => {
     if (g.clearing_tracker === "1") return;
     const updates = {};
-    siblings.forEach((a) => { updates[a] = ticked ? "1" : "0"; });
+		// A tracker box declares no value=, so Roll20 stores "on" when it is ticked and draws a box ticked only when its stored
+		// value equals its own. A sibling written "1" would hold the use and still show unticked, so each takes the ticked box's value.
+		siblings.forEach((a) => { updates[a] = ticked ? String(newVal) : "0"; });
     setAttrs(updates, { silent: true }, () => {
       if (ticked) handleTrackerStrainDeduction(source);
     });

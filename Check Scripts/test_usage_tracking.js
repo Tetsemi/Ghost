@@ -286,6 +286,15 @@ eq("G1 ticking one marks the others", STORE[earth] + STORE[fire_], "11");
 eq("G1m only one chat line", MESSAGES.length, 1);
 eq("G1f the propagated members fired no handler", FIRED.filter((a) => a === earth || a === fire_).length, 0);
 eq("G1s a free group charges nothing", String(STORE.strain), "20");
+/* A tracker box declares no value=, so Roll20 stores "on" when it is ticked and draws a box ticked only when its stored value equals
+   its own. Propagation therefore copies the ticked box's value; writing "1" stored the use and left the sibling drawn unticked. */
+seed({}); STORE[air] = "on"; fire(air, "0", "on");
+eq("G1o a box ticked as on gives its siblings on", STORE[earth] + STORE[fire_], "onon");
+eq("G1om and still posts one chat line", MESSAGES.length, 1);
+const rc = (k) => `used_scene_stormweaver_${k}_channel`;
+const rcSiblings = (v) => { seed({}); STORE[rc("air")] = v; fire(rc("air"), "0", v); return ["earth", "fire", "water"].map((k) => STORE[rc(k)]).join(); };
+eq("G1r the real Stormweaver Channels take on from a box ticked as on", rcSiblings("on"), "on,on,on");
+eq("G1r1 and 1 from a box ticked as 1", rcSiblings("1"), "1,1,1");
 seed({ [air]: "1", [earth]: "1", [fire_]: "1" }); STORE[earth] = "0"; fire(earth, "1", "0");
 eq("G2 unticking one clears all", STORE[air] + STORE[earth] + STORE[fire_], "000"); eq("G2m and posts nothing", MESSAGES.length, 0);
 seed({ [air]: "1", [earth]: "1", [fire_]: "1" });

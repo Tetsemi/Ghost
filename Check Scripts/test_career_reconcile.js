@@ -500,6 +500,67 @@ eq("N9 a career that is neither primary nor secondary has no stored total to com
 reset({ ...smBase, primary_career_xp_spent: "5", ...smtick("corruption_sense", "mending_attunement") }); run();
 eq("N10 a small drop reads with its sign", netRows().map(r => r.log_detail), [`${netLabel()}: 5 -> 0 (-5)`]);
 
+/* ── G6. Stormweaver: twenty-two retired, three survivors, a kept talent that changes gate and cadence, and four Channels that share one use ── */
+const sw = CDM.stormweaver;
+const SW_RETIRED = "arc_feedback,arc_flare,burn_current,burnline_pressure,dig_in_the_storm,flashfire_assault,flashstep,hold_the_current,scorchmark,shockstep_conduit,singularity_discharge,stormbreak,stormcallers_edge,stormpulse_drive,surge_engine,tinder_spark,total_elemental_collapse,veil_backlash,veilcore_meltdown,veilstorm_mantle,volcanic_path,voltaic_reflex";
+const SW_CHANNELS = ["air_channel", "earth_channel", "fire_channel", "water_channel"];
+check("SW0 Stormweaver retires exactly the twenty-two replaced talents", !!sw?.retired_talents && Object.keys(sw.retired_talents).sort().join() === SW_RETIRED, JSON.stringify(Object.keys(sw?.retired_talents || {}).sort()));
+check("SW0b no retired key is live; the three survivors and the new gates are", Object.keys(sw?.retired_talents || {}).every(k => !sw?.talents?.[k]) && ["strain_buffer", "killzone_instinct", "eye_of_the_storm", ...SW_CHANNELS, "unyielding_stance", "effortless_channel"].every(k => sw?.talents?.[k]) && Object.keys(sw?.talents || {}).length === 25);
+check("SW0c Killzone Instinct now needs Unyielding Stance, is a scene talent and no longer counts a Tier 2 pool", sw?.talents?.killzone_instinct?.prerequisite === "unyielding_stance" && sw.talents.killzone_instinct?.usage_limit === "scene" && !sw.talents.killzone_instinct?.prerequisiteAny, JSON.stringify(sw?.talents?.killzone_instinct));
+check("SW0d Eye of the Storm now needs Effortless Channel alone", sw?.talents?.eye_of_the_storm?.prerequisite === "effortless_channel" && sw.talents.eye_of_the_storm?.capstone === true && sw.talents.eye_of_the_storm?.usage_limit === "session", JSON.stringify(sw?.talents?.eye_of_the_storm));
+check("SW0e the four Channels, and only they, share the 'channels' use group", SW_CHANNELS.every(k => sw?.talents?.[k]?.usage_group === "channels" && sw.talents[k]?.usage_limit === "scene") && Object.keys(sw?.talents || {}).filter(k => sw.talents[k].usage_group).length === 4);
+check("SW0f the five Tier 2 talents take any one of the four Channels (an OR list; Strain Buffer is Tier 1 too, so a tier count would be wrong)", ["attuned_aim", "elemental_reprisal", "instinctive_guard", "steady_channel", "unyielding_stance"].every(k => JSON.stringify([...(sw.talents[k]?.prerequisite || [])].sort()) === JSON.stringify([...SW_CHANNELS].sort()) && !sw.talents[k]?.prerequisiteAny));
+const swBase = { char_creation_lock: "1", primary_career: "stormweaver" };
+const swtick = (...ks) => Object.fromEntries(ks.map(k => [`stormweaver_${k}`, "1"]));
+const swBoxes = (scene, session) => ({ ...Object.fromEntries(scene.map(k => [`used_scene_stormweaver_${k}`, "1"])), ...Object.fromEntries(session.map(k => [`used_session_stormweaver_${k}`, "1"])) });
+const swBox = (k) => STORE[`used_scene_stormweaver_${k}`] === "1" || STORE[`used_session_stormweaver_${k}`] === "1";
+const swTier = () => rows().filter(r => !isNet(r));
+const swRefund = () => swTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+/* Character A as built in the sandbox: all of Tiers 1 to 4, Veilcore Meltdown as the one capstone, every box used except Flashfire Assault's session box. */
+const SW_A = ["flashstep", "hold_the_current", "strain_buffer", "tinder_spark", "veil_backlash", "arc_feedback", "dig_in_the_storm", "scorchmark", "stormpulse_drive", "voltaic_reflex", "burnline_pressure", "killzone_instinct", "shockstep_conduit", "stormcallers_edge", "volcanic_path", "arc_flare", "burn_current", "flashfire_assault", "surge_engine", "veilstorm_mantle", "veilcore_meltdown"];
+const SW_A_GONE = SW_A.filter(k => k !== "strain_buffer");
+const swAScene = ["flashstep", "hold_the_current", "veil_backlash", "arc_feedback", "dig_in_the_storm", "scorchmark", "stormpulse_drive", "burnline_pressure", "stormcallers_edge", "arc_flare", "burn_current", "veilstorm_mantle"];
+const swASession = ["tinder_spark", "voltaic_reflex", "shockstep_conduit", "volcanic_path", "surge_engine", "veilcore_meltdown"];
+reset({ ...swBase, primary_career_xp_spent: "275", ...swtick(...SW_A), ...swBoxes(swAScene, swASession) });
+run();
+eq("SW1 the twenty are unticked", SW_A_GONE.map(k => STORE[`stormweaver_${k}`]), SW_A_GONE.map(() => "0"));
+eq("SW2 only Strain Buffer stays ticked", STORE.stormweaver_strain_buffer, "1");
+eq("SW3 every usage box of the removed is zeroed, in both cadences", SW_A_GONE.filter(swBox), []);
+eq("SW3b Flashfire Assault's unused session box stays unused", STORE.used_session_stormweaver_flashfire_assault || "0", "0");
+eq("SW4 six tier rows: T1 R, T2 R, T3 U and R, T4 R, T5 R", swTier().map(gdetail).sort(), ["1R", "2R", "3R", "3U", "4R", "5R"]);
+check("SW4b the one unmet row is Killzone Instinct", /Killzone Instinct/.test(swTier().find(r => gdetail(r) === "3U")?.log_detail || "") && /Veilcore Meltdown/.test(swTier().find(r => gdetail(r) === "5R")?.log_detail || ""), JSON.stringify(swTier().map(r => r.log_detail)));
+eq("SW5 refunds total 275 XP, which is the real change because no kept talent changed cost", swRefund(), 275);
+eq("SW5b the net row reads 275 -> 0 (-275)", netRows().map(r => r.log_detail), [`${netLabel()}: 275 -> 0 (-275)`]);
+const afterSw = JSON.stringify(STORE), nSw = rows().length; run();
+eq("SW6 idempotent", [JSON.stringify(STORE), rows().length], [afterSw, nSw]);
+/* Character B as built: the chain to Eye of the Storm, Killzone Instinct beside it. */
+const SW_B = ["veil_backlash", "strain_buffer", "tinder_spark", "arc_feedback", "scorchmark", "killzone_instinct", "stormcallers_edge", "veilstorm_mantle", "arc_flare", "eye_of_the_storm"];
+const SW_B_GONE = SW_B.filter(k => k !== "strain_buffer");
+reset({ ...swBase, primary_career_xp_spent: "130", ...swtick(...SW_B), ...swBoxes(["arc_feedback", "arc_flare", "scorchmark", "stormcallers_edge", "veil_backlash", "veilstorm_mantle"], ["eye_of_the_storm", "tinder_spark"]) });
+run();
+eq("SW7 only Strain Buffer remains", [STORE.stormweaver_strain_buffer, ...SW_B_GONE.map(k => STORE[`stormweaver_${k}`])], ["1", ...SW_B_GONE.map(() => "0")]);
+eq("SW8 all eight boxes are zeroed, including Eye of the Storm's session box", SW_B_GONE.filter(swBox), []);
+eq("SW9 six tier rows: T1 R, T2 R, T3 U and R, T4 R, T5 U", swTier().map(gdetail).sort(), ["1R", "2R", "3R", "3U", "4R", "5U"]);
+check("SW9b Eye of the Storm is the unmet T5 row, not a retired one", /Eye of the Storm/.test(swTier().find(r => gdetail(r) === "5U")?.log_detail || ""), JSON.stringify(swTier().map(r => r.log_detail)));
+eq("SW10 refunds total 130 XP and the net row agrees", [swRefund(), netRows().map(r => r.log_detail)], [130, [`${netLabel()}: 130 -> 0 (-130)`]]);
+/* Killzone Instinct alone: it used to need any Tier 2 talent and now needs Unyielding Stance. */
+reset({ ...swBase, ...swtick("killzone_instinct") }); run();
+eq("SW11 Killzone Instinct without Unyielding Stance is unticked as unmet", [STORE.stormweaver_killzone_instinct, rows().length, rows().length ? gdetail(rows()[0]) : ""], ["0", 1, "3U"]);
+/* The new tree is legal. */
+const swstays = (label, ticked) => { reset({ ...swBase, ...swtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`stormweaver_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+swstays("SW12 Unyielding Stance to Shelter of the Elements through Killzone Instinct and Elemental Aegis", ["air_channel", "unyielding_stance", "killzone_instinct", "elemental_aegis", "shelter_of_the_elements"]);
+swstays("SW13 Elemental Reprisal to Primal Ruin through Conduit Step and Elemental Eruption", ["fire_channel", "elemental_reprisal", "conduit_step", "elemental_eruption", "primal_ruin"]);
+swstays("SW14 Steady Channel to Eye of the Storm through Measured Release and Effortless Channel", ["earth_channel", "steady_channel", "measured_release", "effortless_channel", "eye_of_the_storm"]);
+swstays("SW15 Instinctive Guard to Unstoppable Advance through Flow of Battle and Woven Assault", ["water_channel", "instinctive_guard", "flow_of_battle", "woven_assault", "unstoppable_advance"]);
+swstays("SW16 Attuned Aim to Unbound Power through Forked Casting and Elemental Divide", ["air_channel", "attuned_aim", "forked_casting", "elemental_divide", "unbound_power"]);
+SW_CHANNELS.forEach((c, i) => swstays(`SW17${"abcd"[i]} any single Channel satisfies the Tier 2 gate: ${c} to Attuned Aim`, [c, "attuned_aim"]));
+reset({ ...swBase, ...swtick("attuned_aim") }); run();
+eq("SW18 Attuned Aim with no Channel is unticked as unmet", [STORE.stormweaver_attuned_aim, rows().length, rows().length ? gdetail(rows()[0]) : ""], ["0", 1, "2U"]);
+reset({ ...swBase, ...swtick("air_channel", "attuned_aim", "forked_casting") }); run();
+eq("SW19 a chain keeps standing while a Channel stands beneath it", [STORE.stormweaver_attuned_aim, STORE.stormweaver_forked_casting, rows().length], ["1", "1", 0]);
+reset({ ...swBase, ...swtick("forked_casting") }); run();
+eq("SW20 Forked Casting without Attuned Aim is unticked as unmet", [STORE.stormweaver_forked_casting, rows().length ? gdetail(rows()[0]) : ""], ["0", "3U"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

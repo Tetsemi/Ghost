@@ -477,6 +477,29 @@ smstays("SM17 either named talent satisfies an OR gate: Emergency Intervention t
 reset({ ...smBase, ...smtick("the_body_remembers") }); run();
 eq("SM18 The Body Remembers without its new Tier 4 talents is unticked as unmet", [STORE.soulmender_the_body_remembers, rows().length, rows().length ? gdetail(rows()[0]) : ""], ["0", 1, "5U"]);
 
+/* ── N. Net XP row: one closing row states the real change, because the per-tier refunds read CURRENT costs ── */
+const netLabel = () => TRANS["changelog_detail_net_xp-u"];
+const isNet = (r) => (r.log_detail || "").startsWith(netLabel() + ":");
+const netRows = () => rows().filter(isNet);
+reset({ ...smBase, primary_career_xp_spent: "275", ...smtick(...SM_A) }); run();
+eq("N1 Character A: the stored 275 against the 10 that remains", netRows().map(r => r.log_detail), [`${netLabel()}: 275 -> 10 (-265)`]);
+eq("N2 it is one extra row beside the six tier rows, By Sheet, area career", [rows().length, netRows()[0]?.log_by, netRows()[0]?.log_area], [7, TRANS["changelog_by_sheet-u"], "Career"]);
+eq("N3 the tier rows still carry the 275 of refunds at current cost", smRefund(rows().filter(r => !isNet(r))), 275);
+const afterN = JSON.stringify(STORE), nN = rows().length; run();
+eq("N4 idempotent: a second run adds no row", [JSON.stringify(STORE), rows().length], [afterN, nN]);
+reset({ ...smBase, primary_career_xp_spent: "110", ...smtick(...SM_B) }); run();
+eq("N5 Character B: 110 -> 5, and here the rows agree (105)", [netRows().map(r => r.log_detail), smRefund(rows().filter(r => !isNet(r)))], [[`${netLabel()}: 110 -> 5 (-105)`], 105]);
+reset({ ...smBase, ...smtick(...SM_A) }); run();
+eq("N6 no stored total: no net row, the tier rows are unchanged", [netRows().length, rows().length], [0, 6]);
+reset({ ...smBase, primary_career_xp_spent: "10", ...smtick(...SM_A) }); run();
+eq("N7 a stored total already equal to the result: no net row", netRows().length, 0);
+reset({ char_creation_lock: "1", primary_career: "combat_medic", "repeating_secondarycareer_-n1_secondary_career": "soulmender", "repeating_secondarycareer_-n1_secondary_career_xp_spent": "35", ...smtick("corruption_sense", "mending_attunement", "restoration_surge") }); run();
+eq("N8 a secondary career reads its own row: 35 -> 5 with no -5 base", netRows().map(r => r.log_detail), [`${netLabel()}: 35 -> 5 (-30)`]);
+reset({ char_creation_lock: "1", primary_career: "combat_medic", primary_career_xp_spent: "99", ...smtick("corruption_sense", "mending_attunement") }); run();
+eq("N9 a career that is neither primary nor secondary has no stored total to compare: no net row", netRows().length, 0);
+reset({ ...smBase, primary_career_xp_spent: "5", ...smtick("corruption_sense", "mending_attunement") }); run();
+eq("N10 a small drop reads with its sign", netRows().map(r => r.log_detail), [`${netLabel()}: 5 -> 0 (-5)`]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",
@@ -531,7 +554,7 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
 check("W1 no separate reconciler or rule function", !/reconcileCareerPrerequisites|careerUnmetTalents/.test(code));
 check("W1b updateCareerTalentEnables is still called on open from refreshCareersOnOpen", /refreshCareersOnOpen = [\s\S]{0,3000}?updateCareerTalentEnables\(primary\)/.test(code));
 const keys = Object.keys(TRANS);
-["changelog_change_unticked-u", "changelog_detail_refunded-u", "changelog_detail_retired-u", "changelog_detail_unmet-u"].forEach(k => {
+["changelog_change_unticked-u", "changelog_detail_net_xp-u", "changelog_detail_refunded-u", "changelog_detail_retired-u", "changelog_detail_unmet-u"].forEach(k => {
   check(`W2 ${k} exists`, TRANS[k] !== undefined);
   const i = keys.indexOf(k);
   check(`W3 ${k} in alphabetical position`, i > 0 && keys[i - 1] < k && (i === keys.length - 1 || keys[i + 1] > k));

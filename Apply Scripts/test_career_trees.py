@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer"]
+MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -45,6 +45,13 @@ from careerlib import tracker_block, find_tracker_block, dash
 H = open(html, encoding="utf8", newline="").read().replace("\r\n", "\n")
 C = open(os.path.splitext(html)[0] + ".css", encoding="utf8", newline="").read().replace("\r\n", "\n")
 HYPHEN_CLASS = {"veil_dancer"}   # the live Veil Dancer tracker classes and CSS reveal selectors use sheet-veil-dancer-; every other career keeps the underscore
+KEEPS_VALUE_ATTR = {"arcane_gunslinger"}   # its live session checkboxes carry value="1" and its counter talents' INDEX lines end ", counter"; the migration keeps both
+def live_adjust(ck, cad_, text):
+    if cad_ == "session": text = re.sub(r'(name="attr_used_session_' + ck + r'_\w+")( class="sheet-tracker-checkbox")', r'\1 value="1"\2', text)
+    for k, t in sheet[ck]["talents"].items():
+        if t["usage_limit"] == cad_ and t.get("usage_tracker") == "counter":
+            text = text.replace(f"career_{ck}_{k} ({t['cost']} XP, {cad_}) -->", f"career_{ck}_{k} ({t['cost']} XP, {cad_}, counter) -->")
+    return text
 def lockstep(ck):
     cls_ck = ck.replace("_", "-") if ck in HYPHEN_CLASS else ck
     talents = sheet[ck]["talents"]; retired = sheet[ck].get("retired_talents", {})
@@ -80,7 +87,7 @@ def lockstep(ck):
         check(f"{ck}: {c_} tracker block exists iff a talent has that cadence", bool(loc) == bool(want_keys))
         if loc:
             names_ = {k: tr.get(t["name_key"], k) for k, t in talents.items()}
-            check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-").split("\n")))
+            check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-").split("\n") if ck not in KEEPS_VALUE_ATTR else live_adjust(ck, c_, tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-")).split("\n")))
         title = c_.capitalize(); hh = next((h_ for h_ in (f"/* Career Talent Tracker - {sheet[ck]['name']} - {title} */\n", f"/* Career Talent Tracker \u2014 {sheet[ck]['name']} \u2014 {title} */\n") if h_ in C), "")
         if hh:
             s0 = C.index(hh) + len(hh); sel = C[s0:C.index(" {\n\tdisplay: flex;\n}\n", s0)].split(",\n")

@@ -624,6 +624,82 @@ vdstays("VD17 Rooted Balance to Falling Star Impact through Borrowed Mass, Redir
 vdstays("VD18 Reading the Weight to Stillness Between Heartbeats through Slip, Flowing Defense and Borrowed Momentum", ["reading_the_weight", "slip_inside_the_strike", "flowing_defense", "borrowed_momentum", "stillness_between_heartbeats"]);
 vdstays("VD19 either of the two Tier 1 talents opens Borrowed Mass, Swift Entry and Turning Blow", ["tempered_form", "borrowed_mass", "swift_entry", "turning_blow"]);
 
+/* ── G8. Arcane Gunslinger: thirteen retired, seven survivors that all gain a gate nobody could own, five new Tier 4 capstones ── */
+const ag = CDM.arcane_gunslinger;
+const AG_RETIRED = "arcane_cartridge,blackout_salvo,bound_reload,close_orbit,corner_cut,deadmark_beacon,overcharged_cartridge,phase_pin,rangefold_nudge,severing_round,short_fold,spell_conduit_round,spellmark";
+check("AG0 Arcane Gunslinger retires exactly the thirteen replaced talents", !!ag?.retired_talents && Object.keys(ag.retired_talents).sort().join() === AG_RETIRED, JSON.stringify(Object.keys(ag?.retired_talents || {}).sort()));
+check("AG0b no retired key is live, and the new tree has twenty talents in four tiers", Object.keys(ag?.retired_talents || {}).every(k => !ag?.talents?.[k]) && Object.keys(ag?.talents || {}).length === 20 && Math.max(...Object.values(ag.talents).map(t => t.tier)) === 4);
+check("AG0c five capstones, all Tier 4 at 40 XP; Anchor Shot follows the file (4 Strain, once per scene, behind Binding Mark) and the other four are once per session",
+  Object.keys(ag?.talents || {}).filter(k => ag.talents[k].capstone).sort().join() === "anchor_shot,crossfire_sequence,exposing_mark,impossible_angle,wardbreaker_round"
+  && Object.values(ag.talents).filter(t => t.capstone).every(t => t.tier === 4 && t.cost === 40 && t.strain === "4")
+  && ag.talents.anchor_shot.usage_limit === "scene" && ag.talents.anchor_shot.prerequisite === "binding_mark"
+  && ["crossfire_sequence", "exposing_mark", "impossible_angle", "wardbreaker_round"].every(k => ag.talents[k].usage_limit === "session"), JSON.stringify(ag?.talents?.anchor_shot));
+check("AG0d the six counter talents are Distance Fold, Sighting Mark, Veil Round, Cover Bend, Disruptive Round and Ward-Piercing Round",
+  Object.keys(ag?.talents || {}).filter(k => ag.talents[k].usage_tracker === "counter").sort().join() === "cover_bend,disruptive_round,distance_fold,sighting_mark,veil_round,ward_piercing_round");
+check("AG0e the gates: Chain Shot needs Disruptive Round alone, and Flicker Ward, Rangefold Step, Overcharged Round and Impossible Angle each take an OR pair",
+  ag?.talents?.chain_shot?.prerequisite === "disruptive_round"
+  && [["flicker_ward", "close_quarters_attunement,sighting_mark"], ["rangefold_step", "distance_fold,focus_reload"], ["overcharged_round", "disruptive_round,ward_piercing_round"], ["impossible_angle", "break_contact,distant_curve"]]
+    .every(([k, v]) => [].concat(ag?.talents?.[k]?.prerequisite || []).slice().sort().join() === v), JSON.stringify(ag?.talents?.chain_shot));
+check("AG0f no composite Strain and no tier-count or AND gate on this career", Object.values(ag?.talents || {}).every(t => /^\d*$/.test(t.strain) && !t.prerequisiteAny && !t.prerequisiteAll));
+const agBase = { char_creation_lock: "1", primary_career: "stormweaver", stormweaver_air_channel: "1", stormweaver_earth_channel: "1", used_scene_stormweaver_air_channel: "1", used_scene_stormweaver_earth_channel: "1" };
+const agSec = (xp) => ({ "repeating_secondarycareer_-a1_secondary_career": "arcane_gunslinger", "repeating_secondarycareer_-a1_secondary_career_xp_spent": String(xp) });
+const agtick = (...ks) => Object.fromEntries(ks.map(k => [`arcane_gunslinger_${k}`, "1"]));
+const agBox = (k) => STORE[`used_scene_arcane_gunslinger_${k}`] === "1" || STORE[`used_session_arcane_gunslinger_${k}`] === "1";
+const agTier = () => rows().filter(r => !isNet(r));
+const agRefund = () => agTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+const agStorm = () => ["stormweaver_air_channel", "stormweaver_earth_channel", "used_scene_stormweaver_air_channel", "used_scene_stormweaver_earth_channel"].map(k => STORE[k]);
+/* Character A as built in the sandbox (secondary career): all of Tiers 1 to 3 and Anchor Shot. Seven scene boxes, the session box and a Disruptive Round counter of 3 are set. */
+const AG_A = ["arcane_cartridge", "bound_reload", "close_orbit", "rangefold_nudge", "spellmark", "corner_cut", "disruptive_round", "flicker_ward", "rangefold_step", "ward_piercing_round", "break_contact", "chain_shot", "overcharged_cartridge", "phase_pin", "short_fold", "anchor_shot"];
+const agAScene = ["bound_reload", "break_contact", "chain_shot", "disruptive_round", "flicker_ward", "rangefold_step", "short_fold"];
+reset({ ...agBase, ...agSec(340), ...agtick(...AG_A), ...Object.fromEntries(agAScene.map(k => [`used_scene_arcane_gunslinger_${k}`, "1"])), used_session_arcane_gunslinger_anchor_shot: "1", used_scene_arcane_gunslinger_disruptive_round_uses: "3" });
+run();
+eq("AG1 all sixteen are unticked: no survivor can keep a tick, because every survivor's gate is a retired or an unowned talent", AG_A.map(k => STORE[`arcane_gunslinger_${k}`]), AG_A.map(() => "0"));
+eq("AG2 every usage box is zeroed in both cadences, and so is the Disruptive Round counter", [AG_A.filter(agBox), STORE.used_scene_arcane_gunslinger_disruptive_round_uses], [[], "0"]);
+eq("AG3 six tier rows: T1 R, T2 R and U, T3 R and U, T4 U", agTier().map(gdetail).sort(), ["1R", "2R", "2U", "3R", "3U", "4U"]);
+check("AG3b Corner Cut is the lone T2 retired row, Break Contact and Chain Shot are the T3 unmet rows, and Anchor Shot is the T4 unmet row",
+  /Corner Cut/.test(agTier().find(r => gdetail(r) === "2R")?.log_detail || "")
+  && ["Break Contact", "Chain Shot"].every(n => (agTier().find(r => gdetail(r) === "3U")?.log_detail || "").includes(n))
+  && /Anchor Shot/.test(agTier().find(r => gdetail(r) === "4U")?.log_detail || ""), JSON.stringify(agTier().map(r => r.log_detail)));
+eq("AG4 refunds total 340 XP: 50 + 20 + 80 + 90 + 60 + 40", agRefund(), 340);
+eq("AG4b the net row reads 340 -> 0 (-340)", netRows().map(r => r.log_detail), [`${netLabel()}: 340 -> 0 (-340)`]);
+eq("AG5 the primary Stormweaver ticks and used boxes are untouched", agStorm(), ["1", "1", "1", "1"]);
+const afterAg = JSON.stringify(STORE), nAg = rows().length; run();
+eq("AG6 idempotent", [JSON.stringify(STORE), rows().length], [afterAg, nAg]);
+/* Character B (secondary career): a retired capstone, which Character A cannot hold alongside Anchor Shot. */
+const AG_B = ["rangefold_nudge", "rangefold_step", "short_fold", "spell_conduit_round"];
+reset({ ...agBase, ...agSec(100), ...agtick(...AG_B), used_scene_arcane_gunslinger_rangefold_step: "1", used_scene_arcane_gunslinger_short_fold: "1", used_session_arcane_gunslinger_spell_conduit_round: "1" });
+run();
+eq("AG7 all four are unticked and their boxes cleared", [AG_B.map(k => STORE[`arcane_gunslinger_${k}`]), AG_B.filter(agBox)], [["0", "0", "0", "0"], []]);
+eq("AG8 four tier rows, T1 R, T2 U, T3 R and T4 R, 100 XP in all", [agTier().map(gdetail).sort(), agRefund()], [["1R", "2U", "3R", "4R"], 100]);
+eq("AG8b the net row reads 100 -> 0 (-100)", netRows().map(r => r.log_detail), [`${netLabel()}: 100 -> 0 (-100)`]);
+check("AG8c Spell Conduit Round is the retired Tier 4 row", /Spell Conduit Round/.test(agTier().find(r => gdetail(r) === "4R")?.log_detail || ""), JSON.stringify(agTier().map(r => r.log_detail)));
+eq("AG8d the Stormweaver ticks and boxes are untouched", agStorm(), ["1", "1", "1", "1"]);
+/* Gates the old tree did not have. */
+reset({ ...agBase, ...agSec(0), ...agtick("break_contact") }); run();
+eq("AG9 Break Contact without Rangefold Step is unticked as unmet at Tier 3", [STORE.arcane_gunslinger_break_contact, rows().length ? gdetail(rows()[0]) : ""], ["0", "3U"]);
+reset({ ...agBase, ...agSec(0), ...agtick("veil_round", "ward_piercing_round", "chain_shot") }); run();
+eq("AG10 Chain Shot with only Ward-Piercing Round beneath it is unticked as unmet: the OR pair is gone", [STORE.arcane_gunslinger_veil_round, STORE.arcane_gunslinger_ward_piercing_round, STORE.arcane_gunslinger_chain_shot, agTier().map(gdetail)], ["1", "1", "0", ["3U"]]);
+reset({ ...agBase, ...agSec(0), ...agtick("cover_bend") }); run();
+eq("AG11 Cover Bend without Distance Fold is unticked as unmet at Tier 2", [STORE.arcane_gunslinger_cover_bend, rows().length ? gdetail(rows()[0]) : ""], ["0", "2U"]);
+/* A retired gate cannot satisfy a new one: Anchor Shot needs Binding Mark now, not Phase Pin. */
+reset({ ...agBase, ...agSec(0), ...agtick("veil_round", "ward_piercing_round", "phase_pin", "anchor_shot") }); run();
+eq("AG12 Anchor Shot with Phase Pin but no Binding Mark is unticked as unmet at Tier 4, and Phase Pin is refunded as retired", [STORE.arcane_gunslinger_phase_pin, STORE.arcane_gunslinger_anchor_shot, agTier().map(gdetail).sort()], ["0", "0", ["3R", "4U"]]);
+/* Nothing to refund: the pass stays silent. */
+reset({ ...agBase, ...agSec(0), ...agtick("veil_round", "disruptive_round") }); run();
+eq("AG13 a legal pair is untouched and writes no row", [STORE.arcane_gunslinger_veil_round, STORE.arcane_gunslinger_disruptive_round, rows().length], ["1", "1", 0]);
+/* The new tree is legal. */
+const agstays = (label, ticked, extra) => { reset({ ...agBase, ...agSec(0), ...agtick(...ticked), ...(extra || {}) }); run(); eq(label, ticked.map(k => STORE[`arcane_gunslinger_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+agstays("AG14 Veil Round to Crossfire Sequence through Disruptive Round and Chain Shot", ["veil_round", "disruptive_round", "chain_shot", "crossfire_sequence"]);
+agstays("AG15 Distance Fold to Impossible Angle through Cover Bend and Distant Curve", ["distance_fold", "cover_bend", "distant_curve", "impossible_angle"]);
+agstays("AG16 Focus Reload to Impossible Angle through Rangefold Step and Break Contact", ["focus_reload", "rangefold_step", "break_contact", "impossible_angle"]);
+agstays("AG17 Veil Round to Exposing Mark through Ward-Piercing Round and Binding Mark", ["veil_round", "ward_piercing_round", "binding_mark", "exposing_mark"]);
+agstays("AG18 Veil Round to Anchor Shot through Ward-Piercing Round and Binding Mark", ["veil_round", "ward_piercing_round", "binding_mark", "anchor_shot"]);
+agstays("AG19 Veil Round to Wardbreaker Round through Ward-Piercing Round and Overcharged Round", ["veil_round", "ward_piercing_round", "overcharged_round", "wardbreaker_round"]);
+agstays("AG20 either Tier 1 talent opens Flicker Ward: Close-Quarters Attunement, or Sighting Mark", ["close_quarters_attunement", "flicker_ward"]);
+agstays("AG20b Sighting Mark opens Flicker Ward", ["sighting_mark", "flicker_ward"]);
+agstays("AG21 a legal counter talent keeps its count", ["distance_fold", "cover_bend"], { used_scene_arcane_gunslinger_distance_fold: "1", used_scene_arcane_gunslinger_distance_fold_uses: "2" });
+eq("AG21b the count and used box of a legal counter talent survive", [STORE.used_scene_arcane_gunslinger_distance_fold, STORE.used_scene_arcane_gunslinger_distance_fold_uses], ["1", "2"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

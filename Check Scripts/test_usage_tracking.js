@@ -109,6 +109,7 @@ const SYN = `
 \t\t\tsyn_paid_a: { tier: 1, cost: 5, capstone: false, name_key: "syn_paid_a-u", rule_text_key: "", type: { economy: "free_action", tag: "x" }, strain: "2", usage_limit: "scene", usage_group: "paid", affected_skill: [], prerequisite: "" },
 \t\t\tsyn_paid_b: { tier: 1, cost: 5, capstone: false, name_key: "syn_paid_b-u", rule_text_key: "", type: { economy: "free_action", tag: "x" }, strain: "2", usage_limit: "scene", usage_group: "paid", affected_skill: [], prerequisite: "" },
 \t\t\tsyn_alone: { tier: 1, cost: 5, capstone: false, name_key: "syn_alone-u", rule_text_key: "", type: { economy: "free_action", tag: "x" }, strain: "1", usage_limit: "scene", usage_group: "solo", affected_skill: [], prerequisite: "" },
+\t\t\tsyn_dice: { tier: 1, cost: 5, capstone: false, name_key: "syn_dice-u", rule_text_key: "", type: { economy: "free_action", tag: "x" }, strain: "1d4", usage_limit: "scene", usage_tracker: "counter", affected_skill: [], prerequisite: "" },
 \t\t\tsyn_fixed: { tier: 1, cost: 5, capstone: false, name_key: "syn_fixed-u", rule_text_key: "", type: { economy: "action", tag: "x" }, strain: "2", usage_limit: "scene", usage_tracker: "counter", affected_skill: [], prerequisite: "" },
 `;
 const injectSyn = (src) => {
@@ -195,18 +196,19 @@ check("L9 the feature is exercised by at least one real talent", featureAttrs.so
 check("L10 counter is hidden by default", /input\.sheet-tracker-counter\s*\{[^}]*display:\s*none/.test(css));
 check("L10s and shown only while the box is checked", /input\.sheet-tracker-checkbox:checked\s*~\s*input\.sheet-tracker-counter\s*\{[^}]*display:\s*(block|inline-block|flex)/.test(css));
 
-/* C. Counter, on the real pilot talent (Strain 1d4) */
-// The pilot must be a dice-Strain counter: section C asserts per-die results. Picking the first counter of any kind broke when
-// Scramble Protocol (a fixed 2 Strain) became the first counter in map order.
-const pilot = featureAttrs.find((f) => f.counter && f.strain === "1d4");
-const P = pilot ? pilot.attr : "used_scene_arcane_gunslinger_disruptive_round";
+/* C. Counter, on a synthetic dice-Strain counter (Strain 1d4) */
+// The pilot must be a dice-Strain counter: section C asserts per-die results. It used to be a real talent (the first counter with Strain 1d4,
+// last Arcane Gunslinger's Disruptive Round), but the 2026-11-01 trees leave no real career talent with a dice-Strain counter, so a synthetic one
+// is injected into a fresh load of the worker. The real counters are still covered by L7 to L10 above and by every career test.
+const pilotLoad = load(injectSyn(worker));
+const P = "used_scene_stormweaver_syn_dice";
 const U = P + "_uses";
 const fire = (attr, prev, next) => HANDLERS.filter((h) => h.events.includes(`change:${attr}`)).forEach((h) => h.fn({ sourceAttribute: attr, previousValue: prev, newValue: next }));
 const seed = (o) => { STORE = Object.assign({ name: "T", strain: "20", strain_max: "20" }, o || {}); MESSAGES = []; FIRED = []; };
 const realRandom = Math.random;
 check("C0 the box is registered on the tracker event", HANDLERS.some((h) => h.events.includes(`change:${P}`)));
 check("C0u and so is the count", HANDLERS.some((h) => h.events.includes(`change:${U}`)));
-check("C0n but the count is not a tracked box", !["long_rest", "scene", "session"].some((c) => RW.getUsageLimitedTalentNames(c).includes(U)));
+check("C0n but the count is not a tracked box", !["long_rest", "scene", "session"].some((c) => pilotLoad.W.getUsageLimitedTalentNames(c).includes(U)));
 
 Math.random = () => 0; // every die rolls 1
 seed({ [P]: "1" }); fire(P, "0", "1");

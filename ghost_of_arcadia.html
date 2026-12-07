@@ -69298,6 +69298,8 @@ const registerSecondaryCareerXPWatcher = () => {
     });
 };
 
+let careerTalentSummaryRecalc = null;	/* the career summary handler; afterAllSets calls it so a stored character is current on open */
+
 const registerCareerTalentSummaryWatcher = () => {
   if (debug_on_trace) console.log("[registerCareerTalentSummaryWatcher] Start");
 
@@ -69360,7 +69362,7 @@ const registerCareerTalentSummaryWatcher = () => {
     return `${left} (${right})`;
   };
 
-  on(allChangeEvents.join(" "), function () {
+  careerTalentSummaryRecalc = function () {
     getAttrs(["primary_career"], function (values) {
       const primaryCareer = values["primary_career"];
       const summaries = { primary: [], secondary: [] };
@@ -69454,7 +69456,8 @@ const registerCareerTalentSummaryWatcher = () => {
         });
       });
     });
-  });
+  };
+  on(allChangeEvents.join(" "), careerTalentSummaryRecalc);
 };
 
 const updateCareerTalentEnables = (career) => {
@@ -71436,6 +71439,9 @@ const initializeSheetOnOpen = (eventInfo) => {
 		applyAwakenedModeDisplay();			/* on-open refresh — replaces dead sheet:opened registration */
 		recalcPerkSummary();				/* on-open refresh: lockflags are stored and never self-heal */
 		recalcFlawSummary();
+		if (careerTalentSummaryRecalc) careerTalentSummaryRecalc();	/* on-open refresh: career_skill_summary is written only by the talent change handler, so a stored
+													   character kept an out-of-date summary until a talent was toggled (seen 2026-12-07 after the affected_skill fix) */
+		if (talentSummaryRecalc) talentSummaryRecalc();				/* same for talent_summary and racial_skill_summary */
 		recalcArmorTotals();
 		recalcCtVitalityTotal();
 		recalcMoneyLedger();				/* on-open refresh: money_running_total and money_balance are
@@ -74304,6 +74310,8 @@ function setLanguage(race) {
   setAttrs(updates);
 }
 
+let talentSummaryRecalc = null;	/* the racial talent summary handler; afterAllSets calls it so a stored character is current on open */
+
 function registerTalentSummaryWatcher(race) {
   if (talentSummaryRegistered.has(race)) return;
   if (debug_on_trace) console.log("[registerTalentSummaryWatcher] Start");
@@ -74360,7 +74368,7 @@ function registerTalentSummaryWatcher(race) {
     return `${left} (${right})`;
   };
 
-  on(allChangeEvents.join(" "), function () {
+  talentSummaryRecalc = function () {
     getAttrs(["showracials"], function (values) {
       const activeRace = values.showracials;
       const raceTalents = ancestryDataMap[activeRace]?.talents || null;
@@ -74425,7 +74433,8 @@ function registerTalentSummaryWatcher(race) {
         });
       });
     });
-  });
+  };
+  on(allChangeEvents.join(" "), talentSummaryRecalc);
 
   talentSummaryRegistered.add(race);
 }

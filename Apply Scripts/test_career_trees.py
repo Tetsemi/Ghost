@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger", "icon", "investigator"]
+MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger", "icon", "investigator", "slicer"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -135,7 +135,7 @@ def lockstep(ck):
         if loc:
             names_ = {k: tr.get(t["name_key"], k) for k, t in talents.items()}
             check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(r20(tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-")).split("\n") if ck not in KEEPS_VALUE_ATTR | NO_VALUE_ATTR else live_adjust(ck, c_, tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-")).split("\n")))
-        title = c_.capitalize(); hh = next((h_ for h_ in (f"/* Career Talent Tracker - {sheet[ck]['name']} - {title} */\n", f"/* Career Talent Tracker \u2014 {sheet[ck]['name']} \u2014 {title} */\n") if h_ in C), "")
+        title = c_.capitalize(); hh = next((h_ for h_ in (f"/* Career Talent Tracker - {sheet[ck]['name']} - {title} */\n", f"/* Career Talent Tracker \u2014 {sheet[ck]['name']} \u2014 {title} */\n") if h_ in C), "") or (lambda m_: m_.group(0) if m_ else "")(re.search(r"/\* Career Talent Tracker - " + re.escape(sheet[ck]["name"]) + " - " + title + r"[^\n]*\*/\n", C))   # a header may carry a suffix, as Slicer Scene does ("(alphabetized)")
         if hh:
             s0 = C.index(hh) + len(hh); sel = C[s0:C.index(" {\n\tdisplay: flex;\n}\n", s0)].split(",\n")
             got = sorted(re.search(r'attr_show_' + ck + r'_(\w+)"', x).group(1) for x in sel)

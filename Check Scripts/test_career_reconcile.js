@@ -1167,6 +1167,69 @@ eq("IV10c Crack the Mask no longer opens Decisive Leverage: with Casefile Moment
 reset({ ...ivBase(0), ...ivtick("initial_read", "resonance_trace", "reconstructive_pass", "veil_discontinuity_sense", "decisive_leverage") }); run();
 eq("IV10d Decisive Leverage with Veil Discontinuity Sense but no Casefile Momentum is unticked as unmet", [STORE.investigator_decisive_leverage, ivTier().map(gdetail)], ["0", ["5U"]]);
 
+/* ── G14. Slicer: nothing retired, four gate changes (one widened to an OR), seven Strain changes, six cadence flips, on the real data ── */
+const sl = CDM.slicer;
+check("SL0 Slicer retires nothing, carries no retired block, and the 2026-11-01 source", sl?.name === "Slicer" && !sl.retired_talents && sl.source?.version === "3.261101" && sl.source?.date === "2026-11-01", JSON.stringify([sl?.retired_talents, sl?.source]));
+check("SL0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list; no counter, no AND list, no tier count",
+  Object.keys(sl?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(sl.talents).filter(t => t.tier === n).length === 5 && Object.values(sl.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.keys(sl.talents).filter(k => sl.talents[k].capstone).sort().join() === "dead_mans_switch,digital_ghost_state,failsafe_override_core,root_authority_rewrite,total_signal_collapse" && Object.values(sl.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(sl.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0 && !t.usage_tracker && !t.prerequisiteAll && !t.prerequisiteAny));
+check("SL0c the four gates that changed: Predictive Override needs Aggressive Handshake OR Null Pulse Routine, Silent Loop needs Trace Evasion Protocol, Iceburn Protocol needs Predictive Override, Total Signal Collapse needs Expanded Node Logic",
+  JSON.stringify(sl?.talents?.predictive_override?.prerequisite) === JSON.stringify(["aggressive_handshake", "null_pulse_routine"]) && sl.talents.silent_loop.prerequisite === "trace_evasion_protocol" && sl.talents.iceburn_protocol.prerequisite === "predictive_override" && sl.talents.total_signal_collapse.prerequisite === "expanded_node_logic");
+check("SL0d Strain: 1 on ICEbreaker Thread, Null Pulse Routine, Command Fork, Kill Switch Routine, Predictive Override and Silent Loop; 2 on Iceburn Protocol and Pulse Cloak Shell; the dice are the file's own, 1d6 on Digital Ghost State and Root Authority Rewrite",
+  ["icebreaker_thread", "null_pulse_routine", "command_fork", "kill_switch_routine", "predictive_override", "silent_loop"].every(k => sl?.talents?.[k]?.strain === "1") && ["iceburn_protocol", "pulse_cloak_shell"].every(k => sl.talents[k].strain === "2") && ["digital_ghost_state", "root_authority_rewrite"].every(k => sl.talents[k].strain === "1d6"));
+check("SL0e the cadence flips: ICEbreaker Thread, Omnideck Recompiler, Command Fork, Kill Switch Routine and Silent Loop are once per scene, Predictive Override gains a scene limit, and Deck Hardening Suite and Expanded Node Logic carry none",
+  ["icebreaker_thread", "omnideck_recompiler", "command_fork", "kill_switch_routine", "silent_loop", "predictive_override"].every(k => sl?.talents?.[k]?.usage_limit === "scene") && ["deck_hardening_suite", "expanded_node_logic"].every(k => !sl.talents[k].usage_limit));
+const slCost = (k) => sl.talents[k].cost;
+const slBase = (xp) => ({ char_creation_lock: "1", primary_career: "icon", primary_career_xp_spent: "0", ...ictick("command_the_stage"),
+  ...Object.fromEntries(icInvT1.map(k => [`investigator_${k}`, "1"])), ...(icInvBox ? { [`used_${CDM.investigator.talents[icInvBox].usage_limit}_investigator_${icInvBox}`]: "1" } : {}),
+  "repeating_secondarycareer_-w1_secondary_career": "slicer", "repeating_secondarycareer_-w1_secondary_career_xp_spent": String(xp),
+  "repeating_secondarycareer_-w2_secondary_career": "investigator", "repeating_secondarycareer_-w2_secondary_career_xp_spent": String(icInvXp) });
+const sltick = (...ks) => Object.fromEntries(ks.map(k => [`slicer_${k}`, "1"]));
+const slBox = (k) => STORE[`used_scene_slicer_${k}`] === "1" || STORE[`used_session_slicer_${k}`] === "1";
+const slTier = () => rows().filter(r => !isNet(r));
+const slRefund = () => slTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+/* Character A as built in the sandbox: every Tier 1 to 4 talent of the old tree and Root Authority Rewrite (280 XP), session boxes set on talents that are now per-scene. Under the new gates every one of them is legal. */
+const SL_A = Object.keys(sl.talents).filter(k => sl.talents[k].tier <= 4).concat("root_authority_rewrite");
+const SL_A_XP = SL_A.reduce((a, k) => a + slCost(k), 0);
+reset({ ...slBase(SL_A_XP), ...sltick(...SL_A), used_session_slicer_icebreaker_thread: "1", used_session_slicer_command_fork: "1", used_session_slicer_deck_hardening_suite: "1", used_scene_slicer_code_pressure: "1" });
+const slData = () => JSON.stringify(Object.keys(STORE).filter(k => /^(slicer_[a-z_]+|used_.*|.*xp_spent|.*xp_total)$/.test(k) && !/lockflag|_enabled$/.test(k)).sort().map(k => [k, STORE[k]]));   // the ticks, the used boxes and the XP figures; the pass also rewrites its own enable and lock flags and the derived summary text
+const beforeSl = slData(); run();
+eq("SL1 the sandbox character is legal under the new gates: nothing is unticked, no row is written, and no tick, used box or XP figure changes", [SL_A_XP, SL_A.map(k => STORE[`slicer_${k}`]), rows().length, slData() === beforeSl], [280, SL_A.map(() => "1"), 0, true]);
+eq("SL1b the used boxes are not disturbed, including the old session boxes of the talents that are now per scene", [slBox("icebreaker_thread"), slBox("command_fork"), slBox("deck_hardening_suite"), slBox("code_pressure")], [true, true, true, true]);
+/* The old single gates. */
+reset({ ...slBase(0), ...sltick("code_pressure", "icebreaker_thread", "kill_switch_routine", "predictive_override", "iceburn_protocol"), used_session_slicer_iceburn_protocol: "1", used_scene_slicer_predictive_override: "1" }); run();
+eq("SL2 Predictive Override held on ICEbreaker Thread alone is unticked as unmet (it now wants Aggressive Handshake or Null Pulse Routine) and Iceburn Protocol goes with it; ICEbreaker Thread, Code Pressure and Kill Switch Routine stay",
+  [["predictive_override", "iceburn_protocol"].map(k => STORE[`slicer_${k}`]), ["code_pressure", "icebreaker_thread", "kill_switch_routine"].map(k => STORE[`slicer_${k}`]), slTier().map(gdetail).sort(), slRefund(), [slBox("predictive_override"), slBox("iceburn_protocol")]],
+  [["0", "0"], ["1", "1", "1"], ["3U", "4U"], 35, [false, false]]);
+reset({ ...slBase(0), ...sltick("system_sniffer", "null_pulse_routine", "silent_loop", "pulse_cloak_shell", "digital_ghost_state") }); run();
+eq("SL3 Silent Loop held on Null Pulse Routine alone is unticked as unmet (it now wants Trace Evasion Protocol); Pulse Cloak Shell and Digital Ghost State follow; 15 + 20 + 30 XP refunded", [["silent_loop", "pulse_cloak_shell", "digital_ghost_state"].map(k => STORE[`slicer_${k}`]), slTier().map(gdetail).sort(), slRefund()], [["0", "0", "0"], ["3U", "4U", "5U"], 65]);
+reset({ ...slBase(0), ...sltick("fastjack_ready", "omnideck_recompiler", "emergency_partition", "black_trace_nullifier", "total_signal_collapse") }); run();
+eq("SL4 Total Signal Collapse held on Black Trace Nullifier alone is unticked as unmet (it now wants Expanded Node Logic); 30 XP refunded", [STORE.slicer_total_signal_collapse, STORE.slicer_black_trace_nullifier, slTier().map(gdetail), slRefund()], ["0", "1", ["5U"], 30]);
+/* The net row, on the Slicer row (the first secondary row), for the Silent Loop chain. */
+const slChain = ["system_sniffer", "null_pulse_routine", "silent_loop", "pulse_cloak_shell", "digital_ghost_state"], slChainXp = slChain.reduce((a, k) => a + slCost(k), 0);
+reset({ ...slBase(slChainXp), ...sltick(...slChain) }); run();
+eq("SL4b the net row reads the stored figure less the 65 refunded, and lands on the Slicer row; the Investigator row and the Icon tick are untouched",
+  [netRows().map(r => r.log_detail), STORE["repeating_secondarycareer_-w1_secondary_career_xp_spent"], STORE["repeating_secondarycareer_-w2_secondary_career_xp_spent"], STORE.icon_command_the_stage], [[`${netLabel()}: ${slChainXp} -> ${slChainXp - 65} (-65)`], String(slChainXp - 65), String(icInvXp), "1"]);
+const afterSl = JSON.stringify(STORE), nSl = rows().length; run();
+eq("SL4c idempotent", [JSON.stringify(STORE), rows().length], [afterSl, nSl]);
+/* The new tree is legal, including the one widened gate. */
+const slstays = (label, ticked) => { reset({ ...slBase(0), ...sltick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`slicer_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+slstays("SL5 Predictive Override through Aggressive Handshake alone, one of the two alternatives", ["system_sniffer", "aggressive_handshake", "predictive_override"]);
+slstays("SL5b Predictive Override through Null Pulse Routine alone, the other alternative", ["system_sniffer", "null_pulse_routine", "predictive_override"]);
+slstays("SL5c Predictive Override through both alternatives", ["system_sniffer", "aggressive_handshake", "null_pulse_routine", "predictive_override"]);
+slstays("SL6 Silent Loop through Trace Evasion Protocol", ["signal_ghost", "trace_evasion_protocol", "silent_loop"]);
+slstays("SL7 Iceburn Protocol through Predictive Override", ["system_sniffer", "aggressive_handshake", "predictive_override", "iceburn_protocol"]);
+slstays("SL8 Total Signal Collapse through Expanded Node Logic", ["fastjack_ready", "omnideck_recompiler", "command_fork", "expanded_node_logic", "total_signal_collapse"]);
+slstays("SL9 a legal talent whose cadence flipped keeps its tick", ["code_pressure", "icebreaker_thread"]);
+/* Gates that did not widen still bind. */
+reset({ ...slBase(0), ...sltick("predictive_override") }); run();
+eq("SL10 Predictive Override with neither alternative is unticked as unmet at Tier 3", [STORE.slicer_predictive_override, slTier().map(gdetail)], ["0", ["3U"]]);
+reset({ ...slBase(0), ...sltick("code_pressure", "icebreaker_thread", "kill_switch_routine", "iceburn_protocol") }); run();
+eq("SL10b Iceburn Protocol behind Kill Switch Routine, the old gate, is unticked as unmet at Tier 4", [STORE.slicer_iceburn_protocol, STORE.slicer_kill_switch_routine, slTier().map(gdetail)], ["0", "1", ["4U"]]);
+reset({ ...slBase(0), ...sltick("system_sniffer", "null_pulse_routine", "silent_loop") }); run();
+eq("SL10c Silent Loop behind Null Pulse Routine, the old gate, is unticked as unmet at Tier 3", [STORE.slicer_silent_loop, slTier().map(gdetail)], ["0", ["3U"]]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

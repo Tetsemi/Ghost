@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver"]
+MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -44,7 +44,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from careerlib import tracker_block, find_tracker_block, dash
 H = open(html, encoding="utf8", newline="").read().replace("\r\n", "\n")
 C = open(os.path.splitext(html)[0] + ".css", encoding="utf8", newline="").read().replace("\r\n", "\n")
+HYPHEN_CLASS = {"veil_dancer"}   # the live Veil Dancer tracker classes and CSS reveal selectors use sheet-veil-dancer-; every other career keeps the underscore
 def lockstep(ck):
+    cls_ck = ck.replace("_", "-") if ck in HYPHEN_CLASS else ck
     talents = sheet[ck]["talents"]; retired = sheet[ck].get("retired_talents", {})
     cad = lambda t: t["usage_limit"] or "none"
     check(f"{ck}: no key is both live and retired", not (set(talents) & set(retired)))
@@ -52,7 +54,7 @@ def lockstep(ck):
         check(f"{ck}.{k}: retired entry carries name_key/tier/cost/usage_limit", all(f in r for f in ("name_key", "tier", "cost", "usage_limit")), r)
         check(f"{ck}.{k}: retired name key kept for the change log", r["name_key"] in tr)
         check(f"{ck}.{k}: retired rules text removed", f"career_{ck}_{k}_rules-u" not in tr)
-        check(f"{ck}.{k}: no markup survives (row, tracker, css, attr)", not re.search(rf"(attr_(?:show_|used_\w+?_)?{ck}_{k}\b|career_{ck}_{k}_rules-u|sheet-{ck}-{dash(k)}\b|key: career_{ck}_{k} )", H + C))
+        check(f"{ck}.{k}: no markup survives (row, tracker, css, attr)", not re.search(rf"(attr_(?:show_|used_\w+?_)?{ck}_{k}\b|career_{ck}_{k}_rules-u|sheet-{ck}-{dash(k)}\b|sheet-{ck.replace('_', '-')}-{dash(k)}\b|key: career_{ck}_{k} )", H + C))
     for k, t in talents.items():
         rows = re.findall(rf"<!-- Career Talent: [^\n]*? \| key: career_{ck}_{k} \| cost: (\d+) XP \| cadence: (\w+) \|", H)
         check(f"{ck}.{k}: exactly one Careers-tab row", len(rows) == 1, rows)
@@ -78,9 +80,9 @@ def lockstep(ck):
         check(f"{ck}: {c_} tracker block exists iff a talent has that cadence", bool(loc) == bool(want_keys))
         if loc:
             names_ = {k: tr.get(t["name_key"], k) for k, t in talents.items()}
-            check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(tracker_block(ck, talents, names_, c_, "\t" * 7).split("\n")))
-        title = c_.capitalize(); hh = f"/* Career Talent Tracker - {sheet[ck]['name']} - {title} */\n"
-        if hh in C:
+            check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-").split("\n")))
+        title = c_.capitalize(); hh = next((h_ for h_ in (f"/* Career Talent Tracker - {sheet[ck]['name']} - {title} */\n", f"/* Career Talent Tracker \u2014 {sheet[ck]['name']} \u2014 {title} */\n") if h_ in C), "")
+        if hh:
             s0 = C.index(hh) + len(hh); sel = C[s0:C.index(" {\n\tdisplay: flex;\n}\n", s0)].split(",\n")
             got = sorted(re.search(r'attr_show_' + ck + r'_(\w+)"', x).group(1) for x in sel)
             check(f"{ck}: {c_} CSS reveal rules match the cadence list", got == want_keys, f"{got} vs {want_keys}")

@@ -561,6 +561,69 @@ eq("SW19 a chain keeps standing while a Channel stands beneath it", [STORE.storm
 reset({ ...swBase, ...swtick("forked_casting") }); run();
 eq("SW20 Forked Casting without Attuned Aim is unticked as unmet", [STORE.stormweaver_forked_casting, rows().length ? gdetail(rows()[0]) : ""], ["0", "3U"]);
 
+/* ── G7. Veil Dancer: fourteen retired, eight survivors with a new gate, one that moves tier up and one down, and a kept talent that gains a use ── */
+const vd = CDM.veil_dancer;
+const VD_RETIRED = "borrowed_step,break_the_rhythm,claim_the_space,gravity_hold,grounded_form,latch_the_moment,shear_and_slip,stonefall_stance,the_veil_will_not_let_you_fall,the_world_says_no,turn_the_rush,veil_economy,veilstep,you_dont_leave_me";
+check("VD0 Veil Dancer retires exactly the fourteen replaced talents", !!vd?.retired_talents && Object.keys(vd.retired_talents).sort().join() === VD_RETIRED, JSON.stringify(Object.keys(vd?.retired_talents || {}).sort()));
+check("VD0b no retired key is live, and the new tree has twenty-five talents", Object.keys(vd?.retired_talents || {}).every(k => !vd?.talents?.[k]) && Object.keys(vd?.talents || {}).length === 25);
+check("VD0c Slip Inside the Strike is now Tier 2 at 10 XP behind Reading the Weight; Impossible Footing is Tier 3 at 15 XP behind Soft Landing",
+  vd?.talents?.slip_inside_the_strike?.tier === 2 && vd.talents.slip_inside_the_strike.cost === 10 && vd.talents.slip_inside_the_strike.prerequisite === "reading_the_weight"
+  && vd?.talents?.impossible_footing?.tier === 3 && vd.talents.impossible_footing.cost === 15 && vd.talents.impossible_footing.prerequisite === "soft_landing", JSON.stringify([vd?.talents?.slip_inside_the_strike, vd?.talents?.impossible_footing]));
+check("VD0d Reading the Weight is no longer passive: a Free Action with 1 Strain, once per scene", vd?.talents?.reading_the_weight?.type?.economy === "free_action" && vd.talents.reading_the_weight.strain === "1" && vd.talents.reading_the_weight.usage_limit === "scene", JSON.stringify(vd?.talents?.reading_the_weight));
+check("VD0e Feather Step and Passing Strike are the two counter talents", Object.keys(vd?.talents || {}).filter(k => vd.talents[k].usage_tracker === "counter").sort().join() === "feather_step,passing_strike");
+check("VD0f exactly one capstone tier of five 2d6 session talents", Object.keys(vd?.talents || {}).filter(k => vd.talents[k].capstone).length === 5 && Object.keys(vd.talents).filter(k => vd.talents[k].capstone).every(k => vd.talents[k].strain === "2d6" && vd.talents[k].usage_limit === "session"));
+const vdBase = { char_creation_lock: "1", primary_career: "veil_dancer" };
+const vdtick = (...ks) => Object.fromEntries(ks.map(k => [`veil_dancer_${k}`, "1"]));
+const vdBox = (k) => STORE[`used_scene_veil_dancer_${k}`] === "1" || STORE[`used_session_veil_dancer_${k}`] === "1";
+const vdTier = () => rows().filter(r => !isNet(r));
+const vdRefund = () => vdTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+/* Character A as built in the sandbox (primary): all of Tiers 1 to 4 and Zero-Point Mastery. Every scene box is used, and so is the session box. */
+const VD_A = ["grounded_form", "reading_the_weight", "slip_inside_the_strike", "strain_buffer", "veilstep", "borrowed_step", "gravity_hold", "latch_the_moment", "shear_and_slip", "veil_economy", "break_the_rhythm", "claim_the_space", "stonefall_stance", "turn_the_rush", "you_dont_leave_me", "borrowed_horizon", "impossible_footing", "the_world_says_no", "unbound_dance", "veilbreaker_palm", "zero_point_mastery"];
+const VD_KEPT = ["reading_the_weight", "slip_inside_the_strike", "strain_buffer"];
+const VD_A_GONE = VD_A.filter(k => !VD_KEPT.includes(k));
+const vdAScene = ["borrowed_horizon", "borrowed_step", "break_the_rhythm", "claim_the_space", "gravity_hold", "grounded_form", "impossible_footing", "latch_the_moment", "shear_and_slip", "slip_inside_the_strike", "stonefall_stance", "the_world_says_no", "turn_the_rush", "unbound_dance", "veil_economy", "veilbreaker_palm", "veilstep"];
+reset({ ...vdBase, primary_career_xp_spent: "275", ...vdtick(...VD_A), ...Object.fromEntries(vdAScene.map(k => [`used_scene_veil_dancer_${k}`, "1"])), used_session_veil_dancer_zero_point_mastery: "1" });
+run();
+eq("VD1 the eighteen are unticked", VD_A_GONE.map(k => STORE[`veil_dancer_${k}`]), VD_A_GONE.map(() => "0"));
+eq("VD2 the three survivors stay ticked", VD_KEPT.map(k => STORE[`veil_dancer_${k}`]), VD_KEPT.map(() => "1"));
+eq("VD3 every usage box of the removed is zeroed, in both cadences", VD_A_GONE.filter(vdBox), []);
+eq("VD3b Slip Inside the Strike is kept, so its used box stays used", STORE.used_scene_veil_dancer_slip_inside_the_strike, "1");
+eq("VD4 seven tier rows: T1 R, T2 R, T3 R and U, T4 R and U, T5 U", vdTier().map(gdetail).sort(), ["1R", "2R", "3R", "3U", "4R", "4U", "5U"]);
+check("VD4b the unmet rows are Impossible Footing (T3), the three T4 survivors, and Zero-Point Mastery (T5)",
+  /Impossible Footing/.test(vdTier().find(r => gdetail(r) === "3U")?.log_detail || "") && ["Borrowed Horizon", "Unbound Dance", "Veilbreaker Palm"].every(n => (vdTier().find(r => gdetail(r) === "4U")?.log_detail || "").includes(n)) && /Zero-Point Mastery/.test(vdTier().find(r => gdetail(r) === "5U")?.log_detail || ""), JSON.stringify(vdTier().map(r => r.log_detail)));
+eq("VD5 refunds total 260 XP: Impossible Footing's 5 less and Slip Inside the Strike's 5 more cancel", vdRefund(), 260);
+eq("VD5b the net row reads 275 -> 15 (-260), the primary career starting at -5", netRows().map(r => r.log_detail), [`${netLabel()}: 275 -> 15 (-260)`]);
+const afterVd = JSON.stringify(STORE), nVd = rows().length; run();
+eq("VD6 idempotent", [JSON.stringify(STORE), rows().length], [afterVd, nVd]);
+/* Zero-Point Mastery's new gate is Borrowed Horizon, which is itself refunded: both must go whichever is visited first. */
+reset({ ...vdBase, ...vdtick("impossible_footing", "borrowed_horizon", "zero_point_mastery") }); run();
+eq("VD7 a chain whose middle is refunded takes the capstone with it", [STORE.veil_dancer_impossible_footing, STORE.veil_dancer_borrowed_horizon, STORE.veil_dancer_zero_point_mastery], ["0", "0", "0"]);
+/* Character B (secondary career): the retired talents only, the survivors rising in cost. */
+const VD_B = ["reading_the_weight", "slip_inside_the_strike", "strain_buffer", "veil_economy", "you_dont_leave_me"];
+reset({ char_creation_lock: "1", primary_career: "zz_none", "repeating_secondarycareer_-v1_secondary_career": "veil_dancer", "repeating_secondarycareer_-v1_secondary_career_xp_spent": "40", ...vdtick(...VD_B), used_scene_veil_dancer_veil_economy: "1", used_scene_veil_dancer_slip_inside_the_strike: "1" });
+run();
+eq("VD8 only the two retired talents are unticked", VD_B.map(k => STORE[`veil_dancer_${k}`]), ["1", "1", "1", "0", "0"]);
+eq("VD9 two tier rows, T2 R and T3 R, 25 XP in all", [vdTier().map(gdetail).sort(), vdRefund()], [["2R", "3R"], 25]);
+eq("VD10 the net row reads 40 -> 20 (-20): the 5 that Slip Inside the Strike now costs is not in any refund row", netRows().map(r => r.log_detail), [`${netLabel()}: 40 -> 20 (-20)`]);
+eq("VD11 the retired talent's used box is cleared, the kept one's is not", [vdBox("veil_economy"), STORE.used_scene_veil_dancer_slip_inside_the_strike], [false, "1"]);
+/* Slip Inside the Strike without Reading the Weight: the gate it gained on moving to Tier 2. */
+reset({ ...vdBase, ...vdtick("slip_inside_the_strike") }); run();
+eq("VD12 Slip Inside the Strike alone is unticked as unmet at Tier 2", [STORE.veil_dancer_slip_inside_the_strike, rows().length ? gdetail(rows()[0]) : ""], ["0", "2U"]);
+/* Nothing to refund: the pass stays silent. */
+reset({ ...vdBase, ...vdtick("reading_the_weight", "slip_inside_the_strike", "strain_buffer") }); run();
+eq("VD13 a legal set is untouched and writes no row", [VD_KEPT.map(k => STORE[`veil_dancer_${k}`]), rows().length], [["1", "1", "1"], 0]);
+/* Zero-Point Mastery used to need Impossible Footing and now needs Borrowed Horizon: Impossible Footing beneath it is not enough. */
+reset({ ...vdBase, ...vdtick("feather_step", "soft_landing", "impossible_footing", "zero_point_mastery") }); run();
+eq("VD13b Zero-Point Mastery with Impossible Footing but no Borrowed Horizon is unticked as unmet at Tier 5", [STORE.veil_dancer_impossible_footing, STORE.veil_dancer_zero_point_mastery, rows().length ? gdetail(rows()[0]) : ""], ["1", "0", "5U"]);
+/* The new tree is legal. */
+const vdstays = (label, ticked) => { reset({ ...vdBase, ...vdtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`veil_dancer_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+vdstays("VD14 Feather Step to Zero-Point Mastery through Soft Landing, Impossible Footing and Borrowed Horizon", ["feather_step", "soft_landing", "impossible_footing", "borrowed_horizon", "zero_point_mastery"]);
+vdstays("VD15 Tempered Form to Seven Shadows Strike through Turning Blow, Weight Spike and Veilbreaker Palm", ["tempered_form", "turning_blow", "weight_spike", "veilbreaker_palm", "seven_shadows_strike"]);
+vdstays("VD16 Feather Step to Heaven-Shattering Sequence through Swift Entry, Passing Strike and Unbound Dance", ["feather_step", "swift_entry", "passing_strike", "unbound_dance", "heaven_shattering_sequence"]);
+vdstays("VD17 Rooted Balance to Falling Star Impact through Borrowed Mass, Redirecting Throw and Earthshaking Step", ["rooted_balance", "borrowed_mass", "redirecting_throw", "earthshaking_step", "falling_star_impact"]);
+vdstays("VD18 Reading the Weight to Stillness Between Heartbeats through Slip, Flowing Defense and Borrowed Momentum", ["reading_the_weight", "slip_inside_the_strike", "flowing_defense", "borrowed_momentum", "stillness_between_heartbeats"]);
+vdstays("VD19 either of the two Tier 1 talents opens Borrowed Mass, Swift Entry and Turning Blow", ["tempered_form", "borrowed_mass", "swift_entry", "turning_blow"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

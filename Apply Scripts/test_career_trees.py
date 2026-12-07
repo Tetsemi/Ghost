@@ -23,6 +23,12 @@ import careerlib
 _H = open(html, encoding="utf8", newline="").read()
 _m = re.search(r"const careerTagMap\s*=\s*\{(.*?)\n\};", _H, re.S)
 sheet_tagmap = dict(re.findall(r'(\w+):\s*\{\s*label_key:\s*"([^"]+)"', _m.group(1)))
+LABELS = careerlib.skill_labels(_H, tr); PATS = careerlib.skill_patterns(LABELS)
+def named(g, text):
+    """Independent of the matcher: does the text carry this skill's label, its spaced-out form, a spelled variant or its school name?"""
+    n = LABELS[g]; m = re.search(r"\((.*)\)", n); alts = [n, n.replace(" (", "("), {"security": "Security Systems", "throw": "Thrown Weapon", "unarmed": "Unarmed Combat", "arcanotech": "Arcanotech"}.get(g, n)]
+    if m: alts.append(m.group(1))
+    return any(a in text for a in alts)
 def canon(p): return tuple(sorted([p] if isinstance(p, str) and p else ([] if not p else p)))
 for ck in MIGRATED:
     st, mt = sheet[ck]["talents"], mapped[ck]["talents"]
@@ -40,13 +46,25 @@ for ck in MIGRATED:
                         ("prerequisiteAny", m.get("prerequisiteAny"), s.get("prerequisiteAny"))]:
             check(f"{ck}.{k}: {f}", a == b, f"file {a!r} sheet {b!r}")
         txt = tr[s["rule_text_key"]]; x = rawc[k]
-        check(f"{ck}.{k}: rules text carries the file's description", txt.endswith(" — " + x["description"]))
+        check(f"{ck}.{k}: rules text carries the file's description (Arcanotech spelling)", txt.endswith(" — " + careerlib.normalise(x["description"])))
+        body_txt = txt.split(" \u2014 ", 1)[1]
+        got_sk = sorted(s.get("affected_skill") or [])
+        check(f"{ck}.{k}: affected_skill equals the skills the description names", got_sk == careerlib.talent_skills(ck, k, body_txt, PATS), f"sheet {got_sk} text {careerlib.talent_skills(ck, k, body_txt, PATS)}")
+        check(f"{ck}.{k}: every listed skill is a skillDataMap key named in the description", all(g in LABELS and named(g, body_txt) for g in got_sk), got_sk)
         want_tags = [careerlib.tag_key(t) for t in x["tags"]]
         check(f"{ck}.{k}: type.tags equals the file's tags, in order", s["type"].get("tags") == want_tags, f"file {want_tags} sheet {s['type'].get('tags')}")
         tag_lbl = lambda t: tr[sheet_tagmap[t]]
-        check(f"{ck}.{k}: rules header is generated from the entry", txt == careerlib.rules_text({"activation": x["activation"], "tags": x["tags"], "cost": x["cost"], "usage": x["usage"], "description": x["description"]}, tag_lbl), txt[:120])
+        check(f"{ck}.{k}: rules header is generated from the entry", txt == careerlib.normalise(careerlib.rules_text({"activation": x["activation"], "tags": x["tags"], "cost": x["cost"], "usage": x["usage"], "description": x["description"]}, tag_lbl)), txt[:120])
         check(f"{ck}.{k}: rules text carries the file's activation, cost and usage",
               txt.startswith("Type: " + x["activation"]) and f" • Cost: {'—' if x['cost']=='None' else x['cost']} • Usage: {x['usage']} — " in txt)
+
+# every declared affected_skill exclusion must still be doing work: the excluded skill matches the talent's text, and the talent exists
+for (ck_, tk_), (skills_, why_) in careerlib.SKILL_EXCLUDE.items():
+    t_ = sheet[ck_]["talents"].get(tk_)
+    check(f"exclusion {ck_}.{tk_} still applies to a live talent", t_ is not None)
+    if t_:
+        names = set(careerlib.skills_in(tr[t_["rule_text_key"]].split(" \u2014 ", 1)[1], PATS))
+        check(f"exclusion {ck_}.{tk_} names a skill the text still matches ({why_[:40]})", skills_ <= names, f"{sorted(skills_)} vs {sorted(names)}")
 
 # ---------------------------------------------------------------- four-layer lockstep for each migrated career
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

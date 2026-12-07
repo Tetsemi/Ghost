@@ -29,6 +29,7 @@ Checks
     T8  careerTagMap entries: snake_case key, label_key exists in translation.json, full source, alphabetical
     T9  careerDataMap has no single `tag:` literal; every type.tags list is snake_case with no repeats
     T10 every tag on a career at source version 3.261101 is defined in careerTagMap
+    T11 every affected_skill key on a career talent is a skillDataMap key
 
 Usage:  python3 validate_presets.py [html] [translation.json]
 Exit:   0 = all invariants hold, 1 = at least one violation
@@ -538,6 +539,19 @@ def main():
                 for v in re.findall(r'"([^"]*)"', m.group(1)):
                     if v not in ctm_set:
                         fail("T10", f"migrated career '{nm}' uses tag '{v}' which careerTagMap does not define")
+
+    # ---- T11: every affected_skill key on a career talent is a skillDataMap key.
+    # The Career Talents Skill Summary files a talent under displayForMachineKey(key); an unknown key renders as a
+    # prettified raw key ("Magic Technomancy") and the talent never appears under the real skill.
+    sk_seg = datamap_segment(raw, "skillDataMap", "\nconst conditionsDataMap")
+    skill_keys = set(re.findall(r"\n\t(\w+): \{\s*\n\s*label:", sk_seg))
+    if not skill_keys:
+        fail("T11", "skillDataMap keys not readable")
+    else:
+        for m in re.finditer(r"affected_skill:\s*\[([^\]]*)\]", cdm_seg):
+            for v in re.findall(r'"([^"]*)"', m.group(1)):
+                if v not in skill_keys:
+                    fail("T11", f"a career talent lists affected_skill '{v}' which is not in skillDataMap")
 
     # ---- P1/P2: Perk and Flaw costs against the Core Rules.
     # Three perks had drifted (last_clear_thought 15 vs 10, linguist 10 vs 5,

@@ -116,3 +116,45 @@ def rules_text(x, tag_label_of):
     cost = "\u2014" if x["cost"] in ("", "None") else x["cost"]
     usage = "\u2014" if x["usage"] in ("", "None") else x["usage"]
     return f"Type: {x['activation']}{tag_part} \u2022 Cost: {cost} \u2022 Usage: {usage} \u2014 {x['description']}"
+
+# ---------------------------------------------------------------- terminology normalisation and affected_skill
+NORMALISE = [("Archanotech", "Arcanotech"), ("archanotech", "arcanotech")]   # career_patch_instructions.md "Normalization": the skill is Arcanotech
+def normalise(text):
+    for a, b in NORMALISE: text = text.replace(a, b)
+    return text
+
+# A talent's affected_skill feeds the Career Talents Skill Summary: "which of my talents might help with this skill check".
+# It is derived from the description. A skill counts when the text names it as a roll, an opposed or compared roll, a bonus or
+# penalty target, a replacement, or a trigger; it does not count when the name is only a category or a negation, so every
+# exclusion below is declared with its reason and the test fails if an exclusion stops mattering.
+SKILL_EXCLUDE = {
+    ("codeweaver", "arc_sigil_link"): ({"slicing", "arcanotech"}, "'This does not replace Slicing or Archanotech checks' names what the talent does NOT help"),
+    ("codeweaver", "veil_thread_tap"): ({"arcanotech"}, "'Archanotech devices' is a device category, not a check"),
+    ("combat_medic", "golden_hour_doctrine"): ({"track"}, "'Track this benefit' is the verb, not the Track skill"),
+    ("dreamshaper", "perfect_mask"): ({"disguise"}, "'Group Disguise' is a spell name, not a Disguise check"),
+    ("gravesinger", "dead_hands"): ({"slicing"}, "'cannot ... perform Slicing' names what the servant may NOT do"),
+    ("soulmender", "nerve_jolt"): ({"dodge"}, "'does not affect Dodge or resistance rolls' names what the penalty does NOT touch"),
+}
+def skill_labels(html_text, translations):
+    """skillDataMap key -> display name, the way the sheet shows it."""
+    i = html_text.index("const skillDataMap"); seg = html_text[i:html_text.index("\nconst conditionsDataMap", i)]
+    out = {m.group(1): translations[m.group(2)] for m in re.finditer(r'\n\t(\w+): \{\s*\n\s*label:\s*"([^"]+)"', seg) if m.group(2) in translations}
+    out.pop("otherskill3", None); out.pop("language_own", None)   # both display as "Language(Other)" and are never named in a description
+    return out
+def skill_patterns(labels):
+    pats = {}
+    for k, n in labels.items():
+        inner = (re.search(r"\((.*)\)", n) or [None, None])[1]
+        alts = {n, n.replace(" (", "(")}
+        if inner and k.startswith(("biology", "chemistry", "engineering", "physics", "anthropology", "archaeology")): alts.add(inner)
+        if k == "security": alts.add("Security Systems")   # not bare "Security": "Security Rating" is a stat block value, not the skill
+        if k == "throw": alts.add("Thrown Weapon")
+        if k == "unarmed": alts.add("Unarmed Combat")
+        pats[k] = [re.compile(r"(?<![\w-])" + re.escape(a) + r"(?![\w])") for a in alts]
+        if inner and k.startswith("magic_"):   # "Illusion spell" is a spell category; "Technomancy casting" is the casting roll
+            pats[k].append(re.compile(r"(?<![\w-])" + re.escape(inner) + r" (?:casting|roll|check|skill)(?![\w])"))
+    return pats
+def skills_in(text, pats):
+    return sorted(k for k, ps in pats.items() if any(p.search(text) for p in ps))
+def talent_skills(career, talent, text, pats):
+    return sorted(set(skills_in(text, pats)) - SKILL_EXCLUDE.get((career, talent), (set(), ""))[0])

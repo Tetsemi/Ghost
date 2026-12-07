@@ -25,6 +25,9 @@ Checks
   Duplicates
     D1  hidden+visible twin with disagreeing defaults, never written
     D2  same attr on more than one visible input in one scope (self-clearing allow-list)
+  Career tags
+    T8  careerTagMap entries: snake_case key, label_key exists in translation.json, full source, alphabetical
+    T9  careerDataMap has no single `tag:` literal; every type.tags list is snake_case with no repeats
 
 Usage:  python3 validate_presets.py [html] [translation.json]
 Exit:   0 = all invariants hold, 1 = at least one violation
@@ -481,6 +484,43 @@ def main():
                        f"(the traits list would render the raw key)")
         for t in sorted(labelled - used):
             fail("T7", f"traitLabelMap declares '{t}' but no weapon carries it")
+
+    # ---- T8/T9: career talents store type.tags (a list) and resolve it through careerTagMap.
+    # T8: the map is the only link between a career tag and the label the player sees, and a key with no
+    # translation renders the raw key. Every entry needs a label that exists, a full source, a snake_case
+    # key, and the entries stay alphabetical.
+    # T9: the list shape. A leftover single `tag:` inside careerDataMap would be read by nothing
+    # (workerTagLabels takes type.tags for careers) and the talent would silently lose its tag.
+    ctm = re.search(r"const careerTagMap\s*=\s*\{", raw)
+    if not ctm:
+        fail("T8", "careerTagMap not found")
+    else:
+        ctm_seg = brace_match(raw, ctm.end() - 1)
+        ctm_keys = []
+        for m in re.finditer(r"^\s*(\w+):\s*\{\s*label_key:\s*\"([^\"]+)\",\s*source:\s*\{([^}]*)\}", ctm_seg, re.M):
+            k, lk, src = m.group(1), m.group(2), m.group(3)
+            ctm_keys.append(k)
+            if not re.fullmatch(r"[a-z][a-z0-9]*(_[a-z0-9]+)*", k):
+                fail("T8", f"careerTagMap key '{k}' is not snake_case")
+            if lk not in i18n_keys:
+                fail("T8", f"careerTagMap['{k}'].label_key '{lk}' not in translation.json (the tag would render its raw key)")
+            if not all(re.search(rf"\b{f}:\s*\"[^\"]+\"", src) for f in ("doc", "version", "date", "section")):
+                fail("T8", f"careerTagMap['{k}'] has an incomplete source")
+        if not ctm_keys:
+            fail("T8", "careerTagMap has no readable entries")
+        elif ctm_keys != sorted(ctm_keys):
+            fail("T8", "careerTagMap entries are not alphabetical by key")
+    cdm_seg = datamap_segment(raw, "careerDataMap", "\nconst weaponDataMap")
+    for m in re.finditer(r"\btag:", cdm_seg):
+        line = cdm_seg.count("\n", 0, m.start()) + 1
+        fail("T9", f"careerDataMap still has a single `tag:` literal (segment line {line}); careers store type.tags")
+    for m in re.finditer(r"type:\s*\{[^}]*\btags:\s*\[([^\]]*)\]", cdm_seg):
+        vals = re.findall(r'"([^"]*)"', m.group(1))
+        if len(vals) != len(set(vals)):
+            fail("T9", f"a career talent repeats a tag: {vals}")
+        for v in vals:
+            if not re.fullmatch(r"[a-z][a-z0-9]*(_[a-z0-9]+)*", v):
+                fail("T9", f"career tag '{v}' is not snake_case")
 
     # ---- P1/P2: Perk and Flaw costs against the Core Rules.
     # Three perks had drifted (last_clear_thought 15 vs 10, linguist 10 vs 5,

@@ -78,7 +78,10 @@ def detect_spaced(region):
     return region.count('affected_skill: [ "') > region.count('affected_skill: ["')
 
 def field_text(f, v, spaced=False):
-    if f == "type": return "{ " + f'economy: {js(v["economy"])}, tag: {js(v["tag"])}' + " }"
+    if f == "type":
+        # careers store type.tags (a list). A legacy single "tag" (from a pre-2026-12-07 snapshot) becomes a one-element list.
+        tags = v["tags"] if "tags" in v else ([v["tag"]] if v.get("tag") else [])
+        return "{ " + f'economy: {js(v["economy"])}, tags: [' + ", ".join(js(x) for x in tags) + "] }"
     if f in ("affected_skill", "affected_skill_group", "affected_stat"):
         if isinstance(v, list):
             if not v: return "[]"

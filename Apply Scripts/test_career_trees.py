@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger"]
+MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger", "icon", "investigator"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -51,6 +51,8 @@ for ck in MIGRATED:
         got_sk = sorted(s.get("affected_skill") or [])
         check(f"{ck}.{k}: affected_skill equals the skills the description names", got_sk == careerlib.talent_skills(ck, k, body_txt, PATS), f"sheet {got_sk} text {careerlib.talent_skills(ck, k, body_txt, PATS)}")
         check(f"{ck}.{k}: every listed skill is a skillDataMap key named in the description", all(g in LABELS and named(g, body_txt) for g in got_sk), got_sk)
+        got_gr = s.get("affected_skill_group") or []; got_gr = sorted([got_gr] if isinstance(got_gr, str) else got_gr)
+        check(f"{ck}.{k}: affected_skill_group equals the groups the description names", got_gr == careerlib.talent_groups(body_txt), f"sheet {got_gr} text {careerlib.talent_groups(body_txt)}")
         want_tags = [careerlib.tag_key(t) for t in x["tags"]]
         check(f"{ck}.{k}: type.tags equals the file's tags, in order", s["type"].get("tags") == want_tags, f"file {want_tags} sheet {s['type'].get('tags')}")
         tag_lbl = lambda t: tr[sheet_tagmap[t]]
@@ -75,6 +77,12 @@ H = open(html, encoding="utf8", newline="").read().replace("\r\n", "\n")
 C = open(os.path.splitext(html)[0] + ".css", encoding="utf8", newline="").read().replace("\r\n", "\n")
 UNDERSCORE_KEY_CLASS = {"bioforged", "hexbreaker", "soul_forger"}   # its live tracker classes and CSS reveal selectors keep the underscored talent key (sheet-bioforged-adaptive_stance); every other career dashes it
 HYPHEN_CLASS = {"veil_dancer"}   # the live Veil Dancer tracker classes and CSS reveal selectors use sheet-veil-dancer-; every other career keeps the underscore
+# Roll20 throws the whole stylesheet out when a rule holds the word "this" (hyphens are word boundaries to its filter), so Icon's tracker class for This Moment Will Be Remembered is
+# spelled th-is, in the tracker row and in its reveal selector. validate_presets.py R3 guards the CSS side; here the emitter's expectation is respelled the same way.
+ROLL20_CLASS = {"sheet-icon-this-moment-will-be-remembered": "sheet-icon-th-is-moment-will-be-remembered"}
+def r20(text):
+    for g, w in ROLL20_CLASS.items(): text = text.replace(g, w)
+    return text
 NO_VALUE_ATTR = {"hexbreaker", "soul_forger"}   # its live session checkboxes carry no value attribute, but its counter talents' INDEX lines end ", counter"
 KEEPS_VALUE_ATTR = {"arcane_gunslinger", "bioforged"}   # its live session checkboxes carry value="1" and its counter talents' INDEX lines end ", counter"; the migration keeps both
 def live_adjust(ck, cad_, text):
@@ -126,12 +134,18 @@ def lockstep(ck):
         check(f"{ck}: {c_} tracker block exists iff a talent has that cadence", bool(loc) == bool(want_keys))
         if loc:
             names_ = {k: tr.get(t["name_key"], k) for k, t in talents.items()}
-            check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-").split("\n") if ck not in KEEPS_VALUE_ATTR | NO_VALUE_ATTR else live_adjust(ck, c_, tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-")).split("\n")))
+            check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(r20(tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-")).split("\n") if ck not in KEEPS_VALUE_ATTR | NO_VALUE_ATTR else live_adjust(ck, c_, tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-")).split("\n")))
         title = c_.capitalize(); hh = next((h_ for h_ in (f"/* Career Talent Tracker - {sheet[ck]['name']} - {title} */\n", f"/* Career Talent Tracker \u2014 {sheet[ck]['name']} \u2014 {title} */\n") if h_ in C), "")
         if hh:
             s0 = C.index(hh) + len(hh); sel = C[s0:C.index(" {\n\tdisplay: flex;\n}\n", s0)].split(",\n")
             got = sorted(re.search(r'attr_show_' + ck + r'_(\w+)"', x).group(1) for x in sel)
             check(f"{ck}: {c_} CSS reveal rules match the cadence list", got == want_keys, f"{got} vs {want_keys}")
+            bad = []
+            for x in sel:
+                m_ = re.search(r'attr_show_' + ck + r'_(\w+)"\]\[value="1"\] ~ \.(sheet-[\w-]+)', x)
+                want_cls = r20(f"sheet-{cls_ck}-{m_.group(1) if ck in UNDERSCORE_KEY_CLASS else dash(m_.group(1))}")
+                if not m_ or m_.group(2) != want_cls or not re.search(re.escape(want_cls) + r"\s*(?:\{.*)?$", x.strip()): bad.append(x.strip()[-60:])
+            check(f"{ck}: {c_} CSS reveal selectors end in the class the tracker row carries", not bad, str(bad))
         else: check(f"{ck}: {c_} CSS block absent only when no talent has that cadence", not want_keys)
     for k, t in talents.items():
         if t.get("usage_tracker") == "counter":

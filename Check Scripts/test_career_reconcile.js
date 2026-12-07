@@ -1020,6 +1020,153 @@ eq("SF24b both counts survive", [STORE.used_scene_soul_forger_emergency_restart_
 sfstays("SF25 a legal Cathedral of Scrap keeps its session box", ["bonded_construct", "workshop_wisp", "crew_signals", "instinctive_partnership", "cathedral_of_scrap"], { used_session_soul_forger_cathedral_of_scrap: "1" });
 eq("SF25b the Cathedral of Scrap session box survives", STORE.used_session_soul_forger_cathedral_of_scrap, "1");
 
+/* ── G12. Icon: one retired talent, one new Tier 3 talent, three prerequisite changes (one AND), three cadence-of-economy changes, on the real data ── */
+const ic = CDM.icon;
+check("IC0 Icon retires exactly Hold the Line and carries the 2026-11-01 source", ic?.name === "Icon" && !!ic?.retired_talents && Object.keys(ic.retired_talents).join() === "hold_the_line" && ic.source?.version === "3.261101" && ic.source?.date === "2026-11-01", JSON.stringify(Object.keys(ic?.retired_talents || {})));
+check("IC0b no retired key is live, and the tree has twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP, five capstones all Tier 5",
+  !ic?.talents?.hold_the_line && Object.keys(ic?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(ic.talents).filter(t => t.tier === n).length === 5 && Object.values(ic.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.keys(ic.talents).filter(k => ic.talents[k].capstone).sort().join() === "crowdcarver,echo_beyond_the_feed,living_legend,signature_crescendo,this_moment_will_be_remembered" && Object.values(ic.talents).filter(t => t.capstone).every(t => t.tier === 5));
+check("IC0c the file lists no tag on any Icon talent, so every talent stores an empty tag list", Object.values(ic?.talents || {}).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0), JSON.stringify(Object.values(ic?.talents || {}).map(t => t.type)));
+check("IC0d Rally Under Fire is new: Tier 3, Reaction, 2 Strain, once per scene, behind Street Stage Discipline",
+  JSON.stringify(ic?.talents?.rally_under_fire?.type) === JSON.stringify({ economy: "reaction", tags: [] }) && ic.talents.rally_under_fire.tier === 3 && ic.talents.rally_under_fire.strain === "2" && ic.talents.rally_under_fire.usage_limit === "scene" && ic.talents.rally_under_fire.prerequisite === "street_stage_discipline", JSON.stringify(ic?.talents?.rally_under_fire));
+check("IC0e three kept talents change economy: Encore Effect to Reaction, Emotional Contagion to Action, This Moment Will Be Remembered to Free Action",
+  ic?.talents?.encore_effect?.type?.economy === "reaction" && ic.talents.emotional_contagion.type.economy === "action" && ic.talents.this_moment_will_be_remembered.type.economy === "free_action");
+check("IC0f the prerequisites that changed: Resonant Persona needs BOTH Emotional Contagion and Stagecraft (an AND list, no OR list), This Moment Will Be Remembered needs Cultural Gravity, Signature Crescendo needs Iconic Rally OR All Eyes on Me; no tier count anywhere",
+  JSON.stringify(ic?.talents?.resonant_persona?.prerequisiteAll) === JSON.stringify(["emotional_contagion", "stagecraft"]) && !ic.talents.resonant_persona.prerequisite
+  && ic.talents.this_moment_will_be_remembered.prerequisite === "cultural_gravity" && JSON.stringify(ic.talents.signature_crescendo.prerequisite) === JSON.stringify(["iconic_rally", "all_eyes_on_me"])
+  && Object.values(ic.talents).every(t => !t.prerequisiteAny), JSON.stringify([ic?.talents?.resonant_persona, ic?.talents?.signature_crescendo]));
+check("IC0g no Icon talent is a counter, and no Strain is composite text (the dice Strains are the file's own: 1d4 and 1d6)", Object.values(ic?.talents || {}).every(t => !t.usage_tracker) && Object.values(ic.talents).every(t => /^(\d+|1d\d)?$/.test(t.strain)));
+/* The base character as built in the sandbox: Icon primary, Investigator and Slicer (the 2.0 trees, not yet migrated) as the two secondary rows. Their ticks and used boxes are the guard. */
+const icT1 = (ck) => Object.keys(CDM[ck].talents).filter(k => { const t = CDM[ck].talents[k]; return t.tier === 1 && !t.prerequisite && !t.prerequisiteAll; }).slice(0, 2);
+const icInvT1 = icT1("investigator"), icSlT1 = icT1("slicer");
+const icInvXp = icInvT1.reduce((a, k) => a + CDM.investigator.talents[k].cost, 0), icSlXp = icSlT1.reduce((a, k) => a + CDM.slicer.talents[k].cost, 0);
+const icInvBox = icInvT1.find(k => CDM.investigator.talents[k].usage_limit), icSlBox = icSlT1.find(k => CDM.slicer.talents[k].usage_limit);
+const icGuard = () => ({ ...Object.fromEntries(icInvT1.map(k => [`investigator_${k}`, "1"])), ...Object.fromEntries(icSlT1.map(k => [`slicer_${k}`, "1"])),
+  ...(icInvBox ? { [`used_${CDM.investigator.talents[icInvBox].usage_limit}_investigator_${icInvBox}`]: "1" } : {}), ...(icSlBox ? { [`used_${CDM.slicer.talents[icSlBox].usage_limit}_slicer_${icSlBox}`]: "1" } : {}) });
+const icGuardNow = () => [...icInvT1.map(k => STORE[`investigator_${k}`]), ...icSlT1.map(k => STORE[`slicer_${k}`]), STORE[`used_${CDM.investigator.talents[icInvBox]?.usage_limit}_investigator_${icInvBox}`], STORE[`used_${CDM.slicer.talents[icSlBox]?.usage_limit}_slicer_${icSlBox}`]];
+const IC_GUARD_OK = [...icInvT1.map(() => "1"), ...icSlT1.map(() => "1"), icInvBox ? "1" : undefined, icSlBox ? "1" : undefined];
+check("IC0h the guard has something to protect: two Tier 1 talents each of Investigator and Slicer", icInvT1.length === 2 && icSlT1.length === 2, JSON.stringify([icInvT1, icSlT1, icInvBox, icSlBox]));
+/* iconFirst false: Icon primary with the two 2.0 careers secondary. iconFirst true: Slicer primary, Icon the FIRST secondary row and Investigator the second. */
+const icBase = (iconXp, asSecondary) => asSecondary
+  ? { char_creation_lock: "1", primary_career: "slicer", primary_career_xp_spent: String(icSlXp), ...Object.fromEntries(icSlT1.map(k => [`slicer_${k}`, "1"])), ...Object.fromEntries(icInvT1.map(k => [`investigator_${k}`, "1"])),
+      "repeating_secondarycareer_-a1_secondary_career": "icon", "repeating_secondarycareer_-a1_secondary_career_xp_spent": String(iconXp),
+      "repeating_secondarycareer_-a2_secondary_career": "investigator", "repeating_secondarycareer_-a2_secondary_career_xp_spent": String(icInvXp) }
+  : { char_creation_lock: "1", primary_career: "icon", primary_career_xp_spent: String(Math.max(0, iconXp - 5)), ...icGuard(),
+      "repeating_secondarycareer_-a1_secondary_career": "investigator", "repeating_secondarycareer_-a1_secondary_career_xp_spent": String(icInvXp),
+      "repeating_secondarycareer_-a2_secondary_career": "slicer", "repeating_secondarycareer_-a2_secondary_career_xp_spent": String(icSlXp) };
+const ictick = (...ks) => Object.fromEntries(ks.map(k => [`icon_${k}`, "1"]));
+const icBox = (k) => STORE[`used_scene_icon_${k}`] === "1" || STORE[`used_session_icon_${k}`] === "1";
+const icTier = () => rows().filter(r => !isNet(r));
+const icRefund = () => icTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+const IC_T1 = ["command_the_stage", "encore_effect", "neurolinked_presence", "showstopper", "strain_buffer"];
+const IC_T2 = ["crowd_momentum", "emotional_contagion", "pulse_of_the_crowd", "stagecraft", "street_stage_discipline"];
+const IC_T3 = ["burn_it_brighter", "hold_the_line", "resonant_persona", "shared_spotlight", "voice_of_the_moment"];
+const IC_T4 = ["all_eyes_on_me", "burning_signature", "cultural_gravity", "encore_of_will", "iconic_rally"];
+const IC_A = [...IC_T1, ...IC_T2, ...IC_T3, ...IC_T4, "living_legend"];
+const icSceneA = ["all_eyes_on_me", "burn_it_brighter", "burning_signature", "command_the_stage", "crowd_momentum", "hold_the_line"];
+const icSessionA = ["emotional_contagion", "encore_effect", "iconic_rally", "shared_spotlight"];
+/* Character A as built in the sandbox: every Tier 1 to 4 talent of the OLD tree (Hold the Line included), Living Legend, six scene boxes and four session boxes set. */
+reset({ ...icBase(280, false), ...ictick(...IC_A), ...Object.fromEntries(icSceneA.map(k => [`used_scene_icon_${k}`, "1"])), ...Object.fromEntries(icSessionA.map(k => [`used_session_icon_${k}`, "1"])) });
+run();
+eq("IC1 Hold the Line, the one retired talent, is unticked and its scene box zeroed; the other twenty-four ticks and every other used box stay", [STORE.icon_hold_the_line, icBox("hold_the_line"), IC_A.filter(k => k !== "hold_the_line").map(k => STORE[`icon_${k}`]), [...icSceneA.filter(k => k !== "hold_the_line"), ...icSessionA].map(k => icBox(k))],
+  ["0", false, IC_A.filter(k => k !== "hold_the_line").map(() => "1"), [...icSceneA.filter(k => k !== "hold_the_line"), ...icSessionA].map(() => true)]);
+eq("IC2 one tier row: Tier 3, retired, 15 XP refunded, naming Hold the Line", [icTier().map(gdetail), icRefund(), /Hold the Line/.test(icTier()[0]?.log_detail || "")], [["3R"], 15, true]);
+eq("IC2b the net row reads 275 -> 260 (-15): the primary row holds the cost of its ticks less the 5 XP base, and drops by the refunded 15", [netRows().map(r => r.log_detail), STORE.primary_career_xp_spent], [[`${netLabel()}: 275 -> 260 (-15)`], "260"]);
+eq("IC3 the Investigator and Slicer ticks, used boxes and row figures are untouched", [icGuardNow(), STORE["repeating_secondarycareer_-a1_secondary_career_xp_spent"], STORE["repeating_secondarycareer_-a2_secondary_career_xp_spent"]], [IC_GUARD_OK, String(icInvXp), String(icSlXp)]);
+eq("IC3b the only log row is the Hold the Line row: nothing names an Investigator or Slicer talent", icTier().length, 1);
+const afterIc = JSON.stringify(STORE), nIc = rows().length; run();
+eq("IC4 idempotent", [JSON.stringify(STORE), rows().length], [afterIc, nIc]);
+/* Character B: Slicer primary, Icon the FIRST secondary row. It holds the chain that the new gates break, and the retired talent. */
+reset({ ...icBase(110, true), ...ictick("command_the_stage", "emotional_contagion", "street_stage_discipline", "showstopper", "hold_the_line", "resonant_persona", "burning_signature", "this_moment_will_be_remembered"),
+  used_scene_icon_hold_the_line: "1", used_scene_icon_burning_signature: "1", used_session_icon_this_moment_will_be_remembered: "1", used_session_icon_emotional_contagion: "1" });
+run();
+eq("IC5 Resonant Persona, held on Emotional Contagion alone, is unticked as unmet (the AND list now wants Stagecraft too); Burning Signature and This Moment Will Be Remembered go with it; Hold the Line is retired; Command the Stage, Showstopper, Street Stage Discipline and Emotional Contagion stay",
+  [["hold_the_line", "resonant_persona", "burning_signature", "this_moment_will_be_remembered"].map(k => STORE[`icon_${k}`]), ["command_the_stage", "emotional_contagion", "street_stage_discipline", "showstopper"].map(k => STORE[`icon_${k}`])], [["0", "0", "0", "0"], ["1", "1", "1", "1"]]);
+eq("IC5b the usage boxes of the unticked talents are zeroed, and Emotional Contagion's own session box stays", [icBox("hold_the_line"), icBox("burning_signature"), icBox("this_moment_will_be_remembered"), icBox("emotional_contagion")], [false, false, false, true]);
+eq("IC5c four tier rows: Tier 3 unmet (Resonant Persona) and retired (Hold the Line, after it), Tier 4 unmet, Tier 5 unmet; 80 XP refunded in all", [icTier().map(gdetail), icRefund()], [["3U", "3R", "4U", "5U"], 80]);
+eq("IC5d the net row reads 110 -> 30 (-80) and lands on Icon, the FIRST secondary row; Investigator (second) and Slicer (primary, less the 5 XP base) keep their figures", [netRows().map(r => r.log_detail), STORE["repeating_secondarycareer_-a1_secondary_career_xp_spent"], STORE["repeating_secondarycareer_-a2_secondary_career_xp_spent"], STORE.primary_career_xp_spent], [[`${netLabel()}: 110 -> 30 (-80)`], "30", String(icInvXp), String(icSlXp - 5)]);
+/* Gates the old tree did not have. */
+reset({ ...icBase(0, false), ...ictick("emotional_contagion", "command_the_stage", "stagecraft", "resonant_persona") }); run();
+eq("IC6 Resonant Persona with BOTH Emotional Contagion and Stagecraft is legal", [STORE.icon_resonant_persona, rows().length], ["1", 0]);
+reset({ ...icBase(0, false), ...ictick("command_the_stage", "stagecraft", "resonant_persona") }); run();
+eq("IC7 Resonant Persona with Stagecraft alone is unticked as unmet: the AND list is not an OR", [STORE.icon_stagecraft, STORE.icon_resonant_persona, icTier().map(gdetail)], ["1", "0", ["3U"]]);
+reset({ ...icBase(0, false), ...ictick("showstopper", "street_stage_discipline", "rally_under_fire") }); run();
+eq("IC8 the new Rally Under Fire is legal behind Street Stage Discipline", [STORE.icon_rally_under_fire, rows().length], ["1", 0]);
+reset({ ...icBase(0, false), ...ictick("rally_under_fire") }); run();
+eq("IC8b Rally Under Fire with nothing beneath it is unticked as unmet at Tier 3", [STORE.icon_rally_under_fire, icTier().map(gdetail)], ["0", ["3U"]]);
+const icstays = (label, ticked, extra) => { reset({ ...icBase(0, false), ...ictick(...ticked), ...(extra || {}) }); run(); eq(label, ticked.map(k => STORE[`icon_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+icstays("IC9 Signature Crescendo through All Eyes on Me alone is legal, the alternative the new tree added: Showstopper's chain does not reach it, Voice of the Moment's does", ["showstopper", "crowd_momentum", "voice_of_the_moment", "all_eyes_on_me", "signature_crescendo"]);
+icstays("IC9b Signature Crescendo through Iconic Rally is legal as before", ["command_the_stage", "encore_effect", "pulse_of_the_crowd", "shared_spotlight", "iconic_rally", "signature_crescendo"]);
+icstays("IC10 This Moment Will Be Remembered through Cultural Gravity, the new gate", ["command_the_stage", "emotional_contagion", "stagecraft", "resonant_persona", "cultural_gravity", "this_moment_will_be_remembered"]);
+reset({ ...icBase(0, false), ...ictick("command_the_stage", "emotional_contagion", "stagecraft", "resonant_persona", "burning_signature", "this_moment_will_be_remembered") }); run();
+eq("IC11 This Moment Will Be Remembered over Burning Signature alone is unticked as unmet: the retired gate cannot satisfy the new one", [STORE.icon_burning_signature, STORE.icon_this_moment_will_be_remembered, icTier().map(gdetail)], ["1", "0", ["5U"]]);
+
+/* ── G13. Investigator: one retired talent, one new Tier 1 talent, five gate changes (three of them wider), two cadence flips, on the real data ── */
+const iv = CDM.investigator;
+check("IV0 Investigator retires exactly Pressure Point and carries the 2026-11-01 source", iv?.name === "Investigator" && !!iv?.retired_talents && Object.keys(iv.retired_talents).join() === "pressure_point" && iv.source?.version === "3.261101" && iv.source?.date === "2026-11-01", JSON.stringify(Object.keys(iv?.retired_talents || {})));
+check("IV0b no retired key is live; twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
+  !iv?.talents?.pressure_point && Object.keys(iv?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(iv.talents).filter(t => t.tier === n).length === 5 && Object.values(iv.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.keys(iv.talents).filter(k => iv.talents[k].capstone).sort().join() === "absolute_reconstruction,cold_case_instinct,decisive_leverage,operational_override,temporal_intuition" && Object.values(iv.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(iv.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
+check("IV0c Find the Leverage is new: Tier 1, 5 XP, Maneuver, no Strain, once per scene, no prerequisite",
+  JSON.stringify(iv?.talents?.find_the_leverage?.type) === JSON.stringify({ economy: "maneuver", tags: [] }) && iv.talents.find_the_leverage.tier === 1 && iv.talents.find_the_leverage.cost === 5 && iv.talents.find_the_leverage.strain === "" && iv.talents.find_the_leverage.usage_limit === "scene" && !iv.talents.find_the_leverage.prerequisite, JSON.stringify(iv?.talents?.find_the_leverage));
+check("IV0d the prerequisites that changed: Exploit Tension needs Find the Leverage, Decisive Leverage needs Casefile Momentum, and three talents gain a second alternative as an OR list; no AND list and no tier count anywhere",
+  iv?.talents?.exploit_tension?.prerequisite === "find_the_leverage" && iv.talents.decisive_leverage.prerequisite === "casefile_momentum"
+  && JSON.stringify(iv.talents.reconstructive_pass.prerequisite) === JSON.stringify(["resonance_trace", "deliberate_follow_up"])
+  && JSON.stringify(iv.talents.cold_case_instinct.prerequisite) === JSON.stringify(["broad_spectrum_assessment", "veil_discontinuity_sense"])
+  && JSON.stringify(iv.talents.temporal_intuition.prerequisite) === JSON.stringify(["veil_discontinuity_sense", "preemptive_positioning"])
+  && Object.values(iv.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny));
+check("IV0e Resonance Trace and Reconstructive Pass are now once per scene; Ready Before It Breaks and Preemptive Positioning lose their Strain (composite, held blank for the rules author) and become Passive",
+  iv?.talents?.resonance_trace?.usage_limit === "scene" && iv.talents.reconstructive_pass.usage_limit === "scene"
+  && ["ready_before_it_breaks", "preemptive_positioning"].every(k => iv.talents[k].strain === "" && iv.talents[k].type.economy === "passive"));
+const ivCost = (k) => (iv.talents[k] || iv.retired_talents[k]).cost;
+const ivBase = (xp) => ({ char_creation_lock: "1", primary_career: "icon", primary_career_xp_spent: "0", ...Object.fromEntries(icSlT1.map(k => [`slicer_${k}`, "1"])), ...(icSlBox ? { [`used_${CDM.slicer.talents[icSlBox].usage_limit}_slicer_${icSlBox}`]: "1" } : {}), ...ictick("command_the_stage"),
+  "repeating_secondarycareer_-v1_secondary_career": "investigator", "repeating_secondarycareer_-v1_secondary_career_xp_spent": String(xp),
+  "repeating_secondarycareer_-v2_secondary_career": "slicer", "repeating_secondarycareer_-v2_secondary_career_xp_spent": String(icSlXp) });
+const ivtick = (...ks) => Object.fromEntries(ks.map(k => [`investigator_${k}`, "1"]));
+const ivBox = (k) => STORE[`used_scene_investigator_${k}`] === "1" || STORE[`used_session_investigator_${k}`] === "1";
+const ivTier = () => rows().filter(r => !isNet(r));
+const ivRefund = () => ivTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+const IV_T14 = Object.keys(iv.talents).filter(k => iv.talents[k].tier <= 4 && k !== "find_the_leverage").sort();   // the old tree had no Find the Leverage
+const IV_A = [...IV_T14, "pressure_point", "absolute_reconstruction", "decisive_leverage"];
+const IV_XP = IV_A.reduce((a, k) => a + ivCost(k), 0);
+/* Character A as built in the sandbox: Investigator as the first secondary row, every Tier 1 to 4 talent of the old tree with Pressure Point, plus two capstones; boxes set on a survivor, on the retired talent and on the dependents that go. */
+reset({ ...ivBase(IV_XP), ...ivtick(...IV_A), used_session_investigator_resonance_trace: "1", used_scene_investigator_initial_read: "1", used_scene_investigator_pressure_point: "1", used_scene_investigator_exploit_tension: "1", used_session_investigator_crack_the_mask: "1" });
+run();
+eq("IV1 Pressure Point (retired) is unticked; Exploit Tension (no Find the Leverage under it) goes as unmet and Crack the Mask goes with it; every other tick stays, Decisive Leverage included because Casefile Momentum is ticked",
+  [["pressure_point", "exploit_tension", "crack_the_mask"].map(k => STORE[`investigator_${k}`]), IV_A.filter(k => !["pressure_point", "exploit_tension", "crack_the_mask"].includes(k)).map(k => STORE[`investigator_${k}`])],
+  [["0", "0", "0"], IV_A.filter(k => !["pressure_point", "exploit_tension", "crack_the_mask"].includes(k)).map(() => "1")]);
+eq("IV1b three tier rows (Tier 1 retired, Tier 2 unmet, Tier 3 unmet) refund 5 + 10 + 15 = 30 XP", [ivTier().map(gdetail).sort(), ivRefund()], [["1R", "2U", "3U"], 30]);
+eq("IV1c the boxes of the unticked are zeroed; the survivors' boxes are not disturbed, including Resonance Trace's old session box now that it is a scene talent", [ivBox("pressure_point"), ivBox("exploit_tension"), ivBox("crack_the_mask"), ivBox("initial_read"), STORE.used_session_investigator_resonance_trace], [false, false, false, true, "1"]);
+eq("IV1d the net row reads the stored figure less the refunds, and lands on the Investigator row", [netRows().map(r => r.log_detail), STORE["repeating_secondarycareer_-v1_secondary_career_xp_spent"]], [[`${netLabel()}: ${IV_XP} -> ${IV_XP - 30} (-30)`], String(IV_XP - 30)]);
+eq("IV1e the Icon tick and the Slicer ticks, boxes and row figure are untouched, and nothing names an Icon or Slicer talent", [STORE.icon_command_the_stage, STORE["repeating_secondarycareer_-v2_secondary_career_xp_spent"], ivTier().length], ["1", String(icSlXp), 3]);
+const afterIv = JSON.stringify(STORE), nIv = rows().length; run();
+eq("IV2 idempotent", [JSON.stringify(STORE), rows().length], [afterIv, nIv]);
+/* Character B: the old Crack the Mask route to the Decisive Leverage capstone. */
+reset({ ...ivBase(0), ...ivtick("pressure_point", "exploit_tension", "crack_the_mask", "decisive_leverage") }); run();
+eq("IV3 the old route to Decisive Leverage breaks at both ends: Pressure Point retired, Exploit Tension and Crack the Mask unmet, Decisive Leverage unmet (it now wants Casefile Momentum); 60 XP refunded",
+  [["pressure_point", "exploit_tension", "crack_the_mask", "decisive_leverage"].map(k => STORE[`investigator_${k}`]), ivTier().map(gdetail).sort(), ivRefund()], [["0", "0", "0", "0"], ["1R", "2U", "3U", "5U"], 60]);
+/* The new tree is legal, including the three wider gates. */
+const ivstays = (label, ticked) => { reset({ ...ivBase(0), ...ivtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`investigator_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+ivstays("IV4 Find the Leverage opens Exploit Tension", ["find_the_leverage", "exploit_tension"]);
+ivstays("IV4b Find the Leverage alone is legal (Tier 1, no prerequisite)", ["find_the_leverage"]);
+ivstays("IV5 Reconstructive Pass through Deliberate Follow-Up alone, the alternative the new tree added", ["methodical_approach", "deliberate_follow_up", "reconstructive_pass"]);
+ivstays("IV5b Reconstructive Pass through Resonance Trace alone, as before", ["initial_read", "resonance_trace", "reconstructive_pass"]);
+ivstays("IV6 Cold Case Instinct through Broad Spectrum Assessment alone, the alternative the new tree added", ["initial_read", "resonance_trace", "reconstructive_pass", "broad_spectrum_assessment", "cold_case_instinct"]);
+ivstays("IV6b Cold Case Instinct through Veil Discontinuity Sense alone, as before", ["initial_read", "resonance_trace", "reconstructive_pass", "veil_discontinuity_sense", "cold_case_instinct"]);
+ivstays("IV7 Temporal Intuition through Preemptive Positioning alone, the alternative the new tree added", ["situational_awareness", "ready_before_it_breaks", "poised_under_fire", "preemptive_positioning", "temporal_intuition"]);
+ivstays("IV8 Decisive Leverage through Casefile Momentum", ["initial_read", "resonance_trace", "reconstructive_pass", "casefile_momentum", "decisive_leverage"]);
+ivstays("IV9 a legal cadence-flipped talent keeps its tick", ["initial_read", "resonance_trace"]);
+/* Gates that did not widen still bind. */
+reset({ ...ivBase(0), ...ivtick("reconstructive_pass") }); run();
+eq("IV10 Reconstructive Pass with neither alternative is unticked as unmet at Tier 3", [STORE.investigator_reconstructive_pass, ivTier().map(gdetail)], ["0", ["3U"]]);
+reset({ ...ivBase(0), ...ivtick("exploit_tension") }); run();
+eq("IV10b Exploit Tension with nothing beneath it is unticked as unmet at Tier 2", [STORE.investigator_exploit_tension, ivTier().map(gdetail)], ["0", ["2U"]]);
+reset({ ...ivBase(0), ...ivtick("initial_read", "resonance_trace", "reconstructive_pass", "casefile_momentum", "crack_the_mask", "decisive_leverage") }); run();
+eq("IV10c Crack the Mask no longer opens Decisive Leverage: with Casefile Momentum absent, Decisive Leverage is unmet whatever else is ticked", [STORE.investigator_decisive_leverage, STORE.investigator_casefile_momentum], ["1", "1"]);
+reset({ ...ivBase(0), ...ivtick("initial_read", "resonance_trace", "reconstructive_pass", "veil_discontinuity_sense", "decisive_leverage") }); run();
+eq("IV10d Decisive Leverage with Veil Discontinuity Sense but no Casefile Momentum is unticked as unmet", [STORE.investigator_decisive_leverage, ivTier().map(gdetail)], ["0", ["5U"]]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

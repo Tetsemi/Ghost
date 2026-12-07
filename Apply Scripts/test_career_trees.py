@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker"]
+MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -46,9 +46,9 @@ from careerlib import tracker_block, find_tracker_block, dash
 _dash0 = careerlib.dash
 H = open(html, encoding="utf8", newline="").read().replace("\r\n", "\n")
 C = open(os.path.splitext(html)[0] + ".css", encoding="utf8", newline="").read().replace("\r\n", "\n")
-UNDERSCORE_KEY_CLASS = {"bioforged", "hexbreaker"}   # its live tracker classes and CSS reveal selectors keep the underscored talent key (sheet-bioforged-adaptive_stance); every other career dashes it
+UNDERSCORE_KEY_CLASS = {"bioforged", "hexbreaker", "soul_forger"}   # its live tracker classes and CSS reveal selectors keep the underscored talent key (sheet-bioforged-adaptive_stance); every other career dashes it
 HYPHEN_CLASS = {"veil_dancer"}   # the live Veil Dancer tracker classes and CSS reveal selectors use sheet-veil-dancer-; every other career keeps the underscore
-NO_VALUE_ATTR = {"hexbreaker"}   # its live session checkboxes carry no value attribute, but its counter talents' INDEX lines end ", counter"
+NO_VALUE_ATTR = {"hexbreaker", "soul_forger"}   # its live session checkboxes carry no value attribute, but its counter talents' INDEX lines end ", counter"
 KEEPS_VALUE_ATTR = {"arcane_gunslinger", "bioforged"}   # its live session checkboxes carry value="1" and its counter talents' INDEX lines end ", counter"; the migration keeps both
 def live_adjust(ck, cad_, text):
     if cad_ == "session" and ck not in NO_VALUE_ATTR: text = re.sub(r'(name="attr_used_session_' + ck + r'_\w+")( class="sheet-tracker-checkbox")', r'\1 value="1"\2', text)
@@ -75,9 +75,12 @@ def lockstep(ck):
         m = re.search(rf'key: career_{ck}_{k} \|[^\n]*-->\n[^\n]*\n(.*?)\n\t+</div>', H, re.S)
         body = m.group(1) if m else ""
         want = t.get("prerequisite"); want = [want] if isinstance(want, str) and want else (want or [])
+        want_all = t.get("prerequisiteAll") or []; want = want + want_all
         got = re.findall(rf'data-i18n="career_{ck}_(\w+?)-u"', body.split("sheet-career-talent-description")[1] if "sheet-career-talent-description" in body else "")
         got = [g for g in got if g != k and not g.endswith("_rules")]
         check(f"{ck}.{k}: prerequisite spans name the same talents as the data", sorted(got) == sorted(want), f"markup {got} data {want}")
+        pb = body.split("sheet-career-talent-description")[1] if "sheet-career-talent-description" in body else ""
+        check(f"{ck}.{k}: an AND list is joined by the 'and' separator and an OR pair by 'or'", ("career_talent_and-u" in pb) == bool(want_all) and ("career_talent_or-u" in pb) == (len(want) - len(want_all) >= 2), f"and={'career_talent_and-u' in pb} or={'career_talent_or-u' in pb}")
         a = t.get("prerequisiteAny"); has_any = f"career_talent_any_one_tier{a['tier']}_talent-u" in body if a else "career_talent_any_one_tier" in body
         check(f"{ck}.{k}: Any-Tier-N span present iff prerequisiteAny", has_any == bool(a))
         check(f"{ck}.{k}: enable flag present iff the talent has a prerequisite", (f'name="attr_{ck}_{k}_enabled"' in body) == bool(want or a))

@@ -905,6 +905,121 @@ eq("HX20b the count and used box of a legal counter talent survive", [STORE.used
 hxstays("HX21 Disrupting Blow, a per-round counter, keeps its count", ["false_edge", "disrupting_blow"], { used_scene_hexbreaker_disrupting_blow: "1", used_scene_hexbreaker_disrupting_blow_uses: "3" });
 eq("HX21b the Disrupting Blow count and box survive", [STORE.used_scene_hexbreaker_disrupting_blow, STORE.used_scene_hexbreaker_disrupting_blow_uses], ["1", "3"]);
 
+/* ── G11. Soul Forger (sheet key soul_forger): seventeen retired, three survivors whose prerequisites or Strain changed, the first AND prerequisites, on the real data ── */
+const sf = CDM.soul_forger;
+const SF_RETIRED = "bound_warchassis,chassis_ride,circuit_apotheosis,city_weave_circuit,counteremp_veil,hand_of_the_forge,helmgeist_protocol,infused_shielding,lockout_sigil,nullwave_bloom,overclock_lattice,seat_the_spirit,soulstitch,spirit_lattice_field,spirit_patch,spirit_static,spitework_rewrite";
+check("SF0 Soul Forger retires exactly the seventeen replaced talents and carries the 2026-11-01 source", sf?.name === "Soul Forger" && !!sf?.retired_talents && Object.keys(sf.retired_talents).sort().join() === SF_RETIRED && sf.source?.version === "3.261101" && sf.source?.date === "2026-11-01", JSON.stringify(Object.keys(sf?.retired_talents || {}).sort()));
+check("SF0b no retired key is live, and the new tree has twenty talents, five to each of four tiers",
+  Object.keys(sf?.retired_talents || {}).every(k => !sf?.talents?.[k]) && Object.keys(sf?.talents || {}).length === 20
+  && [1, 2, 3, 4].every(n => Object.values(sf.talents).filter(t => t.tier === n).length === 5 && Object.values(sf.talents).filter(t => t.tier === n).every(t => t.cost === n * 10)));
+check("SF0c five capstones, all Tier 4 at 40 XP and once per session: Cathedral of Scrap at 5 Strain, the other four at 4",
+  Object.keys(sf?.talents || {}).filter(k => sf.talents[k].capstone).sort().join() === "aegis_engine,cathedral_of_scrap,living_workshop,masterwork_bond,unbroken_creation"
+  && Object.values(sf.talents).filter(t => t.capstone).every(t => t.tier === 4 && t.cost === 40 && t.usage_limit === "session")
+  && sf.talents.cathedral_of_scrap.strain === "5" && ["aegis_engine", "living_workshop", "masterwork_bond", "unbroken_creation"].every(k => sf.talents[k].strain === "4"));
+check("SF0d the three survivors: Workshop Wisp is now a Downtime Activity and keeps its tag; Battlefield Reclamation needs Emergency Restart at 3 Strain; Cathedral of Scrap needs Instinctive Partnership",
+  JSON.stringify(sf?.talents?.workshop_wisp?.type) === JSON.stringify({ economy: "downtime_activity", tag: "downtime_creation" }) && sf.talents.workshop_wisp.strain === "" && sf.talents.workshop_wisp.usage_limit === "" && sf.talents.workshop_wisp.prerequisite === ""
+  && sf.talents.battlefield_reclamation.prerequisite === "emergency_restart" && sf.talents.battlefield_reclamation.strain === "3" && sf.talents.battlefield_reclamation.usage_limit === "scene"
+  && sf.talents.cathedral_of_scrap.prerequisite === "instinctive_partnership" && sf.talents.cathedral_of_scrap.usage_limit === "session", JSON.stringify([sf?.talents?.workshop_wisp, sf?.talents?.battlefield_reclamation, sf?.talents?.cathedral_of_scrap]));
+check("SF0e the three counters are Resonant Patch, Crew Signals and Emergency Restart, all scene-limited; the five composite or Strain-free talents hold a blank Strain and the rest a number",
+  Object.keys(sf?.talents || {}).filter(k => sf.talents[k].usage_tracker === "counter").sort().join() === "crew_signals,emergency_restart,resonant_patch"
+  && ["crew_signals", "emergency_restart", "resonant_patch"].every(k => sf.talents[k].usage_limit === "scene")
+  && Object.keys(sf.talents).filter(k => sf.talents[k].strain === "").sort().join() === "bonded_construct,borrowed_hands,instinctive_partnership,linked_restoration,workshop_wisp"
+  && Object.keys(sf.talents).filter(k => sf.talents[k].strain !== "").every(k => /^\d+$/.test(sf.talents[k].strain))
+  && !sf.talents.instinctive_partnership.usage_limit && !sf.talents.borrowed_hands.usage_limit && !sf.talents.bonded_construct.usage_limit, JSON.stringify(Object.keys(sf?.talents || {}).filter(k => sf.talents[k].strain === "")));
+const SF_PRE = { emergency_restart: ["resonant_patch"], resonant_armament: ["bonded_construct"], second_current: ["brace_the_frame", "wake_the_mechanism"],
+  battlefield_reclamation: ["emergency_restart"], instinctive_partnership: ["crew_signals", "resonant_armament"], linked_restoration: ["borrowed_hands"], return_to_the_bond: ["second_current"], stand_behind_me: ["resonant_armament"],
+  aegis_engine: ["stand_behind_me"], cathedral_of_scrap: ["instinctive_partnership"], living_workshop: ["linked_restoration"], masterwork_bond: ["instinctive_partnership", "return_to_the_bond"], unbroken_creation: ["instinctive_partnership", "linked_restoration"] };
+const SF_ALL = { borrowed_hands: ["resonant_patch", "workshop_wisp"], crew_signals: ["bonded_construct", "workshop_wisp"] };
+const sfList = (v) => [].concat(v || []).sort();
+check("SF0f the prerequisites are the file's: single names and OR pairs from the tier below, two AND pairs at Tier 2 (Borrowed Hands, Crew Signals), Tier 1 free, and no tier count anywhere",
+  Object.keys(sf?.talents || {}).every(k => { const t = sf.talents[k]; return !t.prerequisiteAny && JSON.stringify(sfList(t.prerequisite)) === JSON.stringify((SF_PRE[k] || []).slice().sort()) && JSON.stringify(sfList(t.prerequisiteAll)) === JSON.stringify((SF_ALL[k] || []).slice().sort()) && [].concat(t.prerequisite || [], t.prerequisiteAll || []).every(p => sf.talents[p]?.tier === t.tier - 1); }));
+/* The base character as built in the sandbox: Codeweaver primary (it carries the entry gate's capstone), Soul Forger and Slicer as secondary rows. Codeweaver and Slicer hold legal ticks and used boxes; they are the guard. */
+const sfCwT1 = Object.keys(CDM.codeweaver.talents).filter(k => { const t = CDM.codeweaver.talents[k]; return t.tier === 1 && !t.prerequisite && !t.prerequisiteAll; }).slice(0, 3);
+const sfSlT1 = Object.keys(CDM.slicer.talents).filter(k => { const t = CDM.slicer.talents[k]; return t.tier === 1 && !t.prerequisite && !t.prerequisiteAll; }).slice(0, 2);
+/* The recompute rewrites a career row's XP from its ticked talents, so the guard's stored figures are the costs of what the guard ticks. */
+const sfCwXp = sfCwT1.reduce((a, k) => a + CDM.codeweaver.talents[k].cost, 0), sfSlXp = sfSlT1.reduce((a, k) => a + CDM.slicer.talents[k].cost, 0);
+const sfCwBox = sfCwT1.find(k => CDM.codeweaver.talents[k].usage_limit === "scene"), sfSlBox = sfSlT1.find(k => CDM.slicer.talents[k].usage_limit === "scene");
+const sfGuard = () => ({ ...Object.fromEntries(sfCwT1.map(k => [`codeweaver_${k}`, "1"])), ...Object.fromEntries(sfSlT1.map(k => [`slicer_${k}`, "1"])),
+  ...(sfCwBox ? { [`used_scene_codeweaver_${sfCwBox}`]: "1" } : {}), ...(sfSlBox ? { [`used_scene_slicer_${sfSlBox}`]: "1" } : {}) });
+const sfGuardNow = () => [...sfCwT1.map(k => STORE[`codeweaver_${k}`]), ...sfSlT1.map(k => STORE[`slicer_${k}`]), STORE[`used_scene_codeweaver_${sfCwBox}`], STORE[`used_scene_slicer_${sfSlBox}`]];
+const SF_GUARD_OK = [...sfCwT1.map(() => "1"), ...sfSlT1.map(() => "1"), "1", "1"];
+check("SF0g the guard has something to protect: Codeweaver and Slicer Tier 1 talents with a scene used box each", sfCwT1.length === 3 && sfSlT1.length === 2 && !!sfCwBox && !!sfSlBox, JSON.stringify([sfCwT1, sfSlT1, sfCwBox, sfSlBox]));
+const sfSec = (sfXp, sfSecond) => {
+  const sl = { secondary_career: "slicer", secondary_career_xp_spent: String(sfSlXp) }, sfr = { secondary_career: "soul_forger", secondary_career_xp_spent: String(sfXp) };
+  const list = sfSecond ? [["-a1", sl], ["-a2", sfr]] : [["-a1", sfr]];
+  return Object.fromEntries(list.flatMap(([id, r]) => Object.entries(r).map(([k, v]) => [`repeating_secondarycareer_${id}_${k}`, v])));
+};
+const sfBase = (sfXp, sfSecond) => ({ char_creation_lock: "1", primary_career: "codeweaver", primary_career_xp_spent: String(sfCwXp), ...sfGuard(), ...sfSec(sfXp, sfSecond) });
+const sftick = (...ks) => Object.fromEntries(ks.map(k => [`soul_forger_${k}`, "1"]));
+const sfBox = (k) => STORE[`used_scene_soul_forger_${k}`] === "1" || STORE[`used_session_soul_forger_${k}`] === "1";
+const sfTier = () => rows().filter(r => !isNet(r));
+const sfRefund = () => sfTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+const SF_T1 = ["lockout_sigil", "seat_the_spirit", "spirit_patch", "spirit_static", "workshop_wisp"];
+const SF_T2 = ["chassis_ride", "counteremp_veil", "infused_shielding", "overclock_lattice", "soulstitch"];
+const SF_T3 = ["battlefield_reclamation", "hand_of_the_forge", "helmgeist_protocol", "spirit_lattice_field", "spitework_rewrite"];
+const SF_A = [...SF_T1, ...SF_T2, ...SF_T3, "cathedral_of_scrap"];
+const sfSceneA = ["spirit_static", "counteremp_veil", "infused_shielding", "overclock_lattice", "soulstitch", "hand_of_the_forge", "helmgeist_protocol", "spirit_lattice_field", "spitework_rewrite", "battlefield_reclamation"];
+/* Character A as built in the sandbox: Soul Forger the only secondary row, all of Tiers 1 to 3 and Cathedral of Scrap (a survivor whose prerequisite is gone), ten scene boxes and the Cathedral session box set. */
+reset({ ...sfBase(340, false), ...sftick(...SF_A), ...Object.fromEntries(sfSceneA.map(k => [`used_scene_soul_forger_${k}`, "1"])), used_session_soul_forger_cathedral_of_scrap: "1" });
+run();
+eq("SF1 Workshop Wisp, the one survivor with no prerequisite, stays ticked; the other fifteen are unticked, Battlefield Reclamation and Cathedral of Scrap among them", [STORE.soul_forger_workshop_wisp, SF_A.filter(k => k !== "workshop_wisp").map(k => STORE[`soul_forger_${k}`])], ["1", SF_A.filter(k => k !== "workshop_wisp").map(() => "0")]);
+eq("SF2 every usage box of every unticked talent is zeroed", SF_A.filter(sfBox), []);
+eq("SF3 five tier rows: Tier 1 and 2 retired, Tier 3 one unmet and one retired, Tier 4 unmet (Cathedral of Scrap survived the retirement but lost its gate)", sfTier().map(gdetail).sort(), ["1R", "2R", "3R", "3U", "4U"]);
+eq("SF3b within Tier 3 the unmet row comes before the retired row", sfTier().filter(r => /^\S*\s*3/.test(r.log_detail) || /3:/.test(r.log_detail)).map(gdetail), ["3U", "3R"]);
+check("SF3c each row names its talents: Tier 1 omits Workshop Wisp, Tier 3 unmet is Battlefield Reclamation alone, Tier 4 is Cathedral of Scrap",
+  [["1R", ["Lockout Sigil", "Seat the Spirit", "Spirit Patch", "Spirit Static"]], ["2R", ["Chassis Ride", "Counter-EMP Veil", "Infused Shielding", "Overclock Lattice", "Soulstitch"]], ["3U", ["Battlefield Reclamation"]], ["3R", ["Hand of the Forge", "Helmgeist Protocol", "Spirit Lattice Field", "Spitework Rewrite"]], ["4U", ["Cathedral of Scrap"]]]
+    .every(([g, ns]) => ns.every(n => (sfTier().find(r => gdetail(r) === g)?.log_detail || "").includes(n)))
+  && !/Workshop Wisp/.test(sfTier().map(r => r.log_detail).join("|")), JSON.stringify(sfTier().map(r => r.log_detail)));
+eq("SF4 refunds total 330 XP: 40 + 100 + 30 + 120 + 40", sfRefund(), 330);
+eq("SF4b the net row reads 340 -> 10 (-330): Workshop Wisp's 10 XP is what is kept", netRows().map(r => r.log_detail), [`${netLabel()}: 340 -> 10 (-330)`]);
+eq("SF5 the Codeweaver and Slicer ticks and used boxes are untouched, and the primary row keeps the cost of its ticks less the 5 XP base", [sfGuardNow(), STORE.primary_career_xp_spent], [SF_GUARD_OK, String(sfCwXp - 5)]);
+const afterSf = JSON.stringify(STORE), nSf = rows().length; run();
+eq("SF6 idempotent", [JSON.stringify(STORE), rows().length], [afterSf, nSf]);
+/* Character B: Slicer first, Soul Forger SECOND (the net row must find the second secondary row), and the capstone is Circuit Apotheosis, a retired one. */
+const SF_B = [...SF_T1, ...SF_T2, ...SF_T3, "circuit_apotheosis"];
+reset({ ...sfBase(340, true), ...sftick(...SF_B), ...Object.fromEntries(["spirit_static", "overclock_lattice", "spirit_lattice_field"].map(k => [`used_scene_soul_forger_${k}`, "1"])), used_session_soul_forger_circuit_apotheosis: "1" });
+run();
+eq("SF7 only Workshop Wisp survives; every other tick is cleared with its boxes; five rows, the capstone refunded as retired, and a 340 -> 10 net row",
+  [STORE.soul_forger_workshop_wisp, SF_B.filter(k => k !== "workshop_wisp").map(k => STORE[`soul_forger_${k}`]), SF_B.filter(sfBox), sfTier().map(gdetail).sort(), sfRefund(), netRows().map(r => r.log_detail)],
+  ["1", SF_B.filter(k => k !== "workshop_wisp").map(() => "0"), [], ["1R", "2R", "3R", "3U", "4R"], 330, [`${netLabel()}: 340 -> 10 (-330)`]]);
+check("SF7b Circuit Apotheosis is the retired Tier 4 row", /Circuit Apotheosis/.test(sfTier().find(r => gdetail(r) === "4R")?.log_detail || ""), JSON.stringify(sfTier().map(r => r.log_detail)));
+eq("SF7c Slicer (first) and Codeweaver are untouched, and the Slicer row keeps the cost of its ticks while the Soul Forger row (second) takes the net", [sfGuardNow(), STORE["repeating_secondarycareer_-a1_secondary_career_xp_spent"], STORE["repeating_secondarycareer_-a2_secondary_career_xp_spent"]], [SF_GUARD_OK, String(sfSlXp), "10"]);
+/* Gates the old tree did not have. */
+reset({ ...sfBase(0, false), ...sftick("battlefield_reclamation") }); run();
+eq("SF8 Battlefield Reclamation with nothing beneath it is unticked as unmet at Tier 3", [STORE.soul_forger_battlefield_reclamation, sfTier().map(gdetail)], ["0", ["3U"]]);
+reset({ ...sfBase(0, false), ...sftick("spirit_patch", "emergency_restart") }); run();
+eq("SF9 a retired talent cannot satisfy a new gate: Emergency Restart over Spirit Patch is unticked as unmet, and Spirit Patch is refunded as retired", [STORE.soul_forger_spirit_patch, STORE.soul_forger_emergency_restart, sfTier().map(gdetail).sort()], ["0", "0", ["1R", "2U"]]);
+reset({ ...sfBase(0, false), ...sftick("workshop_wisp", "borrowed_hands") }); run();
+eq("SF10 Borrowed Hands needs BOTH Workshop Wisp and Resonant Patch: with only the Wisp it is unticked as unmet", [STORE.soul_forger_workshop_wisp, STORE.soul_forger_borrowed_hands, sfTier().map(gdetail)], ["1", "0", ["2U"]]);
+reset({ ...sfBase(0, false), ...sftick("resonant_patch", "borrowed_hands") }); run();
+eq("SF10b Borrowed Hands with only Resonant Patch is unticked as unmet too: the AND list is not an OR", [STORE.soul_forger_resonant_patch, STORE.soul_forger_borrowed_hands, sfTier().map(gdetail)], ["1", "0", ["2U"]]);
+reset({ ...sfBase(0, false), ...sftick("bonded_construct", "crew_signals") }); run();
+eq("SF11 Crew Signals needs BOTH Bonded Construct and Workshop Wisp: with only Bonded Construct it is unticked as unmet", [STORE.soul_forger_bonded_construct, STORE.soul_forger_crew_signals, sfTier().map(gdetail)], ["1", "0", ["2U"]]);
+reset({ ...sfBase(0, false), ...sftick("second_current") }); run();
+eq("SF12 Second Current with neither Wake the Mechanism nor Brace the Frame is unticked as unmet: the OR pair is empty", [STORE.soul_forger_second_current, sfTier().map(gdetail)], ["0", ["2U"]]);
+reset({ ...sfBase(0, false), ...sftick("workshop_wisp", "resonant_armament") }); run();
+eq("SF13 Resonant Armament needs Bonded Construct, which a Workshop Wisp does not stand in for", [STORE.soul_forger_resonant_armament, sfTier().map(gdetail)], ["0", ["2U"]]);
+reset({ ...sfBase(0, false), ...sftick("bonded_construct", "resonant_armament", "instinctive_partnership", "unbroken_creation") }); run();
+eq("SF14 Unbroken Creation over Instinctive Partnership alone is legal: its pair is Instinctive Partnership or Linked Restoration. Instinctive Partnership over Resonant Armament alone is legal too", [STORE.soul_forger_unbroken_creation, STORE.soul_forger_instinctive_partnership, rows().length], ["1", "1", 0]);
+/* Nothing to refund: the pass stays silent. */
+reset({ ...sfBase(0, false), ...sftick("resonant_patch", "workshop_wisp", "borrowed_hands") }); run();
+eq("SF15 a legal AND pair is untouched and writes no row", [STORE.soul_forger_borrowed_hands, rows().length], ["1", 0]);
+/* The new tree is legal by every route its prerequisites allow. */
+const sfstays = (label, ticked, extra) => { reset({ ...sfBase(0, false), ...sftick(...ticked), ...(extra || {}) }); run(); eq(label, ticked.map(k => STORE[`soul_forger_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+sfstays("SF16 Wake the Mechanism to Masterwork Bond through Second Current and Return to the Bond", ["wake_the_mechanism", "second_current", "return_to_the_bond", "masterwork_bond"]);
+sfstays("SF17 Brace the Frame opens Second Current as well", ["brace_the_frame", "second_current"]);
+sfstays("SF18 Bonded Construct to Aegis Engine through Resonant Armament and Stand Behind Me", ["bonded_construct", "resonant_armament", "stand_behind_me", "aegis_engine"]);
+sfstays("SF19 Workshop Wisp and Resonant Patch to Living Workshop through Borrowed Hands and Linked Restoration", ["workshop_wisp", "resonant_patch", "borrowed_hands", "linked_restoration", "living_workshop"]);
+sfstays("SF20 Resonant Patch to Battlefield Reclamation through Emergency Restart, the kept Tier 3 talent under its new gate", ["resonant_patch", "emergency_restart", "battlefield_reclamation"]);
+sfstays("SF21 Bonded Construct and Workshop Wisp to Cathedral of Scrap through Crew Signals and Instinctive Partnership, the kept capstone under its new gate", ["bonded_construct", "workshop_wisp", "crew_signals", "instinctive_partnership", "cathedral_of_scrap"]);
+sfstays("SF22 either Tier 3 talent opens Masterwork Bond: Instinctive Partnership alone is enough", ["bonded_construct", "resonant_armament", "instinctive_partnership", "masterwork_bond"]);
+sfstays("SF23 a legal counter talent keeps its count (Resonant Patch 2)", ["resonant_patch"], { used_scene_soul_forger_resonant_patch: "1", used_scene_soul_forger_resonant_patch_uses: "2" });
+eq("SF23b the count and used box of a legal counter talent survive", [STORE.used_scene_soul_forger_resonant_patch, STORE.used_scene_soul_forger_resonant_patch_uses], ["1", "2"]);
+sfstays("SF24 Emergency Restart and Crew Signals keep their counts", ["resonant_patch", "emergency_restart", "bonded_construct", "workshop_wisp", "crew_signals"], { used_scene_soul_forger_emergency_restart: "1", used_scene_soul_forger_emergency_restart_uses: "3", used_scene_soul_forger_crew_signals: "1", used_scene_soul_forger_crew_signals_uses: "1" });
+eq("SF24b both counts survive", [STORE.used_scene_soul_forger_emergency_restart_uses, STORE.used_scene_soul_forger_crew_signals_uses], ["3", "1"]);
+sfstays("SF25 a legal Cathedral of Scrap keeps its session box", ["bonded_construct", "workshop_wisp", "crew_signals", "instinctive_partnership", "cathedral_of_scrap"], { used_session_soul_forger_cathedral_of_scrap: "1" });
+eq("SF25b the Cathedral of Scrap session box survives", STORE.used_session_soul_forger_cathedral_of_scrap, "1");
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

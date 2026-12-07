@@ -800,6 +800,111 @@ eq("BF19b the count and used box of a legal counter talent survive", [STORE.used
 bfstays("BF20 Tendon Drive, the composite, keeps its count with no Strain restored", ["load_bearing_frame", "anchor_response", "tendon_drive"], { used_scene_bioforged_tendon_drive: "1", used_scene_bioforged_tendon_drive_uses: "3" });
 eq("BF20b the Tendon Drive count and box survive", [STORE.used_scene_bioforged_tendon_drive, STORE.used_scene_bioforged_tendon_drive_uses], ["1", "3"]);
 
+/* ── G10. Bladeweaver (sheet key hexbreaker): nineteen retired, one survivor that is unchanged, five scene counters and a web of OR prerequisites, on the real data ── */
+const hx = CDM.hexbreaker;
+const HX_RETIRED = "break_the_pattern,breakers_reversal,claim_the_exchange,crack_the_timing,disruptive_grip,edge_of_attrition,faultline_strike,final_rend,fracture_edge,lockstep_advance,marked_by_contact,oath_of_the_breach,press_the_fault,punishing_focus,rend_the_ward,shatter_the_seal,stand_the_line,stay_the_blade,turn_the_guard";
+check("HX0 Bladeweaver keeps the sheet key hexbreaker under the new display name, and retires exactly the nineteen replaced talents", hx?.name === "Bladeweaver" && !!hx?.retired_talents && Object.keys(hx.retired_talents).sort().join() === HX_RETIRED, JSON.stringify(Object.keys(hx?.retired_talents || {}).sort()));
+check("HX0b no retired key is live, and the new tree has twenty talents, five to each of four tiers",
+  Object.keys(hx?.retired_talents || {}).every(k => !hx?.talents?.[k]) && Object.keys(hx?.talents || {}).length === 20
+  && [1, 2, 3, 4].every(n => Object.values(hx.talents).filter(t => t.tier === n).length === 5 && Object.values(hx.talents).filter(t => t.tier === n).every(t => t.cost === n * 10)));
+check("HX0c five capstones, all Tier 4 at 40 XP, 4 Strain and once per session",
+  Object.keys(hx?.talents || {}).filter(k => hx.talents[k].capstone).sort().join() === "dancing_weapon,guardians_reach,phantom_flurry,unbroken_binding,weave_the_battlefield"
+  && Object.values(hx.talents).filter(t => t.capstone).every(t => t.tier === 4 && t.cost === 40 && t.strain === "4" && t.usage_limit === "session"));
+check("HX0d the survivor Close-In Guard is unchanged in every stored field: a Reaction (guard) at 1 Strain, once per scene, no prerequisite",
+  JSON.stringify(hx?.talents?.close_in_guard?.type) === JSON.stringify({ economy: "reaction", tag: "guard" }) && hx.talents.close_in_guard.strain === "1" && hx.talents.close_in_guard.usage_limit === "scene" && hx.talents.close_in_guard.prerequisite === "" && hx.talents.close_in_guard.tier === 1 && hx.talents.close_in_guard.cost === 10, JSON.stringify(hx?.talents?.close_in_guard));
+check("HX0e the five counters are Veil Temper, Weapon Recall, Slipstream Cut, Breaching Temper and Disrupting Blow, all scene-limited; Charged Temper has no Strain, no cadence and no counter",
+  Object.keys(hx?.talents || {}).filter(k => hx.talents[k].usage_tracker === "counter").sort().join() === "breaching_temper,disrupting_blow,slipstream_cut,veil_temper,weapon_recall"
+  && ["breaching_temper", "disrupting_blow", "slipstream_cut", "veil_temper", "weapon_recall"].every(k => hx.talents[k].usage_limit === "scene")
+  && hx?.talents?.charged_temper?.strain === "" && hx.talents.charged_temper.usage_limit === "" && !hx.talents.charged_temper.usage_tracker, JSON.stringify(hx?.talents?.charged_temper));
+check("HX0f no Strain is composite or blank except Charged Temper, and the two Infuse-and-Form capstones store only the first tag",
+  Object.keys(hx?.talents || {}).filter(k => k !== "charged_temper").every(k => /^\d+$/.test(hx.talents[k].strain))
+  && hx?.talents?.phantom_flurry?.type?.tag === "infuse" && hx?.talents?.weave_the_battlefield?.type?.tag === "infuse", JSON.stringify([hx?.talents?.phantom_flurry?.type, hx?.talents?.weave_the_battlefield?.type]));
+const HX_PRE = { breaching_temper: ["veil_temper"], disrupting_blow: ["false_edge", "veil_temper"], reaching_arc: ["veil_temper", "weapon_recall"], reversing_current: ["close_in_guard", "slipstream_cut"], shared_guard: ["close_in_guard"],
+  binding_cut: ["disrupting_blow", "reversing_current"], charged_temper: ["breaching_temper", "disrupting_blow"], echoing_cut: ["reaching_arc"], folded_assault: ["reaching_arc", "reversing_current"], interceding_blade: ["shared_guard"],
+  dancing_weapon: ["folded_assault"], guardians_reach: ["interceding_blade"], phantom_flurry: ["charged_temper", "echoing_cut"], unbroken_binding: ["binding_cut"], weave_the_battlefield: ["echoing_cut", "folded_assault"] };
+const hxPre = (t) => [].concat(t.prerequisite || []).sort();
+check("HX0g the prerequisites are the fifteen in the file: single names or OR pairs from the tier below, Tier 1 free, and no AND list or tier count anywhere",
+  Object.keys(hx?.talents || {}).every(k => { const t = hx.talents[k]; return !t.prerequisiteAny && !t.prerequisiteAll && JSON.stringify(hxPre(t)) === JSON.stringify((HX_PRE[k] || []).slice().sort()) && hxPre(t).every(p => hx.talents[p]?.tier === t.tier - 1); }));
+/* The base character: Mindbender primary, Icon and Bladeweaver as the two secondary rows. Mindbender and Icon hold legal ticks and used boxes; they are the guard. */
+const hxGuard = () => ({
+  ...Object.fromEntries(BF_MB.map(k => [`mindbender_${k}`, "1"])), ...Object.fromEntries(BF_IC.map(k => [`icon_${k}`, "1"])),
+  used_scene_mindbender_leading_thought: "1", used_scene_mindbender_delayed_suggestion: "1", used_scene_icon_command_the_stage: "1", used_session_icon_encore_effect: "1", used_session_icon_pulse_of_the_crowd: "1" });
+const hxSec = (hxXp, hxFirst) => {
+  const ic = { secondary_career: "icon", secondary_career_xp_spent: "30" }, hxr = { secondary_career: "hexbreaker", secondary_career_xp_spent: String(hxXp) };
+  const [one, two] = hxFirst ? [hxr, ic] : [ic, hxr];
+  return Object.fromEntries([["-a1", one], ["-a2", two]].flatMap(([id, r]) => Object.entries(r).map(([k, v]) => [`repeating_secondarycareer_${id}_${k}`, v])));
+};
+const hxBase = (hxXp, hxFirst) => ({ char_creation_lock: "1", primary_career: "mindbender", primary_career_xp_spent: "30", ...hxGuard(), ...hxSec(hxXp, hxFirst) });
+const hxtick = (...ks) => Object.fromEntries(ks.map(k => [`hexbreaker_${k}`, "1"]));
+const hxBox = (k) => STORE[`used_scene_hexbreaker_${k}`] === "1" || STORE[`used_session_hexbreaker_${k}`] === "1";
+const hxTier = () => rows().filter(r => !isNet(r));
+const hxRefund = () => hxTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+const hxOthers = () => [...BF_MB.map(k => STORE[`mindbender_${k}`]), ...BF_IC.map(k => STORE[`icon_${k}`]),
+  STORE.used_scene_mindbender_leading_thought, STORE.used_scene_mindbender_delayed_suggestion, STORE.used_scene_icon_command_the_stage, STORE.used_session_icon_encore_effect, STORE.used_session_icon_pulse_of_the_crowd];
+const hxIconXp = (hxFirst) => STORE[`repeating_secondarycareer_${hxFirst ? "-a2" : "-a1"}_secondary_career_xp_spent`];
+const HX_GUARD_OK = [...BF_MB.map(() => "1"), ...BF_IC.map(() => "1"), "1", "1", "1", "1", "1"];
+/* Character A as built in the sandbox: Icon first, Bladeweaver second, all of Tiers 1 to 3 and Oath of the Breach, the nine scene boxes and the Oath session box set. */
+const HX_T1 = ["close_in_guard", "disruptive_grip", "fracture_edge", "lockstep_advance", "press_the_fault"];
+const HX_T2 = ["crack_the_timing", "punishing_focus", "rend_the_ward", "stay_the_blade", "turn_the_guard"];
+const HX_T3 = ["breakers_reversal", "claim_the_exchange", "faultline_strike", "marked_by_contact", "shatter_the_seal"];
+const HX_A = [...HX_T1, ...HX_T2, ...HX_T3, "oath_of_the_breach"];
+const hxScene = ["close_in_guard", "disruptive_grip", "press_the_fault", "crack_the_timing", "stay_the_blade", "turn_the_guard", "breakers_reversal", "faultline_strike", "marked_by_contact"];
+reset({ ...hxBase(340, false), ...hxtick(...HX_A), ...Object.fromEntries(hxScene.map(k => [`used_scene_hexbreaker_${k}`, "1"])), used_session_hexbreaker_oath_of_the_breach: "1" });
+run();
+eq("HX1 Close-In Guard, the one survivor, stays ticked with its used box; the other fifteen are unticked", [STORE.hexbreaker_close_in_guard, HX_A.filter(k => k !== "close_in_guard").map(k => STORE[`hexbreaker_${k}`])], ["1", HX_A.slice(1).map(() => "0")]);
+eq("HX2 every retired talent's usage box is zeroed, and the survivor's stays set", [HX_A.filter(k => k !== "close_in_guard").filter(hxBox), STORE.used_scene_hexbreaker_close_in_guard], [[], "1"]);
+eq("HX3 four tier rows, all retired: there is no unmet row because the survivor has no prerequisite", hxTier().map(gdetail).sort(), ["1R", "2R", "3R", "4R"]);
+check("HX3b each tier row names its retired talents: Tier 1 omits Close-In Guard, Tier 4 is Oath of the Breach",
+  [["1R", ["Disruptive Grip", "Fracture Edge", "Lockstep Advance", "Press the Fault"]], ["2R", ["Crack the Timing", "Punishing Focus", "Rend the Ward", "Stay the Blade", "Turn the Guard"]], ["3R", ["Breaker’s Reversal", "Claim the Exchange", "Faultline Strike", "Marked by Contact", "Shatter the Seal"]], ["4R", ["Oath of the Breach"]]]
+    .every(([g, ns]) => ns.every(n => (hxTier().find(r => gdetail(r) === g)?.log_detail || "").includes(n)))
+  && !/Close-In Guard/.test(hxTier().map(r => r.log_detail).join("|")), JSON.stringify(hxTier().map(r => r.log_detail)));
+eq("HX4 refunds total 330 XP: 40 + 100 + 150 + 40", hxRefund(), 330);
+eq("HX4b the net row reads 340 -> 10 (-330): the survivor's 10 XP is what is kept", netRows().map(r => r.log_detail), [`${netLabel()}: 340 -> 10 (-330)`]);
+eq("HX5 the Mindbender and Icon ticks, used boxes and row figures are untouched (primary 30, Icon row 30, Icon first)", [hxOthers(), STORE.primary_career_xp_spent, hxIconXp(false)], [HX_GUARD_OK, "30", "30"]);
+eq("HX5b no log row names a Mindbender or Icon talent", hxTier().filter(r => /Leading Thought|Delayed Suggestion|Command the Stage|Encore Effect|Pulse of the Crowd|Emotional Contagion/.test(r.log_detail)).length, 0);
+const afterHx = JSON.stringify(STORE), nHx = rows().length; run();
+eq("HX6 idempotent", [JSON.stringify(STORE), rows().length], [afterHx, nHx]);
+/* Character B: Bladeweaver is the FIRST secondary row, so the net row's row lookup is exercised, and the capstone is Break the Pattern. */
+const HX_B = [...HX_T1, ...HX_T2, ...HX_T3, "break_the_pattern"];
+reset({ ...hxBase(340, true), ...hxtick(...HX_B), ...Object.fromEntries(hxScene.map(k => [`used_scene_hexbreaker_${k}`, "1"])), used_session_hexbreaker_break_the_pattern: "1" });
+run();
+eq("HX7 the same outcome with Bladeweaver first: only Close-In Guard survives, boxes cleared, four retired rows and a 340 -> 10 net row", [STORE.hexbreaker_close_in_guard, HX_B.slice(1).map(k => STORE[`hexbreaker_${k}`]), HX_B.slice(1).filter(hxBox), hxTier().map(gdetail).sort(), hxRefund(), netRows().map(r => r.log_detail)],
+  ["1", HX_B.slice(1).map(() => "0"), [], ["1R", "2R", "3R", "4R"], 330, [`${netLabel()}: 340 -> 10 (-330)`]]);
+check("HX7b Break the Pattern is the retired Tier 4 row", /Break the Pattern/.test(hxTier().find(r => gdetail(r) === "4R")?.log_detail || ""), JSON.stringify(hxTier().map(r => r.log_detail)));
+eq("HX7c the net row took Bladeweaver's row (the first), and Mindbender and Icon are untouched, with Icon second", [hxOthers(), hxIconXp(true)], [HX_GUARD_OK, "30"]);
+/* The seven-tick set the test plan first proposed: the survivor at the root of a retired chain. */
+const HX_C = ["close_in_guard", "stay_the_blade", "breakers_reversal", "disruptive_grip", "turn_the_guard", "claim_the_exchange", "edge_of_attrition"];
+reset({ ...hxBase(160, true), ...hxtick(...HX_C), used_scene_hexbreaker_close_in_guard: "1", used_scene_hexbreaker_stay_the_blade: "1", used_session_hexbreaker_edge_of_attrition: "1" });
+run();
+eq("HX8 a retired dependent of the survivor is refunded as retired, not unmet, and the survivor stays: four rows, 150 XP, net 160 -> 10",
+  [STORE.hexbreaker_close_in_guard, STORE.used_scene_hexbreaker_close_in_guard, HX_C.slice(1).map(k => STORE[`hexbreaker_${k}`]), hxTier().map(gdetail).sort(), hxRefund(), netRows().map(r => r.log_detail)],
+  ["1", "1", HX_C.slice(1).map(() => "0"), ["1R", "2R", "3R", "4R"], 150, [`${netLabel()}: 160 -> 10 (-150)`]]);
+/* Gates the old tree did not have. */
+reset({ ...hxBase(0, false), ...hxtick("shared_guard") }); run();
+eq("HX9 Shared Guard without Close-In Guard is unticked as unmet at Tier 2", [STORE.hexbreaker_shared_guard, hxTier().map(gdetail)], ["0", ["2U"]]);
+reset({ ...hxBase(0, false), ...hxtick("press_the_fault", "reaching_arc") }); run();
+eq("HX10 a retired talent cannot satisfy a new gate: Reaching Arc over Press the Fault is unticked as unmet, and Press the Fault is refunded as retired", [STORE.hexbreaker_press_the_fault, STORE.hexbreaker_reaching_arc, hxTier().map(gdetail).sort()], ["0", "0", ["1R", "2U"]]);
+reset({ ...hxBase(0, false), ...hxtick("disrupting_blow") }); run();
+eq("HX11 Disrupting Blow with neither False Edge nor Veil Temper is unticked as unmet: the OR pair is empty", [STORE.hexbreaker_disrupting_blow, hxTier().map(gdetail)], ["0", ["2U"]]);
+reset({ ...hxBase(0, false), ...hxtick("close_in_guard", "shared_guard", "binding_cut") }); run();
+eq("HX12 Binding Cut over Shared Guard is unticked as unmet at Tier 3: its pair is Disrupting Blow or Reversing Current", [STORE.hexbreaker_close_in_guard, STORE.hexbreaker_shared_guard, STORE.hexbreaker_binding_cut, hxTier().map(gdetail)], ["1", "1", "0", ["3U"]]);
+/* Nothing to refund: the pass stays silent. */
+reset({ ...hxBase(0, false), ...hxtick("veil_temper", "breaching_temper") }); run();
+eq("HX13 a legal pair is untouched and writes no row", [STORE.hexbreaker_veil_temper, STORE.hexbreaker_breaching_temper, rows().length], ["1", "1", 0]);
+/* The new tree is legal, by every route the OR pairs allow. */
+const hxstays = (label, ticked, extra) => { reset({ ...hxBase(0, false), ...hxtick(...ticked), ...(extra || {}) }); run(); eq(label, ticked.map(k => STORE[`hexbreaker_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+hxstays("HX14 Veil Temper to Phantom Flurry through Breaching Temper and Charged Temper", ["veil_temper", "breaching_temper", "charged_temper", "phantom_flurry"]);
+hxstays("HX15 False Edge to Unbroken Binding through Disrupting Blow and Binding Cut", ["false_edge", "disrupting_blow", "binding_cut", "unbroken_binding"]);
+hxstays("HX16 Close-In Guard to Guardian’s Reach through Shared Guard and Interceding Blade", ["close_in_guard", "shared_guard", "interceding_blade", "guardians_reach"]);
+hxstays("HX17 Weapon Recall to Dancing Weapon through Reaching Arc and Folded Assault", ["weapon_recall", "reaching_arc", "folded_assault", "dancing_weapon"]);
+hxstays("HX18 Slipstream Cut to Weave the Battlefield through Reversing Current and Folded Assault", ["slipstream_cut", "reversing_current", "folded_assault", "weave_the_battlefield"]);
+hxstays("HX19 either name opens a pair: Veil Temper alone opens Disrupting Blow, and Close-In Guard alone opens Reversing Current", ["veil_temper", "disrupting_blow", "close_in_guard", "reversing_current"]);
+hxstays("HX19b either Tier 3 talent opens Phantom Flurry: Charged Temper or Echoing Cut (Weapon Recall, Reaching Arc, Echoing Cut)", ["weapon_recall", "reaching_arc", "echoing_cut", "phantom_flurry"]);
+hxstays("HX20 a legal counter talent keeps its count (Veil Temper 2)", ["veil_temper"], { used_scene_hexbreaker_veil_temper: "1", used_scene_hexbreaker_veil_temper_uses: "2" });
+eq("HX20b the count and used box of a legal counter talent survive", [STORE.used_scene_hexbreaker_veil_temper, STORE.used_scene_hexbreaker_veil_temper_uses], ["1", "2"]);
+hxstays("HX21 Disrupting Blow, a per-round counter, keeps its count", ["false_edge", "disrupting_blow"], { used_scene_hexbreaker_disrupting_blow: "1", used_scene_hexbreaker_disrupting_blow_uses: "3" });
+eq("HX21b the Disrupting Blow count and box survive", [STORE.used_scene_hexbreaker_disrupting_blow, STORE.used_scene_hexbreaker_disrupting_blow_uses], ["1", "3"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

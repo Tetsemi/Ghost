@@ -102,3 +102,17 @@ def dm_entry(key, t, last=False, spaced=False):
         lines.append(f"\t\t\t\t{f}: {field_text(f, t[f], spaced)}" + ("," if i < len(fs) - 1 else ""))
     lines.append("\t\t\t}" + ("" if last else ","))
     return "\n".join(lines)
+
+# ---------------------------------------------------------------- tags and rules text (2026-12-07)
+def tag_key(label):
+    """The file's tag as a careerTagMap key: "Close-Cast" -> close_cast, "Active element" -> active_element, "V" -> v."""
+    return re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
+
+def rules_text(x, tag_label_of):
+    """The _rules-u string for one talent of the trees file: a Type / Cost / Usage header generated from the entry,
+    then the file's description. tag_label_of maps a careerTagMap key to its translated label."""
+    tags = [tag_key(t) for t in x["tags"]]
+    tag_part = " (" + ", ".join(tag_label_of(t) for t in tags) + ")" if tags else ""
+    cost = "\u2014" if x["cost"] in ("", "None") else x["cost"]
+    usage = "\u2014" if x["usage"] in ("", "None") else x["usage"]
+    return f"Type: {x['activation']}{tag_part} \u2022 Cost: {cost} \u2022 Usage: {usage} \u2014 {x['description']}"

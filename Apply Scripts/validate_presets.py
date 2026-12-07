@@ -28,6 +28,7 @@ Checks
   Career tags
     T8  careerTagMap entries: snake_case key, label_key exists in translation.json, full source, alphabetical
     T9  careerDataMap has no single `tag:` literal; every type.tags list is snake_case with no repeats
+    T10 every tag on a career at source version 3.261101 is defined in careerTagMap
 
 Usage:  python3 validate_presets.py [html] [translation.json]
 Exit:   0 = all invariants hold, 1 = at least one violation
@@ -521,6 +522,22 @@ def main():
         for v in vals:
             if not re.fullmatch(r"[a-z][a-z0-9]*(_[a-z0-9]+)*", v):
                 fail("T9", f"career tag '{v}' is not snake_case")
+
+    # ---- T10: a career taken from the 2026-11-01 trees file carries only tags careerTagMap defines.
+    # workerPrettyTag falls back to talentTagMap and then to Title Case, so an unmapped tag on a migrated
+    # career still renders and nothing fails; the label would just be whatever the key happens to Title Case to
+    # (a "V" or "AoE" written by the file would come out as "V" and "Aoe"). Un-migrated careers are exempt.
+    if ctm and ctm_keys:
+        ctm_set = set(ctm_keys)
+        blocks = re.split(r"\n\t(?=\w+: \{\r?\n\t\tname:)", cdm_seg)
+        for b in blocks[1:]:
+            nm = re.match(r"(\w+):", b).group(1)
+            if 'version: "3.261101"' not in b:
+                continue
+            for m in re.finditer(r"type:\s*\{[^}]*\btags:\s*\[([^\]]*)\]", b):
+                for v in re.findall(r'"([^"]*)"', m.group(1)):
+                    if v not in ctm_set:
+                        fail("T10", f"migrated career '{nm}' uses tag '{v}' which careerTagMap does not define")
 
     # ---- P1/P2: Perk and Flaw costs against the Core Rules.
     # Three perks had drifted (last_clear_thought 15 vs 10, linguist 10 vs 5,

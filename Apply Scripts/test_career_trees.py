@@ -18,6 +18,11 @@ tr = json.load(open(trj, encoding="utf8"))
 raw = {}
 for c in json.load(open(trees, encoding="utf8"))["careers"]:
     raw[c["name"]] = {x["id"].split(".")[-1]: x for t in c["tiers"] for x in t["talents"]}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import careerlib
+_H = open(html, encoding="utf8", newline="").read()
+_m = re.search(r"const careerTagMap\s*=\s*\{(.*?)\n\};", _H, re.S)
+sheet_tagmap = dict(re.findall(r'(\w+):\s*\{\s*label_key:\s*"([^"]+)"', _m.group(1)))
 def canon(p): return tuple(sorted([p] if isinstance(p, str) and p else ([] if not p else p)))
 for ck in MIGRATED:
     st, mt = sheet[ck]["talents"], mapped[ck]["talents"]
@@ -36,6 +41,10 @@ for ck in MIGRATED:
             check(f"{ck}.{k}: {f}", a == b, f"file {a!r} sheet {b!r}")
         txt = tr[s["rule_text_key"]]; x = rawc[k]
         check(f"{ck}.{k}: rules text carries the file's description", txt.endswith(" — " + x["description"]))
+        want_tags = [careerlib.tag_key(t) for t in x["tags"]]
+        check(f"{ck}.{k}: type.tags equals the file's tags, in order", s["type"].get("tags") == want_tags, f"file {want_tags} sheet {s['type'].get('tags')}")
+        tag_lbl = lambda t: tr[sheet_tagmap[t]]
+        check(f"{ck}.{k}: rules header is generated from the entry", txt == careerlib.rules_text({"activation": x["activation"], "tags": x["tags"], "cost": x["cost"], "usage": x["usage"], "description": x["description"]}, tag_lbl), txt[:120])
         check(f"{ck}.{k}: rules text carries the file's activation, cost and usage",
               txt.startswith("Type: " + x["activation"]) and f" • Cost: {'—' if x['cost']=='None' else x['cost']} • Usage: {x['usage']} — " in txt)
 

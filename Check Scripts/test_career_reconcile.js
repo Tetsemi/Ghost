@@ -712,8 +712,8 @@ check("BF0c five capstones, all Tier 4 at 40 XP and 4 Strain: Living Bulwark and
   && Object.values(bf.talents).filter(t => t.capstone).every(t => t.tier === 4 && t.cost === 40 && t.strain === "4")
   && ["living_bulwark", "protean_anatomy"].every(k => bf.talents[k].usage_limit === "scene")
   && ["perfected_fleshcraft", "sovereign_strength", "unbroken_motion"].every(k => bf.talents[k].usage_limit === "session"), JSON.stringify(bf?.talents?.perfected_fleshcraft));
-check("BF0d the survivor Perfected Fleshcraft is now a Free Action at 4 Strain behind Wounding Shapes, and keeps its tag",
-  bf?.talents?.perfected_fleshcraft?.type?.economy === "free_action" && JSON.stringify(bf.talents.perfected_fleshcraft.type.tags) === JSON.stringify(["ascendant_form"]) && bf.talents.perfected_fleshcraft.strain === "4" && bf.talents.perfected_fleshcraft.prerequisite === "wounding_shapes", JSON.stringify(bf?.talents?.perfected_fleshcraft));
+check("BF0d the survivor Perfected Fleshcraft is now a Free Action at 4 Strain behind Wounding Shapes, and takes the file's tag list (none)",
+  bf?.talents?.perfected_fleshcraft?.type?.economy === "free_action" && JSON.stringify(bf.talents.perfected_fleshcraft.type.tags) === JSON.stringify([]) && bf.talents.perfected_fleshcraft.strain === "4" && bf.talents.perfected_fleshcraft.prerequisite === "wounding_shapes", JSON.stringify(bf?.talents?.perfected_fleshcraft));
 check("BF0e the three counters are Compression Anatomy, Tendon Drive and Wounding Shapes, all scene-limited",
   Object.keys(bf?.talents || {}).filter(k => bf.talents[k].usage_tracker === "counter").sort().join() === "compression_anatomy,tendon_drive,wounding_shapes"
   && ["compression_anatomy", "tendon_drive", "wounding_shapes"].every(k => bf.talents[k].usage_limit === "scene"));
@@ -810,15 +810,15 @@ check("HX0b no retired key is live, and the new tree has twenty talents, five to
 check("HX0c five capstones, all Tier 4 at 40 XP, 4 Strain and once per session",
   Object.keys(hx?.talents || {}).filter(k => hx.talents[k].capstone).sort().join() === "dancing_weapon,guardians_reach,phantom_flurry,unbroken_binding,weave_the_battlefield"
   && Object.values(hx.talents).filter(t => t.capstone).every(t => t.tier === 4 && t.cost === 40 && t.strain === "4" && t.usage_limit === "session"));
-check("HX0d the survivor Close-In Guard is unchanged in every stored field: a Reaction (guard) at 1 Strain, once per scene, no prerequisite",
-  JSON.stringify(hx?.talents?.close_in_guard?.type) === JSON.stringify({ economy: "reaction", tags: ["guard"] }) && hx.talents.close_in_guard.strain === "1" && hx.talents.close_in_guard.usage_limit === "scene" && hx.talents.close_in_guard.prerequisite === "" && hx.talents.close_in_guard.tier === 1 && hx.talents.close_in_guard.cost === 10, JSON.stringify(hx?.talents?.close_in_guard));
+check("HX0d the survivor Close-In Guard is unchanged in every stored field except its tag list, which the file leaves empty: a Reaction at 1 Strain, once per scene, no prerequisite",
+  JSON.stringify(hx?.talents?.close_in_guard?.type) === JSON.stringify({ economy: "reaction", tags: [] }) && hx.talents.close_in_guard.strain === "1" && hx.talents.close_in_guard.usage_limit === "scene" && hx.talents.close_in_guard.prerequisite === "" && hx.talents.close_in_guard.tier === 1 && hx.talents.close_in_guard.cost === 10, JSON.stringify(hx?.talents?.close_in_guard));
 check("HX0e the five counters are Veil Temper, Weapon Recall, Slipstream Cut, Breaching Temper and Disrupting Blow, all scene-limited; Charged Temper has no Strain, no cadence and no counter",
   Object.keys(hx?.talents || {}).filter(k => hx.talents[k].usage_tracker === "counter").sort().join() === "breaching_temper,disrupting_blow,slipstream_cut,veil_temper,weapon_recall"
   && ["breaching_temper", "disrupting_blow", "slipstream_cut", "veil_temper", "weapon_recall"].every(k => hx.talents[k].usage_limit === "scene")
   && hx?.talents?.charged_temper?.strain === "" && hx.talents.charged_temper.usage_limit === "" && !hx.talents.charged_temper.usage_tracker, JSON.stringify(hx?.talents?.charged_temper));
-check("HX0f no Strain is composite or blank except Charged Temper, and the two Infuse-and-Form capstones store only the first tag",
+check("HX0f no Strain is composite or blank except Charged Temper, and the two Infuse-and-Form capstones store both tags",
   Object.keys(hx?.talents || {}).filter(k => k !== "charged_temper").every(k => /^\d+$/.test(hx.talents[k].strain))
-  && JSON.stringify(hx?.talents?.phantom_flurry?.type?.tags) === JSON.stringify(["infuse"]) && JSON.stringify(hx?.talents?.weave_the_battlefield?.type?.tags) === JSON.stringify(["infuse"]), JSON.stringify([hx?.talents?.phantom_flurry?.type, hx?.talents?.weave_the_battlefield?.type]));
+  && JSON.stringify(hx?.talents?.phantom_flurry?.type?.tags) === JSON.stringify(["infuse", "form"]) && JSON.stringify(hx?.talents?.weave_the_battlefield?.type?.tags) === JSON.stringify(["infuse", "form"]), JSON.stringify([hx?.talents?.phantom_flurry?.type, hx?.talents?.weave_the_battlefield?.type]));
 const HX_PRE = { breaching_temper: ["veil_temper"], disrupting_blow: ["false_edge", "veil_temper"], reaching_arc: ["veil_temper", "weapon_recall"], reversing_current: ["close_in_guard", "slipstream_cut"], shared_guard: ["close_in_guard"],
   binding_cut: ["disrupting_blow", "reversing_current"], charged_temper: ["breaching_temper", "disrupting_blow"], echoing_cut: ["reaching_arc"], folded_assault: ["reaching_arc", "reversing_current"], interceding_blade: ["shared_guard"],
   dancing_weapon: ["folded_assault"], guardians_reach: ["interceding_blade"], phantom_flurry: ["charged_temper", "echoing_cut"], unbroken_binding: ["binding_cut"], weave_the_battlefield: ["echoing_cut", "folded_assault"] };
@@ -916,8 +916,8 @@ check("SF0c five capstones, all Tier 4 at 40 XP and once per session: Cathedral 
   Object.keys(sf?.talents || {}).filter(k => sf.talents[k].capstone).sort().join() === "aegis_engine,cathedral_of_scrap,living_workshop,masterwork_bond,unbroken_creation"
   && Object.values(sf.talents).filter(t => t.capstone).every(t => t.tier === 4 && t.cost === 40 && t.usage_limit === "session")
   && sf.talents.cathedral_of_scrap.strain === "5" && ["aegis_engine", "living_workshop", "masterwork_bond", "unbroken_creation"].every(k => sf.talents[k].strain === "4"));
-check("SF0d the three survivors: Workshop Wisp is now a Downtime Activity and keeps its tag; Battlefield Reclamation needs Emergency Restart at 3 Strain; Cathedral of Scrap needs Instinctive Partnership",
-  JSON.stringify(sf?.talents?.workshop_wisp?.type) === JSON.stringify({ economy: "downtime_activity", tags: ["downtime_creation"] }) && sf.talents.workshop_wisp.strain === "" && sf.talents.workshop_wisp.usage_limit === "" && sf.talents.workshop_wisp.prerequisite === ""
+check("SF0d the three survivors: Workshop Wisp is now a Downtime Activity with the file's empty tag list; Battlefield Reclamation needs Emergency Restart at 3 Strain; Cathedral of Scrap needs Instinctive Partnership",
+  JSON.stringify(sf?.talents?.workshop_wisp?.type) === JSON.stringify({ economy: "downtime_activity", tags: [] }) && sf.talents.workshop_wisp.strain === "" && sf.talents.workshop_wisp.usage_limit === "" && sf.talents.workshop_wisp.prerequisite === ""
   && sf.talents.battlefield_reclamation.prerequisite === "emergency_restart" && sf.talents.battlefield_reclamation.strain === "3" && sf.talents.battlefield_reclamation.usage_limit === "scene"
   && sf.talents.cathedral_of_scrap.prerequisite === "instinctive_partnership" && sf.talents.cathedral_of_scrap.usage_limit === "session", JSON.stringify([sf?.talents?.workshop_wisp, sf?.talents?.battlefield_reclamation, sf?.talents?.cathedral_of_scrap]));
 check("SF0e the three counters are Resonant Patch, Crew Signals and Emergency Restart, all scene-limited; the five composite or Strain-free talents hold a blank Strain and the rest a number",

@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger"]
+MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -41,11 +41,14 @@ for ck in MIGRATED:
 
 # ---------------------------------------------------------------- four-layer lockstep for each migrated career
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import careerlib
 from careerlib import tracker_block, find_tracker_block, dash
+_dash0 = careerlib.dash
 H = open(html, encoding="utf8", newline="").read().replace("\r\n", "\n")
 C = open(os.path.splitext(html)[0] + ".css", encoding="utf8", newline="").read().replace("\r\n", "\n")
+UNDERSCORE_KEY_CLASS = {"bioforged"}   # its live tracker classes and CSS reveal selectors keep the underscored talent key (sheet-bioforged-adaptive_stance); every other career dashes it
 HYPHEN_CLASS = {"veil_dancer"}   # the live Veil Dancer tracker classes and CSS reveal selectors use sheet-veil-dancer-; every other career keeps the underscore
-KEEPS_VALUE_ATTR = {"arcane_gunslinger"}   # its live session checkboxes carry value="1" and its counter talents' INDEX lines end ", counter"; the migration keeps both
+KEEPS_VALUE_ATTR = {"arcane_gunslinger", "bioforged"}   # its live session checkboxes carry value="1" and its counter talents' INDEX lines end ", counter"; the migration keeps both
 def live_adjust(ck, cad_, text):
     if cad_ == "session": text = re.sub(r'(name="attr_used_session_' + ck + r'_\w+")( class="sheet-tracker-checkbox")', r'\1 value="1"\2', text)
     for k, t in sheet[ck]["talents"].items():
@@ -53,6 +56,8 @@ def live_adjust(ck, cad_, text):
             text = text.replace(f"career_{ck}_{k} ({t['cost']} XP, {cad_}) -->", f"career_{ck}_{k} ({t['cost']} XP, {cad_}, counter) -->")
     return text
 def lockstep(ck):
+    global dash
+    dash = careerlib.dash = (lambda k: k) if ck in UNDERSCORE_KEY_CLASS else _dash0
     cls_ck = ck.replace("_", "-") if ck in HYPHEN_CLASS else ck
     talents = sheet[ck]["talents"]; retired = sheet[ck].get("retired_talents", {})
     cad = lambda t: t["usage_limit"] or "none"

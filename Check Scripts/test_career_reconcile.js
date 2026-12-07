@@ -700,6 +700,106 @@ agstays("AG20b Sighting Mark opens Flicker Ward", ["sighting_mark", "flicker_war
 agstays("AG21 a legal counter talent keeps its count", ["distance_fold", "cover_bend"], { used_scene_arcane_gunslinger_distance_fold: "1", used_scene_arcane_gunslinger_distance_fold_uses: "2" });
 eq("AG21b the count and used box of a legal counter talent survive", [STORE.used_scene_arcane_gunslinger_distance_fold, STORE.used_scene_arcane_gunslinger_distance_fold_uses], ["1", "2"]);
 
+/* ── G9. Bioforged: nineteen retired, one survivor that changes gate and Strain, two new Strain counters and a held composite, on the real data ── */
+const bf = CDM.bioforged;
+const BF_RETIRED = "adamant_frame,adaptive_apex,adaptive_stance,bone_weaponization,breath_control,density_reinforcement,density_stance,explosive_entry,extreme_adaptation,fleshcraft_blades,inertial_bracing,kinetic_singularity,kinetic_stance,momentum_pressure,no_safety_margin,reactive_hardening,structural_interface,thorn_mantle,unyielding_physiology";
+check("BF0 Bioforged retires exactly the nineteen replaced talents", !!bf?.retired_talents && Object.keys(bf.retired_talents).sort().join() === BF_RETIRED, JSON.stringify(Object.keys(bf?.retired_talents || {}).sort()));
+check("BF0b no retired key is live, and the new tree has twenty talents, five to each of four tiers",
+  Object.keys(bf?.retired_talents || {}).every(k => !bf?.talents?.[k]) && Object.keys(bf?.talents || {}).length === 20
+  && [1, 2, 3, 4].every(n => Object.values(bf.talents).filter(t => t.tier === n).length === 5 && Object.values(bf.talents).filter(t => t.tier === n).every(t => t.cost === n * 10)));
+check("BF0c five capstones, all Tier 4 at 40 XP and 4 Strain: Living Bulwark and Protean Anatomy are once per scene, Perfected Fleshcraft, Sovereign Strength and Unbroken Motion once per session",
+  Object.keys(bf?.talents || {}).filter(k => bf.talents[k].capstone).sort().join() === "living_bulwark,perfected_fleshcraft,protean_anatomy,sovereign_strength,unbroken_motion"
+  && Object.values(bf.talents).filter(t => t.capstone).every(t => t.tier === 4 && t.cost === 40 && t.strain === "4")
+  && ["living_bulwark", "protean_anatomy"].every(k => bf.talents[k].usage_limit === "scene")
+  && ["perfected_fleshcraft", "sovereign_strength", "unbroken_motion"].every(k => bf.talents[k].usage_limit === "session"), JSON.stringify(bf?.talents?.perfected_fleshcraft));
+check("BF0d the survivor Perfected Fleshcraft is now a Free Action at 4 Strain behind Wounding Shapes, and keeps its tag",
+  bf?.talents?.perfected_fleshcraft?.type?.economy === "free_action" && bf.talents.perfected_fleshcraft.type.tag === "ascendant_form" && bf.talents.perfected_fleshcraft.strain === "4" && bf.talents.perfected_fleshcraft.prerequisite === "wounding_shapes", JSON.stringify(bf?.talents?.perfected_fleshcraft));
+check("BF0e the three counters are Compression Anatomy, Tendon Drive and Wounding Shapes, all scene-limited",
+  Object.keys(bf?.talents || {}).filter(k => bf.talents[k].usage_tracker === "counter").sort().join() === "compression_anatomy,tendon_drive,wounding_shapes"
+  && ["compression_anatomy", "tendon_drive", "wounding_shapes"].every(k => bf.talents[k].usage_limit === "scene"));
+check("BF0f Tendon Drive is the one composite-Strain talent: Passive / Maneuver with its Strain left blank for the rules author; every other Strain is a plain number",
+  bf?.talents?.tendon_drive?.type?.economy === "passive_maneuver" && bf.talents.tendon_drive.strain === ""
+  && Object.keys(bf?.talents || {}).filter(k => k !== "tendon_drive").every(k => /^\d*$/.test(bf.talents[k].strain)), JSON.stringify(bf?.talents?.tendon_drive));
+check("BF0g every Tier 2 to 4 talent has exactly one named prerequisite from the tier below, and no OR list, AND list or tier count anywhere",
+  Object.values(bf?.talents || {}).every(t => !t.prerequisiteAny && !t.prerequisiteAll && (t.tier === 1 ? !t.prerequisite : (typeof t.prerequisite === "string" && bf.talents[t.prerequisite]?.tier === t.tier - 1))));
+const BF_CHAINS = [
+  ["load_bearing_frame", "anchor_response", "tendon_drive", "sovereign_strength"],
+  ["traction_pads", "catch_and_carry", "springline_leap", "unbroken_motion"],
+  ["folding_frame", "slip_the_hold", "compression_anatomy", "protean_anatomy"],
+  ["impact_web", "layered_anatomy", "interlocking_guard", "living_bulwark"],
+  ["cultivated_weapons", "living_arsenal", "wounding_shapes", "perfected_fleshcraft"]];
+check("BF0h the five chains in the data are exactly the five the plan lists, one capstone each", BF_CHAINS.every(c => c.every((k, i) => i === 0 || bf?.talents?.[k]?.prerequisite === c[i - 1])), JSON.stringify(BF_CHAINS));
+/* The base character: Mindbender primary, Icon and Bioforged as the two secondary rows. Mindbender and Icon hold legal ticks and used boxes; they are the guard. */
+const BF_MB = ["leading_thought", "read_their_priorities", "borrowed_recognition", "delayed_suggestion"];   // 5 + 5 + 10 + 15, so 35 and a primary figure of 30
+const BF_IC = ["command_the_stage", "encore_effect", "emotional_contagion", "pulse_of_the_crowd"];             // 5 + 5 + 10 + 10 = 30
+const bfGuard = () => ({
+  ...Object.fromEntries(BF_MB.map(k => [`mindbender_${k}`, "1"])), ...Object.fromEntries(BF_IC.map(k => [`icon_${k}`, "1"])),
+  used_scene_mindbender_leading_thought: "1", used_scene_mindbender_delayed_suggestion: "1", used_scene_icon_command_the_stage: "1", used_session_icon_encore_effect: "1", used_session_icon_pulse_of_the_crowd: "1" });
+const bfSec = (bfXp, bfFirst) => {
+  const ic = { secondary_career: "icon", secondary_career_xp_spent: "30" }, bfr = { secondary_career: "bioforged", secondary_career_xp_spent: String(bfXp) };
+  const [one, two] = bfFirst ? [bfr, ic] : [ic, bfr];
+  return Object.fromEntries([["-a1", one], ["-a2", two]].flatMap(([id, r]) => Object.entries(r).map(([k, v]) => [`repeating_secondarycareer_${id}_${k}`, v])));
+};
+const bfBase = (bfXp, bfFirst) => ({ char_creation_lock: "1", primary_career: "mindbender", primary_career_xp_spent: "30", ...bfGuard(), ...bfSec(bfXp, bfFirst) });
+const bftick = (...ks) => Object.fromEntries(ks.map(k => [`bioforged_${k}`, "1"]));
+const bfBox = (k) => STORE[`used_scene_bioforged_${k}`] === "1" || STORE[`used_session_bioforged_${k}`] === "1";
+const bfTier = () => rows().filter(r => !isNet(r));
+const bfRefund = () => bfTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+const bfOthers = () => [...BF_MB.map(k => STORE[`mindbender_${k}`]), ...BF_IC.map(k => STORE[`icon_${k}`]),
+  STORE.used_scene_mindbender_leading_thought, STORE.used_scene_mindbender_delayed_suggestion, STORE.used_scene_icon_command_the_stage, STORE.used_session_icon_encore_effect, STORE.used_session_icon_pulse_of_the_crowd,
+  STORE.primary_career_xp_spent, STORE["repeating_secondarycareer_-a1_secondary_career_xp_spent"] === undefined ? undefined : null];
+const bfIconXp = (bfFirst) => STORE[`repeating_secondarycareer_${bfFirst ? "-a2" : "-a1"}_secondary_career_xp_spent`];
+/* Character A as built in the sandbox: all of Tiers 1 to 3 and Perfected Fleshcraft, thirteen scene boxes and the session box set. */
+const BF_A = ["adaptive_stance", "breath_control", "density_stance", "inertial_bracing", "kinetic_stance", "bone_weaponization", "density_reinforcement", "explosive_entry", "no_safety_margin", "reactive_hardening", "extreme_adaptation", "fleshcraft_blades", "momentum_pressure", "structural_interface", "thorn_mantle", "perfected_fleshcraft"];
+const bfAScene = ["adaptive_stance", "density_stance", "inertial_bracing", "kinetic_stance", "bone_weaponization", "density_reinforcement", "explosive_entry", "reactive_hardening", "extreme_adaptation", "fleshcraft_blades", "momentum_pressure", "structural_interface", "thorn_mantle"];
+reset({ ...bfBase(340, false), ...bftick(...BF_A), ...Object.fromEntries(bfAScene.map(k => [`used_scene_bioforged_${k}`, "1"])), used_session_bioforged_perfected_fleshcraft: "1" });
+run();
+eq("BF1 all sixteen are unticked: fifteen are retired and the survivor's new gate (Wounding Shapes) is unowned", BF_A.map(k => STORE[`bioforged_${k}`]), BF_A.map(() => "0"));
+eq("BF2 every usage box is zeroed in both cadences", BF_A.filter(bfBox), []);
+eq("BF3 four tier rows: T1 R, T2 R, T3 R and T4 U", bfTier().map(gdetail).sort(), ["1R", "2R", "3R", "4U"]);
+check("BF3b each retired tier row names its five talents, and the Tier 4 unmet row is Perfected Fleshcraft",
+  [["1R", ["Adaptive Stance", "Breath Control", "Density Stance", "Inertial Bracing", "Kinetic Stance"]], ["2R", ["Bone Weaponization", "Density Reinforcement", "Explosive Entry", "No Safety Margin", "Reactive Hardening"]], ["3R", ["Extreme Adaptation", "Fleshcraft Blades", "Momentum Pressure", "Structural Interface", "Thorn Mantle"]]]
+    .every(([g, ns]) => ns.every(n => (bfTier().find(r => gdetail(r) === g)?.log_detail || "").includes(n)))
+  && /Perfected Fleshcraft/.test(bfTier().find(r => gdetail(r) === "4U")?.log_detail || ""), JSON.stringify(bfTier().map(r => r.log_detail)));
+eq("BF4 refunds total 340 XP: 50 + 100 + 150 + 40", bfRefund(), 340);
+eq("BF4b the net row reads 340 -> 0 (-340)", netRows().map(r => r.log_detail), [`${netLabel()}: 340 -> 0 (-340)`]);
+eq("BF5 the Mindbender and Icon ticks, used boxes and row figures are untouched (primary 30, Icon row 30)", [bfOthers().slice(0, -1), bfIconXp(false)], [[...BF_MB.map(() => "1"), ...BF_IC.map(() => "1"), "1", "1", "1", "1", "1", "30"], "30"]);
+eq("BF5b no log row names a Mindbender or Icon talent", bfTier().filter(r => /Leading Thought|Delayed Suggestion|Command the Stage|Encore Effect|Pulse of the Crowd|Emotional Contagion/.test(r.log_detail)).length, 0);
+const afterBf = JSON.stringify(STORE), nBf = rows().length; run();
+eq("BF6 idempotent", [JSON.stringify(STORE), rows().length], [afterBf, nBf]);
+/* Character B: Bioforged is the FIRST secondary row and Icon the second, so the net row's row lookup is exercised, and the chain ends in a retired capstone. */
+const BF_B = ["density_stance", "density_reinforcement", "extreme_adaptation", "adaptive_apex"];
+reset({ ...bfBase(100, true), ...bftick(...BF_B), used_scene_bioforged_density_stance: "1", used_scene_bioforged_density_reinforcement: "1", used_scene_bioforged_extreme_adaptation: "1", used_session_bioforged_adaptive_apex: "1" });
+run();
+eq("BF7 all four are unticked and their boxes cleared", [BF_B.map(k => STORE[`bioforged_${k}`]), BF_B.filter(bfBox)], [["0", "0", "0", "0"], []]);
+eq("BF8 four tier rows, all retired, 100 XP in all, and no unmet row", [bfTier().map(gdetail).sort(), bfRefund()], [["1R", "2R", "3R", "4R"], 100]);
+eq("BF8b the net row reads 100 -> 0 (-100): it took Bioforged's row, the first, not Icon's", netRows().map(r => r.log_detail), [`${netLabel()}: 100 -> 0 (-100)`]);
+check("BF8c Adaptive Apex is the retired Tier 4 row", /Adaptive Apex/.test(bfTier().find(r => gdetail(r) === "4R")?.log_detail || ""), JSON.stringify(bfTier().map(r => r.log_detail)));
+eq("BF8d the Mindbender and Icon ticks, boxes and figures are untouched, with Icon second", [bfOthers().slice(0, -1), bfIconXp(true)], [[...BF_MB.map(() => "1"), ...BF_IC.map(() => "1"), "1", "1", "1", "1", "1", "30"], "30"]);
+/* Gates the old tree did not have. */
+reset({ ...bfBase(0, false), ...bftick("anchor_response") }); run();
+eq("BF9 Anchor Response without Load-Bearing Frame is unticked as unmet at Tier 2", [STORE.bioforged_anchor_response, bfTier().map(gdetail)], ["0", ["2U"]]);
+reset({ ...bfBase(0, false), ...bftick("fleshcraft_blades", "perfected_fleshcraft") }); run();
+eq("BF10 a retired gate cannot satisfy the new one: Perfected Fleshcraft with Fleshcraft Blades but no Wounding Shapes is unticked as unmet, and Fleshcraft Blades is refunded as retired", [STORE.bioforged_fleshcraft_blades, STORE.bioforged_perfected_fleshcraft, bfTier().map(gdetail).sort()], ["0", "0", ["3R", "4U"]]);
+reset({ ...bfBase(0, false), ...bftick("impact_web", "layered_anatomy", "living_bulwark") }); run();
+eq("BF11 Living Bulwark with Layered Anatomy but no Interlocking Guard is unticked as unmet; Impact Web and Layered Anatomy beneath it stay", [STORE.bioforged_impact_web, STORE.bioforged_layered_anatomy, STORE.bioforged_living_bulwark, bfTier().map(gdetail)], ["1", "1", "0", ["4U"]]);
+reset({ ...bfBase(0, false), ...bftick("cultivated_weapons", "wounding_shapes") }); run();
+eq("BF12 Wounding Shapes without Living Arsenal is unticked as unmet at Tier 3, though Cultivated Weapons is owned: the gate is the tier below", [STORE.bioforged_cultivated_weapons, STORE.bioforged_wounding_shapes, bfTier().map(gdetail)], ["1", "0", ["3U"]]);
+/* Nothing to refund: the pass stays silent. */
+reset({ ...bfBase(0, false), ...bftick("impact_web", "layered_anatomy") }); run();
+eq("BF13 a legal pair is untouched and writes no row", [STORE.bioforged_impact_web, STORE.bioforged_layered_anatomy, rows().length], ["1", "1", 0]);
+/* The new tree is legal. */
+const bfstays = (label, ticked, extra) => { reset({ ...bfBase(0, false), ...bftick(...ticked), ...(extra || {}) }); run(); eq(label, ticked.map(k => STORE[`bioforged_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+bfstays("BF14 Load-Bearing Frame to Sovereign Strength through Anchor Response and Tendon Drive", BF_CHAINS[0]);
+bfstays("BF15 Traction Pads to Unbroken Motion through Catch and Carry and Springline Leap", BF_CHAINS[1]);
+bfstays("BF16 Folding Frame to Protean Anatomy through Slip the Hold and Compression Anatomy", BF_CHAINS[2]);
+bfstays("BF17 Impact Web to Living Bulwark through Layered Anatomy and Interlocking Guard", BF_CHAINS[3]);
+bfstays("BF18 Cultivated Weapons to Perfected Fleshcraft through Living Arsenal and Wounding Shapes", BF_CHAINS[4]);
+bfstays("BF19 a legal counter talent keeps its count (Compression Anatomy 2)", ["folding_frame", "slip_the_hold", "compression_anatomy"], { used_scene_bioforged_compression_anatomy: "1", used_scene_bioforged_compression_anatomy_uses: "2" });
+eq("BF19b the count and used box of a legal counter talent survive", [STORE.used_scene_bioforged_compression_anatomy, STORE.used_scene_bioforged_compression_anatomy_uses], ["1", "2"]);
+bfstays("BF20 Tendon Drive, the composite, keeps its count with no Strain restored", ["load_bearing_frame", "anchor_response", "tendon_drive"], { used_scene_bioforged_tendon_drive: "1", used_scene_bioforged_tendon_drive_uses: "3" });
+eq("BF20b the Tendon Drive count and box survive", [STORE.used_scene_bioforged_tendon_drive, STORE.used_scene_bioforged_tendon_drive_uses], ["1", "3"]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

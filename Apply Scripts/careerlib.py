@@ -1,18 +1,21 @@
 """Shared emitters and locators for career talent markup. All text is LF here; callers convert."""
 import re, json
 
-# Roll20's CSS security filter throws the whole stylesheet out when a rule holds one of these words, and a hyphen is a word boundary to it
-# (found with "this" 2026-12-07, with "window" 2026-12-08). A class built from a talent key is respelled here so no emitter can write one.
-# validate_presets.py R3 is the independent check on the finished CSS.
-ROLL20_BANNED = {"this": "th-is", "window": "win_dow"}
+# Roll20's security filter throws the whole stylesheet out when a rule holds one of these words (found with "this" 2026-12-07 and "window" 2026-12-08;
+# the full known list is data:, eval, cookie, window, parent, this, behaviour, behavior, expression, moz-binding). A hyphen is a word boundary to it and an
+# underscore is not, except for eval, which is forbidden anywhere inside a name. A class built from a talent key is respelled here so no emitter can write one.
+# validate_presets.py R3 is the independent check on the finished CSS and markup.
+ROLL20_BANNED = {"this": "th-is", "window": "win_dow", "parent": "par_ent", "cookie": "coo_kie", "behavior": "be_havior", "behaviour": "be_haviour", "expression": "ex_pression"}
 def dash(k):
-    s = k.replace("_", "-")
+    s = k.replace("_", "-").replace("eval", "ev_al")
     for w, safe in ROLL20_BANNED.items(): s = re.sub(r"(?<![A-Za-z0-9_])" + w + r"(?![A-Za-z0-9_])", safe, s)
     return s
 def roll20_unsafe(css):
     """The banned words found in the CSS outside comments, as (word, context) pairs."""
     code = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    return [(w, code[max(0, m.start() - 40):m.end() + 20]) for w in ROLL20_BANNED for m in re.finditer(r"(?<![A-Za-z0-9_])" + w + r"(?![A-Za-z0-9_])", code)]
+    out = [(w, code[max(0, m.start() - 40):m.end() + 20]) for w in ROLL20_BANNED for m in re.finditer(r"(?<![A-Za-z0-9_])" + w + r"(?![A-Za-z0-9_])", code)]
+    out += [("eval", code[max(0, m.start() - 40):m.end() + 20]) for m in re.finditer("eval", code)] + [(w, "") for w in ("data:", "moz-binding") if w in code]
+    return out
 
 def cadence_of(t):
     ul = t.get("usage_limit")

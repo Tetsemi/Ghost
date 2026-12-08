@@ -31,7 +31,7 @@ Checks
     T10 every tag on a career at source version 3.261101 is defined in careerTagMap
     T11 every affected_skill key on a career talent is a skillDataMap key
   Roll20 CSS filter
-    R3  the CSS holds the word "this" or "window" nowhere outside a comment (Roll20 throws the whole stylesheet out)
+    R3  the CSS and markup hold none of Roll20's ten forbidden words (data:, eval, cookie, window, parent, this, behaviour, behavior, expression, moz-binding) outside a comment
 
 Usage:  python3 validate_presets.py [html] [translation.json]
 Exit:   0 = all invariants hold, 1 = at least one violation
@@ -562,11 +562,18 @@ def main():
     # Comments are stripped by the filter's own pre-pass in practice (six "this" in comments ship today), so only code counts.
     if css_raw:
         css_code = re.sub(r"/\*.*?\*/", "", css_raw, flags=re.S)
-        # "window" joined the list 2026-12-08: a Marksman reveal selector .sheet-marksman-ghost-window took the styling down; the live spelling win_dow was deliberate.
-        for word, respell in (("this", "th-is"), ("window", "win_dow")):
-            bad = [m.start() for m in re.finditer(r"(?<![A-Za-z0-9_])" + word + r"(?![A-Za-z0-9_])", css_code)]
-            if bad:
-                fail("R3", f"the CSS holds the word '{word}' outside a comment ({len(bad)} place(s), first: ...{css_code[max(0, bad[0]-60):bad[0]+30]!r}); Roll20 rejects the stylesheet. Respell the class ({respell})")
+        # The wiki's known list (Character_Sheet_Development/Restrictions, Building_Character_Sheets#Security_Filtering, supplied 2026-12-08):
+        # data:, eval, cookie, window, parent, this, behaviour, behavior, expression, moz-binding. "window" was found the hard way 2026-12-08 (a Marksman
+        # reveal selector .sheet-marksman-ghost-window); the live spelling win_dow was deliberate. The filter matches on word boundaries for every word but eval
+        # (underscore is a word character: attr_show_marksman_ghost_window and "transparent" ship today), and eval is forbidden anywhere inside a name.
+        # Scanned: the CSS and the markup before the worker script, comments stripped. The worker is not scanned: it holds `this` 70 times and `eval` inside other words 43 times and runs.
+        markup_code = re.sub(r"<!--.*?-->", "", html_only, flags=re.S)
+        for where, code_ in (("CSS", css_code), ("markup", markup_code)):
+            for word in ("data:", "eval", "cookie", "window", "parent", "this", "behaviour", "behavior", "expression", "moz-binding"):
+                pat = re.escape(word) if word == "eval" else r"(?<![A-Za-z0-9_])" + re.escape(word) + r"(?![A-Za-z0-9_])"
+                bad = [m.start() for m in re.finditer(pat, code_, flags=re.I)]
+                if bad:
+                    fail("R3", f"the {where} holds the forbidden word '{word}' outside a comment ({len(bad)} place(s), first: ...{code_[max(0, bad[0]-60):bad[0]+30]!r}); Roll20 rejects the stylesheet or sheet. Respell the name (e.g. th-is, win_dow)")
 
     # ---- P1/P2: Perk and Flaw costs against the Core Rules.
     # Three perks had drifted (last_clear_thought 15 vs 10, linguist 10 vs 5,

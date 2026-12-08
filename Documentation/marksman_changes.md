@@ -13,7 +13,7 @@
 Strain figures, cadences (16 scene, 6 session), tracker types (no counters), costs, tiers, capstones, workers, roll templates, Sheet Workers.md.
 
 ## Pre-existing drift handled in passing (no behaviour change)
-- Ghost Window's tracker row class and its CSS reveal selector read `sheet-marksman-ghost-win_dow`. That spelling is deliberate: Roll20's CSS filter rejects the word `window` (hyphens are word boundaries to it), the same as `this` (Icon's `th-is`). It is kept. `careerlib.dash()` now respells `window` and `this` in any class it builds, and `validate_presets.py` R3 now checks the CSS for `window` as well as `this`.
+- Ghost Window's tracker row class and its CSS reveal selector read `sheet-marksman-ghost-win_dow`. That spelling is deliberate: Roll20's CSS filter rejects the word `window` (hyphens are word boundaries to it), the same as `this` (Icon's `th-is`). It is kept. `careerlib.dash()` now respells every forbidden word in any class it builds, and `validate_presets.py` R3 now checks the CSS and the markup for all ten words on the Roll20 wiki's list (data:, eval, cookie, window, parent, this, behaviour, behavior, expression, moz-binding).
 - Marksman's two tracker blocks opened with `<!-- Tracker INDEX: Marksman (scene|session) -->`; now the standard `Tracker Career Talent INDEX` header.
 - Ghillie Mastery and Lockdown Shot wrote `affected_skill: ["x"]` without inner spaces; Ghost Window's checkbox attributes were in a different order. Layout only.
 
@@ -53,9 +53,10 @@ left for the rules author to confirm.
 
 Ghost Window's tracker class stays spelled ghost-win_dow: Roll20's
 stylesheet filter rejects the word window, so the spelling is deliberate.
-The emitter now respells window and this in every class it writes, and
-validate_presets R3 checks the CSS for window as well as this, with a
-mutant for each side. The two tracker blocks also carried a
+The emitter now respells every word on the Roll20 wiki's forbidden list
+in each class it writes, and validate_presets R3 checks the CSS and the
+markup for all ten words, negative-tested per word in both places, with
+a mutant for each side of the Ghost Window class. The two tracker blocks also carried a
 non-standard INDEX header, normalised so the shared locator finds them
 (comment only).
 

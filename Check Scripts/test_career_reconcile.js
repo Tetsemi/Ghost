@@ -1527,6 +1527,51 @@ eq("PF4 Trail Hardened without Sure Footing is unticked as unmet at Tier 2, thou
 reset({ ...pfBase(0), ...pftick("sure_footing", "trail_hardened") }); run();
 eq("PF4b Trail Hardened with Sure Footing but without Strain Buffer is unticked as unmet at Tier 2 (an AND list)", [STORE.pathfinder_trail_hardened, STORE.pathfinder_sure_footing, fmTier().map(gdetail)], ["0", "1", ["2U"]]);
 
+/* ── G21. Pilot: four talents retired and four added along the Combat Rigging line, one gate re-pointed, two Session-to-Scene changes, on the real data ── */
+const pl = CDM.pilot;
+const PL_RETIRED = ["aerial_pivot_shot", "black_sky_suppression", "rigsight_linkage", "trace_disruptor_grid"];
+const PL_ADDED = ["crash_discipline", "emergency_bypass", "last_flight_protocol", "system_isolation"];
+check("PL0 Pilot retires exactly Rigsight Linkage, Aerial Pivot Shot, Trace Disruptor Grid and Black Sky Suppression, adds Emergency Bypass, System Isolation, Crash Discipline and Last Flight Protocol, and carries the 2026-11-01 source",
+  pl?.name === "Pilot" && Object.keys(pl?.retired_talents || {}).sort().join() === PL_RETIRED.join() && PL_RETIRED.every(k => !pl.talents[k]) && PL_ADDED.every(k => !!pl.talents[k]) && pl?.source?.version === "3.261101" && pl?.source?.date === "2026-11-01", JSON.stringify(pl?.source));
+check("PL0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
+  Object.keys(pl?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(pl.talents).filter(t => t.tier === n).length === 5 && Object.values(pl.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.values(pl.talents).filter(t => t.capstone).length === 5 && Object.values(pl.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(pl.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
+check("PL0c the new line runs Combat Rigging, Emergency Bypass, System Isolation, Crash Discipline, Last Flight Protocol; Combat Integration Mesh now needs Overclock Sync Node; the two Tier 5 OR pairs are unchanged; no AND list and no tier count",
+  pl.talents.emergency_bypass?.prerequisite === "combat_rigging" && pl.talents.system_isolation?.prerequisite === "emergency_bypass" && pl.talents.crash_discipline?.prerequisite === "system_isolation" && pl.talents.last_flight_protocol?.prerequisite === "crash_discipline"
+  && pl.talents.combat_integration_mesh?.prerequisite === "overclock_sync_node"
+  && JSON.stringify([...pl.talents.burn_vector_gambit?.prerequisite].sort()) === JSON.stringify(["combat_integration_mesh", "drop_vector_override"]) && JSON.stringify([...pl.talents.swarm_logic_override?.prerequisite].sort()) === JSON.stringify(["combat_integration_mesh", "tethered_assault_ai"])
+  && Object.values(pl.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny) && Object.values(pl.talents).filter(t => t.tier === 1).every(t => !t.prerequisite)
+  && Object.values(pl.talents).every(t => !t.prerequisite || [].concat(t.prerequisite).every(q => pl.talents[q]?.tier === t.tier - 1)));
+check("PL0d Overdrive Calibration and Combat Integration Mesh move from Session to Scene, so eleven talents are Scene-limited and twelve Session-limited, two unlimited; Throttle Reflex is passive; Strain of Mesh is 1 and of Tethered Assault AI is 2",
+  pl.talents.overdrive_calibration?.usage_limit === "scene" && pl.talents.combat_integration_mesh?.usage_limit === "scene" && pl.talents.throttle_reflex?.type.economy === "passive"
+  && Object.values(pl.talents).filter(t => t.usage_limit === "scene").length === 11 && Object.values(pl.talents).filter(t => t.usage_limit === "session").length === 12 && Object.values(pl.talents).filter(t => !t.usage_limit).length === 2
+  && pl.talents.combat_integration_mesh?.strain === "1" && pl.talents.tethered_assault_ai?.strain === "2" && pl.talents.airspace_denial_vector?.strain === "1d6");
+const plBase = (xp) => ({ char_creation_lock: "1", primary_career: "pilot", primary_career_xp_spent: String(xp) });
+const pltick = (...ks) => Object.fromEntries(ks.map(k => [`pilot_${k}`, "1"]));
+/* Character as built in the sandbox, before migration: all twenty Tier 1 to 4 talents of the OLD tree plus Black Sky Suppression. */
+const PL_OLD = ["combat_rigging", "remote_override", "strain_buffer", "tactical_uplink", "throttle_reflex", "jet_wash_drift", "overdrive_calibration", "priority_channel", "rigsight_linkage", "suppressive_vectoring", "aerial_pivot_shot", "deadzone_reflex", "drone_lock_protocol", "overclock_sync_node", "thruster_kickout", "combat_integration_mesh", "drop_vector_override", "endurance_conditioning", "tethered_assault_ai", "trace_disruptor_grid", "black_sky_suppression"];
+const PL_KEPT = PL_OLD.filter(k => !PL_RETIRED.includes(k));
+const plOldTier = { rigsight_linkage: 2, aerial_pivot_shot: 3, trace_disruptor_grid: 4, black_sky_suppression: 5 };
+const PL_COST = { 1: 5, 2: 10, 3: 15, 4: 20, 5: 30 };
+const PL_REFUND = PL_RETIRED.reduce((a, k) => a + PL_COST[plOldTier[k]], 0);
+reset({ ...plBase(275), ...pltick(...PL_OLD) });
+run();
+eq("PL1 the sandbox character: the four retired talents are unticked, the seventeen others stay ticked (Combat Integration Mesh keeps its tick because Overclock Sync Node is ticked)", [PL_RETIRED.map(k => STORE[`pilot_${k}`]), PL_KEPT.map(k => STORE[`pilot_${k}`])], [PL_RETIRED.map(() => "0"), PL_KEPT.map(() => "1")]);
+eq("PL1b the refund is 75 XP and Career XP Spent falls from 275 to 200", [PL_REFUND, STORE.primary_career_xp_spent], [75, "200"]);
+const plRows = rows();
+check("PL1c the Change Log holds one retired row per retired talent, no unmet row, nothing for the surviving talents",
+  PL_RETIRED.every(k => plRows.some(r => r.log_detail.includes(TRANS["changelog_detail_retired-u"]) && r.log_detail.includes(TRANS[`career_pilot_${k}-u`]))) && !plRows.some(r => r.log_detail.includes(TRANS["changelog_detail_unmet-u"])) && !plRows.some(r => PL_KEPT.some(k => r.log_detail.includes(TRANS[pl.talents[k]?.name_key]))), JSON.stringify(plRows.map(r => r.log_detail)));
+const afterPl = JSON.stringify(STORE), nPl = rows().length; run();
+eq("PL2 idempotent", [JSON.stringify(STORE), rows().length], [afterPl, nPl]);
+const plstays = (label, ticked) => { reset({ ...plBase(0), ...pltick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`pilot_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+plstays("PL3 the new line: Combat Rigging, Emergency Bypass, System Isolation, Crash Discipline, Last Flight Protocol", ["combat_rigging", "emergency_bypass", "system_isolation", "crash_discipline", "last_flight_protocol"]);
+plstays("PL3b Remote Override, Priority Channel, Overclock Sync Node, Combat Integration Mesh, then both Tier 5 talents it opens", ["remote_override", "priority_channel", "overclock_sync_node", "combat_integration_mesh", "burn_vector_gambit", "swarm_logic_override"]);
+reset({ ...plBase(0), ...pltick("remote_override", "priority_channel", "combat_integration_mesh") }); run();
+eq("PL4 Combat Integration Mesh without Overclock Sync Node is unticked as unmet at Tier 4, though its old gate no longer exists", [STORE.pilot_combat_integration_mesh, STORE.pilot_priority_channel, fmTier().map(gdetail)], ["0", "1", ["4U"]]);
+reset({ ...plBase(0), ...pltick("combat_rigging", "emergency_bypass", "last_flight_protocol") }); run();
+eq("PL4b Last Flight Protocol without Crash Discipline is unticked as unmet at Tier 5", [STORE.pilot_last_flight_protocol, STORE.pilot_emergency_bypass, fmTier().map(gdetail)], ["0", "1", ["5U"]]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

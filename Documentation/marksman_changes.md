@@ -13,12 +13,12 @@
 Strain figures, cadences (16 scene, 6 session), tracker types (no counters), costs, tiers, capstones, workers, roll templates, Sheet Workers.md.
 
 ## Pre-existing drift handled in passing (no behaviour change)
-- Ghost Window's tracker row class and its CSS reveal selector both read `sheet-marksman-ghost-win_dow`. They agreed, so the row worked. Both are renamed to `ghost-window` together.
+- Ghost Window's tracker row class and its CSS reveal selector read `sheet-marksman-ghost-win_dow`. That spelling is deliberate: Roll20's CSS filter rejects the word `window` (hyphens are word boundaries to it), the same as `this` (Icon's `th-is`). It is kept. `careerlib.dash()` now respells `window` and `this` in any class it builds, and `validate_presets.py` R3 now checks the CSS for `window` as well as `this`.
 - Marksman's two tracker blocks opened with `<!-- Tracker INDEX: Marksman (scene|session) -->`; now the standard `Tracker Career Talent INDEX` header.
 - Ghillie Mastery and Lockdown Shot wrote `affected_skill: ["x"]` without inner spaces; Ghost Window's checkbox attributes were in a different order. Layout only.
 
 ## Checks
-gate.sh clean (GATE_FAIL=0, 30 scripts); test_career_trees.py PASS for 20 careers; new G18 (MK0 to MK4b) in test_career_reconcile.js passes; 25 mutants (mut_mk.py) all caught.
+gate.sh clean (GATE_FAIL=0, 30 scripts, R3 extended); test_career_trees.py PASS for 20 careers; new G18 (MK0 to MK4b) in test_career_reconcile.js passes; 25 mutants (mut_mk.py) all caught.
 
 ## For the rules author
 - Rifle talents (Braced Position, Cold-Bore, Measured Distance, Steady Breath, Kill Chain, Quiet Reload, Relocation Drill, Windcall, Lockdown Shot and the five capstones) lose Firearms (Rifle) because their text says "rifle attack" or "Focused Aim" without naming the skill. Should they keep it?
@@ -30,7 +30,7 @@ gate.sh clean (GATE_FAIL=0, 30 scripts); test_career_trees.py PASS for 20 career
 3. Summary tab: Windcall reads Free Action, Range Gate Passive; no tag on any Marksman talent.
 4. Gate walk: untick Dead Line, Counter Sniper Protocol, Advanced Spotter Doctrine; Counter-Sniper Drill stays locked (Glint Trap needs it). Retick Counter Sniper Protocol: legal through Glint Trap alone. Untick Glint Trap: Counter Sniper Protocol is refused or locked. Retick both: XP back to 275 (245 if Dead Line is left off).
 5. Skill Summary: Counter-Sniper Drill under Perception and Stealth; Advanced Spotter Doctrine under Dodge; rifle talents gone from Firearms (Rifle).
-6. Ghost Window: tick it on a character with Aim Lock; its row appears in the Tracker Session list (the renamed class).
+6. Ghost Window: tick it on a character with Aim Lock; its row appears in the Tracker Session list, and the sheet is still styled (no `Potential CSS security violation`).
 7. Console: no Translation Error or CSS violation.
 
 ## Commit message
@@ -51,11 +51,13 @@ Counter-Sniper Drill gains Stealth and Advanced Spotter Doctrine gains
 Dodge. That follows the rule that generic wording stays blank and is
 left for the rules author to confirm.
 
-Ghost Window's tracker row and its CSS reveal selector both spelled the
-class ghost-win_dow. They agreed, so the row displayed; both are renamed
-to ghost-window together, with a mutant for each side. The two tracker
-blocks also carried a non-standard INDEX header, normalised so the
-shared locator finds them (comment only).
+Ghost Window's tracker class stays spelled ghost-win_dow: Roll20's
+stylesheet filter rejects the word window, so the spelling is deliberate.
+The emitter now respells window and this in every class it writes, and
+validate_presets R3 checks the CSS for window as well as this, with a
+mutant for each side. The two tracker blocks also carried a
+non-standard INDEX header, normalised so the shared locator finds them
+(comment only).
 
 source: careers-u bumped 2.260315 -> 3.261101 (2026-11-01), driven by
 GoA_Talent_Trees.json.

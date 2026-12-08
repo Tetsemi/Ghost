@@ -1,7 +1,18 @@
 """Shared emitters and locators for career talent markup. All text is LF here; callers convert."""
 import re, json
 
-def dash(k): return k.replace("_", "-")
+# Roll20's CSS security filter throws the whole stylesheet out when a rule holds one of these words, and a hyphen is a word boundary to it
+# (found with "this" 2026-12-07, with "window" 2026-12-08). A class built from a talent key is respelled here so no emitter can write one.
+# validate_presets.py R3 is the independent check on the finished CSS.
+ROLL20_BANNED = {"this": "th-is", "window": "win_dow"}
+def dash(k):
+    s = k.replace("_", "-")
+    for w, safe in ROLL20_BANNED.items(): s = re.sub(r"(?<![A-Za-z0-9_])" + w + r"(?![A-Za-z0-9_])", safe, s)
+    return s
+def roll20_unsafe(css):
+    """The banned words found in the CSS outside comments, as (word, context) pairs."""
+    code = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    return [(w, code[max(0, m.start() - 40):m.end() + 20]) for w in ROLL20_BANNED for m in re.finditer(r"(?<![A-Za-z0-9_])" + w + r"(?![A-Za-z0-9_])", code)]
 
 def cadence_of(t):
     ul = t.get("usage_limit")

@@ -265,10 +265,6 @@ for t_, lines_ in INDEX_DRIFT: print(f"  tier {t_} INDEX comment held stale cade
 # ------------------------------------------------------------------ tracker
 # Known pre-existing drift: Marksman's two tracker blocks open with "<!-- Tracker INDEX: Marksman (cad) -->" where every other career writes
 # "<!-- Tracker Career Talent INDEX (cad) -->", so the shared locator cannot find them. Comment-only; normalised to the standard header here (the block is regenerated below).
-# Known pre-existing drift: Ghost Window's tracker row and its CSS reveal selector both spell the class sheet-marksman-ghost-win_dow (a stray underscore).
-# The two agree, so the row shows today. Both are renamed to ghost-window together, which is what the emitter writes for every other talent.
-html = sub(html, "sheet-marksman-ghost-win_dow", "sheet-marksman-ghost-window", "ghost window class in html")
-css = sub(css, "sheet-marksman-ghost-win_dow", "sheet-marksman-ghost-window", "ghost window class in css")
 for cad_ in ("scene", "session"):
     html = sub(html, f"<!-- Tracker INDEX: Marksman ({cad_}) -->", f"<!-- Tracker Career Talent INDEX ({cad_}) -->", f"marksman {cad_} INDEX header")
 T7 = "\t" * 7
@@ -318,8 +314,8 @@ for cad, title in (("scene", "Scene"), ("session", "Session")):
 
 # ------------------------------------------------------------------ Roll20 CSS filter
 # Roll20 throws the whole stylesheet out when the bare word "this" appears in a rule (hyphens are word boundaries to its filter; see the Icon build).
-assert not re.search(r"(?<![A-Za-z0-9_])this(?![A-Za-z0-9_])", re.sub(r"/\*.*?\*/", "", css, flags=re.S)), "the CSS would hold the word this outside a comment"
-assert not re.search(r"(?<![A-Za-z0-9_])this(?![A-Za-z0-9_])", "".join(re.findall(r'class="[^"]*sheet-' + CK + r'-[^"]*"', html))), "a tracker class holds the word this"
+assert not careerlib.roll20_unsafe(css), ("the CSS would hold a word Roll20 rejects", careerlib.roll20_unsafe(css))
+assert not careerlib.roll20_unsafe("".join(".%s{}" % c for c in re.findall(r'sheet-' + CK + r'-[\w-]+', html))), "a tracker class holds a word Roll20 rejects"
 
 # ------------------------------------------------------------------ write
 for name, t in (("ghost_of_arcadia.html", html), ("ghost_of_arcadia.css", css), ("translation.json", trj)):

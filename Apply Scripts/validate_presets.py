@@ -30,6 +30,8 @@ Checks
     T9  careerDataMap has no single `tag:` literal; every type.tags list is snake_case with no repeats
     T10 every tag on a career at source version 3.261101 is defined in careerTagMap
     T11 every affected_skill key on a career talent is a skillDataMap key
+  Roll20 CSS filter
+    R3  the CSS holds the word "this" or "window" nowhere outside a comment (Roll20 throws the whole stylesheet out)
 
 Usage:  python3 validate_presets.py [html] [translation.json]
 Exit:   0 = all invariants hold, 1 = at least one violation
@@ -552,6 +554,19 @@ def main():
             for v in re.findall(r'"([^"]*)"', m.group(1)):
                 if v not in skill_keys:
                     fail("T11", f"a career talent lists affected_skill '{v}' which is not in skillDataMap")
+
+    # ---- R3: Roll20's CSS security filter throws the WHOLE stylesheet out ("Potential CSS security violation; character sheet
+    # template styling thrown out") when it finds the word `this` in a rule. A hyphen is a word boundary to it, so a class
+    # named .sheet-icon-this-moment-... trips it. The Icon tracker class is therefore spelled th-is, deliberately, in the
+    # tracker row and in its reveal selector (found 2026-12-07 when "correcting" the spelling took the styling down).
+    # Comments are stripped by the filter's own pre-pass in practice (six "this" in comments ship today), so only code counts.
+    if css_raw:
+        css_code = re.sub(r"/\*.*?\*/", "", css_raw, flags=re.S)
+        # "window" joined the list 2026-12-08: a Marksman reveal selector .sheet-marksman-ghost-window took the styling down; the live spelling win_dow was deliberate.
+        for word, respell in (("this", "th-is"), ("window", "win_dow")):
+            bad = [m.start() for m in re.finditer(r"(?<![A-Za-z0-9_])" + word + r"(?![A-Za-z0-9_])", css_code)]
+            if bad:
+                fail("R3", f"the CSS holds the word '{word}' outside a comment ({len(bad)} place(s), first: ...{css_code[max(0, bad[0]-60):bad[0]+30]!r}); Roll20 rejects the stylesheet. Respell the class ({respell})")
 
     # ---- P1/P2: Perk and Flaw costs against the Core Rules.
     # Three perks had drifted (last_clear_thought 15 vs 10, linguist 10 vs 5,

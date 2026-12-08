@@ -33,10 +33,11 @@ mut("counter_sniper_drill_stealth_dropped", h=edit("counter_sniper_drill", 'affe
 mut("advanced_spotter_dodge_dropped", h=edit("advanced_spotter_doctrine", 'affected_skill: [ "dodge" ]', "affected_skill: []"))
 a0, b0 = region(raw); seg = raw[a0:b0]; assert seg.count('version: "3.261101"') == 1
 mut("old_source_version", h=raw[:a0] + seg.replace('version: "3.261101"', 'version: "2.260315"') + raw[b0:])
-sel = '[name="attr_show_marksman_ghost_window"][value="1"] ~ .sheet-marksman-ghost-window'
+sel = '[name="attr_show_marksman_ghost_window"][value="1"] ~ .sheet-marksman-ghost-win_dow'
 assert css.count(sel) == 1
-mut("css_reveal_ghost_window_old_typo", c=css.replace(sel, sel.replace("ghost-window", "ghost-win_dow"), 1))
-mut("tracker_row_class_old_typo", h=raw.replace("sheet-tracker-session sheet-marksman-ghost-window", "sheet-tracker-session sheet-marksman-ghost-win_dow", 1))
+# Roll20 rejects the whole stylesheet when a rule holds the word window, so ghost-win_dow is deliberate; each mutant respells one side as ghost-window
+mut("css_reveal_ghost_window_respelled", c=css.replace(sel, sel.replace("ghost-win_dow", "ghost-window"), 1))
+mut("tracker_row_class_respelled", h=raw.replace("sheet-tracker-session sheet-marksman-ghost-win_dow", "sheet-tracker-session sheet-marksman-ghost-window", 1))
 row = re.search(r"\t+<!-- Career Talent: Counter-Sniper Protocol[\s\S]*?</div>\r\n\r\n", raw) or re.search(r"\t+<!-- Career Talent: Counter Sniper Protocol[\s\S]*?</div>\r\n\r\n", raw); assert row
 mut("careers_row_csp_dropped", h=raw.replace(row.group(0), "", 1))
 k = re.search(r'"career_marksman_dead_line_rules-u": "Type: [A-Za-z ]+', trj); assert k

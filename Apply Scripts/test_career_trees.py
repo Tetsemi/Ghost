@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger", "icon", "investigator", "slicer"]
+MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger", "icon", "investigator", "slicer", "spirit_warden"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -76,7 +76,7 @@ _dash0 = careerlib.dash
 H = open(html, encoding="utf8", newline="").read().replace("\r\n", "\n")
 C = open(os.path.splitext(html)[0] + ".css", encoding="utf8", newline="").read().replace("\r\n", "\n")
 UNDERSCORE_KEY_CLASS = {"bioforged", "hexbreaker", "soul_forger"}   # its live tracker classes and CSS reveal selectors keep the underscored talent key (sheet-bioforged-adaptive_stance); every other career dashes it
-HYPHEN_CLASS = {"veil_dancer"}   # the live Veil Dancer tracker classes and CSS reveal selectors use sheet-veil-dancer-; every other career keeps the underscore
+HYPHEN_CLASS = {"veil_dancer", "spirit_warden"}   # the live Veil Dancer tracker classes and CSS reveal selectors use sheet-veil-dancer-; every other career keeps the underscore
 # Roll20 throws the whole stylesheet out when a rule holds the word "this" (hyphens are word boundaries to its filter), so Icon's tracker class for This Moment Will Be Remembered is
 # spelled th-is, in the tracker row and in its reveal selector. validate_presets.py R3 guards the CSS side; here the emitter's expectation is respelled the same way.
 ROLL20_CLASS = {"sheet-icon-this-moment-will-be-remembered": "sheet-icon-th-is-moment-will-be-remembered"}
@@ -85,12 +85,14 @@ def r20(text):
     return text
 NO_VALUE_ATTR = {"hexbreaker", "soul_forger"}   # its live session checkboxes carry no value attribute, but its counter talents' INDEX lines end ", counter"
 KEEPS_VALUE_ATTR = {"arcane_gunslinger", "bioforged"}   # its live session checkboxes carry value="1" and its counter talents' INDEX lines end ", counter"; the migration keeps both
-def live_adjust(ck, cad_, text):
-    if cad_ == "session" and ck not in NO_VALUE_ATTR: text = re.sub(r'(name="attr_used_session_' + ck + r'_\w+")( class="sheet-tracker-checkbox")', r'\1 value="1"\2', text)
+def counter_index(ck, cad_, text):
     for k, t in sheet[ck]["talents"].items():
         if t["usage_limit"] == cad_ and t.get("usage_tracker") == "counter":
             text = text.replace(f"career_{ck}_{k} ({t['cost']} XP, {cad_}) -->", f"career_{ck}_{k} ({t['cost']} XP, {cad_}, counter) -->")
     return text
+def live_adjust(ck, cad_, text):
+    if cad_ == "session" and ck not in NO_VALUE_ATTR: text = re.sub(r'(name="attr_used_session_' + ck + r'_\w+")( class="sheet-tracker-checkbox")', r'\1 value="1"\2', text)
+    return counter_index(ck, cad_, text)
 def lockstep(ck):
     global dash
     dash = careerlib.dash = (lambda k: k) if ck in UNDERSCORE_KEY_CLASS else _dash0
@@ -134,7 +136,7 @@ def lockstep(ck):
         check(f"{ck}: {c_} tracker block exists iff a talent has that cadence", bool(loc) == bool(want_keys))
         if loc:
             names_ = {k: tr.get(t["name_key"], k) for k, t in talents.items()}
-            check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(r20(tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-")).split("\n") if ck not in KEEPS_VALUE_ATTR | NO_VALUE_ATTR else live_adjust(ck, c_, tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-")).split("\n")))
+            check(f"{ck}: {c_} tracker block holds exactly the emitter's lines (row order is not asserted)", sorted(H[loc[0]:loc[1]].split("\n")) == sorted(r20((counter_index if re.search(rf"career_{ck}_\w+ \(\d+ XP, {c_}, counter\) -->", H) else (lambda a_, b_, t_: t_))(ck, c_, tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-"))).split("\n") if ck not in KEEPS_VALUE_ATTR | NO_VALUE_ATTR else live_adjust(ck, c_, tracker_block(ck, talents, names_, c_, "\t" * 7).replace(f"sheet-{ck}-", f"sheet-{cls_ck}-")).split("\n")))
         title = c_.capitalize(); hh = next((h_ for h_ in (f"/* Career Talent Tracker - {sheet[ck]['name']} - {title} */\n", f"/* Career Talent Tracker \u2014 {sheet[ck]['name']} \u2014 {title} */\n") if h_ in C), "") or (lambda m_: m_.group(0) if m_ else "")(re.search(r"/\* Career Talent Tracker - " + re.escape(sheet[ck]["name"]) + " - " + title + r"[^\n]*\*/\n", C))   # a header may carry a suffix, as Slicer Scene does ("(alphabetized)")
         if hh:
             s0 = C.index(hh) + len(hh); sel = C[s0:C.index(" {\n\tdisplay: flex;\n}\n", s0)].split(",\n")

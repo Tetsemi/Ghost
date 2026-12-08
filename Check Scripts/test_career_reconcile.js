@@ -1230,6 +1230,65 @@ eq("SL10b Iceburn Protocol behind Kill Switch Routine, the old gate, is unticked
 reset({ ...slBase(0), ...sltick("system_sniffer", "null_pulse_routine", "silent_loop") }); run();
 eq("SL10c Silent Loop behind Null Pulse Routine, the old gate, is unticked as unmet at Tier 3", [STORE.slicer_silent_loop, slTier().map(gdetail)], ["0", ["3U"]]);
 
+/* ── G15. Spirit Warden: the whole tree is replaced, twenty-five talents retired and twenty-five new, none shared, on the real data ── */
+const spw = CDM.spirit_warden;
+const SPW_OLD = ["avatars_mandate", "basic_ritual_circle", "bound_spirit_partner", "circle_flow_discipline", "circle_marked_recall", "confront_the_echo", "custodians_stand", "domain_resonance_circle", "eidolon_apotheosis", "grand_exorcism_rite", "lesser_companion_bond", "lesser_spirit_conjuration", "line_held_against_the_veil", "purifications_edge", "rite_efficiency", "rite_of_echo_severance", "sanctify_the_ground", "silencing_hand", "sovereign_pattern", "spirit_economy", "spirit_sense_attunement", "wardbreaker_gesture", "wardens_barrier_sigil", "wardens_binding_circle", "wardens_wards"];
+const SPW_NEW = ["banish_the_hostile", "bind_the_presence", "borrowed_aspect", "break_the_influence", "companions_senses", "deepened_bond", "greater_accord", "hold_your_ground", "mend_spirit", "practiced_mending", "practiced_partnership", "preserve_the_spirit", "restore_the_spirit", "reveal_presence", "sever_the_working", "shared_audience", "shared_blessing", "shared_resolve", "shelter_the_displaced", "spirit_companion", "spirit_courtesy", "spirit_guardian", "spirit_strike", "take_the_blow", "true_partnership"];
+check("SW0 Spirit Warden retires exactly the twenty-five old talents, carries no live talent of the old tree, and the 2026-11-01 source",
+  spw?.name === "Spirit Warden" && Object.keys(spw?.retired_talents || {}).sort().join() === SPW_OLD.join() && SPW_OLD.every(k => !spw.talents[k]) && spw.source?.version === "3.261101" && spw.source?.date === "2026-11-01", JSON.stringify([Object.keys(spw?.retired_talents || {}).length, spw?.source]));
+check("SW0b twenty-five new talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; every retired entry keeps its name key, tier, cost and cadence",
+  Object.keys(spw?.talents || {}).sort().join() === SPW_NEW.join() && [1, 2, 3, 4, 5].every(n => Object.values(spw.talents).filter(t => t.tier === n).length === 5 && Object.values(spw.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.keys(spw.talents).filter(k => spw.talents[k].capstone).sort().join() === "banish_the_hostile,greater_accord,restore_the_spirit,spirit_guardian,true_partnership" && Object.values(spw.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(spw.retired_talents).every(r => r.name_key && r.tier && r.cost && "usage_limit" in r));
+check("SW0c five parallel chains: every Tier 1 talent has no prerequisite and every later talent names exactly one talent of the tier below, no OR list, no AND list, no tier count",
+  Object.values(spw.talents).filter(t => t.tier === 1).every(t => !t.prerequisite) && Object.values(spw.talents).filter(t => t.tier > 1).every(t => typeof t.prerequisite === "string" && t.prerequisite && spw.talents[t.prerequisite]?.tier === t.tier - 1) && Object.values(spw.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny)
+  && ["spirit_companion>companions_senses>deepened_bond>practiced_partnership>true_partnership", "spirit_courtesy>shared_audience>borrowed_aspect>shared_blessing>greater_accord", "spirit_strike>reveal_presence>bind_the_presence>sever_the_working>banish_the_hostile", "hold_your_ground>break_the_influence>take_the_blow>shared_resolve>spirit_guardian", "mend_spirit>shelter_the_displaced>practiced_mending>preserve_the_spirit>restore_the_spirit"].every(ch => { const c = ch.split(">"); return c.slice(1).every((k, i) => spw.talents[k].prerequisite === c[i]); }));
+const spwScene = Object.keys(spw.talents).filter(k => spw.talents[k].usage_limit === "scene").sort(), spwSession = Object.keys(spw.talents).filter(k => spw.talents[k].usage_limit === "session").sort(), spwNone = Object.keys(spw.talents).filter(k => !spw.talents[k].usage_limit).sort();
+check("SW0d cadence: fifteen per scene, six per session (the five capstones and Preserve the Spirit), four with none (the passives); the five At-will talents that cost Strain are scene counters",
+  spwScene.length === 15 && spwSession.join() === "banish_the_hostile,greater_accord,preserve_the_spirit,restore_the_spirit,spirit_guardian,true_partnership" && spwNone.join() === "deepened_bond,practiced_mending,practiced_partnership,shared_blessing"
+  && Object.keys(spw.talents).filter(k => spw.talents[k].usage_tracker === "counter").sort().join() === "companions_senses,shelter_the_displaced,spirit_companion,spirit_courtesy,spirit_strike");
+check("SW0e Strain: the file's own figure on every talent; Shared Resolve ('1d4 additional Strain', composite) is held blank; the passives carry none; Mend Spirit 1d4, Restore the Spirit 2d6",
+  spw.talents.shared_resolve.strain === "" && ["deepened_bond", "practiced_mending", "practiced_partnership", "shared_blessing"].every(k => spw.talents[k].strain === "") && spw.talents.mend_spirit.strain === "1d4" && spw.talents.restore_the_spirit.strain === "2d6" && spw.talents.sever_the_working.strain === "3" && spw.talents.spirit_companion.strain === "2");
+check("SW0f economy and tags come from the file: Shelter the Displaced is 1 Minute and Restore the Spirit is Full Scene; Break the Influence, Sever the Working, Preserve the Spirit and Banish the Hostile carry spell and close_cast; Bind the Presence carries spell and concentration; Spirit Strike carries spell and v; Spirit Courtesy carries spell and subtle; Hold Your Ground carries none",
+  spw.talents.shelter_the_displaced.type.economy === "one_minute" && spw.talents.restore_the_spirit.type.economy === "full_scene" && ["break_the_influence", "sever_the_working", "preserve_the_spirit", "banish_the_hostile"].every(k => JSON.stringify(spw.talents[k].type.tags) === JSON.stringify(["spell", "close_cast"])) && JSON.stringify(spw.talents.bind_the_presence.type.tags) === JSON.stringify(["spell", "concentration"]) && JSON.stringify(spw.talents.spirit_strike.type.tags) === JSON.stringify(["spell", "v"]) && JSON.stringify(spw.talents.spirit_courtesy.type.tags) === JSON.stringify(["spell", "subtle"]) && spw.talents.hold_your_ground.type.tags.length === 0);
+const spwCostOld = (k) => spw.retired_talents[k].cost, spwCostNew = (k) => spw.talents[k].cost;
+const spwBase = (xp) => ({ char_creation_lock: "1", primary_career: "spirit_warden", primary_career_xp_spent: String(xp) });
+const spwtick = (...ks) => Object.fromEntries(ks.map(k => [`spirit_warden_${k}`, "1"]));
+const spwBox = (k) => STORE[`used_scene_spirit_warden_${k}`] === "1" || STORE[`used_session_spirit_warden_${k}`] === "1";
+const spwTier = () => rows().filter(r => !isNet(r));
+const spwRefund = () => spwTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+/* Character A as built in the sandbox: Spirit Warden primary, every Tier 1 to 4 talent of the old tree and Sanctify the Ground (280 XP of ticks, stored as 275 once the free first Tier 1 pick is taken off), with used boxes set on talents of the old tree. */
+const SPW_A = SPW_OLD.filter(k => spw.retired_talents[k].tier <= 4).concat("sanctify_the_ground");
+const SPW_A_XP = SPW_A.reduce((a, k) => a + spwCostOld(k), 0);
+reset({ ...spwBase(SPW_A_XP - 5), ...spwtick(...SPW_A), used_scene_spirit_warden_basic_ritual_circle: "1", used_session_spirit_warden_sanctify_the_ground: "1", used_session_spirit_warden_domain_resonance_circle: "1" });
+run();
+eq("SW1 the sandbox character: all twenty-one old ticks are cleared and no new talent is ticked", [SPW_A.map(k => STORE[`spirit_warden_${k}`]), SPW_NEW.map(k => STORE[`spirit_warden_${k}`] || "0")], [SPW_A.map(() => "0"), SPW_NEW.map(() => "0")]);
+eq("SW1b five tier rows, every one 'talent retired', refunding 25 + 50 + 75 + 100 + 30 = 280 XP", [spwTier().map(gdetail).sort(), spwRefund(), SPW_A_XP], [["1R", "2R", "3R", "4R", "5R"], 280, 280]);
+eq("SW1c the used boxes of the retired talents are zeroed", [spwBox("basic_ritual_circle"), spwBox("sanctify_the_ground"), spwBox("domain_resonance_circle")], [false, false, false]);
+eq("SW1d the net row reads 275 -> -5 (-280): a primary career stores its ticks less the free first Tier 1 pick, so the sandbox figure is 275, and the figure lands on that same -5 base as every other primary career once the tree is empty", [netRows().map(r => r.log_detail), STORE.primary_career_xp_spent], [[`${netLabel()}: ${SPW_A_XP - 5} -> -5 (-280)`], "-5"]);
+const afterSpw = JSON.stringify(STORE), nSpw = rows().length; run();
+eq("SW1e idempotent: a second pass writes no row and changes nothing", [JSON.stringify(STORE), rows().length], [afterSpw, nSpw]);
+/* A character who never held an old talent is not written a row. */
+reset({ ...spwBase(0), ...spwtick("spirit_companion", "companions_senses") }); run();
+eq("SW2 a new-tree character is left alone", [STORE.spirit_warden_spirit_companion, STORE.spirit_warden_companions_senses, rows().length], ["1", "1", 0]);
+/* The new tree walk: every chain is legal link by link. */
+const spwchain = (label, ch) => { reset({ ...spwBase(0), ...spwtick(...ch) }); run(); eq(label, [ch.map(k => STORE[`spirit_warden_${k}`]), rows().length], [ch.map(() => "1"), 0]); };
+spwchain("SW3 the Companion chain, Tier 1 to the capstone", ["spirit_companion", "companions_senses", "deepened_bond", "practiced_partnership", "true_partnership"]);
+spwchain("SW3b the Courtesy chain", ["spirit_courtesy", "shared_audience", "borrowed_aspect", "shared_blessing", "greater_accord"]);
+spwchain("SW3c the Strike chain", ["spirit_strike", "reveal_presence", "bind_the_presence", "sever_the_working", "banish_the_hostile"]);
+spwchain("SW3d the Hold Your Ground chain", ["hold_your_ground", "break_the_influence", "take_the_blow", "shared_resolve", "spirit_guardian"]);
+spwchain("SW3e the Mend chain", ["mend_spirit", "shelter_the_displaced", "practiced_mending", "preserve_the_spirit", "restore_the_spirit"]);
+/* A gate binds: a talent ticked without its own link is unticked as unmet. */
+reset({ ...spwBase(0), ...spwtick("spirit_companion", "shared_audience") }); run();
+eq("SW4 Shared Audience without Spirit Courtesy is unticked as unmet even with another Tier 1 talent ticked", [STORE.spirit_warden_shared_audience, STORE.spirit_warden_spirit_companion, spwTier().map(gdetail)], ["0", "1", ["2U"]]);
+reset({ ...spwBase(0), ...spwtick("spirit_companion", "companions_senses", "deepened_bond", "practiced_partnership", "greater_accord") }); run();
+eq("SW4b a capstone on another chain's Tier 4 is unticked as unmet", [STORE.spirit_warden_greater_accord, STORE.spirit_warden_practiced_partnership, spwTier().map(gdetail), spwRefund()], ["0", "1", ["5U"], 30]);
+reset({ ...spwBase(0), ...spwtick("spirit_companion", "companions_senses", "deepened_bond", "practiced_partnership", "true_partnership", "spirit_strike", "reveal_presence", "bind_the_presence", "sever_the_working", "banish_the_hostile") }); run();
+eq("SW5 two capstones: the one-capstone rule is a lock on the UI, not a reconciler rule, so both stay and no row is written", [STORE.spirit_warden_true_partnership, STORE.spirit_warden_banish_the_hostile, rows().length], ["1", "1", 0]);
+/* A character holding an old talent beside a legal new chain: only the old one goes. */
+reset({ ...spwBase(5 + 10 + 5), ...spwtick("basic_ritual_circle", "spirit_companion", "companions_senses") }); run();
+eq("SW6 an old Tier 1 talent beside a legal new chain: the old tick is cleared, the new ones stay, 5 XP is refunded", [STORE.spirit_warden_basic_ritual_circle, STORE.spirit_warden_spirit_companion, STORE.spirit_warden_companions_senses, spwTier().map(gdetail), spwRefund()], ["0", "1", "1", ["1R"], 5]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

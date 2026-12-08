@@ -15483,7 +15483,11 @@
 													<input type="checkbox" name="attr_marksman_counter_sniper_protocol" value="1" class="sheet-career-talent-checkbox"/>
 													<label class="sheet-career-talent-label"><span data-i18n="career_marksman_counter_sniper_protocol-u"></span></label>
 													<span class="sheet-career-talent-description" data-i18n="career_marksman_counter_sniper_protocol_rules-u"></span>
-													<span class="sheet-career-talent-prereq" data-i18n="career_marksman_advanced_spotter_doctrine-u"></span>
+													<span class="sheet-career-talent-prereq">
+														<span data-i18n="career_marksman_advanced_spotter_doctrine-u"></span>
+														<span data-i18n="career_talent_or-u">or</span><!-- or/and/any/all -->
+														<span data-i18n="career_marksman_glint_trap-u"></span>
+													</span>
 												</div>
 
 												<!-- Career Talent: One-Shot Doctrine | key: career_marksman_one_shot_doctrine | cost: 20 XP | cadence: scene | attrs: attr_marksman_one_shot_doctrine, attr_marksman_one_shot_doctrine_lockflag | i18n: career_marksman_one_shot_doctrine-u | — | career_marksman_one_shot_doctrine_rules-u -->
@@ -15565,7 +15569,7 @@
 												<div class="sheet-career-talent-row">
 													<input type="hidden" name="attr_marksman_ghost_window_enabled" value="0"/>
 													<input type="hidden" name="attr_marksman_ghost_window_lockflag" value="0"/>
-													<input type="checkbox" class="sheet-career-talent-checkbox sheet-capstone-checkbox" name="attr_marksman_ghost_window" value="1"/>
+													<input type="checkbox" name="attr_marksman_ghost_window" value="1" class="sheet-career-talent-checkbox sheet-capstone-checkbox"/>
 													<label class="sheet-career-talent-label"><span data-i18n="career_marksman_ghost_window-u"></span></label>
 													<span class="sheet-career-talent-description" data-i18n="career_marksman_ghost_window_rules-u"></span>
 													<span class="sheet-career-talent-prereq" data-i18n="career_marksman_aim_lock-u"></span>
@@ -25826,7 +25830,7 @@
 								<span class="sheet-tracker-label" data-i18n="career_investigator_veil_discontinuity_sense-u"></span>
 							</div>
 
-							<!-- Tracker INDEX: Marksman (scene) -->
+							<!-- Tracker Career Talent INDEX (scene) -->
 							<!-- - career_marksman_advanced_spotter_doctrine (15 XP, scene) -->
 							<!-- - career_marksman_aim_lock (20 XP, scene) -->
 							<!-- - career_marksman_cold_bore (5 XP, scene) -->
@@ -25843,8 +25847,8 @@
 							<!-- - career_marksman_steady_breath (5 XP, scene) -->
 							<!-- - career_marksman_through_and_through (15 XP, scene) -->
 							<!-- - career_marksman_windcall (10 XP, scene) -->
-
 							<!-- ======================================================================= -->
+
 							<!-- Tracker Career Talent: Advanced Spotter Doctrine | key: advanced_spotter_doctrine | cost: 15 XP | cadence: scene | attrs: attr_show_marksman_advanced_spotter_doctrine, attr_used_scene_marksman_advanced_spotter_doctrine | i18n: career_marksman_advanced_spotter_doctrine-u -->
 							<input type="hidden" name="attr_show_marksman_advanced_spotter_doctrine"/>
 							<div class="sheet-tracker-item sheet-tracker-scene sheet-marksman-advanced-spotter-doctrine">
@@ -28798,7 +28802,7 @@
 								<span class="sheet-tracker-label" data-i18n="career_investigator_temporal_intuition-u"></span>
 							</div>
 
-							<!-- Tracker INDEX: Marksman (session) -->
+							<!-- Tracker Career Talent INDEX (session) -->
 							<!-- - career_marksman_counter_sniper_protocol (20 XP, session) -->
 							<!-- - career_marksman_dead_line (30 XP, session) -->
 							<!-- - career_marksman_ghost_window (30 XP, session) -->
@@ -28823,7 +28827,7 @@
 
 							<!-- Tracker Career Talent: Ghost Window | key: ghost_window | cost: 30 XP | cadence: session | attrs: attr_show_marksman_ghost_window, attr_used_session_marksman_ghost_window | i18n: career_marksman_ghost_window-u -->
 							<input type="hidden" name="attr_show_marksman_ghost_window"/>
-							<div class="sheet-tracker-item sheet-tracker-session sheet-marksman-ghost-win_dow">
+							<div class="sheet-tracker-item sheet-tracker-session sheet-marksman-ghost-window">
 								<input type="checkbox" name="attr_used_session_marksman_ghost_window" class="sheet-tracker-checkbox"/>
 								<span class="sheet-tracker-label" data-i18n="career_marksman_ghost_window-u"></span>
 							</div>
@@ -50039,10 +50043,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_braced_position-u",
 				rule_text_key: "career_marksman_braced_position_rules-u",
-				type: { economy: "maneuver", tags: ["brace"] },
+				type: { economy: "maneuver", tags: [] },
 				strain: "",
 				usage_limit: "",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: ""
 			},
 			cold_bore: {
@@ -50051,10 +50055,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_cold_bore-u",
 				rule_text_key: "career_marksman_cold_bore_rules-u",
-				type: { economy: "passive", tags: ["damage"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: ""
 			},
 			measured_distance: {
@@ -50063,10 +50067,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_measured_distance-u",
 				rule_text_key: "career_marksman_measured_distance_rules-u",
-				type: { economy: "passive", tags: ["range"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: ""
 			},
 			sidearm_bailout: {
@@ -50075,10 +50079,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_sidearm_bailout-u",
 				rule_text_key: "career_marksman_sidearm_bailout_rules-u",
-				type: { economy: "reaction", tags: ["quickdraw"] },
+				type: { economy: "reaction", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "firearms_handgun" ],
+				affected_skill: [],
 				prerequisite: ""
 			},
 			steady_breath: {
@@ -50087,10 +50091,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_steady_breath-u",
 				rule_text_key: "career_marksman_steady_breath_rules-u",
-				type: { economy: "passive", tags: ["aim"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: ""
 			},
 			counter_sniper_drill: {
@@ -50099,10 +50103,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_counter_sniper_drill-u",
 				rule_text_key: "career_marksman_counter_sniper_drill_rules-u",
-				type: { economy: "reaction", tags: ["counter"] },
+				type: { economy: "reaction", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "perception" ],
+				affected_skill: [ "perception", "stealth" ],
 				prerequisite: "measured_distance"
 			},
 			kill_chain: {
@@ -50111,10 +50115,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_kill_chain-u",
 				rule_text_key: "career_marksman_kill_chain_rules-u",
-				type: { economy: "special_immediate", tags: ["chain"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "1",
 				usage_limit: "scene",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: "cold_bore"
 			},
 			quiet_reload: {
@@ -50123,10 +50127,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_quiet_reload-u",
 				rule_text_key: "career_marksman_quiet_reload_rules-u",
-				type: { economy: "free_action", tags: ["reload"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: "sidearm_bailout"
 			},
 			relocation_drill: {
@@ -50135,10 +50139,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_relocation_drill-u",
 				rule_text_key: "career_marksman_relocation_drill_rules-u",
-				type: { economy: "free_action", tags: ["move"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: "braced_position"
 			},
 			windcall: {
@@ -50147,10 +50151,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_windcall-u",
 				rule_text_key: "career_marksman_windcall_rules-u",
-				type: { economy: "passive", tags: ["ballistics"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: "steady_breath"
 			},
 			advanced_spotter_doctrine: {
@@ -50159,10 +50163,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_advanced_spotter_doctrine-u",
 				rule_text_key: "career_marksman_advanced_spotter_doctrine_rules-u",
-				type: { economy: "maneuver", tags: ["designation"] },
+				type: { economy: "maneuver", tags: [] },
 				strain: "1",
 				usage_limit: "scene",
-				affected_skill: [],
+				affected_skill: [ "dodge" ],
 				prerequisite: "counter_sniper_drill"
 			},
 			ghillie_mastery: {
@@ -50171,10 +50175,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_ghillie_mastery-u",
 				rule_text_key: "career_marksman_ghillie_mastery_rules-u",
-				type: { economy: "passive", tags: ["stealth"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
-				affected_skill: ["stealth"],
+				affected_skill: [ "stealth" ],
 				prerequisite: "relocation_drill"
 			},
 			glint_trap: {
@@ -50183,7 +50187,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_glint_trap-u",
 				rule_text_key: "career_marksman_glint_trap_rules-u",
-				type: { economy: "reaction", tags: ["counter"] },
+				type: { economy: "reaction", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
@@ -50195,10 +50199,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_lockdown_shot-u",
 				rule_text_key: "career_marksman_lockdown_shot_rules-u",
-				type: { economy: "action", tags: ["control"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "1",
 				usage_limit: "scene",
-				affected_skill: ["firearms_rifle"],
+				affected_skill: [],
 				prerequisite: "windcall"
 			},
 			through_and_through: {
@@ -50207,7 +50211,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_through_and_through-u",
 				rule_text_key: "career_marksman_through_and_through_rules-u",
-				type: { economy: "special_immediate", tags: ["chain"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "1d4",
 				usage_limit: "scene",
 				affected_skill: [],
@@ -50219,7 +50223,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_aim_lock-u",
 				rule_text_key: "career_marksman_aim_lock_rules-u",
-				type: { economy: "passive", tags: ["maintain"] },
+				type: { economy: "passive", tags: [] },
 				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [ "dodge" ],
@@ -50231,11 +50235,11 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_counter_sniper_protocol-u",
 				rule_text_key: "career_marksman_counter_sniper_protocol_rules-u",
-				type: { economy: "reaction", tags: ["counter"] },
+				type: { economy: "reaction", tags: [] },
 				strain: "2",
 				usage_limit: "session",
 				affected_skill: [],
-				prerequisite: "advanced_spotter_doctrine"
+				prerequisite: ["advanced_spotter_doctrine", "glint_trap"]
 			},
 			one_shot_doctrine: {
 				tier: 4,
@@ -50243,7 +50247,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_one_shot_doctrine-u",
 				rule_text_key: "career_marksman_one_shot_doctrine_rules-u",
-				type: { economy: "passive", tags: ["damage"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
@@ -50255,7 +50259,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_range_gate-u",
 				rule_text_key: "career_marksman_range_gate_rules-u",
-				type: { economy: "free_action", tags: ["range"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
@@ -50267,7 +50271,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_marksman_ricochet_geometry-u",
 				rule_text_key: "career_marksman_ricochet_geometry_rules-u",
-				type: { economy: "action", tags: ["attack"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
@@ -50279,10 +50283,10 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_marksman_dead_line-u",
 				rule_text_key: "career_marksman_dead_line_rules-u",
-				type: { economy: "special_immediate", tags: ["attack"] },
+				type: { economy: "action", tags: [] },
 				strain: "1d4",
 				usage_limit: "session",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: "ricochet_geometry"
 			},
 			ghost_window: {
@@ -50291,10 +50295,10 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_marksman_ghost_window-u",
 				rule_text_key: "career_marksman_ghost_window_rules-u",
-				type: { economy: "reaction", tags: ["interrupt"] },
+				type: { economy: "reaction", tags: [] },
 				strain: "1d6",
 				usage_limit: "session",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: "aim_lock"
 			},
 			impossible_shot: {
@@ -50303,10 +50307,10 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_marksman_impossible_shot-u",
 				rule_text_key: "career_marksman_impossible_shot_rules-u",
-				type: { economy: "action", tags: ["attack"] },
+				type: { economy: "action", tags: [] },
 				strain: "1d6",
 				usage_limit: "session",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: "one_shot_doctrine"
 			},
 			kill_confirmed: {
@@ -50315,10 +50319,10 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_marksman_kill_confirmed-u",
 				rule_text_key: "career_marksman_kill_confirmed_rules-u",
-				type: { economy: "passive", tags: ["exploit"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "1d4",
 				usage_limit: "session",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: "one_shot_doctrine"
 			},
 			overwatch_architect: {
@@ -50327,14 +50331,14 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_marksman_overwatch_architect-u",
 				rule_text_key: "career_marksman_overwatch_architect_rules-u",
-				type: { economy: "action", tags: ["control"] },
+				type: { economy: "action", tags: [] },
 				strain: "1d6",
 				usage_limit: "session",
-				affected_skill: [ "firearms_rifle" ],
+				affected_skill: [],
 				prerequisite: "range_gate"
 			}
 		},
-		source: { doc: "careers-u", version: "2.260315", date: "2026-03-15", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
 	},
 	operator: {
 		name: "Operator",

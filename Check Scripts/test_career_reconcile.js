@@ -1402,6 +1402,44 @@ reset({ ...fmBase(0), ...fmtick("set_the_tone", "keep_it_messy", "force_the_tell
 eq("FM5d Force the Tell with neither alternative is unticked as unmet at Tier 4", [STORE.faceman_force_the_tell, fmTier().map(gdetail)], ["0", ["4U"]]);
 
 
+/* ── G18. Marksman: no talent retired or added, one gate widened, eight economy changes, every tag emptied, on the real data ── */
+const mk = CDM.marksman;
+check("MK0 Marksman retires nothing and carries the 2026-11-01 source", mk?.name === "Marksman" && !(Object.keys(mk?.retired_talents || {}).length) && mk?.source?.version === "3.261101" && mk?.source?.date === "2026-11-01");
+check("MK0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
+  Object.keys(mk?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(mk.talents).filter(t => t.tier === n).length === 5 && Object.values(mk.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.keys(mk.talents).filter(k => mk.talents[k].capstone).sort().join() === "dead_line,ghost_window,impossible_shot,kill_confirmed,overwatch_architect" && Object.values(mk.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(mk.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
+check("MK0c Counter Sniper Protocol now needs Advanced Spotter Doctrine or Glint Trap (an OR list); no AND list and no tier count anywhere; every other Tier 2 to 5 talent is gated on one talent of the tier below",
+  JSON.stringify([...mk.talents.counter_sniper_protocol.prerequisite].sort()) === JSON.stringify(["advanced_spotter_doctrine", "glint_trap"])
+  && Object.values(mk.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny) && Object.values(mk.talents).filter(t => t.tier === 1).every(t => !t.prerequisite)
+  && Object.keys(mk.talents).filter(k => k !== "counter_sniper_protocol" && mk.talents[k].tier > 1).every(k => typeof mk.talents[k].prerequisite === "string" && mk.talents[mk.talents[k].prerequisite]?.tier === mk.talents[k].tier - 1));
+check("MK0d eight economy changes (Kill Chain, Lockdown Shot, Through and Through, Windcall, Ricochet Geometry and Kill Confirmed free_action; Range Gate passive; Dead Line action), Strain unchanged, sixteen scene talents, six session, no counter",
+  [["kill_chain", "free_action"], ["lockdown_shot", "free_action"], ["through_and_through", "free_action"], ["windcall", "free_action"], ["ricochet_geometry", "free_action"], ["kill_confirmed", "free_action"], ["range_gate", "passive"], ["dead_line", "action"]].every(([k, e]) => mk?.talents?.[k]?.type?.economy === e)
+  && mk.talents.kill_chain.strain === "1" && mk.talents.lockdown_shot.strain === "1" && mk.talents.through_and_through.strain === "1d4" && mk.talents.dead_line.strain === "1d4"
+  && Object.keys(mk.talents).filter(k => mk.talents[k].usage_limit === "scene").length === 16 && Object.keys(mk.talents).filter(k => mk.talents[k].usage_limit === "session").length === 6 && !Object.values(mk.talents).some(t => t.usage_tracker));
+const mkBase = (xp) => ({ char_creation_lock: "1", primary_career: "marksman", primary_career_xp_spent: String(xp) });
+const mktick = (...ks) => Object.fromEntries(ks.map(k => [`marksman_${k}`, "1"]));
+/* Character A as built in the sandbox: Marksman as the primary career, all twenty Tier 1 to 4 talents plus Dead Line; every scene used box and both session boxes ticked. */
+const MK_A = [...Object.keys(mk.talents).filter(k => mk.talents[k].tier <= 4), "dead_line"].sort();
+const MK_XP = MK_A.reduce((a, k) => a + mk.talents[k].cost, 0);
+const MK_SCENE_A = MK_A.filter(k => mk.talents[k].usage_limit === "scene");
+reset({ ...mkBase(MK_XP - 5), ...mktick(...MK_A), ...Object.fromEntries(MK_SCENE_A.map(k => [`used_scene_marksman_${k}`, "1"])), used_session_marksman_counter_sniper_protocol: "1", used_session_marksman_dead_line: "1" });
+run();
+eq("MK1 the sandbox character is legal under the new tree: every tick stays, no Change Log row, XP unchanged at 275", [MK_A.map(k => STORE[`marksman_${k}`]), rows().length, STORE.primary_career_xp_spent], [MK_A.map(() => "1"), 0, String(MK_XP - 5)]);
+eq("MK1b all sixteen scene boxes and both session boxes are still ticked", [MK_SCENE_A.length, MK_SCENE_A.map(k => STORE[`used_scene_marksman_${k}`]), STORE.used_session_marksman_counter_sniper_protocol, STORE.used_session_marksman_dead_line], [16, MK_SCENE_A.map(() => "1"), "1", "1"]);
+const afterMk = JSON.stringify(STORE), nMk = rows().length; run();
+eq("MK2 idempotent", [JSON.stringify(STORE), rows().length], [afterMk, nMk]);
+/* The widened gate. */
+const mkstays = (label, ticked) => { reset({ ...mkBase(0), ...mktick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`marksman_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+mkstays("MK3 Counter Sniper Protocol through Glint Trap alone, the alternative the widened gate added", ["measured_distance", "counter_sniper_drill", "glint_trap", "counter_sniper_protocol"]);
+mkstays("MK3b Counter Sniper Protocol through Advanced Spotter Doctrine alone, as before", ["measured_distance", "counter_sniper_drill", "advanced_spotter_doctrine", "counter_sniper_protocol"]);
+mkstays("MK3c Ghost Window through Aim Lock and Ghillie Mastery", ["braced_position", "relocation_drill", "ghillie_mastery", "aim_lock", "ghost_window"]);
+/* Gates still bind. */
+reset({ ...mkBase(0), ...mktick("measured_distance", "counter_sniper_drill", "counter_sniper_protocol") }); run();
+eq("MK4 Counter Sniper Protocol with neither alternative is unticked as unmet at Tier 4", [STORE.marksman_counter_sniper_protocol, STORE.marksman_counter_sniper_drill, fmTier().map(gdetail)], ["0", "1", ["4U"]]);
+reset({ ...mkBase(0), ...mktick("braced_position", "relocation_drill", "ghillie_mastery", "ghost_window") }); run();
+eq("MK4b Ghost Window without Aim Lock is unticked as unmet at Tier 5", [STORE.marksman_ghost_window, STORE.marksman_ghillie_mastery, fmTier().map(gdetail)], ["0", "1", ["5U"]]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

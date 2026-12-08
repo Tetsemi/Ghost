@@ -1344,6 +1344,64 @@ reset({ ...cenBase(0), ...centick("breachfinders_eye", "structural_familiarity",
 eq("CE5c a capstone on another line's Tier 4 is unticked as unmet", [STORE.combat_engineer_system_subjugation, STORE.combat_engineer_collapse_engineer, cenTier().map(gdetail)], ["0", "1", ["5U"]]);
 
 
+/* ── G17. Faceman: two retired talents, two new ones on one line, a capstone re-gated, a gate widened, seven economy changes, three Strain changes, on the real data ── */
+const fm = CDM.faceman;
+check("FM0 Faceman retires exactly Everyone Watches You Bleed and All Eyes, No Cover and carries the 2026-11-01 source", fm?.name === "Faceman" && Object.keys(fm?.retired_talents || {}).sort().join() === "all_eyes_no_cover,everyone_watches_you_bleed" && !fm?.talents?.everyone_watches_you_bleed && !fm?.talents?.all_eyes_no_cover && fm.source?.version === "3.261101" && fm.source?.date === "2026-11-01", JSON.stringify([Object.keys(fm?.retired_talents || {}), fm?.source]));
+check("FM0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
+  Object.keys(fm?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(fm.talents).filter(t => t.tier === n).length === 5 && Object.values(fm.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.keys(fm.talents).filter(k => fm.talents[k].capstone).sort().join() === "dead_man_walking,no_second_chances,the_exit_was_always_there,the_long_con,the_perfect_setup" && Object.values(fm.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(fm.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
+check("FM0c Take the Heat and Break Their Confidence are new: Tier 3 at 15 XP (Reaction, 1 Strain) gated on Follow My Lead, and Tier 4 at 20 XP (Action, 2 Strain) gated on Take the Heat, both once per scene",
+  fm?.talents?.take_the_heat?.tier === 3 && fm.talents.take_the_heat.cost === 15 && fm.talents.take_the_heat.type.economy === "reaction" && fm.talents.take_the_heat.strain === "1" && fm.talents.take_the_heat.usage_limit === "scene" && fm.talents.take_the_heat.prerequisite === "follow_my_lead"
+  && fm.talents.break_their_confidence.tier === 4 && fm.talents.break_their_confidence.cost === 20 && fm.talents.break_their_confidence.type.economy === "action" && fm.talents.break_their_confidence.strain === "2" && fm.talents.break_their_confidence.usage_limit === "scene" && fm.talents.break_their_confidence.prerequisite === "take_the_heat");
+check("FM0d Dead Man Walking now needs Break Their Confidence; Force the Tell now needs Control the Narrative or Slip the Moment (an OR list); no AND list and no tier count anywhere; every other Tier 2 to 5 talent is gated on one talent of the tier below",
+  fm?.talents?.dead_man_walking?.prerequisite === "break_their_confidence" && JSON.stringify([...fm.talents.force_the_tell.prerequisite].sort()) === JSON.stringify(["control_the_narrative", "slip_the_moment"])
+  && Object.values(fm.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny) && Object.values(fm.talents).filter(t => t.tier === 1).every(t => !t.prerequisite)
+  && Object.keys(fm.talents).filter(k => k !== "force_the_tell" && fm.talents[k].tier > 1).every(k => typeof fm.talents[k].prerequisite === "string" && fm.talents[fm.talents[k].prerequisite]?.tier === fm.talents[k].tier - 1));
+check("FM0e economy changes (Speak Their Language free_action, Familiar Signals action, Follow My Lead free_action, Keep It Messy reaction, False Opening maneuver, Burn the Opening free_action, Force the Tell maneuver), the three 1d4 to 1 Strain changes, nineteen scene talents, five session, Read the Gate none, no counter",
+  [["speak_their_language", "free_action"], ["familiar_signals", "action"], ["follow_my_lead", "free_action"], ["keep_it_messy", "reaction"], ["false_opening", "maneuver"], ["burn_the_opening", "free_action"], ["force_the_tell", "maneuver"]].every(([k, e]) => fm?.talents?.[k]?.type?.economy === e)
+  && ["false_opening", "slip_the_moment", "burn_the_opening"].every(k => fm.talents[k].strain === "1") && fm.talents.break_their_rhythm.strain === "1d4"
+  && Object.keys(fm.talents).filter(k => fm.talents[k].usage_limit === "scene").length === 19 && Object.keys(fm.talents).filter(k => fm.talents[k].usage_limit === "session").length === 5 && !fm.talents.read_the_gate.usage_limit && !Object.values(fm.talents).some(t => t.usage_tracker));
+const fmCost = (k) => (fm.talents[k] || fm.retired_talents[k]).cost;
+const fmBase = (xp) => ({ char_creation_lock: "1", primary_career: "faceman", primary_career_xp_spent: String(xp) });
+const fmtick = (...ks) => Object.fromEntries(ks.map(k => [`faceman_${k}`, "1"]));
+const fmBox = (k) => STORE[`used_scene_faceman_${k}`] === "1" || STORE[`used_session_faceman_${k}`] === "1";
+const fmTier = () => rows().filter(r => !isNet(r));
+const fmRefund = () => fmTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
+/* Character A as built in the sandbox: Faceman as the primary career, all twenty Tier 1 to 4 talents of the old tree (the two new ones not yet existing) plus Dead Man Walking; every scene used box and Dead Man Walking's session box ticked. */
+const FM_A = [...Object.keys(fm.talents).filter(k => fm.talents[k].tier <= 4 && !["take_the_heat", "break_their_confidence"].includes(k)), "everyone_watches_you_bleed", "all_eyes_no_cover", "dead_man_walking"].sort();
+const FM_XP = FM_A.reduce((a, k) => a + fmCost(k), 0);
+const FM_GOES = ["everyone_watches_you_bleed", "all_eyes_no_cover", "dead_man_walking"];
+const FM_SCENE_A = FM_A.filter(k => (fm.talents[k] || fm.retired_talents[k]).usage_limit === "scene");
+reset({ ...fmBase(FM_XP - 5), ...fmtick(...FM_A), ...Object.fromEntries(FM_SCENE_A.map(k => [`used_scene_faceman_${k}`, "1"])), used_session_faceman_dead_man_walking: "1" });
+run();
+eq("FM1 the sandbox character: both retired ticks go and Dead Man Walking goes as unmet; the other eighteen ticks stay and neither new talent is ticked", [FM_GOES.map(k => STORE[`faceman_${k}`]), FM_A.filter(k => !FM_GOES.includes(k)).map(k => STORE[`faceman_${k}`]), STORE.faceman_take_the_heat || "0", STORE.faceman_break_their_confidence || "0"], [FM_GOES.map(() => "0"), FM_A.filter(k => !FM_GOES.includes(k)).map(() => "1"), "0", "0"]);
+eq("FM1b three tier rows (Tier 3 retired, Tier 4 retired, Tier 5 unmet) refund 15 + 20 + 30 = 65 XP, and the sandbox total is 275 + 5", [fmTier().map(gdetail).sort(), fmRefund(), FM_XP], [["3R", "4R", "5U"], 65, 280]);
+eq("FM1c the used boxes of the three that go are zeroed; every surviving scene box is still ticked", [FM_GOES.map(fmBox), FM_SCENE_A.filter(k => !FM_GOES.includes(k)).map(k => STORE[`used_scene_faceman_${k}`])], [[false, false, false], FM_SCENE_A.filter(k => !FM_GOES.includes(k)).map(() => "1")]);
+eq("FM1d the net row reads 275 -> 210 (-65) and the primary career figure follows", [netRows().map(r => r.log_detail), STORE.primary_career_xp_spent], [[`${netLabel()}: ${FM_XP - 5} -> ${FM_XP - 70} (-65)`], String(FM_XP - 70)]);
+const afterFm = JSON.stringify(STORE), nFm = rows().length; run();
+eq("FM2 idempotent", [JSON.stringify(STORE), rows().length], [afterFm, nFm]);
+/* The old line alone. */
+reset({ ...fmBase(10 + 5), ...fmtick("plausible_presence", "follow_my_lead", "everyone_watches_you_bleed", "all_eyes_no_cover") }); run();
+eq("FM3 the old Tier 3 and Tier 4 talents beside a legal Tier 1 and Tier 2 go; 35 XP refunded", [fmTier().map(gdetail).sort(), fmRefund(), STORE.faceman_follow_my_lead, STORE.faceman_plausible_presence], [["3R", "4R"], 35, "1", "1"]);
+/* The new tree is legal. */
+const fmstays = (label, ticked) => { reset({ ...fmBase(0), ...fmtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`faceman_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+fmstays("FM4 the new line through to Dead Man Walking", ["plausible_presence", "follow_my_lead", "take_the_heat", "break_their_confidence", "dead_man_walking"]);
+fmstays("FM4b Force the Tell through Control the Narrative alone, the alternative the widened gate added", ["set_the_tone", "keep_it_messy", "control_the_narrative", "force_the_tell"]);
+fmstays("FM4c Force the Tell through Slip the Moment alone, as before", ["set_the_tone", "keep_it_messy", "slip_the_moment", "force_the_tell"]);
+fmstays("FM4d The Long Con on Force the Tell", ["set_the_tone", "keep_it_messy", "control_the_narrative", "force_the_tell", "the_long_con"]);
+fmstays("FM4e No Second Chances through the False Opening line", ["read_the_gate", "adopt_the_angle", "false_opening", "lock_the_mistake", "no_second_chances"]);
+/* Gates still bind. */
+reset({ ...fmBase(0), ...fmtick("take_the_heat") }); run();
+eq("FM5 Take the Heat without Follow My Lead is unticked as unmet at Tier 3", [STORE.faceman_take_the_heat, fmTier().map(gdetail)], ["0", ["3U"]]);
+reset({ ...fmBase(0), ...fmtick("plausible_presence", "follow_my_lead", "break_their_confidence") }); run();
+eq("FM5b Break Their Confidence without Take the Heat is unticked as unmet at Tier 4", [STORE.faceman_break_their_confidence, STORE.faceman_follow_my_lead, fmTier().map(gdetail)], ["0", "1", ["4U"]]);
+reset({ ...fmBase(0), ...fmtick("plausible_presence", "follow_my_lead", "take_the_heat", "dead_man_walking") }); run();
+eq("FM5c Dead Man Walking without Break Their Confidence is unticked as unmet at Tier 5, whatever else is ticked", [STORE.faceman_dead_man_walking, STORE.faceman_take_the_heat, fmTier().map(gdetail)], ["0", "1", ["5U"]]);
+reset({ ...fmBase(0), ...fmtick("set_the_tone", "keep_it_messy", "force_the_tell") }); run();
+eq("FM5d Force the Tell with neither alternative is unticked as unmet at Tier 4", [STORE.faceman_force_the_tell, fmTier().map(gdetail)], ["0", ["4U"]]);
+
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

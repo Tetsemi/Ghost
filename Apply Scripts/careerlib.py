@@ -158,3 +158,10 @@ def skills_in(text, pats):
     return sorted(k for k, ps in pats.items() if any(p.search(text) for p in ps))
 def talent_skills(career, talent, text, pats):
     return sorted(set(skills_in(text, pats)) - SKILL_EXCLUDE.get((career, talent), (set(), ""))[0])
+
+# A description that names the Perform skill GENERICALLY ("Perform roll", "Perform, Charm, or Persuade rolls", "Perform instead of") means the whole
+# group, which the Skill Summary lists as "Perform (Any)". The verb ("Perform one Action") does not count, hence the roll-context lookahead.
+GROUP_PATTERNS = {"etiquette": re.compile(r"(?<![\w-])Etiquette(?= (?:rolls?|checks?)\b| or |, | instead\b)|(?:\bor|,) Etiquette\b(?! \()"),
+                  "perform": re.compile(r"(?<![\w-])Perform(?= (?:rolls?|checks?)\b| or |, | instead\b)|(?:\bor|,) Perform\b(?! \()")}
+def talent_groups(text):
+    return sorted(g for g, p in GROUP_PATTERNS.items() if p.search(text))

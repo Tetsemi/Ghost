@@ -1485,6 +1485,48 @@ const opEnd = STORE.operator_endurance_conditioning;
 reset({ ...opBase(0), ...optick("strain_buffer", "endurance_conditioning") }); run();
 eq("OP4b Endurance Conditioning with no Tier 2 talent is unticked as unmet at Tier 3; with one it stays", [STORE.operator_endurance_conditioning, opEnd, fmTier().map(gdetail)], ["0", "1", ["3U"]]);
 
+/* ── G20. Pathfinder: Dead Ground retired for Sure Footing, two gates re-pointed, the cascade through both branches, on the real data ── */
+const pf = CDM.pathfinder;
+check("PF0 Pathfinder retires exactly Dead Ground, adds Sure Footing, and carries the 2026-11-01 source", pf?.name === "Pathfinder" && Object.keys(pf?.retired_talents || {}).join() === "dead_ground" && !pf.talents.dead_ground && !!pf.talents.sure_footing && pf?.source?.version === "3.261101" && pf?.source?.date === "2026-11-01", JSON.stringify(pf?.source));
+check("PF0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
+  Object.keys(pf?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(pf.talents).filter(t => t.tier === n).length === 5 && Object.values(pf.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.values(pf.talents).filter(t => t.capstone).length === 5 && Object.values(pf.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(pf.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
+check("PF0c Silent Country now needs Sure Footing; Trail Hardened needs Strain Buffer AND Sure Footing (an AND list); no OR list and no tier count; every other Tier 2 to 5 talent is gated on one talent of the tier below",
+  pf.talents.silent_country.prerequisite === "sure_footing" && JSON.stringify([...pf.talents.trail_hardened.prerequisiteAll].sort()) === JSON.stringify(["strain_buffer", "sure_footing"]) && !pf.talents.trail_hardened.prerequisite
+  && Object.values(pf.talents).every(t => !t.prerequisiteAny && !(Array.isArray(t.prerequisite))) && Object.values(pf.talents).filter(t => t.tier === 1).every(t => !t.prerequisite)
+  && Object.keys(pf.talents).filter(k => k !== "trail_hardened" && pf.talents[k].tier > 1).every(k => typeof pf.talents[k].prerequisite === "string" && pf.talents[pf.talents[k].prerequisite]?.tier === pf.talents[k].tier - 1));
+check("PF0d Hollow Watch and Read the Wind are passive; Read the Wind gains a Scene limit, so twelve talents are Scene-limited; Strain is unchanged",
+  pf.talents.hollow_watch.type.economy === "passive" && pf.talents.read_the_wind.type.economy === "passive" && pf.talents.read_the_wind.usage_limit === "scene" && pf.talents.hollow_watch.usage_limit === "scene"
+  && Object.values(pf.talents).filter(t => t.usage_limit === "scene").length === 12 && pf.talents.corner_of_the_eye.strain === "1" && pf.talents.apex_predator.strain === "1d6" && !pf.talents.sure_footing.strain);
+const pfBase = (xp) => ({ char_creation_lock: "1", primary_career: "pathfinder", primary_career_xp_spent: String(xp) });
+const pftick = (...ks) => Object.fromEntries(ks.map(k => [`pathfinder_${k}`, "1"]));
+/* Character A as built in the sandbox, before migration: all twenty Tier 1 to 4 talents of the OLD tree (Dead Ground, not Sure Footing) plus Shadow of the Fringe. */
+const PF_OLD = ["blood_and_dust", "dead_ground", "hollow_watch", "read_the_wind", "strain_buffer", "corner_of_the_eye", "eyes_on_the_quarry", "silent_country", "trail_hardened", "veil_sign", "be_havioral_read", "groundwork", "hostile_ground", "hunters_knowledge", "spotters_call", "breaking_point", "cut_off", "iron_trail", "pinned_ground", "terrain_ghost", "shadow_of_the_fringe"];
+const PF_LOST = ["dead_ground", "silent_country", "trail_hardened", "groundwork", "hostile_ground", "terrain_ghost", "iron_trail", "shadow_of_the_fringe"];
+const PF_KEPT = PF_OLD.filter(k => !PF_LOST.includes(k));
+const PF_COST = { 1: 5, 2: 10, 3: 15, 4: 20, 5: 30 };
+const pfOldTier = { dead_ground: 1, silent_country: 2, trail_hardened: 2, groundwork: 3, hostile_ground: 3, terrain_ghost: 4, iron_trail: 4, shadow_of_the_fringe: 5 };
+const PF_REFUND = PF_LOST.reduce((a, k) => a + PF_COST[pfOldTier[k]], 0);
+reset({ ...pfBase(275), ...pftick(...PF_OLD), ...Object.fromEntries(PF_OLD.filter(k => (pf.talents[k] || {}).usage_limit === "scene").map(k => [`used_scene_pathfinder_${k}`, "1"])) });
+run();
+eq("PF1 the sandbox character: Dead Ground and everything built on it or on Sure Footing is unticked; the surviving branches stay ticked", [PF_LOST.map(k => STORE[`pathfinder_${k}`]), PF_KEPT.map(k => STORE[`pathfinder_${k}`])], [PF_LOST.map(() => "0"), PF_KEPT.map(() => "1")]);
+eq("PF1b the refund is 125 XP and Career XP Spent falls from 275 to 150", [PF_REFUND, STORE.primary_career_xp_spent], [125, "150"]);
+const pfRows = rows();
+check("PF1c the Change Log holds a retired row for Dead Ground and unmet rows for the rest, nothing for the surviving talents",
+  pfRows.some(r => r.log_detail.includes(TRANS["changelog_detail_retired-u"])) && pfRows.some(r => r.log_detail.includes(TRANS["changelog_detail_unmet-u"])) && !pfRows.some(r => PF_KEPT.some(k => r.log_detail.includes(TRANS[pf.talents[k].name_key]))), JSON.stringify(pfRows.map(r => r.log_detail)));
+const afterPf = JSON.stringify(STORE), nPf = rows().length; run();
+eq("PF2 idempotent", [JSON.stringify(STORE), rows().length], [afterPf, nPf]);
+/* The new chain, from the legal side. */
+const pfstays = (label, ticked) => { reset({ ...pfBase(0), ...pftick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`pathfinder_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+pfstays("PF3 Silent Country through Sure Footing, on to Groundwork, Terrain Ghost and Shadow of the Fringe", ["sure_footing", "silent_country", "groundwork", "terrain_ghost", "shadow_of_the_fringe"]);
+pfstays("PF3b Trail Hardened with both Strain Buffer and Sure Footing, on to Hostile Ground, Iron Trail and Ghost Country", ["strain_buffer", "sure_footing", "trail_hardened", "hostile_ground", "iron_trail", "ghost_country"]);
+/* Gates still bind. */
+reset({ ...pfBase(0), ...pftick("strain_buffer", "trail_hardened") }); run();
+eq("PF4 Trail Hardened without Sure Footing is unticked as unmet at Tier 2, though Strain Buffer is ticked", [STORE.pathfinder_trail_hardened, STORE.pathfinder_strain_buffer, fmTier().map(gdetail)], ["0", "1", ["2U"]]);
+reset({ ...pfBase(0), ...pftick("sure_footing", "trail_hardened") }); run();
+eq("PF4b Trail Hardened with Sure Footing but without Strain Buffer is unticked as unmet at Tier 2 (an AND list)", [STORE.pathfinder_trail_hardened, STORE.pathfinder_sure_footing, fmTier().map(gdetail)], ["0", "1", ["2U"]]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

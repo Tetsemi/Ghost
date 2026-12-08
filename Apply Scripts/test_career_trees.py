@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger", "icon", "investigator", "slicer", "spirit_warden", "combat_engineer", "faceman", "marksman", "operator"]
+MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger", "icon", "investigator", "slicer", "spirit_warden", "combat_engineer", "faceman", "marksman", "operator", "pathfinder"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -35,6 +35,8 @@ for ck in MIGRATED:
     check(f"{ck}: same talent keys", set(st) == set(mt), f"sheet-only {sorted(set(st)-set(mt))} file-only {sorted(set(mt)-set(st))}")
     check(f"{ck}: source is 3.x", sheet[ck]["source"]["version"].startswith("3."), sheet[ck]["source"])
     rawc = raw[sheet[ck]["name"]]
+    rawc = dict(rawc)
+    if "be_havioral_read" in mt and "behavioral_read" in rawc: rawc["be_havioral_read"] = rawc["behavioral_read"]   # sheet key kept on purpose: Roll20 restricts the word behavior (gen_career_trees.KEEP_SHEET_KEY)
     for k, m in mt.items():
         s = st.get(k)
         if not s: continue
@@ -45,6 +47,7 @@ for ck in MIGRATED:
                         ("prerequisiteAll", canon(m.get("prerequisiteAll")), canon(s.get("prerequisiteAll"))),
                         ("prerequisiteAny", m.get("prerequisiteAny"), s.get("prerequisiteAny"))]:
             check(f"{ck}.{k}: {f}", a == b, f"file {a!r} sheet {b!r}")
+        check(f"{ck}.{k}: name_key and rule_text_key follow the career_<career>_<key> convention", s["name_key"] == f"career_{ck}_{k}-u" and s["rule_text_key"] == f"career_{ck}_{k}_rules-u", f"{s['name_key']} {s['rule_text_key']}")
         txt = tr[s["rule_text_key"]]; x = rawc[k]
         check(f"{ck}.{k}: rules text carries the file's description (Arcanotech spelling)", txt.endswith(" — " + careerlib.normalise(x["description"])))
         body_txt = txt.split(" \u2014 ", 1)[1]

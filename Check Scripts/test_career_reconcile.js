@@ -1440,6 +1440,51 @@ eq("MK4 Counter Sniper Protocol with neither alternative is unticked as unmet at
 reset({ ...mkBase(0), ...mktick("braced_position", "relocation_drill", "ghillie_mastery", "ghost_window") }); run();
 eq("MK4b Ghost Window without Aim Lock is unticked as unmet at Tier 5", [STORE.marksman_ghost_window, STORE.marksman_ghillie_mastery, fmTier().map(gdetail)], ["0", "1", ["5U"]]);
 
+/* ── G19. Operator: no talent retired or added, five Session-to-Scene changes, eight economy changes, every tag emptied, on the real data ── */
+const op = CDM.operator;
+check("OP0 Operator retires nothing and carries the 2026-11-01 source", op?.name === "Operator" && !(Object.keys(op?.retired_talents || {}).length) && op?.source?.version === "3.261101" && op?.source?.date === "2026-11-01", JSON.stringify(op?.source));
+check("OP0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
+  Object.keys(op?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(op.talents).filter(t => t.tier === n).length === 5 && Object.values(op.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.keys(op.talents).filter(k => op.talents[k].capstone).sort().join() === "hard_exit_protocol,last_man_doctrine,shatterpoint_protocol,tactical_lock_in,zeroed_vector_killbox" && Object.values(op.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(op.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
+const opOr = (k) => JSON.stringify([...(op.talents[k].prerequisite || [])].sort());
+check("OP0c gates unchanged: Endurance Conditioning needs any one Tier 2 talent (a tier count); Hard Exit Protocol, Shatterpoint Protocol and Tactical Lock-In are OR pairs; no AND list; every other Tier 2 to 5 talent is gated on one talent of the tier below",
+  JSON.stringify(op.talents.endurance_conditioning.prerequisiteAny) === JSON.stringify({ tier: 2, count: 1 }) && !op.talents.endurance_conditioning.prerequisite
+  && opOr("hard_exit_protocol") === JSON.stringify(["grim_resolve", "tactical_apex"]) && opOr("shatterpoint_protocol") === JSON.stringify(["combat_presence", "precision_reacquired"]) && opOr("tactical_lock_in") === JSON.stringify(["combat_presence", "kinetic_retaliation"])
+  && Object.values(op.talents).every(t => !t.prerequisiteAll) && Object.values(op.talents).filter(t => t.tier === 1).every(t => !t.prerequisite)
+  && Object.keys(op.talents).filter(k => !["endurance_conditioning", "hard_exit_protocol", "shatterpoint_protocol", "tactical_lock_in"].includes(k) && op.talents[k].tier > 1).every(k => typeof op.talents[k].prerequisite === "string" && op.talents[op.talents[k].prerequisite]?.tier === op.talents[k].tier - 1));
+check("OP0d eight economy changes (Fire and Fade, Rapid Clearance, Deadzone Entry, Sweep and Reposition, Precision Reacquired, Tactical Apex and Shatterpoint Protocol free_action; Zeroed Vector Killbox maneuver) and Strain unchanged",
+  [["fire_and_fade", "free_action"], ["rapid_clearance", "free_action"], ["deadzone_entry", "free_action"], ["sweep_and_reposition", "free_action"], ["precision_reacquired", "free_action"], ["tactical_apex", "free_action"], ["shatterpoint_protocol", "free_action"], ["zeroed_vector_killbox", "maneuver"]].every(([k, e]) => op.talents[k].type.economy === e)
+  && op.talents.fire_and_fade.strain === "1d4" && op.talents.suppression_discipline.strain === "1" && op.talents.grim_resolve.strain === "2" && op.talents.hard_exit_protocol.strain === "1d6" && op.talents.zeroed_vector_killbox.strain === "1d6" && !op.talents.quickdraw.strain);
+check("OP0e Suppression Discipline, Deadzone Entry, Hard-Coded Reflexes, Saturation Fire and Tactical Apex moved from Session to Scene: twelve scene, nine session, four with no limit",
+  ["suppression_discipline", "deadzone_entry", "hard_coded_reflexes", "saturation_fire", "tactical_apex"].every(k => op.talents[k].usage_limit === "scene")
+  && Object.values(op.talents).filter(t => t.usage_limit === "scene").length === 12 && Object.values(op.talents).filter(t => t.usage_limit === "session").length === 9 && Object.values(op.talents).filter(t => !t.usage_limit).length === 4);
+const opBase = (xp) => ({ char_creation_lock: "1", primary_career: "operator", primary_career_xp_spent: String(xp) });
+const optick = (...ks) => Object.fromEntries(ks.map(k => [`operator_${k}`, "1"]));
+/* Character A as built in the sandbox: Operator as the primary career, all twenty Tier 1 to 4 talents plus Zeroed Vector Killbox; every scene used box and every owned session box ticked. */
+const OP_A = [...Object.keys(op.talents).filter(k => op.talents[k].tier <= 4), "zeroed_vector_killbox"].sort();
+const OP_XP = OP_A.reduce((a, k) => a + op.talents[k].cost, 0);
+const OP_SCENE_A = OP_A.filter(k => op.talents[k].usage_limit === "scene"), OP_SESSION_A = OP_A.filter(k => op.talents[k].usage_limit === "session");
+reset({ ...opBase(OP_XP - 5), ...optick(...OP_A), ...Object.fromEntries(OP_SCENE_A.map(k => [`used_scene_operator_${k}`, "1"])), ...Object.fromEntries(OP_SESSION_A.map(k => [`used_session_operator_${k}`, "1"])) })
+run();
+eq("OP1 the sandbox character is legal under the new tree: every tick stays, no Change Log row, XP unchanged at 275", [OP_A.map(k => STORE[`operator_${k}`]), rows().length, STORE.primary_career_xp_spent, OP_XP], [OP_A.map(() => "1"), 0, "275", 280]);
+eq("OP1b all twelve scene boxes and the five owned session boxes are still ticked", [OP_SCENE_A.length, OP_SESSION_A.length, OP_SCENE_A.map(k => STORE[`used_scene_operator_${k}`]), OP_SESSION_A.map(k => STORE[`used_session_operator_${k}`])], [12, 5, OP_SCENE_A.map(() => "1"), OP_SESSION_A.map(() => "1")]);
+const afterOp = JSON.stringify(STORE), nOp = rows().length; run();
+eq("OP2 idempotent", [JSON.stringify(STORE), rows().length], [afterOp, nOp]);
+/* The OR gates and the tier count, from the legal side. */
+const opstays = (label, ticked) => { reset({ ...opBase(0), ...optick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`operator_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+const OP_APEX = ["cover_discipline", "suppression_discipline", "saturation_fire", "tactical_apex"];
+opstays("OP3 Hard Exit Protocol through Tactical Apex alone", [...OP_APEX, "hard_exit_protocol"]);
+opstays("OP3b Shatterpoint Protocol through Combat Presence alone", ["cover_discipline", "suppression_discipline", "saturation_fire", "combat_presence", "shatterpoint_protocol"]);
+opstays("OP3c Endurance Conditioning with one Tier 2 talent ticked", ["cover_discipline", "suppression_discipline", "endurance_conditioning"]);
+/* Gates still bind. */
+reset({ ...opBase(0), ...optick("cover_discipline", "suppression_discipline", "saturation_fire", "hard_exit_protocol") }); run();
+eq("OP4 Hard Exit Protocol with neither Grim Resolve nor Tactical Apex is unticked as unmet at Tier 5", [STORE.operator_hard_exit_protocol, STORE.operator_saturation_fire, fmTier().map(gdetail)], ["0", "1", ["5U"]]);
+reset({ ...opBase(0), ...optick("cover_discipline", "suppression_discipline", "endurance_conditioning") }); run();
+const opEnd = STORE.operator_endurance_conditioning;
+reset({ ...opBase(0), ...optick("strain_buffer", "endurance_conditioning") }); run();
+eq("OP4b Endurance Conditioning with no Tier 2 talent is unticked as unmet at Tier 3; with one it stays", [STORE.operator_endurance_conditioning, opEnd, fmTier().map(gdetail)], ["0", "1", ["3U"]]);
+
 /* ── S. Scope ─────────────────────────────────────────────────────── */
 reset({ primary_career: "zz_test", "repeating_secondarycareer_-s1_secondary_career": "combat_medic",
   combat_medic_golden_hour_doctrine: "1", zz_test_mid: "1",

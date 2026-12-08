@@ -58,6 +58,6 @@ Open the pre-migration Pathfinder character (all Tier 1 to 4 talents including D
 1. Careers tab: Career XP Spent and Total read 150, down from 275.
 2. Talent boxes: Dead Ground, Silent Country, Trail Hardened, Groundwork, Hostile Ground, Terrain Ghost, Iron Trail and Shadow of the Fringe are unticked. Blood and Dust, Hollow Watch, Read the Wind, Strain Buffer, Corner of the Eye, Eyes on the Quarry, Veil-Sign, Behavioral Read, Hunter's Knowledge, Spotter's Call, Breaking Point, Cut Off and Pinned Ground are still ticked.
 3. Change Log: new rows at the end, one saying Dead Ground was retired and the rest saying the prerequisite is no longer met, plus the net XP row 275 to 150.
-4. Tracker: the Scene list has 12 Pathfinder talents, Read the Wind among them; the Session list no longer has Shadow of the Fringe.
-5. Negative half: tick Sure Footing, then Silent Country, then Groundwork. All stay ticked. Untick Sure Footing and the sheet unticks Silent Country and Groundwork again and refunds them.
+4. Tracker: the Scene list holds the Scene-limited Pathfinder talents this character owns (9 for the pre-migration test character), Read the Wind among them; the Session list no longer has Shadow of the Fringe.
+5. Negative half: tick Sure Footing, then Silent Country, then Groundwork. All stay ticked. (Do not untick Sure Footing afterwards; Silent Country locks it.)
 6. Skill Summary: Corner of the Eye no longer lists Listen. Console: no "Potential CSS security violation".

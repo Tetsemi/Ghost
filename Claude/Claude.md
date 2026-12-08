@@ -87,6 +87,18 @@ Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claud
   round and both theories were wrong. A console log proves what the worker
   computed; only a screenshot proves what the player sees, and the two questions
   are routinely confused.
+- **Never ask the player to untick a talent that a ticked higher-tier talent
+  locks.** The lock is the sheet working as designed: a lower-tier talent that
+  a ticked higher-tier talent depends on cannot be unticked from the UI, so a
+  step that needs it is impossible rather than a test. Ruled 2026-12-08 after
+  the request recurred ("Stop asking for that behavior"). A negative half that
+  needs a state change must reach it another way: build the pre-migration
+  character so the state already exists, or use a Clear button, or test the
+  other direction (tick upward and confirm the sheet accepts it).
+- **The Tracker lists only the talents the character owns.** Never predict a
+  Scene or Session count from the career's data; count the talents the test
+  character has ticked that carry that cadence. Pathfinder's test was written
+  with 12 Scene talents where the correct figure for that character was 9.
 
 ### Commit Messages
 
@@ -852,6 +864,17 @@ read as an accident.
 renaming discards whatever players have written unless a migration ships with
 it. The `-u` keys can be spelled correctly regardless — only the attrs are
 stuck.
+
+**Do not correct the other deliberate spellings either** (see *Roll20 Security
+Filtering*). `be_havioral_read` is the Pathfinder talent key, and its tracker
+class is `.sheet-pathfinder-be-havioral-read`. The word `behavioral` trips
+Roll20's CSS filter, so the key stays misspelled and the tree file's
+`behavioral_read` is mapped onto it. Every `th-is` class (Human, Icon and
+others) and `win_dow` (Marksman's `.sheet-marksman-ghost-win_dow`) are the
+same defence. **Before renaming or "fixing" any odd spelling, find out why it
+is spelled that way** (`git log -S`, `validate_presets.py` R3, this file). A
+misspelling that survives several careers is more likely protecting something
+than overlooked.
 
 ---
 
@@ -1679,6 +1702,42 @@ to the edit-mode shape, reaching (0,11,2):
 **Assert the relationship, not the existence.** `test_stat_minimums.js` computes the specificity of both rules and fails if the state rule does not outrank the edit-mode rule. A check that merely asserts a rule exists passes on a rule that never renders.
 
 - **Inputs do not honour `text-overflow: ellipsis` — they clip silently.** When several inputs in one block hold very different content, a shared width is wrong in both directions. Reallocate per cell rather than widening all. Past roughly 22 characters, switch to the preview + `sheet-tooltip-bubble` pattern. Per-cell overrides can key off `input[name=]` with no markup change.
+
+### Roll20 Security Filtering — Forbidden Words
+
+Source: https://wiki.roll20.net/Building_Character_Sheets#Security_Filtering
+
+Roll20 scans the sheet's CSS and markup for forbidden words. One hit anywhere
+throws the **whole stylesheet** out ("Potential CSS security violation;
+character sheet template styling thrown out"), so a single class name can strip
+the styling from every tab. The sheet worker `<script>` is not filtered, which
+is why DataMap keys and attr names in the worker can contain the words; the
+classes, attr names and values that reach CSS or markup cannot.
+
+The ten words: `data:`, `eval`, `cookie`, `window`, `parent`, `this`,
+`behaviour`, `behavior`, `expression`, `moz-binding`.
+
+- **A hyphen is a word boundary to the filter, an underscore is a word
+  character.** `.sheet-icon-this-moment` fails; `.sheet-icon-th-is-moment` and
+  `ghost-win_dow` pass. `win_dow` is not a word `window`, and `ghost_window`
+  passes too, but the sheet's house spelling is `win_dow`.
+- **`eval` is forbidden anywhere inside a name**, so `retrieval` and `medieval`
+  fail even though they are not the function.
+- **Never use the class `.sheet-new-window`.**
+- **Respell the class and leave the key.** When a talent key contains a
+  forbidden word, only the markup and CSS spelling changes (`th-is`,
+  `win_dow`, `be_havioral_read`); the DataMap key, `translation.json` keys and
+  stored attrs stay, so no migration is needed. Where the key itself is the
+  problem (`behavioral_read`), the key is respelled once and the source data is
+  mapped onto it in the apply tooling.
+- **Enforcement.** `validate_presets.py` R3 searches the CSS and the markup
+  before the worker, comment-stripped, for all ten words. `careerlib.dash()`
+  respells them when generating tracker classes. Neither replaces a look at the
+  sandbox console, which should show no "Potential CSS security violation".
+- **Why a rule here.** On 2026-12-07 "correcting" the Icon tracker's `th-is`
+  class took the styling down, and a `ghost-window` class had the same effect.
+  Both were found only in Roll20. The rule had lived in a validator comment and
+  chat notes, which a fresh session does not read first.
 
 ### Roll20 API Scripts
 - **API scripts are server-side only.** Communication is only through attribute changes and chat messages.

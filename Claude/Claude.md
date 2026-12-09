@@ -165,6 +165,7 @@ Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claud
 | `test_subsonic_bf.js` | Fires the real barrel and ammo click handlers in both orders; asserts subsonic lifts the Suppressor's BF cap and that Compensator, Silencer and other ammo do not. Harness dispatches `change:` events | After any mode-availability or ammo change |
 | `test_stat_minimums.js` | Emptied stat restores to `stats[x].base`; a below-base value is flagged not clamped; asserts each below-min CSS rule **outranks** the per-stat edit-mode rule | After any stat-minimum or edit-mode CSS change |
 | `test_ancestry_minimums.js` | The eight SIZ minimums and the INT 40 floor against the Core Rules, and that `applyRacialBaseStats` still clamps to `stats[x].base` | After any ancestry stat change |
+| `test_possessions.js` | Static checks of the Possessions tab: `attr_cash` and `attr_spending_level` gone from markup and worker, the retired keys (`cash-u`, `spendinglevel-u`, `cashandassets-u`, `gearandpossessions-u`) and the "Assests" typo gone, the tab button still `act_inventory` with `inventory-u` reading Possessions, four collapsibles in the ruled order with matching ids, two textareas in Possessions (the `posessions` attr names untouched) and one in Assets, no Money Ledger on the tab, `.sheet-gear-flex` a column, `.sheet-gear-textarea` 200px, no orphaned `.sheet-cash-*` CSS. Negative-tested with twelve one-edit mutants | After any Possessions tab change |
 | `test_debt.js` | Executes the worker with a harness that dispatches `change:` and `remove:` events from `setAttrs`: picking a tier writes ONE `debt` ledger row and the balance follows; changing the tier edits it in place; only `debt_repayment` rows reduce Outstanding; status is derived (Paid on zero outstanding or settled); clearing removes the grant row and leaves other rows; Blood Debt and the creation lock refuse the tier and Blood Debt is locked by a tier before the lock only; a deleted grant row is not resurrected; the summary heals on open; markup, CSS and translation keys. Negative-tested with eleven one-edit mutants (`/tmp/mut_debt.py`, not kept), each failing on the expected check | After any Debt, Money Ledger choice or Blood Debt change |
 | `test_major_wounds.js` | Executes the worker and fires `registerStatHandler`: the Major Wound threshold is `ceil(max HP / 2)` with HP bonuses already in the maximum (13 max HP gives 7, 15 gives 8), the active-wound count is declared once, editable, and read by no worker code, the status checkbox still sits before its button, and both titles resolve. Negative-tested against the old floor formula and a doubled declaration | After any wound, max-HP or Wounds-panel change |
 | `test_skill_pool_rules.js` | Executes the worker and fires the primary-career watcher: the legacy 180 + (EDU x 2) stays on every career, stamp `skill_pool_rules` = `"2"` gives 80 + (EDU x 3) (275 at EDU 65, 230 at EDU 50), a missing stamp stays legacy, the creation lock still blocks the write, and `initNewCharacterSkills` is the only writer of the stamp. Negative-tested with five mutants | After any skill-pool, new-character or primary-career change |
@@ -783,14 +784,15 @@ balance field and no reconciliation to perform — the free-form `cash`,
 2026-08-18 on the ruling that the running total already reports available
 credits.
 
-**Status, checked 2026-10-15: ruled but not yet shipped.** The markup still
-carries `attr_spending_level`, `attr_cash` and `attr_assets` under the
-"Cash and Assests" heading (`cashandassets-u`; HTML ~L32834–32842). Removing
-them is item 6 of *UI Restructure*, which ships with the Possessions relayout.
-Until then a player can type a second, hand-kept balance that nothing
-reconciles with the ledger. Every "retired" in this file about those fields
-means the ruling, not the markup; the commit that removes them updates this
-paragraph.
+**Status: SHIPPED 2026-12-09 with the Possessions restructure.** The markup no
+longer carries `attr_spending_level` or `attr_cash`, and the keys `cash-u`,
+`spendinglevel-u`, `cashandassets-u` (with its "Assests" typo) and
+`gearandpossessions-u` are gone. `attr_assets` stays, now as a plain
+description textarea in its own Assets section: it was never a currency field
+after the ruling, and removing it would have discarded whatever players wrote.
+The first two attrs remain in the Roll20 store for existing characters,
+unread; a later export showing them is not a defect. A player can no longer
+keep a second, hand-typed balance. `test_possessions.js` guards all of it.
 
 ### Choice semantics
 
@@ -1223,10 +1225,10 @@ const migrateRetiredX = () => {
 **Omitting a migration is a decision that must be stated, not a default.**
 `cash` and `spending_level` were ruled retired 2026-08-18 with no migration, on
 the ruling that both are free-form leftovers and all money is already in the
-ledger. When the markup is removed (not yet — see *The Money Ledger and
-Credits*), the attrs orphan in the Roll20 store for existing characters —
-harmless and unreachable, but a later export showing them should not be
-mistaken for a defect, which is why that commit body must name them.
+ledger. The markup was removed 2026-12-09 (see *The Money Ledger and
+Credits*), so the attrs are orphaned in the Roll20 store for existing
+characters — harmless and unreachable, but a later export showing them should
+not be mistaken for a defect, which is why that commit body names them.
 
 ---
 
@@ -1468,8 +1470,9 @@ These are author decisions with no code written. They came out of
 `Documentation/GoA_UI_Framework.md`. Recorded here so the sequencing survives a
 session boundary. Rechecked against the 2026-10-15 sheet: Summary Text and
 Summary Type are still separate tab buttons, Perks and Flaws are still
-separate, and the Cash fields are still present, so items 1, 2 and 6 are
-confirmed unshipped.
+separate, and the Cash fields were still present, so items 1, 2 and 6 were
+confirmed unshipped at that date. Item 6 shipped 2026-12-09; items 1 and 2 are
+tracked as Todo 24.
 
 1. **Merge Summary Text + Summary Type** into one Summary tab with a
    Source/Type grouping toggle. Both are readonly spans over the same selected
@@ -1503,7 +1506,7 @@ confirmed unshipped.
    currently rendering the 5-column coat shape while Vehicles carries HP, DR,
    Defense, Speed, Handling, Crew, Hardpoints and Mod Slots. Gear drops from 30
    fieldsets to 26. Section names do not change, so no attr migration.
-6. **Possessions restructure** (next to ship) — retire `cash` and
+6. **Possessions restructure — SHIPPED 2026-12-09.** Retire `cash` and
    `spending_level`, relayout to full-width stacked, two new collapsibles, and
    the `inventory-u` relabel. Order: Items w/Applications, Items, Possessions
    (2 × 200px textarea), Assets (1 × 200px textarea). `.sheet-gear-flex` flips
@@ -1554,7 +1557,7 @@ disagree, the Todo file wins.
 ### Bugs
 
 - **Free skill slots, ruled 2026-10-15.** The duplicate `otherskill11` row was fixed: the Tradecraft row is now `otherskill13`, and the two `otherSkills` loops and `otherSlotCount` all cover 1–13, which also repaired `otherskill12`. The free slots are a temporary stopgap for adding a skill in the right section until that section is updated, and stay for now. Etiquette (Ancestries) has no free slot by design. `primary_career_skill_points` stays editable on the Ledger until the 3.0 rules redo, then behaves like `secondary_career_skill_points`. See *Free Skill Slots* under Sheet Workers and `Documentation/Todo list.md`.
-- **The Cash fields are still on the sheet** — `attr_spending_level`, `attr_cash`, `attr_assets`; see *The Money Ledger and Credits*.
+- ~~The Cash fields are still on the sheet~~ — **retired 2026-12-09** with the Possessions restructure; see *The Money Ledger and Credits*.
 - **The Stim Tracker meters are inert.** `attr_health_meter_1..5` and
   `attr_strain_meter_1..3` have no worker logic — no reads, no writes, no
   relationship to `attr_hp` or `attr_strain`. Their controllers
@@ -1637,7 +1640,7 @@ field with `W6`/`W7`/`W8`; `T7` traitLabelMap lockstep.
 ### Clean-up / Questions / Wishlist
 - **Doc corrections for the author — answered 2026-12-09**: the Casting Quick Reference gets the +1 Strain line, and its Universal row ("highest raw Magic school Skill before modifiers", player chooses among ties) is the author's rule, not p.37's "school you trained in"; "Dravi" becomes "Draevi"; the Ally cross-reference is corrected to Step 10; the TOC is regenerated after layout. **Step 7: the author keeps `(EDU × 3) + 80` (230 at EDU 50). Built 2026-12-09 for NEW characters only: `careerDataMap` keeps the legacy `180 + (EDU × 2)` and `skillPoolRulesV2` in the worker holds the author's formula, selected by the `attr_skill_pool_rules === "2"` stamp that `initNewCharacterSkills` writes. A missing stamp means legacy, so every existing character keeps its pool. `test_skill_pool_rules.js` guards it.** See `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md`.
 - **Two `translation.json` display strings were cleaned on 2026-08-06** — `"AP Rounds (+AP2, −1 die)"` → `"AP Rounds"` and `"Hollow Point (cond)"` → `"Hollow Point"`. Neither key is referenced from the HTML. Revert if the annotations were intended for a control not yet built.
-- **`cashandassets-u` reads "Cash and Assests"** — display-string typo with no attr behind it. Free fix, folded into the Possessions restructure.
+- ~~`cashandassets-u` reads "Cash and Assests"~~ — **gone 2026-12-09**: the key was removed with the Possessions restructure.
 
 ---
 

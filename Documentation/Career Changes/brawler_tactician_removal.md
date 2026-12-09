@@ -63,3 +63,5 @@ Claude-Session: https://claude.ai/code/session_01PfvwfoZmuMYTbpVhXyFBa2
 2. Careers tab, Core row: it should show 13 buttons (Combat Engineer to Vanguard) wrapping evenly, with no gap or stray empty button where Brawler and Tactician were.
 3. Open the Career dropdown and the secondary-career dropdown on a Core career row: neither lists Brawler or Tactician, and every other career is still there.
 4. Select Vanguard and click through its tab: talents render, the Tier toggles work and the Careers XP still reads correctly.
+
+Sandbox result: confirmed 2026-12-08 on the removal build. The first open logged no errors, no `Translation Error` and no CSS security violation, and `updateCareerReadyState` wrote 26 `_ready` flags with no `brawler_ready` or `tactician_ready`. The Core row showed 13 buttons (9 on the first line, 4 stretched on the second), neither career dropdown listed Brawler or Tactician, and the Vanguard tab rendered its Tier 1 talents. Clicking through the Vanguard tiers and toggles was not separately exercised on this build; Vanguard itself was confirmed on its own build the same day.

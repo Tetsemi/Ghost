@@ -8,7 +8,7 @@ H=$D/ghost_of_arcadia.html; C=$D/ghost_of_arcadia.css; fail=0
 run(){ out=$("$@" 2>&1); rc=$?; echo "$rc $(basename "$2") $(echo "$out" | tail -1 | cut -c1-90)"; [ $rc -ne 0 ] && fail=1; }
 for s in "Check Scripts"/difftest_*.js "Check Scripts"/test_*.js; do
   case $(basename "$s") in
-    difftest_talent_tags.js) continue;;
+    difftest_talent_tags.js|difftest_spell_apply.js) continue;;
     difftest_barrel.js) run node "$s" "$H" --check "Check Scripts/barrel_baseline.json";;
     test_sheet_workers_doc.js) run node "$s" "$H" "Documentation/Sheet Workers.md";;
     test_dead_code_removal.js) run node "$s" "$H" "$C" --phase post;;

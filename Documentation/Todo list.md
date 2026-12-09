@@ -10,7 +10,7 @@ Repository path: `Documentation/Todo list.md` (LF line endings). Line numbers be
 - **The Cash fields are still on the sheet.** `attr_spending_level` (L32834), `attr_cash` (L32838) and `attr_assets` (L32842) render under the "Cash and Assests" heading, although the Money Ledger is ruled the sole record of credits (2026-08-18). `Claude.md` previously said they were "retired"; it now records them as ruled-but-unshipped. They go with the Possessions restructure (`Claude.md`, *UI Restructure* item 6), including the `cashandassets-u` typo.
 
 ### Pending — Next Revision Pass
-1. **brawler, tactician careers** — waiting on docs.
+1. ~~brawler, tactician careers~~ — **removed 2026-12-08.** They were empty stubs (no talents, no skills) that no rules document had arrived for, so every layer was deleted rather than hidden. See `Documentation/Career Changes/brawler_tactician_removal.md`. If the rules author later adds either career, add it back as a new career from the framework template.
 2. **Full type/tag audit across all DataMaps** — waiting on docs. (Includes the legacy ancestry talent tag normalization: display-name tags → snake_case.)
 3. **Add Ancestry Traits to Summary Text** — waiting on docs.
 4. **Fix Ancestry CSS Themes** — includes the Lyranni high-contrast theme application blocks, which still contain stale light-theme values after the `:root` reorganization.

@@ -830,8 +830,7 @@ tab, built 2026-12-09), not in the ledger. Repaying the Debt feature is a
   player deletes is not resurrected on open. The tier freezes at the creation
   lock (refused by write-back, dimmed in CSS). Do not invent a separate credits
   field for it, and do not repurpose the freeform `debt` choice as the feature
-  itself. The Debt block sits on the Ledger tab but the Money Ledger itself is
-  still on Possessions until UI Restructure item 7 ships.
+  itself. The block is collapsible (`attr_debt_collapse`, the Lifestyle tab's `.sheet-lifestyle-collapsible` pattern) so a character with no Debt, or a paid one, can fold it away. The Lifestyle tab opens with Debt, then the Money Ledger it feeds, then Primary Residence (ruled 2026-12-09; both moved there from Ledger and Possessions).
 - **Todo 15 (Blood Debt exclusion) — BUILT 2026-12-09, hard block, creation
   only.** A Debt tier in force locks the Blood Debt checkbox (`flaw_blood_debt_lockflag`,
   written by `recalcFlawSummary`); Blood Debt taken hides the tier select
@@ -1034,9 +1033,10 @@ The CSS file is divided into named sections with start/end markers, e.g.:
 **Always read the surrounding section markers before inserting any CSS.** Insert rules inside the correct section only. Never add vehicle CSS to the Combat section, gear CSS to the Vehicle section, etc. The Combat fieldset reset block (inside the Combat section) is Combat-only — vehicle and new gear fieldset resets belong in their own sections.
 
 **When a feature moves between tabs, its CSS moves with it.** Relocating the
-Money Ledger to the Ledger tab means its `.money-*` rules leave the
-`/* Gear and Inventory */` block; leaving them behind creates orphaned styling
-in a section that no longer contains the feature.
+Money Ledger to the Lifestyle tab (2026-12-09) moved its `.money-*` rules out of
+the `/* Gear and Inventory */` block and into the Lifestyle block; leaving them
+behind creates orphaned styling in a section that no longer contains the
+feature. `test_debt.js` asserts the rules sit inside the Lifestyle section.
 
 ### Val+Roll Pattern (sheet-val-roll-static)
 
@@ -1502,15 +1502,20 @@ confirmed unshipped.
    (2 × 200px textarea), Assets (1 × 200px textarea). `.sheet-gear-flex` flips
    to `column`. `cashandassets-u` also has a typo ("Assests") and the header
    becomes just Assets.
-7. **Money Ledger moves to the Ledger tab**, joining the Skill Point Tracker and
-   XP Point Tracker so all three currencies (SP, XP, Cr) share one tab. Add a
-   mirror of `lifestyle_monthly_total_mdr` — note it is written through
-   `lsFmtCr` and is a **formatted string**, so a display mirror is fine but any
-   arithmetic needs the raw number written alongside. The `.money-*` CSS moves
-   with it. **Align the two ledger headers**: `repeating_ledger` is
-   Choice · Value · SP Gain · Description and `repeating_moneyledger` is
-   Choice · Credit · Debit · Description · Total; stacked on one tab with
-   different column boundaries they will read as broken.
+7. **Money Ledger moves out of Possessions — SUPERSEDED and SHIPPED 2026-12-09.**
+   The earlier plan (move it to the Ledger tab beside the Skill and XP trackers)
+   was replaced by an author ruling: the **Lifestyle tab** now opens with
+   **Debt, Money Ledger, Primary Residence**, so the money a character holds and
+   owes sits with how they live. Both are `.sheet-lifestyle-collapsible`
+   sections. The `.money-*` and `repeating_moneyledger` CSS moved into the
+   Lifestyle block of the stylesheet with it. No attr, section or collapse-attr
+   name changed (the Money Ledger keeps `attr_inventory_money_ledger_collapse`,
+   the Possessions-era name, on purpose, so a character's collapsed state
+   survives), so no migration was needed. The mirror of
+   `lifestyle_monthly_total_mdr` and the ledger-header alignment from the old
+   plan are dropped with it: the Ledger tab no longer carries a money ledger to
+   align with. The Ledger tab keeps the Skill Point and XP trackers and the XP
+   `repeating_ledger`.
 
 Deliberately **not** done: folding Vehicles into Gear (vehicle-mounted weapons
 is a combat surface, and burying a live-play tab under 15 collapsibles costs a
@@ -1568,8 +1573,8 @@ disagree, the Todo file wins.
 11. **Off-school Strain with no Primary Arcane Career selected** — ruled 2026-08-06 to stay unaligned (0). One ternary in `spellOffSchoolPenalty`.
 12. **`difftest_dice.js`** — no dice equivalence proof exists in the suite. Needs the pre-refactor revision, or a transcription. Note a `difftest_dice.js` of unknown provenance appeared in the container on 2026-08-06 and was deleted unread; do not adopt it without review.
 13. **Ammo effect tooltip on the on-sheet label** — effect strings run to 84 chars against a fixed 840px block, so this needs the preview + `sheet-tooltip-bubble` pattern and its own CSS commit.
-14. **Debt (Chapter 4, Step 11) is an unbuilt feature — deferred 2026-08-09.** The book defines exactly one Debt, a Tier (Minor +5,000cr / Moderate +15,000cr / Major +30,000cr), and a recorded holder/leverage, never clearable via XP (p.46). **Ruled 2026-08-18: the tier lives as a field on the Debt feature, with the credit grant written as a `debt` money ledger row** — see *The Money Ledger and Credits*. Do not repurpose the freeform `debt` money choice as the feature itself; it has no tier or holder fields.
-15. **Blood Debt / Debt mutual exclusivity is unenforced — deferred with Todo 14.** "Blood Debt cannot be taken alongside the Debt option in Step 11... do not stack" (p.42). The check belongs wherever the Debt tier is selected, gated on `flaw_blood_debt` being taken and vice versa.
+14. **Debt (Chapter 4, Step 11) — BUILT 2026-12-09.** Tier, holder, why incurred, leverage and a "settled another way" tick on the Lifestyle tab, above the Money Ledger; the tier writes one `debt` ledger row and repayments are `debt_repayment` rows. See *The Money Ledger and Credits* and `Documentation/Todo list.md`.
+15. **Blood Debt / Debt mutual exclusivity — BUILT 2026-12-09**, hard block in both directions, creation only.
 16. **Four Ledger XP destinations have no home UI.** XP→Credits, XP→Allies, XP→Reputation and XP→Factions are selectable in `repeating_ledger` and totalled in the XP Point Tracker. Credits now has an obvious fix (write a `transfer_in` money ledger row). Allies partly overlaps Backstory contacts. **Reputation and Factions exist nowhere else on the sheet.**
 17. **Gear prices exist in data and nowhere in the UI.** Every gear DataMap carries cost data; no Gear section renders it. Cybertech, Vehicles and Lifestyle all do.
 18. **Call of Cthulhu vestiges in Backstory** — Phobias & Manias, Tomes/Spells/Artifacts, Encounters with Strange Entities. No GoA mechanic corresponds to any of the three. Rename or retire.

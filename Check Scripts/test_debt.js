@@ -46,17 +46,18 @@ const fire = (ev, attr) => {
   });
 };
 const on = (ev, fn) => String(ev).split(/\s+/).forEach((e) => (H[e] = H[e] || []).push(fn));
-const getAttrs = (keys, cb) => { const o = {}; keys.forEach((k) => { o[k] = STORE[k] !== undefined ? STORE[k] : ""; }); cb(o); };
+const getAttrs = (keys, cb) => { const o = {}; keys.forEach((k) => { const lk = k.toLowerCase(); o[k] = STORE[lk] !== undefined ? STORE[lk] : ""; }); cb(o); };
 const setAttrs = (obj, opt, cb) => {
   const silent = opt && typeof opt === "object" && opt.silent;
   const done = typeof opt === "function" ? opt : cb;
   const changed = [];
-  Object.keys(obj).forEach((k) => { if (STORE[k] !== obj[k]) changed.push(k); STORE[k] = obj[k]; });
+  Object.keys(obj).forEach((raw) => { const k = raw.toLowerCase(); if (STORE[k] !== obj[raw]) changed.push(k); STORE[k] = obj[raw]; });
   if (!silent) changed.forEach((k) => fire(`change:${k}`, k));
   if (typeof done === "function") done();
 };
 const getSectionIDs = (sec, cb) => cb(sec === "moneyledger" ? rowIds() : []);
 const removeRepeatingRow = (name) => {
+  name = name.toLowerCase();
   Object.keys(STORE).filter((k) => k.startsWith(name + "_")).forEach((k) => delete STORE[k]);
   fire("remove:" + name.replace(/_[^_]+$/, ""), name);
 };
@@ -113,14 +114,15 @@ user({ debt_tier: "moderate" });
   eq(rows[0] && rows[0].choice, "debt", "grant row choice");
   eq(rows[0] && rows[0].credit, "15000", "grant row credit");
   eq(rows[0] && rows[0].desc, TR["debt_grant_description-u"], "grant row description is the translated string");
-  eq(STORE.debt_grant_row, rows[0] && rows[0].id, "grant row id is stored (lowercase)");
+  eq(STORE.debt_grant_row, "-Row1", "grant row id is stored exactly as generated (mixed case; Roll20 sorts rows by it)");
+  eq(rows[0] && rows[0].id, "-row1", "the harness, like Roll20, reports the id lowercased");
   eq(STORE.debt_tier_applied, "moderate", "applied tier");
   eq(STORE.money_balance, "15000", "ledger balance includes the grant");
   eq(STORE.debt_granted, "15000", "granted"); eq(STORE.debt_repaid, "0", "repaid"); eq(STORE.debt_outstanding, "15000", "outstanding");
   eq(STORE.debt_status_display, TR["debt_status_outstanding-u"], "status Outstanding");
 }
 /* ── 3. Change tier: same row edited, never a second row ─────────────── */
-const grantId = STORE.debt_grant_row;
+const grantId = (STORE.debt_grant_row || "").toLowerCase();
 user({ debt_tier: "minor" });
 {
   const rows = ledgerRows();
@@ -154,9 +156,11 @@ eq(STORE.debt_repaid, "0", "deleting the repayment row removes it from the total
 /* ── 5. Settled another way ───────────────────────────────────────────── */
 user({ debt_settled: "1" });
 eq(STORE.debt_status_display, TR["debt_status_paid-u"], "settled-another-way marks Paid with money outstanding");
-eq(STORE.debt_outstanding, "5000", "settling does not rewrite the outstanding figure");
+eq(STORE.debt_outstanding, "0", "settled another way shows nothing outstanding");
+eq(STORE.debt_repaid, "0", "settling does not invent a repayment");
 user({ debt_settled: "0" });
 eq(STORE.debt_status_display, TR["debt_status_outstanding-u"], "unticking settled restores Outstanding");
+eq(STORE.debt_outstanding, "5000", "unticking settled restores the real outstanding figure");
 
 /* ── 6. Clear the tier: the grant row goes, repayments stay ──────────── */
 user({ debt_tier: "none" });
@@ -210,7 +214,7 @@ eq(ledgerRows().length, 1, "grant row survives a refused clear");
 /* ── 10. A deleted grant row is not resurrected on open ──────────────── */
 fresh();
 user({ debt_tier: "moderate" });
-removeRepeatingRow(`${SEC}${STORE.debt_grant_row}`);
+removeRepeatingRow(`${SEC}${STORE.debt_grant_row}`);   /* stored case, as the worker passes it */
 mod.recalcDebt();
 eq(ledgerRows().length, 0, "recalcDebt never recreates a deleted grant row");
 eq(STORE.debt_granted, "15000", "granted still follows the tier (the obligation is on the feature, not the row)");
@@ -235,18 +239,37 @@ eq(mod.debtTierKey("none"), "", "debtTierKey('none')"); eq(mod.debtTierKey(undef
 /* ── 12. Markup, CSS and translations ────────────────────────────────── */
 {
   const attrs = ["debt_tier", "debt_status_display", "debt_granted", "debt_repaid", "debt_outstanding", "debt_holder", "debt_reason", "debt_leverage", "debt_settled",
-    "debt_tier_applied", "debt_grant_row", "debt_blocked_css"];
+    "debt_tier_applied", "debt_grant_row", "debt_blocked_css", "debt_collapse"];
   attrs.forEach((a) => {
     const n = (raw.match(new RegExp(`name="attr_${a}"`, "g")) || []).length;
     if (n !== 1) bad(`attr_${a} must be declared exactly once, found ${n}`);
   });
   ["none", "minor", "moderate", "major"].forEach((v) => { if (!new RegExp(`<option value="${v}" data-i18n="debt_tier_${v}-u"`).test(raw)) bad(`tier option ${v} missing or without data-i18n`); });
   if (!/<option value="debt_repayment" data-i18n="money_debt_repayment-u"/.test(raw)) bad("the debt_repayment choice is missing from the Money Ledger select");
-  /* the Debt block sits on the Ledger tab, before the XP ledger */
-  const ledgerTab = raw.indexOf('class="sheet-tab-content sheet-ledger"');
-  const nextTab = raw.indexOf('class="sheet-tab-content sheet-summary-text"');
+  /* Lifestyle tab order (ruled 2026-12-09): Debt, Money Ledger, Primary Residence */
+  const lifeTab = raw.indexOf('class="sheet-tab-content sheet-lifestyle"');
+  const nextTab = raw.indexOf('class="sheet-tab-content sheet-vehicles"');
   const debtAt = raw.indexOf("sheet-debt-section");
-  if (!(ledgerTab > 0 && debtAt > ledgerTab && debtAt < nextTab)) bad("the Debt block is not inside the Ledger tab");
+  const moneyAt = raw.indexOf('name="attr_inventory_money_ledger_collapse"');
+  const primaryAt = raw.indexOf("lifestyle_primary_collapse");
+  if (!(lifeTab > 0 && debtAt > lifeTab && debtAt < nextTab)) bad("the Debt block is not inside the Lifestyle tab");
+  if (!(moneyAt > debtAt && moneyAt < nextTab)) bad("the Money Ledger must follow the Debt block inside the Lifestyle tab");
+  if (!(primaryAt > moneyAt && primaryAt < nextTab)) bad("Primary Residence must follow the Money Ledger");
+  const invTab = raw.indexOf('class="sheet-tab-content sheet-inventory"');
+  const bsTab = raw.indexOf('class="sheet-tab-content sheet-backstory"');
+  if (raw.slice(invTab, bsTab).includes("repeating_moneyledger")) bad("the Money Ledger is still on the Possessions tab");
+  const ledTab = raw.indexOf('class="sheet-tab-content sheet-ledger"');
+  const sumTab = raw.indexOf('class="sheet-tab-content sheet-summary-text"');
+  if (raw.slice(ledTab, sumTab).includes("sheet-debt-section")) bad("the Debt block is still on the Ledger tab");
+  eq((raw.match(/<fieldset class="repeating_moneyledger">/g) || []).length, 1, "one repeating_moneyledger fieldset");
+  /* the Money Ledger's own CSS moved with it: inside the Lifestyle block of the stylesheet */
+  const lsStart = css.indexOf("Lifestyle - Start"), lsEnd = css.indexOf("Lifestyle - End");
+  const moneyCss = css.indexOf('.repcontainer[data-groupname="repeating_moneyledger"]');
+  if (!(moneyCss > lsStart && moneyCss < lsEnd)) bad("the Money Ledger CSS is not inside the Lifestyle section of the stylesheet");
+  /* collapsible, using the Lifestyle tab's pattern: a .sheet-lifestyle-collapsible wrapper holding the checkbox, the collapsible heading and the body */
+  if (!/<div class="sheet-colrow sheet-lifestyle-collapsible">\s*<input type="checkbox" class="sheet-top-collapse" id="debt_collapse" name="attr_debt_collapse" value="1"\/>\s*<h4 class="sheet-section-head-collapsible">[\s\S]*?for="debt_collapse"[\s\S]*?<div class="sheet-section-body">/.test(raw)) bad("the Debt block is not a Lifestyle collapsible section (wrapper, checkbox, collapsible heading, section body)");
+  if (!/<div class="sheet-colrow sheet-lifestyle-collapsible">\s*<input type="checkbox" class="sheet-top-collapse" id="inventory_money_ledger_collapse"/.test(raw)) bad("the Money Ledger is not a Lifestyle collapsible section");
+  if (!/sheet-lifestyle \.sheet-lifestyle-collapsible input\.sheet-top-collapse:checked\s*~ \.sheet-section-body\s*\{\s*display:\s*none/.test(css)) bad("the Lifestyle collapse rule hiding the body is missing");
   /* controllers precede the grid: the CSS ~ only reaches later siblings */
   if (!(raw.indexOf('name="attr_debt_blocked_css"') < raw.indexOf('class="sheet-debt-grid"'))) bad("debt_blocked_css must precede .sheet-debt-grid");
   if (!/input\[name="attr_debt_blocked_css"\]\[value="1"\]\s*~\s*\.sheet-debt-grid\s+\.sheet-debt-tier-select/.test(css)) bad("CSS rule dimming the tier select for Blood Debt is missing");

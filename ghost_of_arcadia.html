@@ -29436,65 +29436,6 @@
 				</div>
 			</div>
 
-			<!-- Debt (Core Rules Step 11). One optional Debt; the tier writes ONE `debt` Money Ledger row (the credit grant) and repayments are
-			     `debt_repayment` rows. Worker: applyDebtTier / recalcDebt. Controllers must sit before the grid so the CSS ~ reaches it. -->
-			<div class="sheet-section sheet-ledger-section sheet-debt-section">
-				<h4 class="sheet-section-head" data-i18n="debt_section-u">Debt</h4>
-				<input type="hidden" name="attr_debt_tier_applied" value=""/>
-				<input type="hidden" name="attr_debt_grant_row" value=""/>
-				<input type="hidden" name="attr_debt_blocked_css" value="0"/>
-				<div class="sheet-debt-grid">
-					<div class="sheet-debt-row">
-						<div class="sheet-debt-field sheet-debt-field-tier">
-							<label class="sheet-debt-label" data-i18n="debt_tier-u">Tier</label>
-							<select class="sheet-selection-full sheet-debt-tier-select" name="attr_debt_tier">
-								<option value="none" data-i18n="debt_tier_none-u" selected>None</option>
-								<option value="minor" data-i18n="debt_tier_minor-u">Minor (+5,000 Cr)</option>
-								<option value="moderate" data-i18n="debt_tier_moderate-u">Moderate (+15,000 Cr)</option>
-								<option value="major" data-i18n="debt_tier_major-u">Major (+30,000 Cr)</option>
-							</select>
-						</div>
-						<div class="sheet-debt-field sheet-debt-field-num">
-							<label class="sheet-debt-label" data-i18n="debt_status-u">Status</label>
-							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_status_display" readonly/>
-						</div>
-						<div class="sheet-debt-field sheet-debt-field-num">
-							<label class="sheet-debt-label" data-i18n="debt_granted-u">Granted</label>
-							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_granted" readonly/>
-						</div>
-						<div class="sheet-debt-field sheet-debt-field-num">
-							<label class="sheet-debt-label" data-i18n="debt_repaid-u">Repaid</label>
-							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_repaid" readonly/>
-						</div>
-						<div class="sheet-debt-field sheet-debt-field-num">
-							<label class="sheet-debt-label" data-i18n="debt_outstanding-u">Outstanding</label>
-							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_outstanding" readonly/>
-						</div>
-					</div>
-					<div class="sheet-debt-row">
-						<div class="sheet-debt-field sheet-debt-field-holder">
-							<label class="sheet-debt-label" data-i18n="debt_holder-u">Holder</label>
-							<input class="sheet-attr-input-wide" type="text" name="attr_debt_holder"/>
-						</div>
-						<div class="sheet-debt-field sheet-debt-field-wide">
-							<label class="sheet-debt-label" data-i18n="debt_reason-u">Why It Was Incurred</label>
-							<input class="sheet-attr-input-wide" type="text" name="attr_debt_reason"/>
-						</div>
-					</div>
-					<div class="sheet-debt-row">
-						<div class="sheet-debt-field sheet-debt-field-wide">
-							<label class="sheet-debt-label" data-i18n="debt_leverage-u">Holder's Leverage</label>
-							<input class="sheet-attr-input-wide" type="text" name="attr_debt_leverage"/>
-						</div>
-					</div>
-					<div class="sheet-debt-row sheet-debt-settled-row">
-						<input type="checkbox" name="attr_debt_settled" value="1"/>
-						<span class="sheet-debt-settled-label" data-i18n="debt_settled-u">Settled another way (waived or resolved in play)</span>
-					</div>
-					<div class="sheet-debt-note"><span data-i18n="debt_block_blood-u">Debt is unavailable while Blood Debt is taken. They do not stack.</span></div>
-				</div>
-			</div>
-
 			<!-- Ledger Repeating -->
 			<div class="sheet-section sheet-ledger-section">
 				<h4 class="sheet-section-head" data-i18n="ledger-u">Ledger</h4>
@@ -32997,70 +32938,6 @@
 					</div>
 				</div>
 			</div>
-
-			<div class="sheet-colrow sheet-inventory-collapsible">
-				<input type="checkbox" class="sheet-top-collapse" id="inventory_money_ledger_collapse" name="attr_inventory_money_ledger_collapse" value="1"/>
-
-				<h4 class="sheet-section-head-collapsible">
-					<span data-i18n="money_ledger-u">Money Ledger</span>
-					<label class="sheet-top-collapse-hit" for="inventory_money_ledger_collapse" title="Toggle section"></label>
-				</h4>
-
-				<div class="sheet-section-body">
-					<div class="sheet-section">
-						<div class="sheet-ledger-header">
-							<div class="sheet-repeating-ledger-row">
-								<div class="flex-cell money-choice"><span data-i18n="money_choice-u">Choice</span></div>
-								<div class="flex-cell money-credit-header"><span data-i18n="money_credit-u">Credit</span></div>
-								<div class="flex-cell money-debit-header"><span data-i18n="money_debit-u">Debit</span></div>
-								<div class="flex-cell money-description"><span data-i18n="money_description-u">Description</span></div>
-								<div class="flex-cell money-total-header"><span data-i18n="money_total-u">Total</span></div>
-							</div>
-						</div>
-
-						<!-- Repeating Rows -->
-						<fieldset class="repeating_moneyledger">
-							<div class="sheet-repeating-ledger-row">
-								<!-- Choice -->
-								<div class="flex-cell money-choice">
-									<select class="sheet-selection-full" name="attr_money_choice">
-										<option value="0" data-i18n="money_choose_type-u" selected> -- Choose Type -- </option>
-										<option value="income" data-i18n="money_income-u">Income</option>
-										<option value="expense" data-i18n="money_expense-u">Expense</option>
-										<option value="debt" data-i18n="money_debt-u">Debt</option>
-										<option value="debt_repayment" data-i18n="money_debt_repayment-u">Debt Repayment</option>							 
-										<option value="transfer_in" data-i18n="money_transfer_in-u">Transfer In</option>
-										<option value="transfer_out" data-i18n="money_transfer_out-u">Transfer Out</option>
-										<option value="purchase" data-i18n="money_purchase-u">Purchase</option>
-										<option value="sale" data-i18n="money_sale-u">Sale</option>
-									</select>
-								</div>
-
-								<!-- Credit -->
-								<div class="flex-cell money-credit">
-									<input class="sheet-attr-input-small sheet-money-credit" type="text" name="attr_money_credit"/>
-								</div>
-
-								<!-- Debit -->
-								<div class="flex-cell money-debit">
-									<input class="sheet-attr-input-small sheet-money-debit" type="text" name="attr_money_debit"/>
-								</div>
-
-								<!-- Description -->
-								<div class="flex-cell money-description">
-									<input class="sheet-attr-input-wide" type="text" name="attr_money_description"/>
-								</div>
-
-								<!-- Running Total (read-only; filled by sheet worker) -->
-								<div class="flex-cell money-total">
-									<input class="sheet-attr-input-small sheet-readonly sheet-money-total" type="text" name="attr_money_running_total" readonly/>
-								</div>
-							</div>
-						</fieldset>
-
-					</div>
-				</div>
-			</div>
 		</div>
 
 		<!-- -------------------------- Backstory ------------------------- -->
@@ -33156,6 +33033,137 @@
 
 		<!-- -------------------------- Lifestyle ------------------------- -->
 		<div class="sheet-tab-content sheet-lifestyle">
+
+			<!-- Debt (Core Rules Step 11). One optional Debt; the tier writes ONE `debt` Money Ledger row (the credit grant) and repayments are
+			     `debt_repayment` rows. Worker: applyDebtTier / recalcDebt. Lives on the Lifestyle tab above the Money Ledger it feeds. Controllers must sit before the grid so the CSS ~ reaches it. -->
+			<div class="sheet-colrow sheet-lifestyle-collapsible">
+				<input type="checkbox" class="sheet-top-collapse" id="debt_collapse" name="attr_debt_collapse" value="1"/>
+				<h4 class="sheet-section-head-collapsible">
+					<span data-i18n="debt_section-u">Debt</span>
+					<label class="sheet-top-collapse-hit" for="debt_collapse" title="Toggle section"></label>
+				</h4>
+				<div class="sheet-section-body">
+					<div class="sheet-section sheet-debt-section">
+						<input type="hidden" name="attr_debt_tier_applied" value=""/>
+						<input type="hidden" name="attr_debt_grant_row" value=""/>
+						<input type="hidden" name="attr_debt_blocked_css" value="0"/>
+						<div class="sheet-debt-grid">
+							<div class="sheet-debt-row">
+								<div class="sheet-debt-field sheet-debt-field-tier">
+									<label class="sheet-debt-label" data-i18n="debt_tier-u">Tier</label>
+									<select class="sheet-selection-full sheet-debt-tier-select" name="attr_debt_tier">
+										<option value="none" data-i18n="debt_tier_none-u" selected>None</option>
+										<option value="minor" data-i18n="debt_tier_minor-u">Minor (+5,000 Cr)</option>
+										<option value="moderate" data-i18n="debt_tier_moderate-u">Moderate (+15,000 Cr)</option>
+										<option value="major" data-i18n="debt_tier_major-u">Major (+30,000 Cr)</option>
+									</select>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-num">
+									<label class="sheet-debt-label" data-i18n="debt_status-u">Status</label>
+									<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_status_display" readonly/>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-num">
+									<label class="sheet-debt-label" data-i18n="debt_granted-u">Granted</label>
+									<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_granted" readonly/>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-num">
+									<label class="sheet-debt-label" data-i18n="debt_repaid-u">Repaid</label>
+									<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_repaid" readonly/>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-num">
+									<label class="sheet-debt-label" data-i18n="debt_outstanding-u">Outstanding</label>
+									<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_outstanding" readonly/>
+								</div>
+							</div>
+							<div class="sheet-debt-row">
+								<div class="sheet-debt-field sheet-debt-field-holder">
+									<label class="sheet-debt-label" data-i18n="debt_holder-u">Holder</label>
+									<input class="sheet-attr-input-wide" type="text" name="attr_debt_holder"/>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-wide">
+									<label class="sheet-debt-label" data-i18n="debt_reason-u">Why It Was Incurred</label>
+									<input class="sheet-attr-input-wide" type="text" name="attr_debt_reason"/>
+								</div>
+							</div>
+							<div class="sheet-debt-row">
+								<div class="sheet-debt-field sheet-debt-field-wide">
+									<label class="sheet-debt-label" data-i18n="debt_leverage-u">Holder's Leverage</label>
+									<input class="sheet-attr-input-wide" type="text" name="attr_debt_leverage"/>
+								</div>
+							</div>
+							<div class="sheet-debt-row sheet-debt-settled-row">
+								<input type="checkbox" name="attr_debt_settled" value="1"/>
+								<span class="sheet-debt-settled-label" data-i18n="debt_settled-u">Settled another way (waived or resolved in play)</span>
+							</div>
+							<div class="sheet-debt-note"><span data-i18n="debt_block_blood-u">Debt is unavailable while Blood Debt is taken. They do not stack.</span></div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="sheet-colrow sheet-lifestyle-collapsible">
+				<input type="checkbox" class="sheet-top-collapse" id="inventory_money_ledger_collapse" name="attr_inventory_money_ledger_collapse" value="1"/>
+
+				<h4 class="sheet-section-head-collapsible">
+					<span data-i18n="money_ledger-u">Money Ledger</span>
+					<label class="sheet-top-collapse-hit" for="inventory_money_ledger_collapse" title="Toggle section"></label>
+				</h4>
+
+				<div class="sheet-section-body">
+					<div class="sheet-section">
+						<div class="sheet-ledger-header">
+							<div class="sheet-repeating-ledger-row">
+								<div class="flex-cell money-choice"><span data-i18n="money_choice-u">Choice</span></div>
+								<div class="flex-cell money-credit-header"><span data-i18n="money_credit-u">Credit</span></div>
+								<div class="flex-cell money-debit-header"><span data-i18n="money_debit-u">Debit</span></div>
+								<div class="flex-cell money-description"><span data-i18n="money_description-u">Description</span></div>
+								<div class="flex-cell money-total-header"><span data-i18n="money_total-u">Total</span></div>
+							</div>
+						</div>
+
+						<!-- Repeating Rows -->
+						<fieldset class="repeating_moneyledger">
+							<div class="sheet-repeating-ledger-row">
+								<!-- Choice -->
+								<div class="flex-cell money-choice">
+									<select class="sheet-selection-full" name="attr_money_choice">
+										<option value="0" data-i18n="money_choose_type-u" selected> -- Choose Type -- </option>
+										<option value="income" data-i18n="money_income-u">Income</option>
+										<option value="expense" data-i18n="money_expense-u">Expense</option>
+										<option value="debt" data-i18n="money_debt-u">Debt</option>
+										<option value="debt_repayment" data-i18n="money_debt_repayment-u">Debt Repayment</option>							 
+										<option value="transfer_in" data-i18n="money_transfer_in-u">Transfer In</option>
+										<option value="transfer_out" data-i18n="money_transfer_out-u">Transfer Out</option>
+										<option value="purchase" data-i18n="money_purchase-u">Purchase</option>
+										<option value="sale" data-i18n="money_sale-u">Sale</option>
+									</select>
+								</div>
+
+								<!-- Credit -->
+								<div class="flex-cell money-credit">
+									<input class="sheet-attr-input-small sheet-money-credit" type="text" name="attr_money_credit"/>
+								</div>
+
+								<!-- Debit -->
+								<div class="flex-cell money-debit">
+									<input class="sheet-attr-input-small sheet-money-debit" type="text" name="attr_money_debit"/>
+								</div>
+
+								<!-- Description -->
+								<div class="flex-cell money-description">
+									<input class="sheet-attr-input-wide" type="text" name="attr_money_description"/>
+								</div>
+
+								<!-- Running Total (read-only; filled by sheet worker) -->
+								<div class="flex-cell money-total">
+									<input class="sheet-attr-input-small sheet-readonly sheet-money-total" type="text" name="attr_money_running_total" readonly/>
+								</div>
+							</div>
+						</fieldset>
+
+					</div>
+				</div>
+			</div>
 
 			<!-- ─── Primary Residence ─── -->
 			<div class="sheet-colrow sheet-lifestyle-collapsible">
@@ -70977,7 +70985,8 @@ const applyDebtTier = () => {
 		const rowId = v.debt_grant_row || "";
 		const updates = { debt_tier_applied: want };
 		getSectionIDs(SECTION, (ids) => {
-			const exists = !!rowId && ids.includes(rowId);
+			/* getSectionIDs reports row ids in lowercase while the id is stored as generated, so compare lowercased */
+			const exists = !!rowId && ids.includes(rowId.toLowerCase());
 			if (!want) {
 				if (exists) removeRepeatingRow(`repeating_${SECTION}_${rowId}`);
 				updates.debt_grant_row = "";
@@ -70985,7 +70994,9 @@ const applyDebtTier = () => {
 				const credit = String(debtTierDataMap[want].credits);
 				let id = rowId;
 				if (!exists) {
-					id = uniqueRowId().toLowerCase();
+					/* Keep the id exactly as generated. Roll20 draws rows sorted by their mixed-case id, so a lowercased id sorts after every row the player
+					   adds with +Add and the grant lands at the bottom while the running totals still follow creation order (seen 2026-12-09). */
+					id = uniqueRowId();
 					updates.debt_grant_row = id;
 					updates[`repeating_${SECTION}_${id}_money_choice`] = "debt";
 					updates[`repeating_${SECTION}_${id}_money_description`] = tr("debt_grant_description-u");
@@ -71015,9 +71026,11 @@ const recalcDebt = () => {
 			ids.forEach((id) => {
 				if (v[`repeating_${SECTION}_${id}_money_choice`] === "debt_repayment") repaid += toNum(v[`repeating_${SECTION}_${id}_money_debit`]);
 			});
-			const outstanding = Math.max(0, granted - repaid);
+			/* "Settled another way" shows nothing outstanding so the block agrees with its Paid status; Repaid is left alone because no money moved */
+			const settled = !!key && v.debt_settled === "1";
+			const outstanding = settled ? 0 : Math.max(0, granted - repaid);
 			let status = "debt_status_none-u";
-			if (key) status = (v.debt_settled === "1" || outstanding === 0) ? "debt_status_paid-u" : "debt_status_outstanding-u";
+			if (key) status = (settled || outstanding === 0) ? "debt_status_paid-u" : "debt_status_outstanding-u";
 			const updates = {
 				debt_granted: String(granted),
 				debt_repaid: String(repaid),

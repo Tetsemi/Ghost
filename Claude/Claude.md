@@ -1485,7 +1485,14 @@ confirmed unshipped.
    commit — related to the unenforced +10 XP Flaw lockout and the orphaned
    `flaw5Keys` / `flaw10Keys`.
 3. **Move Summary to row 1**, since all five of its sources are row-1 tabs.
-4. **Rebalance to 6/6/5** with `max-width: 140px`:
+4. **Rebalance to 6/6/5** with `max-width: 140px` — **SUPERSEDED 2026-12-09** by
+   the author's target row set: the **top row** becomes Skills, Ancestry,
+   Background, Careers, **Summary**, Tracker, Ledger, Change Log (exactly eight,
+   so the 104.75px maximum is unchanged); then Combat, Spells, Cybertech, Gear,
+   Possessions, Backstory, Lifestyle, Vehicles; then Perks & Flaws and NPCs. The
+   Summary tab's label is "Choices Summary" (ruled 2026-12-09; check the
+   rendered width, see Todo 24). Tracked as Todo 24. The 6/6/5 plan below is
+   kept for the reasoning only:
    - Build — Skills, Ancestry, Background, Careers, Perks & Flaws, Summary
    - Play — Combat, Spells, Tracker, Cybertech, Gear, Vehicles
    - Records — Possessions, Lifestyle, Ledger, Backstory, NPCs

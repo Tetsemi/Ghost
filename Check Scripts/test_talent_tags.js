@@ -13,7 +13,7 @@
  *   TG5  tracker roll: the header reads "Maneuver — Spell, Subtle"; a talent with no tag has no dash
  *   TG6  an injected ancestry talent with a single type.tag is unchanged in both displays
  *   TG7  wiring (comment-stripped source): both displays call workerTagLabels, and nothing else reads type.tag
- *   TG8  every careerTagMap entry resolves to a label that is not its key, and careerTagMap has the file's 19 tags
+ *   TG8  every careerTagMap entry resolves to a label that is not its key, and careerTagMap has the trees file's 19 tags plus the 3 spell-only tags
  * Usage: node test_talent_tags.js ghost_of_arcadia.html
  */
 "use strict";
@@ -130,12 +130,15 @@ check("TG7d the Summary Type builder no longer carries its own prettyTag", !/con
 check("TG7e workerPrettyTag consults careerTagMap", /careerTagMap\?\.\[tag\]/.test(fnBody("workerPrettyTag")));
 
 /* ── TG8 ─────────────────────────────────────────────────────────────── */
-const FILE_TAGS = ["active_element", "adaptation", "air", "aoe", "brand", "close_cast", "concentration", "earth", "fire", "form", "geometry", "hardened", "infuse", "inherited_spell_tags", "loud", "spell", "subtle", "v", "water"];
-eq("TG8a careerTagMap holds the file's 19 tags", Object.keys(W.careerTagMap), FILE_TAGS);
+const TREE_TAGS = ["active_element", "adaptation", "air", "aoe", "brand", "close_cast", "concentration", "earth", "fire", "form", "geometry", "hardened", "infuse", "inherited_spell_tags", "loud", "spell", "subtle", "v", "water"];
+// Tags that only the Guide to the Arcane spell file uses (Source/GoA_Spells.json, 3.261101). P is the Physical-damage tag, as V is Veil.
+const SPELL_ONLY_TAGS = ["p", "ritual", "targeted"];
+const FILE_TAGS = [...TREE_TAGS, ...SPELL_ONLY_TAGS].sort();
+eq("TG8a careerTagMap holds the trees file's 19 tags and the 3 spell-only tags", Object.keys(W.careerTagMap), FILE_TAGS);
 const raw = Object.keys(W.careerTagMap).filter(k => { const l = TRANS[W.careerTagMap[k].label_key]; return !l || l === k; });
 eq("TG8b every entry resolves to a real label", raw, []);
 eq("TG8c the entries and labels as the file spells them", Object.fromEntries(Object.keys(W.careerTagMap).map(k => [k, TRANS[W.careerTagMap[k].label_key]])),
-  { active_element: "Active element", adaptation: "Adaptation", air: "Air", aoe: "AoE", brand: "Brand", close_cast: "Close-Cast", concentration: "Concentration", earth: "Earth", fire: "Fire", form: "Form", geometry: "Geometry", hardened: "Hardened", infuse: "Infuse", inherited_spell_tags: "Inherited spell tags", loud: "Loud", spell: "Spell", subtle: "Subtle", v: "V", water: "Water" });
+  { active_element: "Active element", adaptation: "Adaptation", air: "Air", aoe: "AoE", brand: "Brand", close_cast: "Close-Cast", concentration: "Concentration", earth: "Earth", fire: "Fire", form: "Form", geometry: "Geometry", hardened: "Hardened", infuse: "Infuse", inherited_spell_tags: "Inherited spell tags", loud: "Loud", p: "P", ritual: "Ritual", spell: "Spell", subtle: "Subtle", targeted: "Targeted", v: "V", water: "Water" });
 const careerShape = Object.entries(W.careerDataMap).filter(([k]) => k !== "zz_tags").flatMap(([c, d]) => Object.entries(d.talents || {}).filter(([, t]) => t.type && (!Array.isArray(t.type.tags) || "tag" in t.type)).map(([k]) => `${c}.${k}`));
 eq("TG8d every career talent that has a type stores tags and no tag", careerShape, []);
 

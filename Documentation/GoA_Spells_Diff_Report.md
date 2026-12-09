@@ -98,7 +98,7 @@ Only spells present in both versions (matched by English name within the school)
 | `range` | 24 | 1 |
 | `duration` | 7 | 7 |
 | `resistance` | 3 | 12 |
-| `reflexive` | 7 | 0 |
+| `close_cast` | 7 | 0 |
 | `damage` | 9 | 0 |
 | `damage_type` | 5 | 0 |
 | `soak_ignore_amount` | 0 | 0 |
@@ -234,7 +234,7 @@ Net XP change across affected spells: +10.
 | False Familiarity (`false_familiarity`) | enchantment | '' | 'POW' |
 | Unhallowed Ground (`unhallowed_ground`) | necromancy | '' | 'CON' |
 
-### `reflexive` changes (7)
+### `close_cast` changes (7)
 
 | Spell | School | Old | New |
 |---|---|---|---|
@@ -348,6 +348,6 @@ Other open points:
 
 - **Version stamp.** The Guide files are dated 2026-11-01. The JSON uses `3.261101`: the major version is 3 for everything going forward (ruled 2026-12-08), where the sheet's current Guide stamp is `1.260327`.
 - **Appendices A to C are stale.** They still describe the old spell lists. If the Guide is meant to be the single source, the appendices need regenerating.
-- **`reflexive`.** The Guide no longer says "Reflexive" in most stat lines; it uses the `[Close-Cast]` tag. Among the carried-over spells every sheet `reflexive: true` also has `[Close-Cast]` or "(Reflexive)" in the Guide, so the JSON sets `reflexive` from either. Confirm they mean the same thing.
-- **Fields the sheet cannot store yet.** Tags (Subtle, Concentration, AoE, Hardened, Loud, element tags and others), Targets and Area are new in the rewritten schools. They are kept in the JSON as extra fields and have no sheet counterpart.
+- **`close_cast` (was `reflexive`).** Ruled 2026-12-08: the field is now `close_cast`. The Guide no longer says "Reflexive" in most stat lines; it uses the `[Close-Cast]` tag. Among the carried-over spells every sheet `reflexive: true` also has `[Close-Cast]` or "(Reflexive)" in the Guide, so the JSON sets `close_cast` from either. The migration must read the sheet's old `reflexive` value into `close_cast`.
+- **Tags.** Tags are stored as snake_case keys, the way the career talent tags are, and resolve through `careerTagMap` and `tag_<key>-u` labels. Eleven of the 14 already exist there. Three are added to the tag map and `translation.json` in the same delivery: `p` (Physical damage, as `v` is Veil), `ritual` and `targeted`. Targets and Area are still kept in the JSON as extra fields with no sheet counterpart.
 - **Derived fields.** `damage`, `damage_type` and soak ignore are read from the effect text. On the carried-over spells the reading matches the sheet for 106 of 118 spells on damage and type together, and for all 118 on soak; the differences reviewed were content changes. Spells with more than one dice candidate are flagged `damage:multiple_candidates`.

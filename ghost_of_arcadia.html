@@ -29436,6 +29436,65 @@
 				</div>
 			</div>
 
+			<!-- Debt (Core Rules Step 11). One optional Debt; the tier writes ONE `debt` Money Ledger row (the credit grant) and repayments are
+			     `debt_repayment` rows. Worker: applyDebtTier / recalcDebt. Controllers must sit before the grid so the CSS ~ reaches it. -->
+			<div class="sheet-section sheet-ledger-section sheet-debt-section">
+				<h4 class="sheet-section-head" data-i18n="debt_section-u">Debt</h4>
+				<input type="hidden" name="attr_debt_tier_applied" value=""/>
+				<input type="hidden" name="attr_debt_grant_row" value=""/>
+				<input type="hidden" name="attr_debt_blocked_css" value="0"/>
+				<div class="sheet-debt-grid">
+					<div class="sheet-debt-row">
+						<div class="sheet-debt-field sheet-debt-field-tier">
+							<label class="sheet-debt-label" data-i18n="debt_tier-u">Tier</label>
+							<select class="sheet-selection-full sheet-debt-tier-select" name="attr_debt_tier">
+								<option value="none" data-i18n="debt_tier_none-u" selected>None</option>
+								<option value="minor" data-i18n="debt_tier_minor-u">Minor (+5,000 Cr)</option>
+								<option value="moderate" data-i18n="debt_tier_moderate-u">Moderate (+15,000 Cr)</option>
+								<option value="major" data-i18n="debt_tier_major-u">Major (+30,000 Cr)</option>
+							</select>
+						</div>
+						<div class="sheet-debt-field sheet-debt-field-num">
+							<label class="sheet-debt-label" data-i18n="debt_status-u">Status</label>
+							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_status_display" readonly/>
+						</div>
+						<div class="sheet-debt-field sheet-debt-field-num">
+							<label class="sheet-debt-label" data-i18n="debt_granted-u">Granted</label>
+							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_granted" readonly/>
+						</div>
+						<div class="sheet-debt-field sheet-debt-field-num">
+							<label class="sheet-debt-label" data-i18n="debt_repaid-u">Repaid</label>
+							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_repaid" readonly/>
+						</div>
+						<div class="sheet-debt-field sheet-debt-field-num">
+							<label class="sheet-debt-label" data-i18n="debt_outstanding-u">Outstanding</label>
+							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_outstanding" readonly/>
+						</div>
+					</div>
+					<div class="sheet-debt-row">
+						<div class="sheet-debt-field sheet-debt-field-holder">
+							<label class="sheet-debt-label" data-i18n="debt_holder-u">Holder</label>
+							<input class="sheet-attr-input-wide" type="text" name="attr_debt_holder"/>
+						</div>
+						<div class="sheet-debt-field sheet-debt-field-wide">
+							<label class="sheet-debt-label" data-i18n="debt_reason-u">Why It Was Incurred</label>
+							<input class="sheet-attr-input-wide" type="text" name="attr_debt_reason"/>
+						</div>
+					</div>
+					<div class="sheet-debt-row">
+						<div class="sheet-debt-field sheet-debt-field-wide">
+							<label class="sheet-debt-label" data-i18n="debt_leverage-u">Holder's Leverage</label>
+							<input class="sheet-attr-input-wide" type="text" name="attr_debt_leverage"/>
+						</div>
+					</div>
+					<div class="sheet-debt-row sheet-debt-settled-row">
+						<input type="checkbox" name="attr_debt_settled" value="1"/>
+						<span class="sheet-debt-settled-label" data-i18n="debt_settled-u">Settled another way (waived or resolved in play)</span>
+					</div>
+					<div class="sheet-debt-note"><span data-i18n="debt_block_blood-u">Debt is unavailable while Blood Debt is taken. They do not stack.</span></div>
+				</div>
+			</div>
+
 			<!-- Ledger Repeating -->
 			<div class="sheet-section sheet-ledger-section">
 				<h4 class="sheet-section-head" data-i18n="ledger-u">Ledger</h4>
@@ -32968,7 +33027,8 @@
 										<option value="0" data-i18n="money_choose_type-u" selected> -- Choose Type -- </option>
 										<option value="income" data-i18n="money_income-u">Income</option>
 										<option value="expense" data-i18n="money_expense-u">Expense</option>
-										<option value="debt" data-i18n="money_debt-u">Debt</option>							 
+										<option value="debt" data-i18n="money_debt-u">Debt</option>
+										<option value="debt_repayment" data-i18n="money_debt_repayment-u">Debt Repayment</option>							 
 										<option value="transfer_in" data-i18n="money_transfer_in-u">Transfer In</option>
 										<option value="transfer_out" data-i18n="money_transfer_out-u">Transfer Out</option>
 										<option value="purchase" data-i18n="money_purchase-u">Purchase</option>
@@ -67859,13 +67919,13 @@ const registerFlawSummaryWatcher = () => {
   const flawAttrs  = flawKeys.map((k) => `flaw_${k}`);
   /* char_creation_lock is in the event list so the flags recompute the moment
      creation is locked, rather than staying stale until the next click. */
-  const flawEvents = ["clicked:flaws", "change:char_creation_lock", ...flawAttrs.map((a) => `change:${a}`)].join(" ");
+  const flawEvents = ["clicked:flaws", "change:char_creation_lock", "change:debt_tier_applied", ...flawAttrs.map((a) => `change:${a}`)].join(" ");
 
   /* Named so afterAllSets can call it. Lockflags are stored attrs and nothing
      else recomputes them, so a character saved under different rules kept
      stale flags until an entry was checked and unchecked. */
   recalcFlawSummary = () => {
-    getAttrs([...flawAttrs, "perk_selected_count", "char_creation_lock", "xpledger_flaws_gain"], (v) => {
+    getAttrs([...flawAttrs, "perk_selected_count", "char_creation_lock", "xpledger_flaws_gain", "debt_tier_applied"], (v) => {
       const u = {};
       let xpGain   = 0;
       let lines    = [];
@@ -67922,11 +67982,16 @@ const registerFlawSummaryWatcher = () => {
          as one was taken in play. */
       const creationLocked = v.char_creation_lock === "1";
       const selFull    = !creationLocked && (flawPicked + perkPicked) >= 2;
+      /* Core Rules Step 9/11: Blood Debt "cannot be taken alongside the Debt option in Step 11". Hard block in both directions, creation
+         only (a Flaw acquired through play is a consequence, not a selection): a Debt tier locks the Blood Debt checkbox here, and
+         Blood Debt hides the Debt tier select through debt_blocked_css. applyDebtTier refuses the change as a backstop. */
+      const debtTaken  = !!debtTierKey(v.debt_tier_applied);
       flawKeys.forEach((k) => {
         if (creationLocked || v[`flaw_${k}`] === "1") { u[`flaw_${k}_lockflag`] = "0"; return; }
         const cost = Number((flawDataMap[k] || {}).cost) || 0;
-        u[`flaw_${k}_lockflag`] = (selFull || (xpGain + cost) > 10) ? "1" : "0";
+        u[`flaw_${k}_lockflag`] = (selFull || (xpGain + cost) > 10 || (k === "blood_debt" && debtTaken)) ? "1" : "0";
       });
+      u.debt_blocked_css    = (!creationLocked && v.flaw_blood_debt === "1") ? "1" : "0";
       u.flaw_selected_count = String(flawPicked);
       u.flaw_slots_full     = selFull ? "1" : "0";
 
@@ -70867,6 +70932,104 @@ const recalcMoneyLedger = () => {
   });
 };
 
+/* Debt (Core Rules Step 11, author ruling 2026-12-09). ONE optional Debt at character creation; the tier is the whole of its mechanics.
+   Per the 2026-08-18 ruling the obligation lives here, on the feature, while the credit grant is written to the Money Ledger as a `debt`
+   row, so the ledger stays a pure cash book (its balance is cash on hand, not net worth). Alphabetical by key. */
+const debtTierDataMap = {
+	major: {
+		label:   "debt_tier_major-u",
+		credits: 30000,
+		source:  { doc: "welcome_to_new_arcadia-u", version: "3.261209", date: "2026-12-09", section: "debt_section-u" }
+	},
+	minor: {
+		label:   "debt_tier_minor-u",
+		credits: 5000,
+		source:  { doc: "welcome_to_new_arcadia-u", version: "3.261209", date: "2026-12-09", section: "debt_section-u" }
+	},
+	moderate: {
+		label:   "debt_tier_moderate-u",
+		credits: 15000,
+		source:  { doc: "welcome_to_new_arcadia-u", version: "3.261209", date: "2026-12-09", section: "debt_section-u" }
+	}
+};
+
+/* Normalise a stored tier: the select stores "none", an unset attr reads "", and a key that outlived its map entry is treated as none. */
+const debtTierKey = (v) => (debtTierDataMap[v] ? v : "");
+
+/* Tier change. `debt_tier_applied` is the tier actually in force and the only thing the Money Ledger grant row and the Blood Debt lock
+   follow; `debt_tier` is merely what the select shows. A change that is refused (creation lock, or Blood Debt taken) is written back to
+   the applied tier, which re-fires this handler with nothing to do. The CSS also dims the select in both cases, so the write-back is the
+   backstop for a keyboard change or an attr written outside the UI. */
+const applyDebtTier = () => {
+	getAttrs(["debt_tier", "debt_tier_applied", "debt_grant_row", "flaw_blood_debt", "char_creation_lock"], (v) => {
+		const want = debtTierKey(v.debt_tier);
+		const have = debtTierKey(v.debt_tier_applied);
+		if (want === have) {
+			/* nothing to apply; make the select agree with the applied tier (it reads "none" for an empty one) */
+			if ((v.debt_tier || "none") !== (have || "none")) setAttrs({ debt_tier: have || "none" }, { silent: true });
+			return;
+		}
+		if (v.char_creation_lock === "1" || v.flaw_blood_debt === "1") {
+			if (debug_on) console.log("[Debt] tier change refused:", v.char_creation_lock === "1" ? "creation lock" : "Blood Debt taken");
+			setAttrs({ debt_tier: have || "none" }, { silent: true });
+			return;
+		}
+		const rowId = v.debt_grant_row || "";
+		const updates = { debt_tier_applied: want };
+		getSectionIDs(SECTION, (ids) => {
+			const exists = !!rowId && ids.includes(rowId);
+			if (!want) {
+				if (exists) removeRepeatingRow(`repeating_${SECTION}_${rowId}`);
+				updates.debt_grant_row = "";
+			} else {
+				const credit = String(debtTierDataMap[want].credits);
+				let id = rowId;
+				if (!exists) {
+					id = uniqueRowId().toLowerCase();
+					updates.debt_grant_row = id;
+					updates[`repeating_${SECTION}_${id}_money_choice`] = "debt";
+					updates[`repeating_${SECTION}_${id}_money_description`] = tr("debt_grant_description-u");
+				}
+				updates[`repeating_${SECTION}_${id}_money_credit`] = credit;
+			}
+			if (debug_on) console.log("[Debt] applying tier:", have, "->", want, updates);
+			/* Not silent: the credit write fires recalcMoneyLedger's own watcher, which re-reads the section once the row is committed. */
+			setAttrs(updates, () => recalcDebt());
+		});
+	});
+};
+
+/* Granted, repaid and outstanding, and the status. Repaid is the sum of every `debt_repayment` row's Debit. Status is derived and stateless:
+   Paid when nothing is outstanding or the player ticked "settled another way", otherwise Outstanding, and none without a tier. */
+const recalcDebt = () => {
+	getSectionIDs(SECTION, (ids) => {
+		const read = ["debt_tier_applied", "debt_settled"];
+		ids.forEach((id) => {
+			read.push(`repeating_${SECTION}_${id}_money_choice`);
+			read.push(`repeating_${SECTION}_${id}_money_debit`);
+		});
+		getAttrs(read, (v) => {
+			const key = debtTierKey(v.debt_tier_applied);
+			const granted = key ? debtTierDataMap[key].credits : 0;
+			let repaid = 0;
+			ids.forEach((id) => {
+				if (v[`repeating_${SECTION}_${id}_money_choice`] === "debt_repayment") repaid += toNum(v[`repeating_${SECTION}_${id}_money_debit`]);
+			});
+			const outstanding = Math.max(0, granted - repaid);
+			let status = "debt_status_none-u";
+			if (key) status = (v.debt_settled === "1" || outstanding === 0) ? "debt_status_paid-u" : "debt_status_outstanding-u";
+			const updates = {
+				debt_granted: String(granted),
+				debt_repaid: String(repaid),
+				debt_outstanding: String(outstanding),
+				debt_status_display: tr(status)
+			};
+			if (debug_on) console.log("[Debt] Updates:", updates);
+			setAttrs(updates);
+		});
+	});
+};
+
 const updateBackgroundReadyStates = () => {
 	getAttrs(["background_locked_choice", "background_choice"], (values) => {
 		const lockedChoice = values.background_locked_choice || "";
@@ -71145,6 +71308,8 @@ const initializeSheetOnOpen = (eventInfo) => {
 		recalcMoneyLedger();				/* on-open refresh: money_running_total and money_balance are
 										   written only by the credit/debit change handler, so stored
 										   rows show blank totals until a row is edited */
+		recalcDebt();						/* on-open refresh: the Debt summary is derived from the tier and the ledger rows and is written only by
+										   change handlers, so a stored character would show blanks until a row or the tier was touched */
 		initArmorPresets();
 		initCosmeticwarePresets();
 		initCyberAudioPresets();
@@ -78915,6 +79080,11 @@ on("add:repeating_secondarycareer remove:repeating_secondarycareer", () => {
 });
 
 on(`change:repeating_${SECTION}:money_credit change:repeating_${SECTION}:money_debit change:_reporder:${SECTION} change:reporder:${SECTION} remove:repeating_${SECTION}`, recalcMoneyLedger);
+
+/* Debt. Separate from the ledger handler above on purpose: the two write disjoint attrs and neither reads the other's output, and the Debt
+   summary also needs money_choice, which the balance does not. */
+on("change:debt_tier", applyDebtTier);
+on(`change:debt_settled change:debt_tier_applied change:repeating_${SECTION}:money_choice change:repeating_${SECTION}:money_debit remove:repeating_${SECTION}`, recalcDebt);
 
 on("change:repeating_minion:npc_weapon_skill1 change:repeating_minion:npc_weapon_skill2 change:repeating_minion:npc_weapon_skill3 change:repeating_minion:minionskillval6 change:repeating_minion:minionskillval7 change:repeating_minion:minionskillval8", function(eventInfo) {
 	if (debug_on_trace) console.log("[NPC] skill/minionskillval change:", eventInfo);

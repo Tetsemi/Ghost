@@ -10445,6 +10445,79 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	background-color: var(--cs_input_bg);
 	color: var(--cs_input_text);
 }
+
+/* Debt block (Ledger tab). Controllers: debt_blocked_css (Blood Debt taken) and the creation lock both dim the tier select;
+   the note appears only for the Blood Debt case. */
+.ui-dialog .tab-content .charsheet .sheet-debt-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 4px 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-row {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field-tier {
+	flex: 0 0 190px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field-num {
+	flex: 0 0 100px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field-holder {
+	flex: 1 1 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field-wide {
+	flex: 2 1 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-label {
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.1;
+	margin-bottom: 3px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field input[type="text"] {
+	width: 100%;
+	max-width: 100%;
+	text-align: center;
+	font-size: 100%;
+	padding: 2px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-settled-row {
+	align-items: center;
+	gap: 6px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-note {
+	display: none;
+	font-size: 11px;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_debt_blocked_css"][value="1"] ~ .sheet-debt-grid .sheet-debt-tier-select,
+.ui-dialog .tab-content .charsheet .sheet-char-creation-lock-controller[name="attr_char_creation_lock"][value="1"]:checked ~ .sheet-tab-content .sheet-debt-tier-select {
+	pointer-events: none;
+	opacity: 0.5;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_debt_blocked_css"][value="1"] ~ .sheet-debt-grid .sheet-debt-note {
+	display: block;
+}
 /* ------------------------------ Ledger - End -------------------------------------------- */
 
 /* ------------------------ Summary Text - Start ---------------------------------------------------- */

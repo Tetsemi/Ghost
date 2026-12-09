@@ -165,6 +165,7 @@ Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claud
 | `test_subsonic_bf.js` | Fires the real barrel and ammo click handlers in both orders; asserts subsonic lifts the Suppressor's BF cap and that Compensator, Silencer and other ammo do not. Harness dispatches `change:` events | After any mode-availability or ammo change |
 | `test_stat_minimums.js` | Emptied stat restores to `stats[x].base`; a below-base value is flagged not clamped; asserts each below-min CSS rule **outranks** the per-stat edit-mode rule | After any stat-minimum or edit-mode CSS change |
 | `test_ancestry_minimums.js` | The eight SIZ minimums and the INT 40 floor against the Core Rules, and that `applyRacialBaseStats` still clamps to `stats[x].base` | After any ancestry stat change |
+| `test_debt.js` | Executes the worker with a harness that dispatches `change:` and `remove:` events from `setAttrs`: picking a tier writes ONE `debt` ledger row and the balance follows; changing the tier edits it in place; only `debt_repayment` rows reduce Outstanding; status is derived (Paid on zero outstanding or settled); clearing removes the grant row and leaves other rows; Blood Debt and the creation lock refuse the tier and Blood Debt is locked by a tier before the lock only; a deleted grant row is not resurrected; the summary heals on open; markup, CSS and translation keys. Negative-tested with eleven one-edit mutants (`/tmp/mut_debt.py`, not kept), each failing on the expected check | After any Debt, Money Ledger choice or Blood Debt change |
 | `test_major_wounds.js` | Executes the worker and fires `registerStatHandler`: the Major Wound threshold is `ceil(max HP / 2)` with HP bonuses already in the maximum (13 max HP gives 7, 15 gives 8), the active-wound count is declared once, editable, and read by no worker code, the status checkbox still sits before its button, and both titles resolve. Negative-tested against the old floor formula and a doubled declaration | After any wound, max-HP or Wounds-panel change |
 | `test_skill_pool_rules.js` | Executes the worker and fires the primary-career watcher: the legacy 180 + (EDU x 2) stays on every career, stamp `skill_pool_rules` = `"2"` gives 80 + (EDU x 3) (275 at EDU 65, 230 at EDU 50), a missing stamp stays legacy, the creation lock still blocks the write, and `initNewCharacterSkills` is the only writer of the stamp. Negative-tested with five mutants | After any skill-pool, new-character or primary-career change |
 | `test_career_bundle.js` | Asserts `career_type` and `skill_points_secondary` agree with the rules, that no primary-career conversion survives, that the N/A controller precedes its targets, the CSS swap rules exist, and that over-cap entries are deliberately NOT clamped | After any career XP or skill-bundle change |
@@ -507,7 +508,7 @@ DataMaps are the **single source of truth** for all game data. Do not hard-code 
 
 ### Complete List of DataMaps (in `ghost_of_arcadia.html`)
 
-Forty-four `const …DataMap` declarations, listed in the order the sheet declares them. Nine cyberware maps (`cosmeticwareDataMap` through `cyberlimbModDataMap`, between `vehicleModsDataMap` and `districtDataMap`) were missing from this list until the 2026-10-15 completeness check. The maps are not alphabetical — the alphabetical rule applies to the entries *within* each map.
+Forty-five `const …DataMap` declarations, listed in the order the sheet declares them. Nine cyberware maps (`cosmeticwareDataMap` through `cyberlimbModDataMap`, between `vehicleModsDataMap` and `districtDataMap`) were missing from this list until the 2026-10-15 completeness check. The maps are not alphabetical — the alphabetical rule applies to the entries *within* each map.
 
 ```
 skillDataMap
@@ -554,6 +555,7 @@ cyberlimbModDataMap
 districtDataMap
 lifestyleFeatureDataMap
 lifestyleTierDataMap
+debtTierDataMap        (declared beside the Money Ledger worker, after recalcMoneyLedger; Debt tiers, added 2026-12-09)
 ```
 
 `Documentation/DataMaps/` holds reference copies of six maps; they are stale snapshots (see *Files*), not a place to edit.
@@ -798,26 +800,44 @@ convention, and the convention matters because two queued features write rows:
 | choice | meaning | side |
 |---|---|---|
 | `transfer_in` | money arriving free and clear — the 20,000 starting grant | credit |
-| `debt` | money arriving that is **owed** — taking on a loan or a Debt tier | credit |
+| `debt` | money arriving that is **owed** — taking on a loan or a Debt tier. The Debt feature writes exactly one of these (the grant) and edits it in place | credit |
+| `debt_repayment` | money leaving to pay down the Debt feature; the only choice that reduces its Outstanding figure | debit |
 | `income` | earned money | credit |
 | `sale` | proceeds of selling a possession | credit |
-| `expense` | money leaving, **including repaying a debt** | debit |
+| `expense` | money leaving, including repaying a loan the sheet does not track; a Debt-feature repayment is tagged `debt_repayment` instead | debit |
 | `purchase` | money leaving for an item | debit |
 | `transfer_out` | money leaving free and clear | debit |
 
-**Debt is the credit side, taking it on; repayment is an Expense.** Ruled
+**Debt is the credit side, taking it on; repayment is a debit.** Ruled
 2026-08-18 after an initial reading had it backwards. This means the balance is
 **cash on hand, not net worth** — it reads the same whether the character owes
-nothing or owes 30,000, and nothing on the sheet records the obligation.
+nothing or owes 30,000. The obligation is recorded on the **Debt feature** (Ledger
+tab, built 2026-12-09), not in the ledger. Repaying the Debt feature is a
+`debt_repayment` row (still a debit; the 2026-12-09 refinement of "an Expense").
 
 ### Consequences for queued features
 
-- **Todo 14 (Debt, Core Rules Ch. 4 Step 11)** — ruled 2026-08-18: the **tier
-  lives as a field on the Debt feature**, alongside the holder and leverage, and
-  the credit grant (+5,000 / +15,000 / +30,000) is written as a `debt` ledger
-  row. The obligation gets a home; the ledger stays a pure cash book. Do not
-  invent a separate credits field for it, and do not repurpose the freeform
-  `debt` choice as the feature itself.
+- **Todo 14 (Debt, Core Rules Ch. 4 Step 11) — BUILT 2026-12-09.** The **tier
+  lives as a field on the Debt feature** (Ledger tab: `debt_tier`, holder, why
+  incurred, leverage, "settled another way"), and the credit grant (+5,000 /
+  +15,000 / +30,000) is ONE `debt` ledger row whose id is stored in
+  `debt_grant_row`; changing the tier edits that row in place, clearing it
+  removes it. `debt_tier_applied` is the tier in force and is what the ledger
+  row and the Blood Debt lock follow; `debt_tier` is what the select shows. The
+  Granted / Repaid / Outstanding / Status readouts are derived by `recalcDebt`
+  from the tier and the `debt_repayment` rows. Status is stateless: Paid when
+  nothing is outstanding or "settled another way" is ticked. A grant row the
+  player deletes is not resurrected on open. The tier freezes at the creation
+  lock (refused by write-back, dimmed in CSS). Do not invent a separate credits
+  field for it, and do not repurpose the freeform `debt` choice as the feature
+  itself. The Debt block sits on the Ledger tab but the Money Ledger itself is
+  still on Possessions until UI Restructure item 7 ships.
+- **Todo 15 (Blood Debt exclusion) — BUILT 2026-12-09, hard block, creation
+  only.** A Debt tier in force locks the Blood Debt checkbox (`flaw_blood_debt_lockflag`,
+  written by `recalcFlawSummary`); Blood Debt taken hides the tier select
+  (`debt_blocked_css`) and `applyDebtTier` refuses the change as a backstop.
+  After the creation lock neither applies, because a Flaw acquired in play is a
+  consequence and not a selection.
 - **XP→Credits** — the `xp_credits` option in `repeating_ledger` totals into
   `xpledger_credits_cost` and the credits it buys currently land nowhere. It
   should feed or generate a `transfer_in` money ledger row.

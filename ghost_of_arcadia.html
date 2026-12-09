@@ -29372,10 +29372,6 @@
 				<h4 class="sheet-section-head" data-i18n="xp_point_tracker-u">XP Point Tracker</h4>
 				<div class="sheet-ledger-xp">
 					<div class="sheet-ledger-row">
-						<div class="sheet-ledger-label" data-i18n="xp_bg_start-u">Background XP Start</div>
-						<input class="sheet-attr-input-small sheet-xp-base sheet-readonly" type="text" name="attr_background_xp" value=0/>
-					</div>
-					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="xp_gained_total-u">XP Gained Total</div>
 						<input class="sheet-attr-input-small sheet-xp-gain sheet-readonly" type="text" name="attr_xpledger_gained_xp"/>
 					</div>
@@ -71260,7 +71256,7 @@ const initializeSheetOnOpen = (eventInfo) => {
   perfMark("bootstrap returned");
 
   // Read the minimal “open context”
-  getAttrs(["showracials", "new_character_flag", "background_xp", "selected_tab", "character_id", "background_choice", "awakened"], (values) => {
+  getAttrs(["showracials", "new_character_flag", "selected_tab", "character_id", "background_choice", "awakened"], (values) => {
     perfMark("open-context getAttrs returned");
     const race  = values.showracials || "unknown";
     const isNew = values.new_character_flag === "1";
@@ -71276,10 +71272,6 @@ const initializeSheetOnOpen = (eventInfo) => {
 	if (!values.background_choice) {
 		silentInit.background_choice = "academic";
 	}
-
-    // Ensure background XP is 30 (diff-only)
-    const xp = parseInt(values.background_xp || "0", 10);
-    if (xp !== 30) normalUpdates.background_xp = 30;
 
     // Only run new-character init when a real race is selected
     if (isNew) {
@@ -71327,6 +71319,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 										   rows show blank totals until a row is edited */
 		recalcDebt();						/* on-open refresh: the Debt summary is derived from the tier and the ledger rows and is written only by
 										   change handlers, so a stored character would show blanks until a row or the tier was touched */
+		migrateBackgroundXp();				/* one-time attr migration: Background XP Start retired 2026-12-09 */
 		initArmorPresets();
 		initCosmeticwarePresets();
 		initCyberAudioPresets();
@@ -78907,6 +78900,29 @@ on("change:repeating_ct:show_ct_mod1 change:repeating_ct:show_ct_mod2 change:rep
     setAttrs({ [fullProxy]: checked });
   });
 });
+
+/* One-time attr migration for Background XP Start, retired 2026-12-09. The 30 was the version 1 pool that paid for background talents; backgrounds no
+   longer grant talents, so nothing in the rules grants it. A character that already holds it keeps its pool: the value moves into ONE XP Gained
+   ledger row and the old attr is zeroed, so the player sees it as XP Gained and can edit it. Idempotent by construction (the zeroed attr is the guard),
+   so a row the player later deletes is never recreated. The row id is kept as generated, never lowercased (see recalcDebt). Not silent: the new
+   row's change events run the ledger aggregator, which writes XP Gained Total and so recomputes XP Pool Remaining. The pool formula still reads
+   background_xp, which is 0 after this runs, so a character whose migration has not run yet is never short. New characters have no stored value. */
+const migrateBackgroundXp = () => {
+	getAttrs(["background_xp"], (v) => {
+		const n = parseInt(v.background_xp, 10) || 0;
+		if (n <= 0) return;
+		const p = `repeating_ledger_${uniqueRowId()}_`;
+		setAttrs({
+			background_xp: "0",
+			[p + "ledger_choice"]: "xp_gained",
+			[p + "ledger_choice_value"]: String(n),
+			[p + "ledger_choice_description"]: tr("ledger_foundational_xp-u"),
+		}, () => {
+			logChange([{ by: "sheet", area: "background", change: "changed", subject: tr("xp_gained_total-u"),
+				detail: `${tr("changelog_detail_background_xp_moved-u")}: ${n}` }], { always: true });
+		});
+	});
+};
 
 on("change:background_xp change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change:xp_spent_career_specialist change:xpledger_spells_cost change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain change:xpledger_credits_cost change:xpledger_allies_cost change:xpledger_reputation_cost change:xpledger_faction_cost change:xpledger_flaws_gain change:xpledger_perks_cost change:perk_linguist", function () {
     if (debug_on_trace) console.log ("[change:background_xp] Start");

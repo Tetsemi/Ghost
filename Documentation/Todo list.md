@@ -109,3 +109,5 @@ NPC add place for skills/abilities and action economy
 ### Feature Request
 
 - **Luck Roll** - Add an additional button for rolling luck at the beginning of each session.  If you fail the roll, add 1d10 to the Luck value
+
+- **Background XP Start retired 2026-12-09.** The 30 moves to one XP Gained ledger row on open (`migrateBackgroundXp`), the field is removed and new characters start without it. Still open: `xp_pool_total_talent` (read, never written) and `xp_remaining_talent` (written, never read) are dead leftovers from the same v1 talent pool, left in place for a separate cleanup commit.

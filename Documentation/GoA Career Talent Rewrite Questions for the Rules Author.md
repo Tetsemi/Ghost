@@ -30,10 +30,10 @@ Status key: **Matches** (the sheet already does this), **Doc only** (a manuscrip
 
 ### A. Questions for the rules author
 
-1. **Deadzone Entry, December 8 wording: still needed.** The sheet carries the pre-November text as a stand-in (Maneuver, 1/Scene, "After you succeed on Breachfinder’s Eye, you may reposition one range band as part of the same action, ignoring difficult terrain created by debris or damage."), and `Source/GoA_Talent_Trees.json` was hand-patched to match it so the tree test passes. Replacing the trees file with the December 8 one, or sending the entry, swaps both in one pass.
-2. **Combat Engineer characters already opened on the migrated sheet: answered 2026-12-09.** Only test characters, so no real purchase needed carrying across and no migration was written.
-3. **Universal spells.** The sheet rolls a separate Magic (Universal) skill. Confirm the intended replacement: no Universal skill, with Universal spells rolling the highest of the nine school skills. (Held for the spell migration.)
-4. **Warded Advance and Hijack Protocol.** Ward Pool points and per-turn extension costs are not Strain the sheet can store today. Should the sheet track the Ward Pool at all, or only charge the Strain?
+1. **Deadzone Entry, December 8 wording: stand-in accepted for now (2026-12-09).** The sheet carries the pre-November text as a stand-in (Maneuver, 1/Scene, "After you succeed on Breachfinder’s Eye, you may reposition one range band as part of the same action, ignoring difficult terrain created by debris or damage."), and `Source/GoA_Talent_Trees.json` was hand-patched to match it so the tree test passes. Replacing the trees file with the December 8 one, or sending the entry, swaps both in one pass. Swap in the December 8 text when it arrives.
+2. **Combat Engineer characters already opened on the migrated sheet: confirmed 2026-12-09.** Only test characters, so no real purchase needed carrying across and no migration was written.
+3. **Universal spells: confirmed 2026-12-09.** No separate Magic (Universal) skill; a Universal spell always rolls the highest of the nine school skills. The sheet still rolls the separate Universal skill today; the change is held for the spell migration.
+4. **Warded Advance and Hijack Protocol: confirmed 2026-12-09.** Strain only. The sheet charges the Strain and does not track the Ward Pool; tracking it is recorded as a future Todo.
 
 ### B. Work on our side
 

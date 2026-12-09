@@ -375,7 +375,10 @@
 				<div class="sheet-wounds-tabs">
 
 					<div class="sheet-wounds-wrapper">
-						<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_major_wounds"/>
+						<div class="sheet-wounds-pair">
+							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_major_wounds" title="Major Wound threshold: half maximum HP, rounded up. One hit that deals that much after protection, or any damage taken at 0 HP, causes a Major Wound." data-i18n-title="major_wounds_threshold_title-u"/>
+							<input class="sheet-attr-input-small" type="number" min="0" name="attr_major_wounds_active" title="Active Major Wounds you are carrying. Edit it by hand; it does not change the Major Wounds button." data-i18n-title="major_wounds_active_title-u"/>
+						</div>
 						<input type="hidden" name="attr_major_wounds_checkbox" value="0"/>
 						<button type="action" name="act_major_wounds" data-i18n="major-wounds-u">Major Wounds</button>
 					</div>
@@ -74515,7 +74518,9 @@ function registerStatHandler() {
 			});
 
 			update["pulphp_max"] = Math.floor((icon + isiz)/5) + talentHpBonus + (parseInt(values.ct_hp_bonus_total, 10) || 0);
-			update["major_wounds"]= Math.floor(((icon + isiz)/5)/2) + talentHpBonus + (parseInt(values.ct_hp_bonus_total, 10) || 0);
+			// Major Wound threshold, ruled 2026-12-09: half MAXIMUM HP (bonuses included), rounded up.
+			// It used to be floor(base / 2) with the bonuses added in full, which under-counted by up to 1.
+			update["major_wounds"]= Math.ceil(update["pulphp_max"] / 2);
 
 			// Calculate strain max with career strain buffer
             calculateStrainMax(ipow, icon, update);

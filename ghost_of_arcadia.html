@@ -71167,9 +71167,12 @@ const initializeSheetOnOpen = (eventInfo) => {
 		initWeapon1ModButtons();
 		registerGrenadeManualWatchers();
 		registerWeaponManualWatchers();
-		initSpellPresets();
-		recalcSpellStrainPenalties();
-		rebuildSpellReactions();
+		reconcileSpellPresets(() => {		/* retired and renamed spells are refunded, logged and deleted first; the three passes below read and write the
+										   preset rows, so they follow it (a row it deleted could otherwise be re-created by a late write) */
+			initSpellPresets();
+			recalcSpellStrainPenalties();
+			rebuildSpellReactions();
+		});
 		initVehiclePresets();
 		initVehicleWeaponPresets();
 		syncVehicleWeaponSkillVals();
@@ -72819,7 +72822,7 @@ const registerGrenadeManualWatchers = () => {
 /* ── Vehicle init functions ──────────────────────────────────────────── */
 const initSpellPresets = () => {
 	if (debug_on_trace) console.log("[initSpellPresets] Start");
-	getSectionIDs("repeating_spellpreset", (ids) => {
+	getSpellPresetIds((ids) => {
 		if (!ids.length) return;
 		const fetchKeys = ids.map(id => `repeating_spellpreset_${id}_spellpreset_school`);
 		getAttrs(fetchKeys, (rows) => {
@@ -76139,8 +76142,16 @@ const spellOffSchoolPenalty = (skillAttrName, primaryCareerRaw) => {
 };
 
 /* ── Spell preset apply ─────────────────────────────────────────────── */
+/* Rows the reconcile pass has deleted. removeRepeatingRow takes no callback and a getSectionIDs issued straight after it
+   may still list the row, and a setAttrs to a deleted row id re-creates the row as a partial ghost. Every reader and writer
+   of the preset rows goes through getSpellPresetIds, which leaves these ids out. Row ids are never reused, so an entry never
+   needs clearing. */
+const spellRowsRemovedBySheet = new Set();
+const getSpellPresetIds = (cb) => getSectionIDs("repeating_spellpreset", (rowIds) => cb(rowIds.filter(id => !spellRowsRemovedBySheet.has(id))));
+
 /* The part of a preset row's snapshot that comes from spellDataMap alone, keyed by attr name without the row prefix.
-   applySpellPreset writes it with the two attrs that need the character (skill value and off-school Strain).
+   applySpellPreset writes it with the two attrs that need the character (skill value and off-school Strain) and the
+   reconcile pass compares it with what a row stores, so the two cannot disagree about what a row should hold.
    Returns null for a spell that is not in the map. */
 const spellPresetBase = (schoolKey, spellKey) => {
 	const school = spellDataMap[schoolKey];
@@ -76203,7 +76214,8 @@ const spellPresetBase = (schoolKey, spellKey) => {
 	};
 };
 
-const applySpellPreset = (prefix, schoolKey, spellKey) => {
+/* done, when given, runs once the row's attrs are committed (the reconcile pass counts rows with it). */
+const applySpellPreset = (prefix, schoolKey, spellKey, done) => {
 	const base = spellPresetBase(schoolKey, spellKey);
 	if (!base) return;
 	const skillEntry = skillDataMap[schoolKey];
@@ -76214,7 +76226,7 @@ const applySpellPreset = (prefix, schoolKey, spellKey) => {
 			[prefix + "spellpreset_strain_penalty_mdr"]: String(strainPenalty),
 		};
 		Object.keys(base).forEach((k) => { attrs[prefix + k] = base[k]; });
-		setAttrs(attrs, () => { rebuildSpellReactions(); });
+		setAttrs(attrs, () => { rebuildSpellReactions(); if (typeof done === "function") done(); });
 	};
 	if (skillAttr) {
 		getAttrs([skillAttr, "primary_arcane_career"], (vals) => applyAttrs(
@@ -76236,7 +76248,7 @@ const rebuildSpellReactions = () => {
 		spell_reactions_damage_mdr:    " ",
 		spell_reactions_strain_mdr:    " ",
 	};
-	getSectionIDs("repeating_spellpreset", (ids) => {
+	getSpellPresetIds((ids) => {
 		if (!ids.length) { setAttrs(blank); return; }
 		const fetchKeys = ids.flatMap(id => [
 			`repeating_spellpreset_${id}_spellpreset_prepared_mdr`,
@@ -76331,6 +76343,157 @@ on([
 	});
 });
 
+/* ── Spell reconcile: retired, renamed and re-costed spells ─────────────────
+   A preset row stores a snapshot of its spell, so a Guide update never reaches a stored row by itself, and a spell that
+   left spellDataMap leaves a row whose select shows nothing while its XP is still charged. This pass runs on open:
+
+     a row whose spell is gone   deleted, its stored XP refunded by the totals, one Change Log row per school
+     a row whose key was renamed or moved (retiredSpellKeyMap) rewritten to the new key and school
+     a row whose stored snapshot differs from spellDataMap   re-applied; a changed XP, AC or Strain is logged
+     a row whose spell cannot be identified   left alone
+
+   A pass with nothing to do writes nothing, so it is safe on every open. Manual spell rows are free text and are never touched. */
+
+/* Spells a Guide update renamed or moved: the old "school::key" to its replacement. Append-only and permanent, like
+   retiredAmmoKeyMap, because a stored row can outlive its key by any length of time. A spell that is gone with no
+   replacement needs no entry: the row holds its own name and cost, so it can be refunded from the row alone. */
+const retiredSpellKeyMap = {};
+
+const spellSchoolKeys = Object.keys(spellDataMap);
+
+/* The per-school select attr: magic_elemental -> spellpreset_spell_elemental. */
+const spellSelectAttr = (schoolKey) => `spellpreset_spell_${schoolKey.replace(/^magic_/, "")}`;
+
+/* The spell a preset row holds. The per-school selects hold "school::key", and the snapshot keys can disagree with them:
+   the school-change handler rewrites spellpreset_school_key without touching spellpreset_spell_key, so a row whose school was
+   changed and never re-picked pairs the new school with the old spell. The snapshot spell key therefore chooses among the
+   selects, and the snapshot school is trusted only when no select holds a value. null leaves the row alone. */
+const spellRowIdentity = (v, p) => {
+	const picks = spellSchoolKeys.map(s => String(v[p + spellSelectAttr(s)] || "")).filter(x => x.includes("::")).map(x => x.split("::"));
+	const snapKey = v[p + "spellpreset_spell_key"] || "";
+	if (snapKey) {
+		const hit = picks.find(([, k]) => k === snapKey);
+		if (hit) return { school: hit[0], key: hit[1], from: "select" };
+		if (!picks.length && v[p + "spellpreset_school_key"]) return { school: v[p + "spellpreset_school_key"], key: snapKey, from: "snapshot" };
+		return null;
+	}
+	return picks.length === 1 ? { school: picks[0][0], key: picks[0][1], from: "select" } : null;
+};
+
+/* Follow retiredSpellKeyMap, then look the result up. null means the spell is gone. */
+const resolveSpellTarget = (ident) => {
+	let cur = { school: ident.school, key: ident.key };
+	for (let hops = 0; hops < 8 && retiredSpellKeyMap[`${cur.school}::${cur.key}`]; hops++) {
+		const [school, key] = retiredSpellKeyMap[`${cur.school}::${cur.key}`].split("::");
+		cur = { school, key };
+	}
+	if (spellDataMap[cur.school]?.[cur.key]) return { ...cur, renamed: cur.school !== ident.school || cur.key !== ident.key };
+	if (ident.from === "snapshot") {
+		const school = spellSchoolKeys.find(s => spellDataMap[s][cur.key]);
+		if (school) return { school, key: cur.key, renamed: false };
+	}
+	return null;
+};
+
+/* Attrs that decide whether a stored snapshot is stale. The two key attrs are left out: they change only with a rename,
+   and school_key can legitimately differ from the spell's school (see spellRowIdentity). */
+const spellStaleKeys = () => {
+	const sampleSchool = spellSchoolKeys.find(s => Object.keys(spellDataMap[s]).length);
+	const sample = spellPresetBase(sampleSchool, Object.keys(spellDataMap[sampleSchool])[0]);
+	return Object.keys(sample).filter(k => k !== "spellpreset_school_key" && k !== "spellpreset_spell_key");
+};
+
+/* done runs once everything the pass started has committed, whether or not it found anything to do. */
+const reconcileSpellPresets = (done) => {
+	const finish = () => { if (typeof done === "function") done(); };
+	getSpellPresetIds((ids) => {
+		if (!ids.length) return finish();
+		getSectionIDs("repeating_spellsmdr", (manualIds) => {
+			const rowFields = ["spellpreset_school_key", "spellpreset_spell_key", ...spellSchoolKeys.map(spellSelectAttr), ...spellStaleKeys()];
+			const manualXp = manualIds.map(id => `repeating_spellsmdr_${id}_xp_cost_mdr`);
+			getAttrs(["spell_xp_spent", ...manualXp, ...ids.flatMap(id => rowFields.map(f => `repeating_spellpreset_${id}_${f}`))], (v) => {
+				const staleKeys = spellStaleKeys();
+				const retired = [], renamed = [], updated = [], reapply = [], silentWrites = {};
+				let after = manualXp.reduce((sum, k) => sum + (parseInt(v[k], 10) || 0), 0);
+				ids.forEach(id => {
+					const p = `repeating_spellpreset_${id}_`;
+					const storedXp = parseInt(v[p + "spellpreset_xp_mdr"], 10) || 0;
+					const ident = spellRowIdentity(v, p);
+					if (!ident) { after += storedXp; return; }
+					const name = v[p + "spellpreset_name_display_mdr"] || ident.key;
+					const target = resolveSpellTarget(ident);
+					if (!target) { retired.push({ id, school: ident.school, name, xp: storedXp }); return; }
+					const base = spellPresetBase(target.school, target.key);
+					after += parseInt(base.spellpreset_xp_mdr, 10) || 0;
+					const stale = target.renamed || staleKeys.some(k => (v[p + k] ?? "") !== base[k]);
+					if (!stale) return;
+					if (target.renamed) {
+						renamed.push({ school: target.school, from: name, to: base.spellpreset_name_display_mdr });
+						silentWrites[p + spellSelectAttr(target.school)] = `${target.school}::${target.key}`;
+						if (target.school !== ident.school) {
+							if (ident.from === "select") silentWrites[p + spellSelectAttr(ident.school)] = "";
+							silentWrites[p + "spellpreset_school"] = target.school;
+							silentWrites[p + "spellpreset_school_mirror"] = target.school;
+						}
+					}
+					const parts = [];
+					[["changelog_xp-u", "spellpreset_xp_mdr"], ["changelog_detail_ac-u", "spellpreset_ac_mdr"], ["strain-u", "spellpreset_strain_mdr"]].forEach(([label, k]) => {
+						const was = v[p + k] ?? "";
+						if (was !== "" && was !== base[k]) parts.push(`${tr(label)} ${was} -> ${base[k]}`);
+					});
+					if (parts.length) updated.push({ school: target.school, text: `${base.spellpreset_name_display_mdr}: ${parts.join(", ")}` });
+					reapply.push({ prefix: p, school: target.school, key: target.key });
+				});
+				if (!retired.length && !renamed.length && !reapply.length) return finish();
+
+				// One Change Log row per school and eight spells, By Sheet; opts.always because this is not a player action.
+				const logRows = [];
+				const perSchool = (list) => [...new Set(list.map(r => r.school))].sort().map(s => [s, list.filter(r => r.school === s)]);
+				const chunked = (arr) => Array.from({ length: Math.ceil(arr.length / 8) }, (_, i) => arr.slice(i * 8, i * 8 + 8));
+				perSchool(retired).forEach(([school, rows]) => chunked(rows.sort((a, b) => a.name.localeCompare(b.name))).forEach(chunk => {
+					const refund = chunk.reduce((sum, r) => sum + r.xp, 0);
+					logRows.push({ by: "sheet", area: "spell", change: "retired", subject: changeLogSchoolLabel(school),
+						detail: `${chunk.map(r => r.name).join(", ")} - ${refund} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")} - ${tr("changelog_detail_spell_retired-u")}` });
+				}));
+				perSchool(renamed).forEach(([school, rows]) => chunked(rows.sort((a, b) => a.to.localeCompare(b.to))).forEach(chunk => {
+					logRows.push({ by: "sheet", area: "spell", change: "renamed", subject: changeLogSchoolLabel(school),
+						detail: chunk.map(r => `${r.from} -> ${r.to}`).join(", ") });
+				}));
+				perSchool(updated).forEach(([school, rows]) => chunked(rows.sort((a, b) => a.text.localeCompare(b.text))).forEach(chunk => {
+					logRows.push({ by: "sheet", area: "spell", change: "updated", subject: changeLogSchoolLabel(school),
+						detail: chunk.map(r => r.text).join("; ") });
+				}));
+				// The refunds above are valued at the cost each row stored; one closing row states the real change: the stored
+				// Spell XP spent against what the rows add up to now. No stored total, or no change, and no row.
+				const before = parseInt(v.spell_xp_spent, 10);
+				if (!isNaN(before) && before !== after) {
+					const delta = after - before;
+					logRows.push({ by: "sheet", area: "spell", change: "updated", subject: tr("changelog_area_spell-u"),
+						detail: `${tr("changelog_detail_net_spell_xp-u")}: ${before} -> ${after} (${delta > 0 ? "+" : ""}${delta})` });
+				}
+				logChange(logRows, { always: true });
+
+				retired.forEach(r => spellRowsRemovedBySheet.add(r.id));
+				const settle = () => {
+					recalcSpellXp();
+					calcTotalSpellCost();
+					rebuildSpellReactions();
+					finish();
+				};
+				const applyAll = () => {
+					if (!reapply.length) return settle();
+					let pending = reapply.length;
+					reapply.forEach(r => applySpellPreset(r.prefix, r.school, r.key, () => { if (--pending === 0) settle(); }));
+				};
+				retired.forEach(r => removeRepeatingRow(`repeating_spellpreset_${r.id}`));
+				// Silent: a rewritten select must not run the pick watcher, which would log the rename a second time.
+				if (Object.keys(silentWrites).length) setAttrs(silentWrites, { silent: true }, applyAll);
+				else applyAll();
+			});
+		});
+	});
+};
+
 on([
 	"change:magic_alteration_mdr",
 	"change:magic_elemental_mdr",
@@ -76345,7 +76508,7 @@ on([
 ].join(" "), (eventInfo) => {
 	if (debug_on_trace) console.log("[change:magic_*_mdr] spell preset skill sync");
 	const changedAttr = eventInfo.sourceAttribute;
-	getSectionIDs("repeating_spellpreset", (ids) => {
+	getSpellPresetIds((ids) => {
 		if (!ids.length) return;
 		const fetchKeys = ids.map(id => `repeating_spellpreset_${id}_spellpreset_school_key`);
 		getAttrs([changedAttr, ...fetchKeys], (vals) => {
@@ -76376,7 +76539,7 @@ const recalcSpellStrainPenalties = () => {
 	getAttrs(["primary_arcane_career"], (pv) => {
 		const primaryRaw = pv["primary_arcane_career"] || "";
 		getSectionIDs("repeating_spellsmdr", (manualIds) => {
-			getSectionIDs("repeating_spellpreset", (presetIds) => {
+			getSpellPresetIds((presetIds) => {
 				const fetchKeys = [
 					...manualIds.map(id => `repeating_spellsmdr_${id}_spell_skill_mdr`),
 					...presetIds.map(id => `repeating_spellpreset_${id}_spellpreset_school_key`),
@@ -77324,7 +77487,7 @@ on("change:repeating_spellsmdr:spell_prepared_mdr", function(eventInfo) {
 
 const calcTotalSpellCost = () => {
   getSectionIDs("repeating_spellsmdr", (manualIds) => {
-    getSectionIDs("repeating_spellpreset", (presetIds) => {
+    getSpellPresetIds((presetIds) => {
       const manualKeys = manualIds.flatMap(id => [
         `repeating_spellsmdr_${id}_spellcost`,
         `repeating_spellsmdr_${id}_spell_prepared_mdr`,
@@ -78695,37 +78858,41 @@ on(
     });
 });
 
+/* Spell XP spent and remaining. Named so the reconcile pass can run it after it deletes or re-costs rows. */
+const recalcSpellXp = () => {
+	getSectionIDs("repeating_spellsmdr", (manualIds) => {
+		getSpellPresetIds((presetIds) => {
+			const manualFields = manualIds.map(id => `repeating_spellsmdr_${id}_xp_cost_mdr`);
+			const presetFields = presetIds.map(id => `repeating_spellpreset_${id}_spellpreset_xp_mdr`);
+			getAttrs([
+				"primary_career_spell_xp_total",
+				"secondary_career_spell_xp_total",
+				"xpledger_spells_cost",
+				...manualFields,
+				...presetFields,
+			], (values) => {
+				const primary   = parseInt(values["primary_career_spell_xp_total"], 10) || 0;
+				const secondary = parseInt(values["secondary_career_spell_xp_total"], 10) || 0;
+				const gained    = parseInt(values["xpledger_spells_cost"], 10) || 0;
+
+				let spent = 0;
+				manualFields.forEach(field => { spent += parseInt(values[field], 10) || 0; });
+				presetFields.forEach(field => { spent += parseInt(values[field], 10) || 0; });
+
+				const remaining = primary + secondary + gained - spent;
+
+				setAttrs({
+					spell_xp_spent: spent,
+					spell_xp_remaining: remaining,
+				});
+			});
+		});
+	});
+};
+
 on("change:primary_career_spell_xp_total change:secondary_career_spell_xp_total change:xpledger_spells_cost change:repeating_spellsmdr:xp_cost_mdr remove:repeating_spellsmdr change:repeating_spellpreset:spellpreset_xp_mdr remove:repeating_spellpreset", function () {
-    if (debug_on_trace) console.log("[XP Calc] Triggered");
-
-    getSectionIDs("repeating_spellsmdr", function (manualIds) {
-        getSectionIDs("repeating_spellpreset", function (presetIds) {
-            const manualFields = manualIds.map(id => `repeating_spellsmdr_${id}_xp_cost_mdr`);
-            const presetFields = presetIds.map(id => `repeating_spellpreset_${id}_spellpreset_xp_mdr`);
-            getAttrs([
-                "primary_career_spell_xp_total",
-                "secondary_career_spell_xp_total",
-                "xpledger_spells_cost",
-                ...manualFields,
-                ...presetFields,
-            ], function (values) {
-                const primary   = parseInt(values["primary_career_spell_xp_total"], 10) || 0;
-                const secondary = parseInt(values["secondary_career_spell_xp_total"], 10) || 0;
-                const gained    = parseInt(values["xpledger_spells_cost"], 10) || 0;
-
-                let spent = 0;
-                manualFields.forEach(field => { spent += parseInt(values[field], 10) || 0; });
-                presetFields.forEach(field => { spent += parseInt(values[field], 10) || 0; });
-
-                const remaining = primary + secondary + gained - spent;
-
-                setAttrs({
-                    spell_xp_spent: spent,
-                    spell_xp_remaining: remaining,
-                });
-            });
-        });
-    });
+	if (debug_on_trace) console.log("[XP Calc] Triggered");
+	recalcSpellXp();
 });
 
 on("add:repeating_secondarycareer remove:repeating_secondarycareer", () => {
@@ -79955,9 +80122,12 @@ const registerChangeLogWatchers = () => {
 		logChange([{ by: byOf(eventInfo), area: "career", change: "removed", subject: changeLogCareerLabel(career), detail: changeLogCareerLabel(career) }]);
 	});
 
-	/* A spell preset row deleted by the player. Rows that never held a spell are not logged. */
+	/* A spell preset row deleted by the player. The reconcile pass deletes retired rows itself and writes its own rows, so the
+	   ids it removed are skipped. Rows that never held a spell are not logged. */
 	on("remove:repeating_spellpreset", (eventInfo) => {
 		const info = eventInfo?.removedInfo || {};
+		const rowId = ((eventInfo?.sourceAttribute || "").match(/^repeating_spellpreset_([^_]+)/) || Object.keys(info).map(k => k.match(/^repeating_spellpreset_([^_]+)_/)).find(Boolean) || [])[1];
+		if (rowId && spellRowsRemovedBySheet.has(rowId)) return;
 		const pick = (suffix) => { const k = Object.keys(info).find(x => x.endsWith(`_${suffix}`)); return k ? String(info[k] || "") : ""; };
 		let school = pick("spellpreset_school_key");
 		let key = pick("spellpreset_spell_key");

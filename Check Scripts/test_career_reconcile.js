@@ -14,7 +14,7 @@
  *   S  scope      a secondary-career talent is reconciled, a talent of an inactive career is left alone
  *   I  idempotent a second run changes nothing and logs nothing; a legal character is never written to
  *   L  log        rows are By Sheet, written with opts.always before the creation lock, split at eight per tier
- *   G  guard      the only functions that call logChange are the toggle watcher, the two career summary writers and the spell pick logger;
+ *   G  guard      the only functions that call logChange are the toggle watcher, the two career summary writers and the two spell writers;
  *                 a new caller fails here until it is classified, and the watcher keeps the rule that skips sheet unticks;
  *                 Clear Inactive Careers, run with events dispatched on silent writes, logs one Cleared row and no Removed rows
  *   W  wiring     no second function exists (the rule lives in updateCareerTalentEnables), the three translation keys exist in position
@@ -1600,8 +1600,8 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
      career talents themselves and write one summary row, so the watcher skips non-player career unticks. A new
      function that calls logChange must be classified against that rule: if it unticks career talents it needs a
      summary row of its own, otherwise the watcher's skip would leave it unlogged. Add it to ALLOWED once decided. */
-  /* logSpellPick logs spell rows only; it does not touch career talents. */
-  const ALLOWED = { registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger" };
+  /* logSpellPick and reconcileSpellPresets log spell rows only (test_spell_migration.js); neither touches career talents. */
+  const ALLOWED = { registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger", reconcileSpellPresets: "spell reconciler" };
   const tops = [...code.matchAll(/^const (\w+) = /gm)].map(m => [m.index, m[1]]);
   const callers = new Set();
   for (const m of code.matchAll(/(?<![\w.])logChange\(/g)) {

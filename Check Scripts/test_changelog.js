@@ -81,7 +81,7 @@ try {
   W = new Function(worker + `
 return { logChange, pruneChangeLog, registerChangeLogWatchers, changeLogDescribeToggle, cleanupInactiveCareers,
   careerDataMap, ancestryDataMap, perkDataMap, flawDataMap, backgroundDataMap, skillDataMap, tabList, CHANGELOG_MAX_ROWS, careerTalentEvents,
-  spellDataMap };`)();
+  spellDataMap, spellRowsRemovedBySheet };`)();
 } catch (e) {
   say(`FAIL — worker threw at load: ${e.message}`);
   process.exit(1);
@@ -270,6 +270,10 @@ reset(LOCKED);
 spRemoved({ [spRow + "spellpreset_school_key"]: spSchool, [spRow + "spellpreset_spell_key"]: "zz_gone_spell", [spRow + "spellpreset_name_display_mdr"]: "Stored Gone Name", [spRow + "spellpreset_xp_mdr"]: "7" });
 r = rowsOf()[0] || {};
 eq("SP4 a spell no longer in the map logs under the name the row stored", JSON.stringify([r.log_subject, r.log_detail]), JSON.stringify(["Stored Gone Name", `${tr(`${spSchool}-u`)} - 7 ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")}`]));
+reset(LOCKED);
+W.spellRowsRemovedBySheet.add("-sp9");
+spRemoved({ [spRow.replace("-sp1", "-sp9") + "spellpreset_school_key"]: spSchool, [spRow.replace("-sp1", "-sp9") + "spellpreset_spell_key"]: spKey }, { sourceAttribute: "repeating_spellpreset_-sp9", sourceType: "sheetworker" });
+eq("SP5 a row the reconcile pass deleted is not logged a second time", rowsOf().length, 0);
 reset(LOCKED);
 spRemoved({ [spRow + "spellpreset_school_key"]: spSchool, [spRow + "spellpreset_spell_key"]: spKey }, { sourceType: "sheetworker" });
 eq("SP6 a sheet-sourced removal reads By Sheet", (rowsOf()[0] || {}).log_by, tr("changelog_by_sheet-u"));
@@ -467,8 +471,10 @@ const tabBlock = (html.match(/<div class="sheet-tab-content sheet-changelog">([\
 const used = new Set([...tabBlock.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]));
 used.add("changelog-u"); // the tab button
 ["ancestry", "background", "career", "flaw", "perk", "spell"].forEach((a) => used.add(`changelog_area_${a}-u`));
-["acquired", "added", "changed", "cleared", "removed"].forEach((c) => used.add(`changelog_change_${c}-u`));
+["acquired", "added", "changed", "cleared", "removed", "renamed", "retired", "unticked", "updated"].forEach((c) => used.add(`changelog_change_${c}-u`));
 ["changelog_by_player-u", "changelog_by_sheet-u", "changelog_xp-u", "changelog_tier-u", "changelog_detail_talents-u",
+  "changelog_detail_ac-u", "changelog_detail_net_spell_xp-u", "changelog_detail_net_xp-u", "changelog_detail_refunded-u", "changelog_detail_retired-u",
+  "changelog_detail_spell_retired-u", "changelog_detail_unmet-u", "strain-u",
   "changelog_background_contact-u", "changelog_background_item-u", "changelog_background_skill-u"].forEach((k) => used.add(k));
 const absent = [...used].filter((k) => !TRANS[k]);
 check("W9 every translation key the tab and the writer use exists", absent.length === 0, absent.join(", "));

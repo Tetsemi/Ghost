@@ -1,6 +1,6 @@
 # Vanguard career talent tree migration
 
-Base: the Street Ronin build (the commit that follows repository HEAD `ca72bf6`), sha256 prefix `38c207e267fbe2b3` for `ghost_of_arcadia.html`. Delivered 2026-12-08. Sandbox result: pending. This is the last of the 26 careers.
+Base: the Street Ronin build (the commit that follows repository HEAD `ca72bf6`), sha256 prefix `38c207e267fbe2b3` for `ghost_of_arcadia.html`. Delivered 2026-12-08. Sandbox result: confirmed 2026-12-08 (on-open reconcile 275 -> 210 with the three Change Log rows, Scene 14 / Session 0 tracker, Dodge-only skill summary, no console errors, upward ticks to 275 accepted). This is the last of the 26 careers.
 
 ## Commit message
 

@@ -68,7 +68,7 @@ const eq = (got, want, what) => {
 /* ── 1. Declaration order (TDZ guard) ────────────────────────────────── */
 const declLine = (name) => {
   const i = js.indexOf("const " + name);
-  return i < 0 ? Infinity : js.slice(0, i).split("\r\n").length;
+  return i < 0 ? Infinity : js.slice(0, i).split(/\r?\n/).length;
 };
 [["spellOffSchoolPenalty", "applySpellPreset"],
  ["spellOffSchoolPenalty", "recalcSpellStrainPenalties"],
@@ -105,9 +105,14 @@ const runPreset = (primary, school, spell) => {
   return WRITES["repeating_spellpreset_-r1_spellpreset_strain_penalty_mdr"];
 };
 /* pick a real spell key from each school so applySpellPreset does not bail */
+/* end of the "};" that closes the map, whether the file is CRLF or LF */
+function spellMapEnd(src, from) {
+  const m = /\r?\n};/.exec(src.slice(from));
+  return m ? from + m.index + m[0].length : -1;
+}
 const spellMapSrc = js.indexOf("const spellDataMap");
 const spellDataMap = new Function(
-  js.slice(spellMapSrc, js.indexOf("\r\n};", spellMapSrc) + 4) +
+  js.slice(spellMapSrc, spellMapEnd(js, spellMapSrc)) +
   "\nreturn spellDataMap;")();
 const firstSpell = (s) => Object.keys(spellDataMap[s] || {})[0];
 

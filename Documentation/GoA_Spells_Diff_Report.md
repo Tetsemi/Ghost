@@ -346,7 +346,7 @@ Spells carrying a `review` flag in the JSON: `damage:multiple_candidates` x4, `d
 
 Other open points:
 
-- **Version stamp.** The Guide files are dated 2026-11-01. The JSON uses `1.261101`, carrying the major digit from the sheet's current Guide stamp (`1.260327`). Please confirm the major version.
+- **Version stamp.** The Guide files are dated 2026-11-01. The JSON uses `3.261101`: the major version is 3 for everything going forward (ruled 2026-12-08), where the sheet's current Guide stamp is `1.260327`.
 - **Appendices A to C are stale.** They still describe the old spell lists. If the Guide is meant to be the single source, the appendices need regenerating.
 - **`reflexive`.** The Guide no longer says "Reflexive" in most stat lines; it uses the `[Close-Cast]` tag. Among the carried-over spells every sheet `reflexive: true` also has `[Close-Cast]` or "(Reflexive)" in the Guide, so the JSON sets `reflexive` from either. Confirm they mean the same thing.
 - **Fields the sheet cannot store yet.** Tags (Subtle, Concentration, AoE, Hardened, Loud, element tags and others), Targets and Area are new in the rewritten schools. They are kept in the JSON as extra fields and have no sheet counterpart.

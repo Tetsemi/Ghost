@@ -68704,6 +68704,14 @@ const migrateSharedGearQty = () => {
 	});
 };
 
+/* Career/Background skill pool rules, ruled 2026-12-09 (author: (EDU x 3) + 80).
+   careerDataMap keeps the legacy 180 + (EDU x 2) on every career. A character takes the
+   new formula only when attr_skill_pool_rules === "2". The stamp is written by
+   initNewCharacterSkills for NEW characters only; a missing or any other value means the
+   legacy formula, because Roll20 never commits an HTML default and so cannot mark old sheets. */
+const SKILL_POOL_RULES_CURRENT = "2";
+const skillPoolRulesV2 = { base_skill_points: 80, attributes: ["EDU"], multipliers: [3] };
+
 const initNewCharacterSkills = () => {
   const updates = {};
 
@@ -68736,6 +68744,7 @@ const initNewCharacterSkills = () => {
   }
 
   updates.new_character_flag = "0";
+  updates.skill_pool_rules = SKILL_POOL_RULES_CURRENT;  // stamp: this character takes the author's Step 7 pool formula
   if (debug_on) console.log("[New Character Skill Init]", updates);
   return updates;
 };
@@ -68781,7 +68790,8 @@ const registerPrimaryCareerXPWatcher = () => {
                 "primary_career_spell_xp_total",
                 "secondary_career_xp_total",
 				"char_creation_lock",
-				"showracials"
+				"showracials",
+				"skill_pool_rules"
             ];
 
             getAttrs(allKeysToGet, function (values) {
@@ -68795,9 +68805,10 @@ const registerPrimaryCareerXPWatcher = () => {
 						statLookup[stat] = parseInt(values[stat], 10) || 0;
 					}
 
-					let baseSkillPoints = parseInt(career.base_skill_points, 10) || 0;
+					const poolV2 = values.skill_pool_rules === SKILL_POOL_RULES_CURRENT && !!career.skill_points_primary_formula;
+					let baseSkillPoints = parseInt(poolV2 ? skillPoolRulesV2.base_skill_points : career.base_skill_points, 10) || 0;
 					if (career.skill_points_primary_formula) {
-						const { attributes, multipliers } = career.skill_points_primary_formula;
+						const { attributes, multipliers } = poolV2 ? skillPoolRulesV2 : career.skill_points_primary_formula;
 						for (let i = 0; i < attributes.length; i++) {
 							const attr = attributes[i].toLowerCase();
 							const multiplier = multipliers[i] || 1;

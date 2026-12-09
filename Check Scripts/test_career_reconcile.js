@@ -1682,6 +1682,65 @@ sdbstays("SDB13 Knife's Memory to Final Knife through Throw, Move, Strike, Draw 
 sdbstays("SDB14 Pressure Point to Crimson Cascade through Precision Hemorrhage and Crimson Rhythm", ["pressure_point", "precision_hemorrhage", "crimson_rhythm", "crimson_cascade"]);
 sdbstays("SDB15 Knife's Memory to Strong Arm Form, and Ghost Opener alone", ["knifes_memory", "strong_arm_form", "ghost_opener"]);
 
+/* ── G23. Street Ronin: nothing retired or added, five gates changed (the two Tier 2 "any Tier 1" gates named, Hold the Line and Stillness in Motion re-pointed, Duelmaster's Claim re-pointed), cadence and Strain re-derived, tags emptied, on the real data ── */
+const sr = CDM.street_ronin;
+check("SR0 Street Ronin retires nothing and adds nothing, and carries the 2026-11-01 source",
+  sr?.name === "Street Ronin" && !Object.keys(sr?.retired_talents || {}).length && Object.keys(sr?.talents || {}).length === 25 && sr?.source?.version === "3.261101" && sr?.source?.date === "2026-11-01", JSON.stringify(sr?.source));
+check("SR0b five talents to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
+  [1, 2, 3, 4, 5].every(n => Object.values(sr?.talents || {}).filter(t => t.tier === n).length === 5 && Object.values(sr.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.values(sr.talents).filter(t => t.capstone).length === 5 && Object.values(sr.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(sr.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
+check("SR0c Slip the Gap needs Urban Footwork, Steel Reflex needs Disciplined Focus, Hold the Line needs Interception Cut, Stillness in Motion needs Slip the Gap, Duelmaster's Claim needs Steel Calm; no tier count, no AND list, no OR pair; every prerequisite sits one tier below",
+  sr?.talents?.slip_the_gap?.prerequisite === "urban_footwork" && sr?.talents?.steel_reflex?.prerequisite === "disciplined_focus" && sr?.talents?.hold_the_line?.prerequisite === "interception_cut"
+  && sr?.talents?.stillness_in_motion?.prerequisite === "slip_the_gap" && sr?.talents?.duelmasters_claim?.prerequisite === "steel_calm"
+  && Object.values(sr.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny && typeof (t.prerequisite || "") === "string")
+  && Object.values(sr.talents).filter(t => t.tier === 1).every(t => !t.prerequisite)
+  && Object.values(sr.talents).every(t => !t.prerequisite || sr.talents[t.prerequisite]?.tier === t.tier - 1));
+check("SR0d seven talents move from Session to Scene (Slip the Gap, Steel Reflex, Breath Before the Cut, Draw Cut, Hold the Line, No Second Strike, Steel Calm); Interception Cut's Strain is 1, Breath Before the Cut, Draw Cut and Ghost Step gain 1, Steel Calm gains 2",
+  ["slip_the_gap", "steel_reflex", "breath_before_the_cut", "draw_cut", "hold_the_line", "no_second_strike", "steel_calm"].every(k => sr?.talents?.[k]?.usage_limit === "scene")
+  && [["interception_cut", "1"], ["breath_before_the_cut", "1"], ["draw_cut", "1"], ["ghost_step", "1"], ["steel_calm", "2"]].every(([k, v]) => sr?.talents?.[k]?.strain === v));
+const srBase = (xp) => ({ char_creation_lock: "1", primary_career: "street_ronin", primary_career_xp_spent: String(xp) });
+const srtick = (...ks) => Object.fromEntries(ks.map(k => [`street_ronin_${k}`, "1"]));
+const srBox = (k) => STORE[`used_scene_street_ronin_${k}`] === "1" || STORE[`used_session_street_ronin_${k}`] === "1";
+const srTier = () => rows().filter(r => !isNet(r));
+/* Character A as built in the sandbox, before migration: all of Tiers 1 to 4 and Duelmaster's Claim. Every new gate is already met, so nothing is reconciled. */
+const SR_T1 = ["clean_entry", "combat_rhythm", "disciplined_focus", "strain_buffer", "urban_footwork"];
+const SR_T2 = ["blade_discipline", "interception_cut", "posture_breaker", "slip_the_gap", "steel_reflex"];
+const SR_T3 = ["breath_before_the_cut", "counterguard_precision", "draw_cut", "hold_the_line", "stillness_in_motion"];
+const SR_T4 = ["flow_reversal", "ghost_step", "moment_severed", "no_second_strike", "steel_calm"];
+const SR_A = [...SR_T1, ...SR_T2, ...SR_T3, ...SR_T4, "duelmasters_claim"];
+reset({ ...srBase(275), ...srtick(...SR_A), used_scene_street_ronin_combat_rhythm: "1", used_session_street_ronin_slip_the_gap: "1", used_session_street_ronin_duelmasters_claim: "1" }); run();
+eq("SR1 the twenty-one talents of Character A all stay ticked and no row is written", [SR_A.map(k => STORE[`street_ronin_${k}`]), rows().length, STORE.primary_career_xp_spent], [SR_A.map(() => "1"), 0, "275"]);
+eq("SR1b the used boxes on Combat Rhythm, Slip the Gap and Duelmaster's Claim stay set", [STORE.used_scene_street_ronin_combat_rhythm, STORE.used_session_street_ronin_slip_the_gap, STORE.used_session_street_ronin_duelmasters_claim], ["1", "1", "1"]);
+/* Character B: built on the old data through the any-Tier-1 gates (Clean Entry only), Posture Breaker for Hold the Line and Stillness in Motion, and Hold the Line for Duelmaster's Claim. */
+const SR_B = ["clean_entry", "posture_breaker", "slip_the_gap", "steel_reflex", "hold_the_line", "stillness_in_motion", "duelmasters_claim"];
+reset({ ...srBase(90), ...srtick(...SR_B), used_session_street_ronin_slip_the_gap: "1", used_session_street_ronin_steel_reflex: "1", used_session_street_ronin_hold_the_line: "1", used_session_street_ronin_duelmasters_claim: "1", used_scene_street_ronin_posture_breaker: "1", used_scene_street_ronin_stillness_in_motion: "1" });
+run();
+eq("SR2 Slip the Gap, Steel Reflex, Hold the Line, Stillness in Motion and Duelmaster's Claim are unticked; Clean Entry and Posture Breaker stay", SR_B.map(k => STORE[`street_ronin_${k}`]), ["1", "1", "0", "0", "0", "0", "0"]);
+eq("SR2b three rows, one each at Tiers 2, 3 and 5, all unmet, and no retired row", srTier().map(gdetail).sort(), ["2U", "3U", "5U"]);
+eq("SR2c the Tier 2 row names Slip the Gap and Steel Reflex, the Tier 3 row Hold the Line and Stillness in Motion (a cascade from Slip the Gap), the Tier 5 row Duelmaster's Claim; refunds 20, 30 and 30 XP",
+  [srTier().filter(r => gdetail(r) === "2U").map(r => /Slip the Gap/.test(r.log_detail) && /Steel Reflex/.test(r.log_detail) && /- 20 XP refunded/.test(r.log_detail)),
+   srTier().filter(r => gdetail(r) === "3U").map(r => /Hold the Line/.test(r.log_detail) && /Stillness in Motion/.test(r.log_detail) && /- 30 XP refunded/.test(r.log_detail)),
+   srTier().filter(r => gdetail(r) === "5U").map(r => /Duelmaster/.test(r.log_detail) && /- 30 XP refunded/.test(r.log_detail))], [[true], [true], [true]]);
+eq("SR2d the net row reads 90 -> 10 (-80) and the Careers XP figure is 10", [netRows().map(r => r.log_detail), STORE.primary_career_xp_spent], [[`${netLabel()}: 90 -> 10 (-80)`], "10"]);
+eq("SR2e the used boxes of the five unticked talents are cleared; Posture Breaker's stays set", [["slip_the_gap", "steel_reflex", "hold_the_line", "stillness_in_motion", "duelmasters_claim"].map(srBox), srBox("posture_breaker")], [[false, false, false, false, false], true]);
+const afterSr = JSON.stringify(STORE), nSr = rows().length; run();
+eq("SR3 idempotent", [JSON.stringify(STORE), rows().length], [afterSr, nSr]);
+/* Gates, one at a time. */
+const srgate = (label, ticked, gone) => { reset({ ...srBase(0), ...srtick(...ticked) }); run(); eq(label, [gone, ticked.filter(k => k !== gone).every(k => STORE[`street_ronin_${k}`] === "1"), STORE[`street_ronin_${gone}`], srTier().length], [gone, true, "0", 1]); };
+srgate("SR4 Slip the Gap over Clean Entry, the old any-Tier-1 gate, is unticked as unmet", ["clean_entry", "slip_the_gap"], "slip_the_gap");
+srgate("SR4b Steel Reflex over Clean Entry is unticked as unmet", ["clean_entry", "steel_reflex"], "steel_reflex");
+srgate("SR5 Hold the Line over Posture Breaker, the old gate, is unticked as unmet", ["clean_entry", "posture_breaker", "hold_the_line"], "hold_the_line");
+srgate("SR5b Stillness in Motion over Posture Breaker, the old gate, is unticked as unmet", ["clean_entry", "posture_breaker", "stillness_in_motion"], "stillness_in_motion");
+srgate("SR5c Duelmaster's Claim over Hold the Line, the old gate, is unticked as unmet", ["combat_rhythm", "interception_cut", "hold_the_line", "duelmasters_claim"], "duelmasters_claim");
+srgate("SR5d Steel Calm over Combat Rhythm, with no Hold the Line, is unticked as unmet", ["combat_rhythm", "steel_calm"], "steel_calm");
+const srstays = (label, ticked) => { reset({ ...srBase(0), ...srtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`street_ronin_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+srstays("SR6 Urban Footwork opens Slip the Gap and Slip the Gap opens Stillness in Motion", ["urban_footwork", "slip_the_gap", "stillness_in_motion", "ghost_step", "ghost_walk"]);
+srstays("SR6b Disciplined Focus opens Steel Reflex and Blade Discipline", ["disciplined_focus", "steel_reflex", "blade_discipline", "breath_before_the_cut", "moment_severed", "last_breath"]);
+srstays("SR6c Combat Rhythm opens Interception Cut, Interception Cut opens Hold the Line and Counterguard Precision", ["combat_rhythm", "interception_cut", "hold_the_line", "counterguard_precision", "flow_reversal", "final_cut_doctrine"]);
+srstays("SR6d Hold the Line opens Steel Calm, Steel Calm opens Duelmaster's Claim and Measured Finality", ["combat_rhythm", "interception_cut", "hold_the_line", "steel_calm", "duelmasters_claim", "measured_finality"]);
+srstays("SR6e Clean Entry opens Posture Breaker, Posture Breaker opens Draw Cut, Draw Cut opens No Second Strike", ["clean_entry", "posture_breaker", "draw_cut", "no_second_strike"]);
+
 /* ── W. Wiring ────────────────────────────────────────────────────── */
 check("W1 no separate reconciler or rule function", !/reconcileCareerPrerequisites|careerUnmetTalents/.test(code));
 check("W1b updateCareerTalentEnables is still called on open from refreshCareersOnOpen", /refreshCareersOnOpen = [\s\S]{0,3000}?updateCareerTalentEnables\(primary\)/.test(code));

@@ -4,7 +4,7 @@ usage: python3 -I test_career_trees.py <html> <translation.json> <trees.json> <g
 MIGRATED lists the careers already moved to the 2026-11-01 trees; add a career here in the commit that migrates it."""
 import json, re, subprocess, sys, tempfile, os
 html, trj, trees, gen, dump = sys.argv[1:6]
-MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger", "icon", "investigator", "slicer", "spirit_warden", "combat_engineer", "faceman", "marksman", "operator", "pathfinder", "pilot", "shadowblade"]
+MIGRATED = ["combat_medic", "codeweaver", "dreamshaper", "gravesinger", "mindbender", "sigilbound", "soulmender", "stormweaver", "veil_dancer", "arcane_gunslinger", "bioforged", "hexbreaker", "soul_forger", "icon", "investigator", "slicer", "spirit_warden", "combat_engineer", "faceman", "marksman", "operator", "pathfinder", "pilot", "shadowblade", "street_ronin"]
 fails = []
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
@@ -79,7 +79,7 @@ _dash0 = careerlib.dash
 H = open(html, encoding="utf8", newline="").read().replace("\r\n", "\n")
 C = open(os.path.splitext(html)[0] + ".css", encoding="utf8", newline="").read().replace("\r\n", "\n")
 UNDERSCORE_KEY_CLASS = {"bioforged", "hexbreaker", "soul_forger"}   # its live tracker classes and CSS reveal selectors keep the underscored talent key (sheet-bioforged-adaptive_stance); every other career dashes it
-HYPHEN_CLASS = {"veil_dancer", "spirit_warden"}   # the live Veil Dancer tracker classes and CSS reveal selectors use sheet-veil-dancer-; every other career keeps the underscore
+HYPHEN_CLASS = {"veil_dancer", "spirit_warden", "street_ronin"}   # the live Veil Dancer, Spirit Warden and Street Ronin tracker classes and CSS reveal selectors use a hyphen in the career part (sheet-veil-dancer-); every other career keeps the underscore
 # Roll20 throws the whole stylesheet out when a rule holds the word "this" (hyphens are word boundaries to its filter), so Icon's tracker class for This Moment Will Be Remembered is
 # spelled th-is, in the tracker row and in its reveal selector. validate_presets.py R3 guards the CSS side; here the emitter's expectation is respelled the same way.
 ROLL20_CLASS = {"sheet-icon-this-moment-will-be-remembered": "sheet-icon-th-is-moment-will-be-remembered"}

@@ -17322,7 +17322,7 @@
 												<span class="sheet-career-talent-description" data-i18n="career_shadowblade_ghost_opener_rules-u"></span>
 											</div>
 
-											<!-- Career Talent: Knife’s Memory | key: career_shadowblade_knifes_memory | cost: 5 XP | cadence: none | attrs: attr_shadowblade_knifes_memory, attr_shadowblade_knifes_memory_lockflag | i18n: career_shadowblade_knifes_memory-u | — | career_shadowblade_knifes_memory_rules-u -->
+											<!-- Career Talent: Knife's Memory | key: career_shadowblade_knifes_memory | cost: 5 XP | cadence: none | attrs: attr_shadowblade_knifes_memory, attr_shadowblade_knifes_memory_lockflag | i18n: career_shadowblade_knifes_memory-u | — | career_shadowblade_knifes_memory_rules-u -->
 											<div class="sheet-career-talent-row">
 												<input type="hidden" name="attr_shadowblade_knifes_memory_lockflag" value="0"/>
 												<input type="checkbox" name="attr_shadowblade_knifes_memory" value="1" class="sheet-career-talent-checkbox"/>
@@ -17562,7 +17562,11 @@
 													<input type="checkbox" name="attr_shadowblade_blurred_step" value="1" class="sheet-career-talent-checkbox"/>
 													<label class="sheet-career-talent-label"><span data-i18n="career_shadowblade_blurred_step-u"></span></label>
 													<span class="sheet-career-talent-description" data-i18n="career_shadowblade_blurred_step_rules-u"></span>
-													<span class="sheet-career-talent-prereq" data-i18n="career_shadowblade_draw_and_cut-u"></span>
+													<span class="sheet-career-talent-prereq">
+														<span data-i18n="career_shadowblade_draw_and_cut-u"></span>
+														<span data-i18n="career_talent_or-u">or</span><!-- or/and/any/all -->
+														<span data-i18n="career_shadowblade_phantom_execution-u"></span>
+													</span>
 												</div>
 
 												<!-- Career Talent: Crimson Cascade | key: career_shadowblade_crimson_cascade | cost: 20 XP | cadence: none | attrs: attr_shadowblade_crimson_cascade, attr_shadowblade_crimson_cascade_lockflag | i18n: career_shadowblade_crimson_cascade-u | — | career_shadowblade_crimson_cascade_rules-u -->
@@ -17582,7 +17586,11 @@
 													<input type="checkbox" name="attr_shadowblade_phantom_reversal" value="1" class="sheet-career-talent-checkbox"/>
 													<label class="sheet-career-talent-label"><span data-i18n="career_shadowblade_phantom_reversal-u"></span></label>
 													<span class="sheet-career-talent-description" data-i18n="career_shadowblade_phantom_reversal_rules-u"></span>
-													<span class="sheet-career-talent-prereq" data-i18n="career_shadowblade_draw_and_cut-u"></span>
+													<span class="sheet-career-talent-prereq">
+														<span data-i18n="career_shadowblade_draw_and_cut-u"></span>
+														<span data-i18n="career_talent_or-u">or</span><!-- or/and/any/all -->
+														<span data-i18n="career_shadowblade_momentum_slice-u"></span>
+													</span>
 												</div>
 
 												<!-- Career Talent: Quiet Terror | key: career_shadowblade_quiet_terror | cost: 20 XP | cadence: scene | attrs: attr_shadowblade_quiet_terror, attr_shadowblade_quiet_terror_lockflag | i18n: career_shadowblade_quiet_terror-u | — | career_shadowblade_quiet_terror_rules-u -->
@@ -17647,7 +17655,7 @@
 													<input type="checkbox" name="attr_shadowblade_fade_from_the_record" value="1" class="sheet-career-talent-checkbox sheet-capstone-checkbox"/>
 													<label class="sheet-career-talent-label"><span data-i18n="career_shadowblade_fade_from_the_record-u"></span></label>
 													<span class="sheet-career-talent-description" data-i18n="career_shadowblade_fade_from_the_record_rules-u"></span>
-													<span class="sheet-career-talent-prereq" data-i18n="career_shadowblade_phantom_execution-u"></span>
+													<span class="sheet-career-talent-prereq" data-i18n="career_shadowblade_quiet_terror-u"></span>
 												</div>
 
 												<!-- Career Talent: Final Knife | key: career_shadowblade_final_knife | cost: 30 XP | cadence: session | attrs: attr_shadowblade_final_knife, attr_shadowblade_final_knife_lockflag | i18n: career_shadowblade_final_knife-u | — | career_shadowblade_final_knife_rules-u -->
@@ -17657,7 +17665,7 @@
 													<input type="checkbox" name="attr_shadowblade_final_knife" value="1" class="sheet-career-talent-checkbox sheet-capstone-checkbox"/>
 													<label class="sheet-career-talent-label"><span data-i18n="career_shadowblade_final_knife-u"></span></label>
 													<span class="sheet-career-talent-description" data-i18n="career_shadowblade_final_knife_rules-u"></span>
-													<span class="sheet-career-talent-prereq" data-i18n="career_shadowblade_quiet_terror-u"></span>
+													<span class="sheet-career-talent-prereq" data-i18n="career_shadowblade_phantom_reversal-u"></span>
 												</div>
 
 												<!-- Career Talent: Shatterpoint Strike | key: career_shadowblade_shatterpoint_strike | cost: 30 XP | cadence: session | attrs: attr_shadowblade_shatterpoint_strike, attr_shadowblade_shatterpoint_strike_lockflag | i18n: career_shadowblade_shatterpoint_strike-u | — | career_shadowblade_shatterpoint_strike_rules-u -->
@@ -51396,11 +51404,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_cut_and_vanish-u",
 				rule_text_key: "career_shadowblade_cut_and_vanish_rules-u",
-				type: { economy: "special_immediate", tags: ["disengage"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
-				affected_skill_group: [ "combat_melee" ],
 				prerequisite: ""
 			},
 			ghost_opener: {
@@ -51409,11 +51416,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_ghost_opener-u",
 				rule_text_key: "career_shadowblade_ghost_opener_rules-u",
-				type: { economy: "free_action", tags: ["setup"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "stealth", "throw" ],
-				affected_skill_group: [ "combat_melee" ],
+				affected_skill: [],
 				prerequisite: ""
 			},
 			knifes_memory: {
@@ -51422,11 +51428,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_knifes_memory-u",
 				rule_text_key: "career_shadowblade_knifes_memory_rules-u",
-				type: { economy: "passive", tags: ["draw_initiative"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
-				affected_skill: [ "throw" ],
-				affected_skill_group: "combat_melee",
+				affected_skill: [],
 				prerequisite: ""
 			},
 			one_among_many: {
@@ -51435,7 +51440,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_one_among_many-u",
 				rule_text_key: "career_shadowblade_one_among_many_rules-u",
-				type: { economy: "passive", tags: ["camouflage"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
 				affected_skill: [ "stealth" ],
@@ -51447,11 +51452,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_pressure_point-u",
 				rule_text_key: "career_shadowblade_pressure_point_rules-u",
-				type: { economy: "special_immediate", tags: ["debilitate"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "throw" ],
-				affected_skill_group: "combat_melee",
+				affected_skill: [ "athletics", "coordination" ],
 				prerequisite: ""
 			},
 			cloak_in_motion: {
@@ -51460,7 +51464,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_cloak_in_motion-u",
 				rule_text_key: "career_shadowblade_cloak_in_motion_rules-u",
-				type: { economy: "passive", tags: ["movement_stealth"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
 				affected_skill: [ "stealth" ],
@@ -51472,11 +51476,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_precision_hemorrhage-u",
 				rule_text_key: "career_shadowblade_precision_hemorrhage_rules-u",
-				type: { economy: "special_immediate", tags: ["bleed"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
-				affected_skill_group: "combat_melee",
 				prerequisite: "pressure_point"
 			},
 			strong_arm_form: {
@@ -51485,10 +51488,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_strong_arm_form-u",
 				rule_text_key: "career_shadowblade_strong_arm_form_rules-u",
-				type: { economy: "passive", tags: ["thrown"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
-				affected_skill: [ "throw" ],
+				affected_skill: [],
 				prerequisite: "knifes_memory"
 			},
 			throw_move_strike: {
@@ -51497,10 +51500,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_throw_move_strike-u",
 				rule_text_key: "career_shadowblade_throw_move_strike_rules-u",
-				type: { economy: "special_immediate", tags: ["chain"] },
+				type: { economy: "action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "throw" ],
+				affected_skill: [],
 				prerequisite: "knifes_memory"
 			},
 			vanish_step: {
@@ -51509,7 +51512,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_vanish_step-u",
 				rule_text_key: "career_shadowblade_vanish_step_rules-u",
-				type: { economy: "special_immediate", tags: ["hide"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [ "stealth" ],
@@ -51521,11 +51524,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_cloaked_predator-u",
 				rule_text_key: "career_shadowblade_cloaked_predator_rules-u",
-				type: { economy: "passive", tags: ["ambush"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
-				affected_skill: [ "throw" ],
-				affected_skill_group: [ "combat_melee" ],
+				affected_skill: [],
 				prerequisite: "cloak_in_motion"
 			},
 			crimson_rhythm: {
@@ -51534,11 +51536,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_crimson_rhythm-u",
 				rule_text_key: "career_shadowblade_crimson_rhythm_rules-u",
-				type: { economy: "passive", tags: ["bleed_debuff"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
-				affected_skill: [ "throw" ],
-				affected_skill_group: [ "combat_melee" ],
+				affected_skill: [ "athletics", "coordination" ],
 				prerequisite: "precision_hemorrhage"
 			},
 			draw_and_cut: {
@@ -51547,11 +51548,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_draw_and_cut-u",
 				rule_text_key: "career_shadowblade_draw_and_cut_rules-u",
-				type: { economy: "special_immediate", tags: ["follow_up"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
-				affected_skill_group: [ "combat_melee" ],
 				prerequisite: "throw_move_strike"
 			},
 			momentum_slice: {
@@ -51560,12 +51560,11 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_momentum_slice-u",
 				rule_text_key: "career_shadowblade_momentum_slice_rules-u",
-				type: { economy: "passive", tags: ["tempo"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
 				affected_skill: [],
-				affected_skill_group: [ "combat_melee" ],
-				prerequisite: [ "cloak_in_motion", "throw_move_strike" ]
+				prerequisite: ["cloak_in_motion", "throw_move_strike"]
 			},
 			phantom_execution: {
 				tier: 3,
@@ -51573,11 +51572,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_phantom_execution-u",
 				rule_text_key: "career_shadowblade_phantom_execution_rules-u",
-				type: { economy: "special_immediate", tags: ["stealth_attack"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "session",
-				affected_skill: [ "stealth", "throw" ],
-				affected_skill_group: [ "combat_melee" ],
+				affected_skill: [],
 				prerequisite: "vanish_step"
 			},
 			blurred_step: {
@@ -51586,12 +51584,11 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_blurred_step-u",
 				rule_text_key: "career_shadowblade_blurred_step_rules-u",
-				type: { economy: "reaction", tags: ["advance"] },
+				type: { economy: "reaction", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
-				affected_skill_group: "combat",
-				prerequisite: "draw_and_cut"
+				prerequisite: ["draw_and_cut", "phantom_execution"]
 			},
 			crimson_cascade: {
 				tier: 4,
@@ -51599,7 +51596,7 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_crimson_cascade-u",
 				rule_text_key: "career_shadowblade_crimson_cascade_rules-u",
-				type: { economy: "passive", tags: ["bleed_amplification"] },
+				type: { economy: "passive", tags: [] },
 				strain: "",
 				usage_limit: "",
 				affected_skill: [],
@@ -51611,11 +51608,11 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_phantom_reversal-u",
 				rule_text_key: "career_shadowblade_phantom_reversal_rules-u",
-				type: { economy: "reaction", tags: ["riposte"] },
-				strain: "",
+				type: { economy: "free_action", tags: [] },
+				strain: "1",
 				usage_limit: "scene",
 				affected_skill: [ "dodge" ],
-				prerequisite: "draw_and_cut"
+				prerequisite: ["draw_and_cut", "momentum_slice"]
 			},
 			quiet_terror: {
 				tier: 4,
@@ -51623,10 +51620,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_quiet_terror-u",
 				rule_text_key: "career_shadowblade_quiet_terror_rules-u",
-				type: { economy: "special_immediate", tags: ["fear"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "stealth" ],
+				affected_skill: [],
 				prerequisite: "phantom_execution"
 			},
 			spinal_cut: {
@@ -51635,11 +51632,10 @@ const careerDataMap = {
 				capstone: false,
 				name_key: "career_shadowblade_spinal_cut-u",
 				rule_text_key: "career_shadowblade_spinal_cut_rules-u",
-				type: { economy: "special_immediate", tags: ["debilitate"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "",
 				usage_limit: "scene",
-				affected_skill: [ "stealth" ],
-				affected_skill_group: "combat_melee",
+				affected_skill: [],
 				prerequisite: "cloaked_predator"
 			},
 			fade_from_the_record: {
@@ -51648,7 +51644,7 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_shadowblade_fade_from_the_record-u",
 				rule_text_key: "career_shadowblade_fade_from_the_record_rules-u",
-				type: { economy: "reaction", tags: ["total_disengage"] },
+				type: { economy: "reaction", tags: [] },
 				strain: "1d8",
 				usage_limit: "session",
 				affected_skill: [ "stealth" ],
@@ -51660,11 +51656,11 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_shadowblade_final_knife-u",
 				rule_text_key: "career_shadowblade_final_knife_rules-u",
-				type: { economy: "special_immediate", tags: ["impossible_throw"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "1d6",
 				usage_limit: "session",
-				affected_skill: [	"throw" ],
-				prerequisite: "draw_and_cut"
+				affected_skill: [],
+				prerequisite: "phantom_reversal"
 			},
 			shatterpoint_strike: {
 				tier: 5,
@@ -51672,10 +51668,10 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_shadowblade_shatterpoint_strike-u",
 				rule_text_key: "career_shadowblade_shatterpoint_strike_rules-u",
-				type: { economy: "special_immediate", tags: ["execution"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "1d6",
 				usage_limit: "session",
-				affected_skill: [	"melee_weapons", "throw" ],
+				affected_skill: [],
 				prerequisite: "spinal_cut"
 			},
 			silent_collapse: {
@@ -51684,10 +51680,10 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_shadowblade_silent_collapse-u",
 				rule_text_key: "career_shadowblade_silent_collapse_rules-u",
-				type: { economy: "action", tags: ["fear_disruption"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "1d6",
 				usage_limit: "session",
-				affected_skill: [	"stealth" ],
+				affected_skill: [],
 				prerequisite: "quiet_terror"
 			},
 			unerring_step: {
@@ -51696,15 +51692,15 @@ const careerDataMap = {
 				capstone: true,
 				name_key: "career_shadowblade_unerring_step-u",
 				rule_text_key: "career_shadowblade_unerring_step_rules-u",
-				type: { economy: "free_action", tags: ["stance"] },
+				type: { economy: "free_action", tags: [] },
 				strain: "1d4",
 				usage_limit: "session",
-				affected_skill: [	"athletics", "stealth" ],
+				affected_skill: [ "athletics", "coordination", "stealth" ],
 				affected_stat: "mov",
 				prerequisite: "blurred_step"
 			}
 		},
-		source: { doc: "careers-u", version: "2.260315", date: "2026-03-15", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
 	},
 	slicer: {
 		name: "Slicer",

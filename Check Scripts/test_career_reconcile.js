@@ -1622,6 +1622,66 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
   eq("G6 the talents were cleared", Object.keys(CDM[idle].talents).slice(0, 3).map(k => STORE[`${idle}_${k}`]), ["0", "0", "0"]);
 }
 
+/* ── G22. Shadowblade: no talent retired or added, three gates changed (Final Knife narrowed, two Tier 4 widened), one Strain added, economy and tags re-derived, on the real data ── */
+const sdb = CDM.shadowblade;
+check("SDB0 Shadowblade retires nothing and adds nothing, and carries the 2026-11-01 source",
+  sdb?.name === "Shadowblade" && !Object.keys(sdb?.retired_talents || {}).length && Object.keys(sdb?.talents || {}).length === 25 && sdb?.source?.version === "3.261101" && sdb?.source?.date === "2026-11-01", JSON.stringify(sdb?.source));
+check("SDB0b five talents to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
+  [1, 2, 3, 4, 5].every(n => Object.values(sdb?.talents || {}).filter(t => t.tier === n).length === 5 && Object.values(sdb.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.values(sdb.talents).filter(t => t.capstone).length === 5 && Object.values(sdb.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(sdb.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
+const sdbPair = (k) => JSON.stringify([].concat(sdb?.talents?.[k]?.prerequisite || []).sort());
+check("SDB0c Phantom Reversal needs Draw and Cut or Momentum Slice, Blurred Step needs Draw and Cut or Phantom Execution, Final Knife needs Phantom Reversal; Momentum Slice keeps its pair; no AND list and no tier count; every prerequisite sits one tier below",
+  sdbPair("phantom_reversal") === JSON.stringify(["draw_and_cut", "momentum_slice"]) && sdbPair("blurred_step") === JSON.stringify(["draw_and_cut", "phantom_execution"]) && sdb?.talents?.final_knife?.prerequisite === "phantom_reversal"
+  && sdbPair("momentum_slice") === JSON.stringify(["cloak_in_motion", "throw_move_strike"])
+  && Object.values(sdb.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny) && Object.values(sdb.talents).filter(t => t.tier === 1).every(t => !t.prerequisite)
+  && Object.values(sdb.talents).every(t => !t.prerequisite || [].concat(t.prerequisite).every(q => sdb.talents[q]?.tier === t.tier - 1)));
+check("SDB0d eleven Scene-limited, six Session-limited (Phantom Execution and the five capstones), eight unlimited; Phantom Reversal gains 1 Strain; Draw and Cut is passive and Throw, Move, Strike an action; the capstone Strains are unchanged",
+  Object.values(sdb.talents).filter(t => t.usage_limit === "scene").length === 11 && Object.values(sdb.talents).filter(t => t.usage_limit === "session").length === 6 && Object.values(sdb.talents).filter(t => !t.usage_limit).length === 8
+  && Object.keys(sdb.talents).filter(k => sdb.talents[k].usage_limit === "session").sort().join() === "fade_from_the_record,final_knife,phantom_execution,shatterpoint_strike,silent_collapse,unerring_step"
+  && sdb.talents.phantom_reversal?.strain === "1" && sdb.talents.draw_and_cut?.type.economy === "passive" && sdb.talents.throw_move_strike?.type.economy === "action"
+  && [["fade_from_the_record", "1d8"], ["final_knife", "1d6"], ["shatterpoint_strike", "1d6"], ["silent_collapse", "1d6"], ["unerring_step", "1d4"]].every(([k, v]) => sdb.talents[k]?.strain === v));
+const sdbBase = (xp) => ({ char_creation_lock: "1", primary_career: "shadowblade", primary_career_xp_spent: String(xp) });
+const sdbtick = (...ks) => Object.fromEntries(ks.map(k => [`shadowblade_${k}`, "1"]));
+const sdbBox = (k) => STORE[`used_scene_shadowblade_${k}`] === "1" || STORE[`used_session_shadowblade_${k}`] === "1";
+const sdbTier = () => rows().filter(r => !isNet(r));
+/* Character as built in the sandbox, before migration: all of Tiers 1 to 3, four of Tier 4 (Phantom Reversal left out) and Final Knife, which the old data gated on Draw and Cut. */
+const SDB_T1 = ["cut_and_vanish", "ghost_opener", "knifes_memory", "one_among_many", "pressure_point"];
+const SDB_T2 = ["cloak_in_motion", "precision_hemorrhage", "strong_arm_form", "throw_move_strike", "vanish_step"];
+const SDB_T3 = ["cloaked_predator", "crimson_rhythm", "draw_and_cut", "momentum_slice", "phantom_execution"];
+const SDB_T4 = ["blurred_step", "crimson_cascade", "quiet_terror", "spinal_cut"];
+const SDB_A = [...SDB_T1, ...SDB_T2, ...SDB_T3, ...SDB_T4, "final_knife"];
+const sdbScene = ["cut_and_vanish", "ghost_opener", "pressure_point", "precision_hemorrhage", "throw_move_strike", "vanish_step", "draw_and_cut", "blurred_step", "quiet_terror", "spinal_cut"];
+reset({ ...sdbBase(255), ...sdbtick(...SDB_A), ...Object.fromEntries(sdbScene.map(k => [`used_scene_shadowblade_${k}`, "1"])), used_session_shadowblade_phantom_execution: "1", used_session_shadowblade_final_knife: "1" });
+run();
+eq("SDB1 Final Knife is unticked (Phantom Reversal is unowned) and the twenty-four others stay ticked", [STORE.shadowblade_final_knife, SDB_A.filter(k => k !== "final_knife").map(k => STORE[`shadowblade_${k}`])], ["0", SDB_A.slice(0, -1).map(() => "1")]);
+eq("SDB2 Final Knife's used box is cleared; every other used box, Scene and Session, stays set", [sdbBox("final_knife"), sdbScene.every(sdbBox), STORE.used_session_shadowblade_phantom_execution], [false, true, "1"]);
+eq("SDB3 one tier row, Tier 5 unmet, naming Final Knife and 30 XP, and no retired row", [sdbTier().map(gdetail), /Final Knife/.test(sdbTier()[0]?.log_detail || ""), /- 30 XP refunded/.test(sdbTier()[0]?.log_detail || "")], [["5U"], true, true]);
+eq("SDB3b the net row reads 255 -> 225 (-30)", netRows().map(r => r.log_detail), [`${netLabel()}: 255 -> 225 (-30)`]);
+eq("SDB3c the Careers XP figure is 225", STORE.primary_career_xp_spent, "225");
+const afterSdb = JSON.stringify(STORE), nSdb = rows().length; run();
+eq("SDB4 idempotent", [JSON.stringify(STORE), rows().length], [afterSdb, nSdb]);
+/* The upward direction: Phantom Reversal first, then Final Knife. */
+reset({ ...sdbBase(255), ...sdbtick(...SDB_T1, ...SDB_T2, ...SDB_T3, ...SDB_T4, "phantom_reversal", "final_knife") }); run();
+eq("SDB5 Phantom Reversal and Final Knife are both legal on the full Tier 1 to 4 set, and write no row", [STORE.shadowblade_phantom_reversal, STORE.shadowblade_final_knife, rows().length], ["1", "1", 0]);
+/* Gates. */
+reset({ ...sdbBase(0), ...sdbtick("knifes_memory", "throw_move_strike", "draw_and_cut", "final_knife") }); run();
+eq("SDB6 Final Knife over Draw and Cut, the old gate, is unticked as unmet; the three beneath it stay", [STORE.shadowblade_final_knife, STORE.shadowblade_draw_and_cut, STORE.shadowblade_throw_move_strike, STORE.shadowblade_knifes_memory, sdbTier().map(gdetail)], ["0", "1", "1", "1", ["5U"]]);
+reset({ ...sdbBase(0), ...sdbtick("one_among_many", "cloak_in_motion", "momentum_slice", "phantom_reversal") }); run();
+eq("SDB7 Phantom Reversal opens through Momentum Slice alone, with no Draw and Cut", [STORE.shadowblade_momentum_slice, STORE.shadowblade_phantom_reversal, rows().length], ["1", "1", 0]);
+reset({ ...sdbBase(0), ...sdbtick("cut_and_vanish", "vanish_step", "phantom_execution", "blurred_step") }); run();
+eq("SDB8 Blurred Step opens through Phantom Execution alone, with no Draw and Cut", [STORE.shadowblade_phantom_execution, STORE.shadowblade_blurred_step, rows().length], ["1", "1", 0]);
+reset({ ...sdbBase(0), ...sdbtick("pressure_point", "precision_hemorrhage", "crimson_rhythm", "phantom_reversal", "blurred_step") }); run();
+eq("SDB9 Phantom Reversal and Blurred Step over Crimson Rhythm, which neither pair names, are both unticked as unmet at Tier 4, in one row that names both", [STORE.shadowblade_crimson_rhythm, STORE.shadowblade_phantom_reversal, STORE.shadowblade_blurred_step, sdbTier().map(gdetail).sort(), /Phantom Reversal/.test(sdbTier()[0]?.log_detail || "") && /Blurred Step/.test(sdbTier()[0]?.log_detail || "")], ["1", "0", "0", ["4U"], true]);
+const sdbstays = (label, ticked) => { reset({ ...sdbBase(0), ...sdbtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`shadowblade_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+sdbstays("SDB10 Cut and Vanish to Silent Collapse through Vanish Step, Phantom Execution and Quiet Terror", ["cut_and_vanish", "vanish_step", "phantom_execution", "quiet_terror", "silent_collapse"]);
+sdbstays("SDB10b the same line to Fade from the Record", ["cut_and_vanish", "vanish_step", "phantom_execution", "quiet_terror", "fade_from_the_record"]);
+sdbstays("SDB11 One Among Many to Shatterpoint Strike through Cloak in Motion, Cloaked Predator and Spinal Cut", ["one_among_many", "cloak_in_motion", "cloaked_predator", "spinal_cut", "shatterpoint_strike"]);
+sdbstays("SDB12 Knife's Memory to Unerring Step through Throw, Move, Strike, Draw and Cut and Blurred Step", ["knifes_memory", "throw_move_strike", "draw_and_cut", "blurred_step", "unerring_step"]);
+sdbstays("SDB13 Knife's Memory to Final Knife through Throw, Move, Strike, Draw and Cut and Phantom Reversal", ["knifes_memory", "throw_move_strike", "draw_and_cut", "phantom_reversal", "final_knife"]);
+sdbstays("SDB14 Pressure Point to Crimson Cascade through Precision Hemorrhage and Crimson Rhythm", ["pressure_point", "precision_hemorrhage", "crimson_rhythm", "crimson_cascade"]);
+sdbstays("SDB15 Knife's Memory to Strong Arm Form, and Ghost Opener alone", ["knifes_memory", "strong_arm_form", "ghost_opener"]);
+
 /* ── W. Wiring ────────────────────────────────────────────────────── */
 check("W1 no separate reconciler or rule function", !/reconcileCareerPrerequisites|careerUnmetTalents/.test(code));
 check("W1b updateCareerTalentEnables is still called on open from refreshCareersOnOpen", /refreshCareersOnOpen = [\s\S]{0,3000}?updateCareerTalentEnables\(primary\)/.test(code));

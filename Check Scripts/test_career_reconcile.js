@@ -1741,6 +1741,68 @@ srstays("SR6c Combat Rhythm opens Interception Cut, Interception Cut opens Hold 
 srstays("SR6d Hold the Line opens Steel Calm, Steel Calm opens Duelmaster's Claim and Measured Finality", ["combat_rhythm", "interception_cut", "hold_the_line", "steel_calm", "duelmasters_claim", "measured_finality"]);
 srstays("SR6e Clean Entry opens Posture Breaker, Posture Breaker opens Draw Cut, Draw Cut opens No Second Strike", ["clean_entry", "posture_breaker", "draw_cut", "no_second_strike"]);
 
+/* ── G24. Vanguard: Iron Gut retired for Endurance Conditioning, Fieldcraft and Last Round re-pointed, three Session-to-Scene changes, Old Dog gains Session, five Strain and five economy changes, tags emptied, on the real data ── */
+const vg = CDM.vanguard;
+check("VG0 Vanguard retires exactly Iron Gut, adds Endurance Conditioning, and carries the 2026-11-01 source", vg?.name === "Vanguard" && Object.keys(vg?.retired_talents || {}).join() === "iron_gut" && !vg.talents.iron_gut && !!vg.talents.endurance_conditioning && vg?.source?.version === "3.261101" && vg?.source?.date === "2026-11-01", JSON.stringify(vg?.source));
+check("VG0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
+  Object.keys(vg?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(vg.talents).filter(t => t.tier === n).length === 5 && Object.values(vg.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
+  && Object.values(vg.talents).filter(t => t.capstone).length === 5 && Object.values(vg.talents).filter(t => t.capstone).every(t => t.tier === 5)
+  && Object.values(vg.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
+check("VG0c Endurance Conditioning needs Weight of Experience, Fieldcraft needs Covering Fire, Last Round needs Endurance Conditioning; no tier count, no AND list, no OR list; every prerequisite sits one tier below",
+  vg.talents.endurance_conditioning?.prerequisite === "weight_of_experience" && vg.talents.fieldcraft?.prerequisite === "covering_fire" && vg.talents.last_round?.prerequisite === "endurance_conditioning"
+  && Object.values(vg.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny && typeof (t.prerequisite || "") === "string")
+  && Object.values(vg.talents).filter(t => t.tier === 1).every(t => !t.prerequisite)
+  && Object.values(vg.talents).every(t => !t.prerequisite || vg.talents[t.prerequisite]?.tier === t.tier - 1));
+check("VG0d Beaten Zone, Fire and Adapt and Weapon Platform move to Scene, Old Dog gains Session; fourteen Scene, six Session; Strain: Covering Fire 1, Grind Them Down 2, Unit Anchor 2, Last Round 2, Weapon Platform 2, Old Dog 1d4",
+  ["beaten_zone", "fire_and_adapt", "weapon_platform"].every(k => vg.talents[k]?.usage_limit === "scene") && vg.talents.old_dog?.usage_limit === "session"
+  && Object.values(vg.talents).filter(t => t.usage_limit === "scene").length === 14 && Object.values(vg.talents).filter(t => t.usage_limit === "session").length === 6
+  && [["covering_fire", "1"], ["grind_them_down", "2"], ["unit_anchor", "2"], ["last_round", "2"], ["weapon_platform", "2"], ["old_dog", "1d4"]].every(([k, v]) => vg.talents[k]?.strain === v));
+check("VG0e economy: Open the Lane, Dead Ground, Old Dog and Unbroken are free actions, Weapon Platform is a maneuver",
+  ["open_the_lane", "dead_ground", "old_dog", "unbroken"].every(k => vg.talents[k]?.type?.economy === "free_action") && vg.talents.weapon_platform?.type?.economy === "maneuver");
+const vgBase = (xp) => ({ char_creation_lock: "1", primary_career: "vanguard", primary_career_xp_spent: String(xp) });
+const vgtick = (...ks) => Object.fromEntries(ks.map(k => [`vanguard_${k}`, "1"]));
+const vgBox = (k) => STORE[`used_scene_vanguard_${k}`] === "1" || STORE[`used_session_vanguard_${k}`] === "1";
+const vgTier = () => rows().filter(r => !isNet(r));
+/* Character A as built in the sandbox, before migration: all of Tiers 1 to 4 of the OLD tree (Iron Gut, not Endurance Conditioning) and Unbroken. */
+const VG_T1 = ["battle_hardened", "dig_in", "grunts_eye", "strain_buffer", "weapon_transition"];
+const VG_T2 = ["covering_fire", "keep_moving", "read_the_field", "sustained_fire", "weight_of_experience"];
+const VG_T3 = ["beaten_zone", "fieldcraft", "fire_and_adapt", "iron_gut", "open_the_lane"];
+const VG_T4 = ["controlled_withdrawal", "grind_them_down", "last_round", "unit_anchor", "weapon_platform"];
+const VG_A = [...VG_T1, ...VG_T2, ...VG_T3, ...VG_T4, "unbroken"];
+const VG_LOST = ["iron_gut", "last_round", "unbroken"];
+const VG_KEPT = VG_A.filter(k => !VG_LOST.includes(k));
+reset({ ...vgBase(275), ...vgtick(...VG_A), used_scene_vanguard_covering_fire: "1", used_scene_vanguard_unit_anchor: "1", used_session_vanguard_beaten_zone: "1", used_session_vanguard_last_round: "1", used_session_vanguard_unbroken: "1" }); run();
+eq("VG1 Iron Gut, Last Round and Unbroken are unticked; the other eighteen talents stay ticked", [VG_LOST.map(k => STORE[`vanguard_${k}`]), VG_KEPT.map(k => STORE[`vanguard_${k}`])], [VG_LOST.map(() => "0"), VG_KEPT.map(() => "1")]);
+eq("VG1b one retired row at Tier 3 (Iron Gut) and unmet rows at Tiers 4 and 5, nothing for a surviving talent", [vgTier().map(gdetail).sort(), vgTier().some(r => VG_KEPT.some(k => r.log_detail.includes(TRANS[vg.talents[k].name_key])))], [["3R", "4U", "5U"], false]);
+eq("VG1c the rows name Iron Gut, Last Round and Unbroken, refunding 15, 20 and 30 XP",
+  [vgTier().filter(r => gdetail(r) === "3R").map(r => /Iron Gut/.test(r.log_detail) && /- 15 XP refunded/.test(r.log_detail)),
+   vgTier().filter(r => gdetail(r) === "4U").map(r => /Last Round/.test(r.log_detail) && /- 20 XP refunded/.test(r.log_detail)),
+   vgTier().filter(r => gdetail(r) === "5U").map(r => /Unbroken/.test(r.log_detail) && /- 30 XP refunded/.test(r.log_detail))], [[true], [true], [true]]);
+eq("VG1d the net row reads 275 -> 210 (-65) and the Careers XP figure is 210", [netRows().map(r => r.log_detail), STORE.primary_career_xp_spent], [[`${netLabel()}: 275 -> 210 (-65)`], "210"]);
+eq("VG1e the used boxes of Last Round and Unbroken are cleared; Covering Fire's and Unit Anchor's stay set; Beaten Zone's orphaned Session tick stays in the store", [vgBox("last_round"), vgBox("unbroken"), STORE.used_scene_vanguard_covering_fire, STORE.used_scene_vanguard_unit_anchor, STORE.used_session_vanguard_beaten_zone], [false, false, "1", "1", "1"]);
+const afterVg = JSON.stringify(STORE), nVg = rows().length; run();
+eq("VG2 idempotent", [JSON.stringify(STORE), rows().length], [afterVg, nVg]);
+/* A character the sandbox did not build: Fieldcraft over Read the Field, the old gate, with no Covering Fire, and Controlled Withdrawal above it. */
+const VG_B = ["grunts_eye", "read_the_field", "fieldcraft", "controlled_withdrawal"];
+reset({ ...vgBase(45), ...vgtick(...VG_B), used_scene_vanguard_fieldcraft: "1", used_scene_vanguard_controlled_withdrawal: "1", used_scene_vanguard_read_the_field: "1" }); run();
+eq("VG3 Fieldcraft and Controlled Withdrawal are unticked, Grunt's Eye and Read the Field stay", VG_B.map(k => STORE[`vanguard_${k}`]), ["1", "1", "0", "0"]);
+eq("VG3b two unmet rows, at Tiers 3 and 4, refunding 15 and 20 XP; the net row reads 45 -> 10 (-35); the used boxes of the two are cleared and Read the Field's stays",
+  [vgTier().map(gdetail).sort(), vgTier().filter(r => gdetail(r) === "3U").map(r => /Fieldcraft/.test(r.log_detail) && /- 15 XP refunded/.test(r.log_detail)), vgTier().filter(r => gdetail(r) === "4U").map(r => /Controlled Withdrawal/.test(r.log_detail) && /- 20 XP refunded/.test(r.log_detail)),
+   netRows().map(r => r.log_detail), STORE.primary_career_xp_spent, [vgBox("fieldcraft"), vgBox("controlled_withdrawal")], vgBox("read_the_field")],
+  [["3U", "4U"], [true], [true], [`${netLabel()}: 45 -> 10 (-35)`], "10", [false, false], true]);
+/* Gates, one at a time. */
+const vggate = (label, ticked, gone, nrows = 1) => { reset({ ...vgBase(0), ...vgtick(...ticked) }); run(); eq(label, [gone, ticked.filter(k => k !== gone).every(k => STORE[`vanguard_${k}`] === "1"), STORE[`vanguard_${gone}`], vgTier().length], [gone, true, "0", nrows]); };
+vggate("VG4 Fieldcraft over Read the Field, the old gate, is unticked as unmet", ["grunts_eye", "read_the_field", "fieldcraft"], "fieldcraft");
+vggate("VG4b Last Round over Weight of Experience with no Endurance Conditioning is unticked as unmet", ["battle_hardened", "weight_of_experience", "last_round"], "last_round");
+vggate("VG4c Iron Gut, retired, is unticked and refunded even over a ticked Weight of Experience", ["battle_hardened", "weight_of_experience", "iron_gut"], "iron_gut");
+reset({ ...vgBase(0), ...vgtick("battle_hardened", "weight_of_experience", "last_round", "unbroken") }); run();
+eq("VG4d Unbroken over a Last Round that is itself unmet is unticked too (a cascade, two rows, Tiers 4 and 5)", [["battle_hardened", "weight_of_experience", "last_round", "unbroken"].map(k => STORE[`vanguard_${k}`]), vgTier().map(gdetail).sort()], [["1", "1", "0", "0"], ["4U", "5U"]]);
+const vgstays = (label, ticked) => { reset({ ...vgBase(0), ...vgtick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`vanguard_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
+vgstays("VG5 Weight of Experience opens Endurance Conditioning, Endurance Conditioning opens Last Round, Last Round opens Unbroken", ["battle_hardened", "weight_of_experience", "endurance_conditioning", "last_round", "unbroken"]);
+vgstays("VG5b Covering Fire opens Fieldcraft and Fire and Adapt, Fieldcraft opens Controlled Withdrawal, Fire and Adapt opens Grind Them Down, Grind Them Down opens Old Dog", ["weapon_transition", "covering_fire", "fieldcraft", "fire_and_adapt", "controlled_withdrawal", "grind_them_down", "old_dog"]);
+vgstays("VG5c Read the Field opens Open the Lane, Open the Lane opens Unit Anchor, Unit Anchor opens Tactical Anchor", ["grunts_eye", "read_the_field", "open_the_lane", "unit_anchor", "tactical_anchor"]);
+vgstays("VG5d Dig In opens Sustained Fire, Sustained Fire opens Beaten Zone, Beaten Zone opens Weapon Platform, Weapon Platform opens Dead Ground and Unstoppable Barrage", ["dig_in", "sustained_fire", "beaten_zone", "weapon_platform", "dead_ground", "unstoppable_barrage"]);
+
 /* ── W. Wiring ────────────────────────────────────────────────────── */
 check("W1 no separate reconciler or rule function", !/reconcileCareerPrerequisites|careerUnmetTalents/.test(code));
 check("W1b updateCareerTalentEnables is still called on open from refreshCareersOnOpen", /refreshCareersOnOpen = [\s\S]{0,3000}?updateCareerTalentEnables\(primary\)/.test(code));

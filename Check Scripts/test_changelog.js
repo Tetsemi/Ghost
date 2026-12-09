@@ -80,7 +80,8 @@ let W;
 try {
   W = new Function(worker + `
 return { logChange, pruneChangeLog, registerChangeLogWatchers, changeLogDescribeToggle, cleanupInactiveCareers,
-  careerDataMap, ancestryDataMap, perkDataMap, flawDataMap, backgroundDataMap, skillDataMap, tabList, CHANGELOG_MAX_ROWS, careerTalentEvents };`)();
+  careerDataMap, ancestryDataMap, perkDataMap, flawDataMap, backgroundDataMap, skillDataMap, tabList, CHANGELOG_MAX_ROWS, careerTalentEvents,
+  spellDataMap };`)();
 } catch (e) {
   say(`FAIL — worker threw at load: ${e.message}`);
   process.exit(1);
@@ -199,7 +200,7 @@ const missing = want.filter((t) => !tokens[t]);
 const dup = Object.keys(tokens).filter((t) => tokens[t] > 1);
 check("T9 every career, ancestry, perk and flaw talent has a registered event", missing.length === 0, `${missing.length} missing, e.g. ${missing.slice(0, 3)}`);
 check("T9 no event token is registered twice", dup.length === 0, dup.slice(0, 3).join(", "));
-eq("T9 the registrar makes exactly 5 on() registrations", HANDLERS.length, 5);
+eq("T9 the registrar makes exactly 6 on() registrations", HANDLERS.length, 6);
 
 /* ── S. Selections ───────────────────────────────────────────────────── */
 const sel = (attr, prev, next, sourceType) => fire(`change:${attr.startsWith("repeating_secondarycareer_") ? "repeating_secondarycareer:secondary_career" : attr}`,
@@ -244,6 +245,36 @@ check("S9 no handler listens for the nonexistent bg_<race>_talent attr", !tokens
 reset(LOCKED);
 sel("background_choice", bgs[0], bgs[1]);
 eq("S9 a tab click on a background logs nothing", rowsOf().length, 0);
+
+/* ── SP. Spell rows deleted by the player ─────────────────────────────── */
+const spSchool = "magic_elemental";
+const spKey = Object.keys(W.spellDataMap[spSchool])[0];
+const spd = W.spellDataMap[spSchool][spKey];
+const spRow = "repeating_spellpreset_-sp1_";
+const spRemoved = (info, extra) => fire("remove:repeating_spellpreset", Object.assign({ sourceAttribute: "repeating_spellpreset_-sp1", sourceType: "player", removedInfo: info }, extra));
+reset(LOCKED);
+spRemoved({ [spRow + "spellpreset_school_key"]: spSchool, [spRow + "spellpreset_spell_key"]: spKey, [spRow + "spellpreset_xp_mdr"]: String(spd.xp), [spRow + "spellpreset_name_display_mdr"]: "stored name" });
+r = rowsOf()[0] || {};
+eq("SP1 a deleted spell row logs one row", rowsOf().length, 1);
+eq("SP1 area and change", `${r.log_area}|${r.log_change}|${r.log_by}`, `${tr("changelog_area_spell-u")}|${tr("changelog_change_removed-u")}|${tr("changelog_by_player-u")}`);
+eq("SP1 subject is the spell's display name", r.log_subject, tr(spd.name_key));
+eq("SP1 detail names the school and the refunded cost", r.log_detail, `${tr(`${spSchool}-u`)} - ${spd.xp} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")}`);
+reset(LOCKED);
+spRemoved({ [spRow + "spellpreset_ac_mdr"]: "", [spRow + "spellpreset_prepared_mdr"]: "0" });
+eq("SP2 a row that never held a spell logs nothing", rowsOf().length, 0);
+reset(LOCKED);
+spRemoved({ [spRow + "spellpreset_spell_elemental"]: `${spSchool}::${spKey}` });
+r = rowsOf()[0] || {};
+eq("SP3 with only the school select stored the spell is still identified", JSON.stringify([r.log_subject, r.log_detail]), JSON.stringify([tr(spd.name_key), tr(`${spSchool}-u`)]));
+reset(LOCKED);
+spRemoved({ [spRow + "spellpreset_school_key"]: spSchool, [spRow + "spellpreset_spell_key"]: "zz_gone_spell", [spRow + "spellpreset_name_display_mdr"]: "Stored Gone Name", [spRow + "spellpreset_xp_mdr"]: "7" });
+r = rowsOf()[0] || {};
+eq("SP4 a spell no longer in the map logs under the name the row stored", JSON.stringify([r.log_subject, r.log_detail]), JSON.stringify(["Stored Gone Name", `${tr(`${spSchool}-u`)} - 7 ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")}`]));
+reset(LOCKED);
+spRemoved({ [spRow + "spellpreset_school_key"]: spSchool, [spRow + "spellpreset_spell_key"]: spKey }, { sourceType: "sheetworker" });
+eq("SP6 a sheet-sourced removal reads By Sheet", (rowsOf()[0] || {}).log_by, tr("changelog_by_sheet-u"));
+spRemoved({});
+check("SP7 an empty removal does not throw and the manual spell section is not logged", !HANDLERS.some((h) => h.events.includes("remove:repeating_spellsmdr")));
 
 /* ── B. Background tab: every control is logged ──────────────────────── */
 const bgSkillAttrs = [...new Set([...html.matchAll(/name="attr_(bg_[a-z0-9_]+_mdr_checkbox)"/g)].map((m) => m[1]))];
@@ -435,7 +466,7 @@ check("W8 every element has a writer", [...declared].every((a) => written.has(a)
 const tabBlock = (html.match(/<div class="sheet-tab-content sheet-changelog">([\s\S]*?)<!-- -{5,}|<div class="sheet-tab-content sheet-changelog">[\s\S]{0,6000}/) || [""])[0];
 const used = new Set([...tabBlock.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]));
 used.add("changelog-u"); // the tab button
-["ancestry", "background", "career", "flaw", "perk"].forEach((a) => used.add(`changelog_area_${a}-u`));
+["ancestry", "background", "career", "flaw", "perk", "spell"].forEach((a) => used.add(`changelog_area_${a}-u`));
 ["acquired", "added", "changed", "cleared", "removed"].forEach((c) => used.add(`changelog_change_${c}-u`));
 ["changelog_by_player-u", "changelog_by_sheet-u", "changelog_xp-u", "changelog_tier-u", "changelog_detail_talents-u",
   "changelog_background_contact-u", "changelog_background_item-u", "changelog_background_skill-u"].forEach((k) => used.add(k));

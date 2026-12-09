@@ -76319,11 +76319,13 @@ on([
 	const rowId = match[1];
 	const prefix = `repeating_spellpreset_${rowId}_`;
 	const localAttr = eventInfo.sourceAttribute.replace(/^repeating_spellpreset_[^_]+_/, "");
-	getAttrs([prefix + localAttr], (vals) => {
+	getAttrs([prefix + localAttr, prefix + "spellpreset_spell_key", prefix + "spellpreset_name_display_mdr"], (vals) => {
 		const raw = vals[prefix + localAttr] || "";
 		if (!raw) return;
 		const parts = raw.split("::");
 		if (parts.length !== 2) return;
+		/* Read before applySpellPreset overwrites the snapshot: the row still holds the spell it had until now. */
+		logSpellPick(eventInfo, vals[prefix + "spellpreset_spell_key"] || "", vals[prefix + "spellpreset_name_display_mdr"] || "", parts[0], parts[1]);
 		applySpellPreset(prefix, parts[0], parts[1]);
 	});
 });
@@ -79836,6 +79838,26 @@ const changeLogBackgroundItem = (kind, key) => {
 	return { label: key, bg: "" };
 };
 
+/* Spell tab: label helpers. A retired spell is no longer in spellDataMap, so its name falls back to what the row stored. */
+const changeLogSchoolLabel = (schoolKey) => changeLogLabel(`${schoolKey}-u`, schoolKey);
+
+const changeLogSpellLabel = (schoolKey, spellKey, fallback) => changeLogLabel(spellDataMap[schoolKey]?.[spellKey]?.name_key, fallback || spellKey);
+
+/* The pick watcher calls this with what the row held before the pick (spell key and stored name) and the pick itself. */
+const logSpellPick = (eventInfo, oldKey, oldName, newSchool, newKey) => {
+	const d = spellDataMap[newSchool]?.[newKey];
+	if (!d || oldKey === newKey) return;
+	const school = changeLogSchoolLabel(newSchool);
+	const name = changeLogSpellLabel(newSchool, newKey);
+	logChange([{
+		by: eventInfo?.sourceType === "player" ? "player" : "sheet",
+		area: "spell",
+		change: oldKey ? "changed" : "added",
+		subject: name,
+		detail: `${school}${oldKey ? `: ${oldName || oldKey} -> ${name}` : ""}${changeLogCostText(d.xp)}`
+	}]);
+};
+
 /* Resolve a selection attr to its area and a value-to-label function, or null when it is not logged. */
 const changeLogDescribeSelection = (attr) => {
 	if (attr === "showracials") return { area: "ancestry", label: changeLogAncestryLabel };
@@ -79930,6 +79952,27 @@ const registerChangeLogWatchers = () => {
 		const career = attr ? (info[attr] || "") : "";
 		if (!career) return;
 		logChange([{ by: byOf(eventInfo), area: "career", change: "removed", subject: changeLogCareerLabel(career), detail: changeLogCareerLabel(career) }]);
+	});
+
+	/* A spell preset row deleted by the player. Rows that never held a spell are not logged. */
+	on("remove:repeating_spellpreset", (eventInfo) => {
+		const info = eventInfo?.removedInfo || {};
+		const pick = (suffix) => { const k = Object.keys(info).find(x => x.endsWith(`_${suffix}`)); return k ? String(info[k] || "") : ""; };
+		let school = pick("spellpreset_school_key");
+		let key = pick("spellpreset_spell_key");
+		if (!key) {
+			const sel = Object.entries(info).find(([k, val]) => /_spellpreset_spell_[a-z]+$/.test(k) && String(val).includes("::"));
+			if (sel) [school, key] = String(sel[1]).split("::");
+		}
+		if (!key) return;
+		const xp = pick("spellpreset_xp_mdr");
+		logChange([{
+			by: byOf(eventInfo),
+			area: "spell",
+			change: "removed",
+			subject: changeLogSpellLabel(school, key, pick("spellpreset_name_display_mdr") || key),
+			detail: `${changeLogSchoolLabel(school)}${xp ? ` - ${xp} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")}` : ""}`
+		}]);
 	});
 };
 

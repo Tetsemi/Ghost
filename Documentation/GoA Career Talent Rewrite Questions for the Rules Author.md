@@ -1,48 +1,51 @@
 # GoA Career Talent Rewrite: Questions for the Rules Author
 
-Compiled 2026-12-08 after the Faceman migration (19 of 26 careers migrated). Sources: the delivery write-ups for Slicer, Investigator, Spirit Warden, Combat Engineer and Faceman, the career strain clarifications note, and the Todo list. Write-ups for the first six migrations (Arcane Gunslinger, Bioforged, Bladeweaver, Soul Forger, Icon, and the Codeweaver group) could not be found, so this list may be missing questions raised there.
+Compiled 2026-12-08 after the Faceman migration. **Answered 2026-12-09**, after all 26 careers were migrated. The original wording of each question is in git history (`git log -- "Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md"`). Part 1 records each answer and what the sheet does about it today. Part 2 is the follow-up list: what the answers left open, and what the sheet still has to change.
 
-## A. Talent tree rewrite
+## Part 1. Answers and sheet status
 
-### Open (needs a ruling)
+Status key: **Matches** (the sheet already does this), **Doc only** (a manuscript correction, nothing for the sheet), **Build** (the sheet must change), **Conflict** (the answer and the sheet disagree and a decision is needed).
 
-1. **Composite Strain (20 talents).** These are held blank until ruled. Which are the intended amounts?
-   - "additional Strain" (13 talents): is it charged on top of the spell's own cost? Is it added to the spell's cost or charged separately when the box is ticked?
-   - **Warded Advance** ("1–5 Strain"): does the player choose a number from 1 to 5?
-   - **Hijack Protocol** ("None initially; 1 per additional round"): is the first round free?
-   - **Tendon Drive** ("None / 2 Strain"): is the passive free and the Maneuver mode 2?
-   - **Bonded Construct** and **Workshop Wisp** ("Frame / Wisp construction cost"): what are the amounts?
-   - **Arc-Thread Override** ("2 Strain plus the spell's normal cost"): does the spell charge its own cost, with only the 2 belonging to the talent?
-   - **Linked Restoration** ("+2 Strain"): is that an extra 2 or a flat 2?
-   - Strain written as dice that is also composite: **Shared Resolve** (1d4 additional), **Unbound Power** (1d6 additional).
-2. **Strain changes on existing talents (69).** Please confirm each is intended and not a transcription difference.
-   - 26 talents gain a cost where they had none.
-   - Fixed costs rise by 1 across whole families (Dreamshaper, Sigilbound, Veil Dancer, Vanguard).
-   - Many 1d4 and 1d6 costs become 2d6.
-   - 1d4 becomes a fixed 1 or 2 on many talents.
-   - **Exploit Misjudgment** (Dreamshaper) goes from 1 Strain to none. Is it meant to be free?
-3. **Per-use Strain (21 talents).** For At-will and "once on each of your turns" talents that carry Strain, is it charged every use, once per scene, or once on activation? I built these as scene counters, so please confirm. Spirit Warden's five At-will talents (Spirit Companion, Spirit Courtesy, Spirit Strike, Companion's Senses, Shelter the Displaced) are the ones in the sandbox now.
-4. **Skill wording.** `affected_skill` lists a skill only where the description names it, so generic wording stays blank.
-   - **Slicer:** 17 talents lost `slicing` because their text says "Access Rolls", "Active Actions" or "Overrun rolls". Should they keep `slicing`?
-   - **Faceman:** Speak Their Language and Familiar Signals say "Etiquette check". I treated that as the whole Etiquette group. Is that right?
-5. **Arcane Gunslinger Anchor Shot** is 1/Scene in the file, while the other capstones are 1/Session. I left it as written. Is that intended?
-6. **Combat Engineer Breach and Advance** looks like the successor to **Deadzone Entry** (same gate, same trigger). I built it as retire plus add, which refunds Deadzone Entry's 10 XP. Is a rename intended instead?
-7. **Faceman Dead Man Walking** costs 1d6 Strain with a session cadence. I kept it as the file lists it. Please confirm.
-8. **Tags.** The file lists no tags for Combat Engineer, Faceman or 11 other unmigrated careers. The old tags are dropped on migration, as they were for Slicer and Investigator. Is that intended, or should tags be authored? The earlier dry run counted 214 new talents with no tag.
+| # | Topic | Author's answer (2026-12-09) | Sheet status |
+|---|---|---|---|
+| 1 | Composite Strain, 20 talents | Use the cost in each entry. Arc-Thread Override adds 2 to the spell's normal cost. Linked Restoration adds 2 to Resonant Patch (4 total). Shared Resolve adds 1d4 when upgrading Hold Your Ground to two bonus dice; its passive range increase is free. Unbound Power adds 1d6 to the spell's normal cost and forbids reductions or waivers. Hijack Protocol starts free, each extension costs 1 Strain at the start of your turn. Tendon Drive's passive is free, the drag Maneuver costs 2 per attempt. Warded Advance: player chooses 1–5 Strain, 2 Ward Pool points per Strain. Bonded Construct and Workshop Wisp use their listed construction costs in credits during Downtime. | **Build.** The 20 talents are still held blank. The answer fixes the amounts but not how the sheet stores an additive cost, a chosen amount or a credit cost; see Part 2, B1. |
+| 2 | 69 Strain changes | Use the December 8 cost where the talent and entry match. Exploit Misjudgment (Dreamshaper) is confirmed free. The author can verify single entries; for the full batch, send career, talent, old sheet cost, December 8 cost and imported cost, including the 26 newly priced talents, family-wide increases, jumps to 2d6 and dice-to-flat switches. Flag mismatches and list affected characters. | **Open, ours.** The December 8 column needs the manuscript, which the sheet repository does not hold; see Part 2, B2. |
+| 3 | Per-use Strain | Charge Strain each time the priced effect is activated, including At-will and 1/Turn effects. Roll a variable cost each time. Track the cost and the usage limit independently. For a free passive benefit with a paid option, charge only when the player chooses the paid option. | **Matches** in part. The counter boxes charge per increment, which is per activation. The rule that a variable cost is rolled on every activation, and that cost and usage limit are independent, needs checking against the counter code; see Part 2, B3. |
+| 4 | Skill fields | Preserve each Slicer talent's exact trigger (Access Roll, Active Action, endpoint Security Contest, System Overrun). The 17 Slicer entries may leave `affected_skill` blank when the trigger identifies the procedure; Slicing can be a display category. Faceman: Speak Their Language covers Deception, Persuade and Etiquette. Familiar Signals uses Deception, Disguise or Etiquette for Shared Cover, and Stealth or Coordination for Coordinated Signal. | **Slicer matches.** **Faceman: Build.** The sheet treats "Etiquette check" as the whole Etiquette group and lists Deception and Persuade for Speak Their Language; Familiar Signals needs its two modes' skill lists checked. |
+| 5 | Anchor Shot | Action, 4 Strain, 1/Scene. Keep the cadence printed on the entry. | **Matches.** `economy: "action"`, `strain: "4"`, `usage_limit: "scene"`. |
+| 6 | Breach and Advance / Deadzone Entry | Map existing Combat Engineer ownership under either name to Deadzone Entry. Both require Breachfinder's Eye and grant movement on the same trigger. Use the December 8 wording (one range band as part of the same Maneuver). Preserve the purchase with no 10 XP refund. Operator's Deadzone Entry is a separate talent; scope the mapping to Combat Engineer. | **Build, and it reverses the shipped migration.** The sheet has `breach_and_advance` and lists `deadzone_entry` under `retired_talents`, so an owner was refunded 10 XP and unticked. Needs the December 8 wording; see Part 2, A1. |
+| 7 | Dead Man Walking | Faceman capstone: Reaction, 1d6 Strain on activation, 1/Session. Use both triggers: an enemy damages you, or you accept an immediate social consequence through Take the Heat. | **Matches.** Economy, Strain, cadence and both triggers are in the entry and its rules text. |
+| 8 | Tags | Import tags printed in the current entries, including explicit inherited or active-element tags. Empty tags are valid. Flag legacy tags that drive automation or eligibility so the behaviour can be verified before removal. | **Matches** for the migrated careers (file tags replace stored tags, empty lists allowed). The "flag legacy tags that drive automation" request has not been audited; see Part 2, B4. |
+| 9 | Draevi | Use Draevi throughout the manuscript and sheet; the December 8 ancestry chapter already does. | **Doc only.** The sheet already uses Draevi. |
+| 10 | Off-school casting | Chapter 8's flat +1 Strain for a Secondary Spell School spell. Roll the spell's own school Skill. Learning surcharge stays +2 XP (Common) or +5 XP (Rare). Replace Chapter 16's variable-surcharge wording. | **Matches** (flat +1, `spellOffSchoolPenalty`). |
+| 11 | Casting Quick Reference | Add the +1 Strain line for Secondary School spells. Universal spells use the highest raw Magic school Skill before modifiers, the player choosing among ties. Universal spells carry no off-school surcharge. | **No surcharge matches.** **Universal skill: Conflict.** The sheet has its own Magic (Universal) skill and rolls it, where the author's rule is the highest raw school skill. Held for the spell migration. |
+| 12 | Allies | Spend the XP in Step 9 and record the Ally in Step 10. Correct any reference to Step 11. | **Doc only.** |
+| 13 | Ancestry TOC | The December 8 TOC lists Chapter 5 on page 55. Refresh the generated TOC after layout. | **Doc only.** |
+| 14 | Step 7 skill pool | Keep (EDU × 3) + 80, which is 230 points at EDU 50, as in Davan's example. The "15 additional points per 5 EDU" line is correct. | **Conflict.** The sheet implements `180 + (EDU × 2)` (280 at EDU 50) on every career with a primary pool, on a 2026-08-07 ruling. See Part 2, C1. |
+| 15 | Major Wounds | Show the read-only threshold and track active wounds separately. Threshold is half maximum HP, rounded up (13 max HP: one hit of 7+ after protection). Further damage while already at 0 HP also causes a Major Wound. | **Build.** The sheet rounds down and adds HP bonuses to the threshold in full; there is one checkbox, no wound count. See Part 2, C2. |
+| 16 | Starting Spell XP | Use the shared 30 Foundational XP plus up to 10 from Flaws. Awakened characters spend it on spells at listed XP costs, including learning surcharges. Remove the separate 30 Spell XP grant from the migration data. | **Build.** Nine Arcane careers carry `spell_xp_primary: 30`, feeding the separate spell pool. See Part 2, C3. |
+| 17 | Debt | One optional Debt: Minor +5,000 Cr, Moderate +15,000 Cr, Major +30,000 Cr. Record tier, holder, why it was incurred and the holder's leverage. Blood Debt is a +10 Foundational XP Flaw and is mutually exclusive with optional Debt. | **Build.** Unblocked (Todo 14 and 15). "Why it was incurred" is a fourth field, new to the earlier design. |
 
-## B. Rules-document defects
+## Part 2. Follow-up
 
-9. "Dravi" in Chapters 1–2 against "Draevi" in Chapters 4–5. The sheet uses Draevi.
-10. Chapter 1's "the further from their natural alignment, the more costly" implies a graded off-school cost. The rule is a flat +1 Strain.
-11. The Casting Quick Reference (p.240) omits the +1 Strain. Its Universal row says "use best Magic skill", but p.37 says to use the school you trained in.
-12. The Step 9 XP table says Ally cost "varies by tier (see Step 11)". The costs are in the Step 10 table.
-13. The table of contents lists Chapter 5 at page 27. It should be about 56.
-14. Step 7's skill pool `(EDU × 3) + 80` is outdated. The rule is `180 + (EDU × 2)`, and the worked examples and the "15 additional points" restatement also need fixing.
+### A. Questions for the rules author
 
-## C. Rules questions from the Todo list
+1. **Deadzone Entry, December 8 wording.** The trees file (2026-11-01) carries this talent as Breach and Advance with its own rules text. Please send the December 8 entry (or an updated trees file) so the sheet can use the exact wording and the one-range-band grant. Operators are unaffected.
+2. **Combat Engineer characters already opened on the migrated sheet.** The retire-plus-add migration refunded 10 XP and unticked Deadzone Entry on any Combat Engineer that has been opened since it shipped. Restoring ownership without a second 10 XP movement means undoing that refund for those characters. Are there any such characters in play, or only test characters?
+3. **Universal spells.** The sheet rolls a separate Magic (Universal) skill. Confirm the intended replacement: no Universal skill, with Universal spells rolling the highest of the nine school skills. (Held for the spell migration.)
+4. **Warded Advance and Hijack Protocol.** Ward Pool points and per-turn extension costs are not Strain the sheet can store today. Should the sheet track the Ward Pool at all, or only charge the Strain?
 
-15. **Major Wound threshold.** Should the sheet display ⌈max HP ÷ 2⌉, or is the checkbox the full extent?
-16. **Spell XP.** All nine Arcane careers get 30 spell XP, but Step 9 says spells are bought from Foundational XP with no separate pool. Are Arcane characters meant to get both?
-17. **Debt.** Please confirm the tier, holder and leverage fields, and the Blood Debt mutual exclusion. These are deferred.
+### B. Work on our side
 
-For a first ruling pass, items 1–4 cover most of the volume. Items 5–8 are quick confirmations.
+1. **Composite Strain build.** Decide how the sheet stores an additive cost ("the spell's normal cost plus 2"), a player-chosen amount (Warded Advance, 1–5) and a credit cost (Bonded Construct, Workshop Wisp). The 13 "additional Strain" talents and the dice-plus-additive pair (Shared Resolve, Unbound Power) are the bulk. Fill the 20 held entries from answer 1.
+2. **The 69-row cost table.** Produce career, talent, old sheet cost and imported cost from the pre-migration revisions in git history; the author supplies or checks the December 8 column. The sheet cannot list affected characters, only the test characters used in the migration.
+3. **Per-activation variable costs.** Check that a counter increment rolls a variable Strain cost every time, and that cost and usage limit are tracked independently.
+4. **Legacy tags that drive automation.** List every place the sheet reads a talent tag for behaviour (eligibility, tracker rows, summaries) rather than display, and confirm none depends on a tag the migration dropped.
+5. **Faceman skill lists.** Speak Their Language: Deception, Persuade, Etiquette. Familiar Signals: Deception, Disguise, Etiquette (Shared Cover); Stealth, Coordination (Coordinated Signal).
+
+### C. Sheet-versus-manuscript decisions
+
+1. **Step 7 skill pool.** Author: `(EDU × 3) + 80`. Sheet: `180 + (EDU × 2)`, ruled 2026-08-07, implemented on 22 careers; the Personal pool is `INT × 2` in both. The two formulas agree only at EDU 100, and at EDU 50 the author's gives 230 against the sheet's 280. Which is authoritative for the sheet? The December 8 Core Rules PDF would settle whether the Step 7 pool is the Career/Background pool alone or the whole pool. Changing the sheet moves the pool of every primary-career character.
+2. **Major Wounds build.** Threshold `ceil(max HP ÷ 2)` where max HP includes bonuses. The sheet's `major_wounds` is `floor(((CON+SIZ)/5)/2) + bonuses`. For the wound tracker: a count or a list, and what clears an active wound.
+3. **Starting Spell XP build.** Remove `spell_xp_primary` from the nine Arcane careers and let spells draw from `background_xp` (Foundational, 30, plus up to 10 from Flaws). Existing characters that spent the separate 30 need a plan: leave their rows alone, or refund and re-buy. Held for the spell migration.
+4. **Debt build.** Tier, holder, why incurred, holder's leverage; a `debt` Money Ledger row for the credit grant; the Blood Debt exclusion.

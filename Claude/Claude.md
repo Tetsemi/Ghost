@@ -471,8 +471,9 @@ file before and after each phase and compare it with the hash of what was tested
   `attr_ancestry_draevi_traits_open`, the CSS classes, and
   `"draevi-u": "Draevi"`. GoA Core Rules Chapter One (2026-07-01) says "Dravi".
 - The sheet is authoritative; flag the divergence rather than changing the
-  sheet. **Unlike Pistol → Handgun this is a proper noun**, so confirm with the
-  author before correcting the doc.
+  sheet. **Unlike Pistol → Handgun this is a proper noun**, so the author had to
+  confirm it: **confirmed 2026-12-09** — Draevi throughout the manuscript and
+  the sheet; the December 8 ancestry chapter already uses it.
 - The eight ancestries are: alteri, draevi, feran, human, khadra, kitsu,
   lyranni, veyra.
 
@@ -1600,7 +1601,7 @@ bindings); the `trait_ap` chain removal (20 sites); AP as a `weaponDataMap`
 field with `W6`/`W7`/`W8`; `T7` traitLabelMap lockstep.
 
 ### Clean-up / Questions / Wishlist
-- **Doc corrections for the author**: Casting Quick Reference (printed p.240) omits the +1 Strain value and its Universal row says "use best Magic skill" where p.37 says the school you trained in; "Dravi" should be "Draevi"; Step 7's skill pool formula `(EDU × 3) + 80` is stale (the rule is `180 + (EDU × 2)`); Step 9's Ally cross-reference points at Step 11 instead of Step 10; TOC entry for Chapter 5.
+- **Doc corrections for the author — answered 2026-12-09**: the Casting Quick Reference gets the +1 Strain line, and its Universal row ("highest raw Magic school Skill before modifiers", player chooses among ties) is the author's rule, not p.37's "school you trained in"; "Dravi" becomes "Draevi"; the Ally cross-reference is corrected to Step 10; the TOC is regenerated after layout. **Step 7 is the exception: the author keeps `(EDU × 3) + 80` (230 at EDU 50), while the sheet implements `180 + (EDU × 2)` (280 at EDU 50) on the 2026-08-07 ruling. The two disagree and the sheet is unchanged pending a decision.** See `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md`.
 - **Two `translation.json` display strings were cleaned on 2026-08-06** — `"AP Rounds (+AP2, −1 die)"` → `"AP Rounds"` and `"Hollow Point (cond)"` → `"Hollow Point"`. Neither key is referenced from the HTML. Revert if the annotations were intended for a control not yet built.
 - **`cashandassets-u` reads "Cash and Assests"** — display-string typo with no attr behind it. Free fix, folded into the Possessions restructure.
 

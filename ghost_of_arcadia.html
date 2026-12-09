@@ -12362,20 +12362,20 @@
 											<div class="sheet-career-talents">
 
 												<!-- ================== CAREER COMBAT ENGINEER TALENTS: INDEX (Tier 2) (key | cost, cadence) ================== -->
-												<!-- - career_combat_engineer_breach_and_advance (10 XP, scene) -->
+												<!-- - career_combat_engineer_deadzone_entry (10 XP, scene) -->
 												<!-- - career_combat_engineer_precision_override (10 XP, session) -->
 												<!-- - career_combat_engineer_reactive_tune_up (10 XP, scene) -->
 												<!-- - career_combat_engineer_rigged_countermeasure (10 XP, session) -->
 												<!-- - career_combat_engineer_structural_familiarity (10 XP, scene) -->
 												<!-- ============================================================================================================== -->
 
-												<!-- Career Talent: Breach and Advance | key: career_combat_engineer_breach_and_advance | cost: 10 XP | cadence: scene | attrs: attr_combat_engineer_breach_and_advance, attr_combat_engineer_breach_and_advance_lockflag | i18n: career_combat_engineer_breach_and_advance-u | — | career_combat_engineer_breach_and_advance_rules-u -->
+												<!-- Career Talent: Deadzone Entry | key: career_combat_engineer_deadzone_entry | cost: 10 XP | cadence: scene | attrs: attr_combat_engineer_deadzone_entry, attr_combat_engineer_deadzone_entry_lockflag | i18n: career_combat_engineer_deadzone_entry-u | — | career_combat_engineer_deadzone_entry_rules-u -->
 												<div class="sheet-career-talent-row">
-													<input type="hidden" name="attr_combat_engineer_breach_and_advance_enabled" value="0"/>
-													<input type="hidden" name="attr_combat_engineer_breach_and_advance_lockflag" value="0"/>
-													<input type="checkbox" name="attr_combat_engineer_breach_and_advance" value="1" class="sheet-career-talent-checkbox"/>
-													<label class="sheet-career-talent-label"><span data-i18n="career_combat_engineer_breach_and_advance-u"></span></label>
-													<span class="sheet-career-talent-description" data-i18n="career_combat_engineer_breach_and_advance_rules-u"></span>
+													<input type="hidden" name="attr_combat_engineer_deadzone_entry_enabled" value="0"/>
+													<input type="hidden" name="attr_combat_engineer_deadzone_entry_lockflag" value="0"/>
+													<input type="checkbox" name="attr_combat_engineer_deadzone_entry" value="1" class="sheet-career-talent-checkbox"/>
+													<label class="sheet-career-talent-label"><span data-i18n="career_combat_engineer_deadzone_entry-u"></span></label>
+													<span class="sheet-career-talent-description" data-i18n="career_combat_engineer_deadzone_entry_rules-u"></span>
 													<span class="sheet-career-talent-prereq" data-i18n="career_combat_engineer_breachfinders_eye-u"></span>
 												</div>
 
@@ -24946,9 +24946,9 @@
 
 							<!-- Tracker Career Talent INDEX (scene) -->
 							<!-- - career_combat_engineer_auto_repair_subroutines (20 XP, scene) -->
-							<!-- - career_combat_engineer_breach_and_advance (10 XP, scene) -->
 							<!-- - career_combat_engineer_breachfinders_eye (5 XP, scene) -->
 							<!-- - career_combat_engineer_collapse_engineer (20 XP, scene) -->
+							<!-- - career_combat_engineer_deadzone_entry (10 XP, scene) -->
 							<!-- - career_combat_engineer_failsafe_architect (20 XP, scene) -->
 							<!-- - career_combat_engineer_improvised_expertise (5 XP, scene) -->
 							<!-- - career_combat_engineer_power_splice (15 XP, scene) -->
@@ -24967,13 +24967,6 @@
 								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_auto_repair_subroutines-u"></span>
 							</div>
 
-							<!-- Tracker Career Talent: Breach and Advance | key: breach_and_advance | cost: 10 XP | cadence: scene | attrs: attr_show_combat_engineer_breach_and_advance, attr_used_scene_combat_engineer_breach_and_advance | i18n: career_combat_engineer_breach_and_advance-u -->
-							<input type="hidden" name="attr_show_combat_engineer_breach_and_advance"/>
-							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_engineer-breach-and-advance">
-								<input type="checkbox" name="attr_used_scene_combat_engineer_breach_and_advance" class="sheet-tracker-checkbox"/>
-								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_breach_and_advance-u"></span>
-							</div>
-
 							<!-- Tracker Career Talent: Breachfinder’s Eye | key: breachfinders_eye | cost: 5 XP | cadence: scene | attrs: attr_show_combat_engineer_breachfinders_eye, attr_used_scene_combat_engineer_breachfinders_eye | i18n: career_combat_engineer_breachfinders_eye-u -->
 							<input type="hidden" name="attr_show_combat_engineer_breachfinders_eye"/>
 							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_engineer-breachfinders-eye">
@@ -24986,6 +24979,13 @@
 							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_engineer-collapse-engineer">
 								<input type="checkbox" name="attr_used_scene_combat_engineer_collapse_engineer" class="sheet-tracker-checkbox"/>
 								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_collapse_engineer-u"></span>
+							</div>
+
+							<!-- Tracker Career Talent: Deadzone Entry | key: deadzone_entry | cost: 10 XP | cadence: scene | attrs: attr_show_combat_engineer_deadzone_entry, attr_used_scene_combat_engineer_deadzone_entry | i18n: career_combat_engineer_deadzone_entry-u -->
+							<input type="hidden" name="attr_show_combat_engineer_deadzone_entry"/>
+							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_engineer-deadzone-entry">
+								<input type="checkbox" name="attr_used_scene_combat_engineer_deadzone_entry" class="sheet-tracker-checkbox"/>
+								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_deadzone_entry-u"></span>
 							</div>
 
 							<!-- Tracker Career Talent: Failsafe Architect | key: failsafe_architect | cost: 20 XP | cadence: scene | attrs: attr_show_combat_engineer_failsafe_architect, attr_used_scene_combat_engineer_failsafe_architect | i18n: career_combat_engineer_failsafe_architect-u -->
@@ -48031,13 +48031,13 @@ const careerDataMap = {
 				affected_skill: [ "mechanics" ],
 				prerequisite: ""
 			},
-			breach_and_advance: {
+			deadzone_entry: {
 				tier: 2,
 				cost: 10,
 				capstone: false,
-				name_key: "career_combat_engineer_breach_and_advance-u",
-				rule_text_key: "career_combat_engineer_breach_and_advance_rules-u",
-				type: { economy: "passive", tags: [] },
+				name_key: "career_combat_engineer_deadzone_entry-u",
+				rule_text_key: "career_combat_engineer_deadzone_entry_rules-u",
+				type: { economy: "maneuver", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
@@ -48271,9 +48271,6 @@ const careerDataMap = {
 				affected_skill: [ "electronics" ],
 				prerequisite: "hijack_protocol"
 			}
-		},
-		retired_talents: {
-			deadzone_entry: { name_key: "career_combat_engineer_deadzone_entry-u", tier: 2, cost: 10, usage_limit: "scene" }
 		},
 		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
 	},

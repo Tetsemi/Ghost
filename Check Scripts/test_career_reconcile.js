@@ -1291,13 +1291,13 @@ eq("SW6 an old Tier 1 talent beside a legal new chain: the old tick is cleared, 
 
 /* ── G16. Combat Engineer: Deadzone Entry retired, Breach and Advance new at Tier 2, one cadence flip, two economy changes, on the real data ── */
 const cen = CDM.combat_engineer;
-check("CE0 Combat Engineer retires exactly Deadzone Entry and carries the 2026-11-01 source", cen?.name === "Combat Engineer" && Object.keys(cen?.retired_talents || {}).join() === "deadzone_entry" && !cen?.talents?.deadzone_entry && cen.source?.version === "3.261101" && cen.source?.date === "2026-11-01", JSON.stringify([Object.keys(cen?.retired_talents || {}), cen?.source]));
+check("CE0 Combat Engineer retires nothing (Deadzone Entry is back under its own name), has no Breach and Advance, and carries the 2026-11-01 source", cen?.name === "Combat Engineer" && Object.keys(cen?.retired_talents || {}).length === 0 && !cen?.talents?.breach_and_advance && !!cen?.talents?.deadzone_entry && cen.source?.version === "3.261101" && cen.source?.date === "2026-11-01", JSON.stringify([Object.keys(cen?.retired_talents || {}), cen?.source]));
 check("CE0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
   Object.keys(cen?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(cen.talents).filter(t => t.tier === n).length === 5 && Object.values(cen.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
   && Object.keys(cen.talents).filter(k => cen.talents[k].capstone).sort().join() === "catastrophe_buffer,failsafe_codex,field_constructor,master_of_collapse,system_subjugation" && Object.values(cen.talents).filter(t => t.capstone).every(t => t.tier === 5)
   && Object.values(cen.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
-check("CE0c Breach and Advance is new: Tier 2, 10 XP, Passive, no Strain, once per scene, gated on Breachfinder's Eye",
-  JSON.stringify(cen?.talents?.breach_and_advance?.type) === JSON.stringify({ economy: "passive", tags: [] }) && cen.talents.breach_and_advance.tier === 2 && cen.talents.breach_and_advance.cost === 10 && cen.talents.breach_and_advance.strain === "" && cen.talents.breach_and_advance.usage_limit === "scene" && cen.talents.breach_and_advance.prerequisite === "breachfinders_eye", JSON.stringify(cen?.talents?.breach_and_advance));
+check("CE0c Deadzone Entry (Combat Engineer): Tier 2, 10 XP, Maneuver, no Strain, once per scene, gated on Breachfinder's Eye; the rules text is the December 8 stand-in and says one range band",
+  JSON.stringify(cen?.talents?.deadzone_entry?.type) === JSON.stringify({ economy: "maneuver", tags: [] }) && cen.talents.deadzone_entry.tier === 2 && cen.talents.deadzone_entry.cost === 10 && cen.talents.deadzone_entry.strain === "" && cen.talents.deadzone_entry.usage_limit === "scene" && cen.talents.deadzone_entry.prerequisite === "breachfinders_eye" && /reposition one range band as part of the same action/.test(TRANS["career_combat_engineer_deadzone_entry_rules-u"] || ""), JSON.stringify(cen?.talents?.deadzone_entry));
 check("CE0d no gate changed: every Tier 2 to 5 talent is gated as before (Auto-Repair Subroutines on Reactive Primer or Power Splice, Reactive Tune-Up on Field Fix or Improvised Expertise, every other on one talent of the tier below); Field Constructor's single prerequisite is a string; no AND list and no tier count",
   Object.values(cen?.talents || {}).filter(t => t.tier === 1).every(t => !t.prerequisite) && Object.values(cen.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny)
   && JSON.stringify([...cen.talents.auto_repair_subroutines.prerequisite].sort()) === JSON.stringify(["power_splice", "reactive_primer"]) && JSON.stringify([...cen.talents.reactive_tune_up.prerequisite].sort()) === JSON.stringify(["field_fix", "improvised_expertise"])
@@ -1307,37 +1307,39 @@ check("CE0e Auto-Repair Subroutines is now once per scene; Precision Override an
   cen?.talents?.auto_repair_subroutines?.usage_limit === "scene" && ["precision_override", "saboteurs_signature"].every(k => cen.talents[k].type.economy === "free_action") && cen.talents.hijack_protocol.strain === ""
   && Object.keys(cen.talents).filter(k => cen.talents[k].usage_limit === "scene").length === 13 && Object.keys(cen.talents).filter(k => cen.talents[k].usage_limit === "session").length === 12 && !Object.values(cen.talents).some(t => t.usage_tracker)
   && cen.talents.failsafe_architect.strain === "2" && cen.talents.field_constructor.strain === "1d4" && cen.talents.master_of_collapse.strain === "1d6");
-const cenCost = (k) => (cen.talents[k] || cen.retired_talents[k]).cost;
+const cenCost = (k) => (cen.talents[k] || (cen.retired_talents || {})[k]).cost;
 const cenBase = (xp) => ({ char_creation_lock: "1", primary_career: "combat_engineer", primary_career_xp_spent: String(xp) });
 const centick = (...ks) => Object.fromEntries(ks.map(k => [`combat_engineer_${k}`, "1"]));
 const cenBox = (k) => STORE[`used_scene_combat_engineer_${k}`] === "1" || STORE[`used_session_combat_engineer_${k}`] === "1";
 const cenTier = () => rows().filter(r => !isNet(r));
 const cenRefund = () => cenTier().reduce((a, r) => a + +(r.log_detail.match(/- (\d+) XP refunded/) || [])[1], 0);
-/* Character A as built in the sandbox: Combat Engineer as the primary career, all twenty Tier 1 to 4 talents of the old tree (Deadzone Entry in, Breach and Advance not yet existing) plus Field Constructor; four used boxes. */
-const CEN_A = [...Object.keys(cen.talents).filter(k => cen.talents[k].tier <= 4 && k !== "breach_and_advance"), "deadzone_entry", "field_constructor"].sort();
+/* Character A as built in the sandbox before the rename: Combat Engineer as the primary career, all twenty Tier 1 to 4 talents (Deadzone Entry in) plus Field Constructor; four used boxes. Deadzone Entry is a live talent again, so nothing here is retired. */
+const CEN_A = [...Object.keys(cen.talents).filter(k => cen.talents[k].tier <= 4), "field_constructor"].sort();
 const CEN_XP = CEN_A.reduce((a, k) => a + cenCost(k), 0);
 reset({ ...cenBase(CEN_XP - 5), ...centick(...CEN_A), used_scene_combat_engineer_deadzone_entry: "1", used_scene_combat_engineer_reactive_scaffold: "1", used_session_combat_engineer_auto_repair_subroutines: "1", used_session_combat_engineer_hijack_protocol: "1" });
 run();
-eq("CE1 the sandbox character: Deadzone Entry is unticked and nothing else is; the other nineteen ticks and Breach and Advance's absence stay as they were", [STORE.combat_engineer_deadzone_entry, CEN_A.filter(k => k !== "deadzone_entry").map(k => STORE[`combat_engineer_${k}`]), STORE.combat_engineer_breach_and_advance || "0"], ["0", CEN_A.filter(k => k !== "deadzone_entry").map(() => "1"), "0"]);
-eq("CE1b one tier row, Tier 2 'talent retired', refunding 10 XP, and the sandbox total is 280", [cenTier().map(gdetail), cenRefund(), CEN_XP], [["2R"], 10, 280]);
-eq("CE1c the retired talent's used box is zeroed; Reactive Scaffold's and Hijack Protocol's stay; Auto-Repair Subroutines' old session box is left alone and its new scene box is empty", [cenBox("deadzone_entry"), STORE.used_scene_combat_engineer_reactive_scaffold, STORE.used_session_combat_engineer_hijack_protocol, STORE.used_session_combat_engineer_auto_repair_subroutines, STORE.used_scene_combat_engineer_auto_repair_subroutines || "0"], [false, "1", "1", "1", "0"]);
-eq("CE1d the net row reads 275 -> 265 (-10) and the primary career figure follows", [netRows().map(r => r.log_detail), STORE.primary_career_xp_spent], [[`${netLabel()}: ${CEN_XP - 5} -> ${CEN_XP - 15} (-10)`], String(CEN_XP - 15)]);
+eq("CE1 the sandbox character: all twenty-one ticks, Deadzone Entry included, stay as they were, and no Breach and Advance tick appears", [CEN_A.map(k => STORE[`combat_engineer_${k}`]), STORE.combat_engineer_breach_and_advance || "0"], [CEN_A.map(() => "1"), "0"]);
+eq("CE1b no tier row and no refund: the total stays at the sandbox figure", [cenTier().map(gdetail), cenRefund(), netRows().length, STORE.primary_career_xp_spent], [[], 0, 0, String(CEN_XP - 5)]);
+eq("CE1c every used box stays, Deadzone Entry's included", [cenBox("deadzone_entry"), STORE.used_scene_combat_engineer_reactive_scaffold, STORE.used_session_combat_engineer_hijack_protocol, STORE.used_session_combat_engineer_auto_repair_subroutines], [true, "1", "1", "1"]);
 const afterCen = JSON.stringify(STORE), nCen = rows().length; run();
 eq("CE2 idempotent", [JSON.stringify(STORE), rows().length], [afterCen, nCen]);
 /* A character who holds only Deadzone Entry and its gate. */
 reset({ ...cenBase(10), ...centick("breachfinders_eye", "deadzone_entry") }); run();
-eq("CE3 Deadzone Entry beside Breachfinder's Eye: the retired tick goes, the Tier 1 tick stays, 10 XP refunded", [STORE.combat_engineer_deadzone_entry, STORE.combat_engineer_breachfinders_eye, cenTier().map(gdetail), cenRefund()], ["0", "1", ["2R"], 10]);
+eq("CE3 Deadzone Entry beside Breachfinder's Eye: both ticks stay, no row, no refund", [STORE.combat_engineer_deadzone_entry, STORE.combat_engineer_breachfinders_eye, cenTier().map(gdetail), cenRefund()], ["1", "1", [], 0]);
 /* The new tree is legal. */
 const censtays = (label, ticked) => { reset({ ...cenBase(0), ...centick(...ticked) }); run(); eq(label, ticked.map(k => STORE[`combat_engineer_${k}`]), ticked.map(() => "1")); eq(label + " (no row)", rows().length, 0); };
-censtays("CE4 Breach and Advance through Breachfinder's Eye", ["breachfinders_eye", "breach_and_advance"]);
+censtays("CE4 Deadzone Entry through Breachfinder's Eye", ["breachfinders_eye", "deadzone_entry"]);
 censtays("CE4b Field Constructor through Reactive Primer", ["rapid_jury_rig", "rigged_countermeasure", "reactive_primer", "auto_repair_subroutines", "field_constructor"]);
 censtays("CE4c Auto-Repair Subroutines through Power Splice alone, the other half of its OR pair", ["improvised_expertise", "reactive_tune_up", "power_splice", "auto_repair_subroutines"]);
 censtays("CE4d Master of Collapse through the Structural chain", ["breachfinders_eye", "structural_familiarity", "structural_collapse", "collapse_engineer", "master_of_collapse"]);
 censtays("CE4e System Subjugation through the Quick Bypass chain", ["quick_bypass", "precision_override", "tactical_recompiler", "hijack_protocol", "system_subjugation"]);
 censtays("CE4f Failsafe Codex and Catastrophe Buffer on one Failsafe Architect line (the one-capstone rule is the sheet's lock, not the reconciler's)", ["rapid_jury_rig", "rigged_countermeasure", "reactive_scaffold", "failsafe_architect", "failsafe_codex"]);
 /* Gates still bind. */
-reset({ ...cenBase(0), ...centick("breach_and_advance") }); run();
-eq("CE5 Breach and Advance without Breachfinder's Eye is unticked as unmet at Tier 2", [STORE.combat_engineer_breach_and_advance, cenTier().map(gdetail)], ["0", ["2U"]]);
+reset({ ...cenBase(0), ...centick("deadzone_entry") }); run();
+eq("CE5 Deadzone Entry without Breachfinder's Eye is unticked as unmet at Tier 2", [STORE.combat_engineer_deadzone_entry, cenTier().map(gdetail)], ["0", ["2U"]]);
+/* No migration ships for the rename (only test characters held Breach and Advance), so a stored tick on the old attr is simply unknown: left in the store, never counted, never logged. */
+reset({ ...cenBase(0), ...centick("breachfinders_eye", "breach_and_advance") }); run();
+eq("CE5d a leftover Breach and Advance tick is ignored: it stays stored, earns no XP and writes no row", [STORE.combat_engineer_breach_and_advance, cenTier().map(gdetail), STORE.primary_career_xp_spent], ["1", [], "0"]);
 reset({ ...cenBase(0), ...centick("field_fix", "reactive_tune_up", "field_constructor") }); run();
 eq("CE5b Field Constructor without Auto-Repair Subroutines is unticked as unmet at Tier 5", [STORE.combat_engineer_field_constructor, STORE.combat_engineer_reactive_tune_up, cenTier().map(gdetail)], ["0", "1", ["5U"]]);
 reset({ ...cenBase(0), ...centick("breachfinders_eye", "structural_familiarity", "structural_collapse", "collapse_engineer", "system_subjugation") }); run();

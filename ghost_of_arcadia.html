@@ -40599,7 +40599,6 @@ Body Hit Location---------------------------------------------------------------
 
 <!------------------------- Options Start ------------------------->
 <input type="hidden" name="attr_new_character_flag" value="1" />
-<input type="hidden" name="attr_skill_points_talent_refund" value="0" />
 <input type="hidden" name="attr_bonuspenalty_link" value="" />
 
 <!-------------------------  Options End  ------------------------->
@@ -68353,8 +68352,6 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
     Math.min(75, parseInt(values.language_caltheran_skill_mdr, 10) || 0) +
     Math.min(75, parseInt(values.edu, 10) || 0);
 
-  const refund = parseInt(values.skill_points_talent_refund, 10) || 0;
-  totalSkillPointsSpent += refund;
   update.total_skill_points_spent = totalSkillPointsSpent;
 
   const schoolValues = magicSchools.slice(0, 9).map(attr => parseInt(values[attr], 10) || 0);
@@ -68439,12 +68436,8 @@ const registerXPTrackerWatcher = () => {
 		const watchedAttrs = talentKeys.map(key => `${race}_${key}`);
 
 		// Characters start with 1 free Ancestry Talent (10 XP credit)
-		getAttrs([...watchedAttrs, "total_skill_points_spent", "skill_points_talent_refund"], function (talentValues) {
+		getAttrs(watchedAttrs, function (talentValues) {
 			let spent = -10;
-			// No ancestry talent refunds skill points any more (the Human entries went in the 2026-01-21 rewrite).
-			// Refund stays a literal 0 rather than being deleted: a character last saved before then may still hold a
-			// stored skill_points_talent_refund, and the next talent change has always reset it to 0 here.
-			const refund = 0;
 
 			for (let key of talentKeys) {
 				const attrName = `${race}_${key}`;
@@ -68453,27 +68446,10 @@ const registerXPTrackerWatcher = () => {
 				if (selected) spent += cost;
 			}
 
-			const previousRefund = parseInt(talentValues["skill_points_talent_refund"], 10) || 0;
-			const refundDelta = refund - previousRefund;
+			if (debug_on) console.log(`[Ancestry Talent Credit]: -10, spent ${spent}`);
 
-			const skillSpent = parseInt(talentValues["total_skill_points_spent"], 10) || 0;
-			const adjustedSkillSpent = skillSpent + refundDelta;
-
-			if (debug_on) {
-				console.log(`[Old Refund]: ${previousRefund}`);
-				console.log(`[New Refund]: ${refund}`);
-				console.log(`[Delta Refund]: ${refundDelta}`);
-				console.log(`[Original Skill Points Spent]: ${skillSpent}`);
-				console.log(`[Adjusted Skill Points Spent]: ${adjustedSkillSpent}`);
-				console.log(`[Ancestry Talent Credit]: -10`);
-			}
-
-		setAttrs({
-			xp_spent_talent: spent,
-			skill_points_talent_refund: refund,
-			total_skill_points_spent: adjustedSkillSpent
+			setAttrs({ xp_spent_talent: spent });
 		});
-	  });
 	});
   });
 };
@@ -71274,6 +71250,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 		recalcDebt();						/* on-open refresh: the Debt summary is derived from the tier and the ledger rows and is written only by
 										   change handlers, so a stored character would show blanks until a row or the tier was touched */
 		migrateBackgroundXp();				/* one-time attr migration: Background XP Start retired 2026-12-09 */
+		migrateTalentSkillRefund();			/* one-time attr migration: skill_points_talent_refund retired 2026-12-09 */
 		syncPrimarySpellXp();				/* on-open refresh: the primary watcher runs only on edits, so a stale stored 30 survived a switch from Arcane to Core */
 		initArmorPresets();
 		initCosmeticwarePresets();
@@ -74374,7 +74351,6 @@ function registerSkillHandler(racePrefix, triggerSkillsArg = [], talentSources =
     ...magicSchools,
     `${racePrefix}_mdr_checkbox`,
     "showracials",
-    "skill_points_talent_refund",
     ...talentKeys.map(t => `${racePrefix}_${t}_mdr_checkbox`)
   ];
 
@@ -78855,6 +78831,22 @@ on("change:repeating_ct:show_ct_mod1 change:repeating_ct:show_ct_mod2 change:rep
     setAttrs({ [fullProxy]: checked });
   });
 });
+
+/* One-time attr migration for skill_points_talent_refund, retired 2026-12-09. The old Human ancestry talents paid -10 / -10 / -30 back into Skills
+   Spent until the 2026-01-21 rewrite removed them; since then nothing set the refund, the XP tracker watcher reset it to 0 on every talent change, and
+   calculateAndUpdateSkillValues still added a stored value to Skills Spent. Retiring the attr removes that addition, so a character that still holds a
+   nonzero value has it zeroed here and the change written to the Change Log (its Skills Spent rises by the amount it had been giving back). Idempotent by
+   construction (a zeroed or empty value returns at once). Skills Spent is recomputed from scratch on every open, so no recompute is chained here. */
+const migrateTalentSkillRefund = () => {
+	getAttrs(["skill_points_talent_refund"], (v) => {
+		const had = parseInt(v.skill_points_talent_refund, 10) || 0;
+		if (had === 0) return;
+		setAttrs({ skill_points_talent_refund: "0" }, () => {
+			logChange([{ by: "sheet", area: "ancestry", change: "updated", subject: tr("changelog_area_ancestry-u"),
+				detail: `${tr("changelog_detail_talent_skill_refund-u")}: ${had} -> 0` }], { always: true });
+		});
+	});
+};
 
 /* One-time attr migration for Background XP Start, retired 2026-12-09. The 30 was the version 1 pool that paid for background talents; backgrounds no
    longer grant talents, so nothing in the rules grants it. A character that already holds it keeps its pool: the value moves into ONE XP Gained

@@ -7,13 +7,12 @@
  *   - xp_pool_total_talent: watched and read, never written and never declared in the markup, so the pool total was always 0;
  *   - xp_remaining_talent: written (always 0 for that reason), read by nothing;
  *   - skillPointRefunds: an empty map for every ancestry since the 2026-01-21 Human rewrite, so the refund was always 0.
- * The refund RESET stays on purpose. A character last saved before January 2026 may still hold a stored skill_points_talent_refund (the old Human
- * talents paid -10 / -10 / -30), calculateAndUpdateSkillValues still adds it to Skills Spent, and the next talent change has always zeroed it here.
- * Deleting the write would pin such a character's figure for good.
+ * (The refund reset was kept at first and retired later the same day with a zero-on-open migration; see test_talent_refund_retired.js. This file now
+ * asserts the watcher writes xp_spent_talent and nothing else.)
  *
  * The harness EXECUTES the whole worker, captures the handler registerXPTrackerWatcher registers, and compares its setAttrs against an independent
  * transcription of the behaviour: spent = -10 + the cost of every ticked talent, refund = 0, Skills Spent moves by (0 - the stored refund).
- * Optional `--against <old.html>` also runs the pre-change worker and requires identical writes apart from xp_remaining_talent (a one-off).
+ * Optional `--against <old.html>` also runs a pre-change worker and requires the same xp_spent_talent (a one-off).
  *
  * Usage: node test_xp_tracker_cleanup.js ghost_of_arcadia.html [css] [translation.json] [--against old.html]
  */
@@ -79,10 +78,6 @@ const markupOnly = markup.slice(0, markup.indexOf('<script type="text/worker">')
   const want = [];
   Object.entries(cur.map).forEach(([race, d]) => Object.keys(d.talents || {}).forEach((k) => want.push(`change:${race}_${k}`)));
   eq(want.every((e) => cur.events.includes(e)), true, "a talent checkbox event is missing from the watcher");
-  /* the refund reset stays: attr declared, read by the skill recompute, written by the watcher */
-  if (!/name="attr_skill_points_talent_refund"/.test(markupOnly)) bad("attr_skill_points_talent_refund is gone from the markup");
-  if (!/const refund = parseInt\(values\.skill_points_talent_refund, 10\) \|\| 0;/.test(src)) bad("calculateAndUpdateSkillValues no longer reads the stored refund");
-  if (!/skill_points_talent_refund:\s*refund/.test(src)) bad("the watcher no longer resets skill_points_talent_refund");
   if (!/xp_spent_talent:\s*spent/.test(src)) bad("the watcher no longer writes xp_spent_talent");
 }
 
@@ -101,8 +96,7 @@ const expected = (map, sc) => {
   const n = sc.ticked;
   let spent = -10;
   keys.slice(0, n).forEach((k) => { spent += parseInt(map[race].talents[k].cost, 10) || 0; });
-  const prev = parseInt(sc.refund, 10) || 0;
-  return { xp_spent_talent: spent, skill_points_talent_refund: 0, total_skill_points_spent: (parseInt(sc.sps, 10) || 0) + (0 - prev) };
+  return { xp_spent_talent: spent };
 };
 const run = (loaded, sc) => {
   STORE = { showracials: sc.race, skill_points_talent_refund: sc.refund, total_skill_points_spent: sc.sps };
@@ -125,13 +119,12 @@ scenarios.forEach((sc) => {
 if (againstPath) {
   const old = load(againstPath);
   scenarios.forEach((sc) => {
-    const a = { ...run(old, sc)[0] };
-    delete a.xp_remaining_talent;
+    const a = run(old, sc)[0];
     const b = run(cur, sc)[0];
-    eq(b, a, `differential: ${sc.name}`);
+    eq(b.xp_spent_talent, a.xp_spent_talent, `differential: ${sc.name}`);
   });
 }
 
 console.log = REAL_LOG;
 if (fails.length) { console.log("FAIL — " + fails.length + " problem(s):\n  " + fails.join("\n  ")); process.exit(1); }
-console.log(`PASS — xp tracker watcher: dead pool attrs and empty refund map gone, xp_spent_talent and the refund reset unchanged across ${scenarios.length} scenarios${againstPath ? ", identical to the pre-change worker" : ""}`);
+console.log(`PASS — xp tracker watcher: dead pool attrs and empty refund map gone, the xp_spent_talent write unchanged across ${scenarios.length} scenarios${againstPath ? ", identical to the pre-change worker" : ""}`);

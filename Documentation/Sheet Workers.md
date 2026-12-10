@@ -58,7 +58,7 @@ Event tokens were compared with the `name="attr_*"` and `act_*` elements in the 
 - `change:bg_<ancestry>_talent` ×8 (one per ancestry) — no `attr_bg_*_talent` element exists.
 - `change:used_scene_alteri_social_resonance`, `change:perk_blood_born_survivor_hp_bonus`, `change:_reporder:moneyledger`, `change:reporder:moneyledger` — no element. The `_reporder` pair is Roll20-internal and not expected to match HTML; the other two do not exist in the HTML at all.
 
-**Listen-only attrs (event exists, nothing writes it).** Ten tokens fire only from worker `setAttrs`, with no HTML input: `character_id`, `used_session_perk_blood_born_survivor`, `recompute_nonce`, `weapon1_mdr_mod_penalty_reduce`, `repeating_weaponsmdr:weapon_mod_penalty_reduce_mdr`, `repeating_weaponmanual:weapon_mod_penalty_reduce_mdr`, `cw_smartlink_installed`, `xp_pool_total_talent`, `mag`, `xpledger_recalc_tick`. Of these, `xpledger_recalc_tick` is written by the worker (a timestamp bump), so it is live. `xp_pool_total_talent` is the concern: see section 3.
+**Listen-only attrs (event exists, nothing writes it).** Nine tokens fire only from worker `setAttrs`, with no HTML input: `character_id`, `used_session_perk_blood_born_survivor`, `recompute_nonce`, `weapon1_mdr_mod_penalty_reduce`, `repeating_weaponsmdr:weapon_mod_penalty_reduce_mdr`, `repeating_weaponmanual:weapon_mod_penalty_reduce_mdr`, `cw_smartlink_installed`, `mag`, `xpledger_recalc_tick`. Of these, `xpledger_recalc_tick` is written by the worker (a timestamp bump), so it is live.
 
 ## 3. Other defects found while mapping
 
@@ -67,7 +67,7 @@ Event tokens were compared with the `name="attr_*"` and `act_*` elements in the 
 - **`weapon1` / repeating asymmetry.** W175 (weapon1 ammo) writes label, note, AP and effective damage; W216 separately recomputes the counter and modes. Same split as W034/W035, one scope over.
 - **Same step list in two places.** `ensureRaceWatchers → initializeRaceState → updateTalentEnables` appears in `initializeSheetOnOpen` and in W168. (A third, stale copy in the orphan `handleRaceChange` was removed by Todo 10.)
 - **`implicit global`**: `spellDataMap` is referenced without a declaration (resolved at runtime only if defined on the global object elsewhere). Verify before relying on it.
-- **`xp_pool_total_talent`**: W011 (`registerXPTrackerWatcher`) listens to it and reads it as the talent XP pool, but no `setAttrs` writes it and no HTML element declares it, so the value is always empty and parses to 0.
+- **`xp_pool_total_talent` and `xp_remaining_talent`**: removed 2026-12-09. W011 (`registerXPTrackerWatcher`) watched and read the first as the talent XP pool and wrote the second from it, but nothing ever wrote the pool and no HTML element declared it, so both were always 0 and nothing read the result. W011 itself is live (it writes `xp_spent_talent`, which feeds the XP pool formula). The empty `skillPointRefunds` map went with them; the `skill_points_talent_refund` reset stays for characters saved before the 2026-01-21 Human rewrite. `test_xp_tracker_cleanup.js` guards it.
 - **`recompute_nonce`** is a listen-only trigger on W168; confirm the API script or HTML that is meant to bump it.
 
 ## 4. Lifecycle: how the workers start

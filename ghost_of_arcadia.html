@@ -68423,7 +68423,6 @@ if (debug_on_trace) console.log ("[registerBackgroundTalentWatcher] Start");
 const registerXPTrackerWatcher = () => {
   if (debug_on_trace) console.log ("[registerXPTrackerWatcher] Start");
   const xpWatcherEvents = [
-    "change:xp_pool_total_talent",
     "change:showracials",
     ...Object.entries(ancestryDataMap).flatMap(([race, raceData]) =>
       Object.keys(raceData.talents || {}).map(talentKey => `change:${race}_${talentKey}`)
@@ -68431,7 +68430,7 @@ const registerXPTrackerWatcher = () => {
   ];
 
   on(xpWatcherEvents.join(" "), function () {
-	getAttrs(["xp_pool_total_talent", "showracials"], function (values) {
+	getAttrs(["showracials"], function (values) {
 		const race = values.showracials || "alteri";
 		const raceTalents = ancestryDataMap[race]?.talents;
 		if (!raceTalents) return;
@@ -68439,30 +68438,19 @@ const registerXPTrackerWatcher = () => {
 		const talentKeys = Object.keys(raceTalents);
 		const watchedAttrs = talentKeys.map(key => `${race}_${key}`);
 
-		const skillPointRefunds = {
-			alteri: {},
-			draevi: {},
-			human: {}
-		};
-
 		// Characters start with 1 free Ancestry Talent (10 XP credit)
 		getAttrs([...watchedAttrs, "total_skill_points_spent", "skill_points_talent_refund"], function (talentValues) {
 			let spent = -10;
-			let refund = 0;
+			// No ancestry talent refunds skill points any more (the Human entries went in the 2026-01-21 rewrite).
+			// Refund stays a literal 0 rather than being deleted: a character last saved before then may still hold a
+			// stored skill_points_talent_refund, and the next talent change has always reset it to 0 here.
+			const refund = 0;
 
 			for (let key of talentKeys) {
 				const attrName = `${race}_${key}`;
 				const selected = talentValues[attrName] === "1";
 				const cost = parseInt(raceTalents[key].cost, 10) || 0;
-				if (selected) {
-					spent += cost;
-
-					const raceRefundMap = skillPointRefunds[race] || {};
-					if (raceRefundMap[key]) {
-						refund += raceRefundMap[key];
-						if (debug_on) console.log(`[XP Tracker Refund] ${key} gives ${raceRefundMap[key]}`);
-					}
-				}
+				if (selected) spent += cost;
 			}
 
 			const previousRefund = parseInt(talentValues["skill_points_talent_refund"], 10) || 0;
@@ -68470,9 +68458,6 @@ const registerXPTrackerWatcher = () => {
 
 			const skillSpent = parseInt(talentValues["total_skill_points_spent"], 10) || 0;
 			const adjustedSkillSpent = skillSpent + refundDelta;
-
-			const total = parseInt(values.xp_pool_total_talent, 10) || 0;
-			const remaining = Math.max(0, total - spent);
 
 			if (debug_on) {
 				console.log(`[Old Refund]: ${previousRefund}`);
@@ -68485,7 +68470,6 @@ const registerXPTrackerWatcher = () => {
 
 		setAttrs({
 			xp_spent_talent: spent,
-			xp_remaining_talent: remaining,
 			skill_points_talent_refund: refund,
 			total_skill_points_spent: adjustedSkillSpent
 		});

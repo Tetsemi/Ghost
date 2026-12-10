@@ -29,7 +29,7 @@ The eight careers carry `source: { version: "3.261209", date: "2026-12-09" }`. T
 - **Hijack Protocol** (Combat Engineer): the first round is free and each extension costs 1 Strain at the start of your turn. Needs "first use free, then 1 per increment".
 - **Tendon Drive** (Bioforged): the passive is free, the drag Maneuver costs 2 per attempt. A per-turn counter with `strain: "2"` probably fits; not verified.
 - **Warded Advance** (Sigilbound): the player chooses 1 to 5 Strain, 2 Ward Pool points per Strain. A choice does not fit a fixed string, and the Ward Pool is unbuilt (Todo 23).
-- **Bonded Construct** and **Workshop Wisp** (Soul Forger): the cost is credits during Downtime, not Strain. They stay blank.
+- **Bonded Construct** and **Workshop Wisp** (Soul Forger): the cost is credits during Downtime, not Strain. **Ruled 2026-12-09: no Money Ledger hook**, because the material may cost differently for each character. They stay blank permanently and are table-adjudicated.
 
 ## How it was applied
 

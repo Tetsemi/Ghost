@@ -66,6 +66,18 @@ Neither control enforces the rule it records: a counter cannot tell a new target
 
 Arcane Gunslinger's Disruptive Round (Strain `1d4`, previously no usage limit and therefore never charged) is the one live counter, so the control can be seen in Roll20 before the data swap. It is a data change to a talent the swap will replace: revert by setting `usage_limit: ""` and removing `usage_tracker`, then removing its tracker row. No talent on the current sheet shares a usage group, so the group mechanism is covered by tests only until the Stormweaver channels arrive with the swap.
 
+## Ceiling, pool and free first use (2026-12-09)
+
+Three optional fields on a `usage_tracker: "counter"` talent, added for Warded Advance, Hijack Protocol and Tendon Drive. The first two are described here; Tendon Drive needed only `strain: "2"`.
+
+| Field | Meaning | Used by |
+|---|---|---|
+| `usage_max` | The most the counter may reach. A step past it, by one or typed in, is refused: the previous count goes back (silently) and nothing is charged. | Warded Advance, 5 |
+| `usage_pool` | Points added to a second number, `<box>_pool`, per paid use. The tick opens it at the figure and each step up adds the figure per step. The player lowers it by hand as it absorbs damage or is shared. | Warded Advance, 2 |
+| `usage_first_free` | The tick (the first use) posts the zero-cost line and charges nothing; each later step charges the talent's `strain`. | Hijack Protocol |
+
+Pool rules: it is added only once the use is allowed (a tick or step blocked at 0 Strain leaves it alone); it is additive, so a hand-lowered pool stays lowered; the player cannot raise it past what the sheet has granted since the tick, kept in `<box>_pool_granted` (a hidden bookkeeping attr with no markup), so it cannot be replenished; a blank or negative entry reads as 0; unticking or Clear Scene zeroes the count, the pool and the grant. The pool's expiry (start of the next turn) and its sharing with an ally are not tracked: the player lowers it. Markup: after the counter, `<span class="sheet-tracker-pool-label">` and `<input class="sheet-tracker-counter sheet-tracker-pool" min="0">`, both revealed by the ticked box. `test_counter_pool.js` guards all of it.
+
 ## Tests
 
 `test_usage_tracking.js`: data validity (D), HTML/CSS lockstep (L), counter behaviour (C), unchanged checkbox behaviour (B), group behaviour (G) and wiring (W). Synthetic grouped and counted talents are injected into a copy of the worker because the group index and the event list are computed at load. Negative-tested with 21 mutants. The one unobservable mutant is removing the `clearing_tracker` guard from group propagation: the end state is the same with or without it, so only Roll20 timing could show a difference. The cleanup-counts check (W6) is static, because `cleanupInactiveCareers` needs a full career selection to execute.

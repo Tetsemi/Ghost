@@ -13,10 +13,10 @@
  *   Soul Forger  linked_restoration 2 (with Resonant Patch's own 2, 4 total)
  *   Spirit Warden shared_resolve 1d4 (only the paid upgrade; the passive range increase is free)
  *   Stormweaver  unbound_power 1d6
- * Five stay blank ON PURPOSE and are asserted blank here, so the gap is bounded and visible rather than silent (the same treatment as the deferred
- * weaponModDataMap fields): combat_engineer.hijack_protocol (first round free, 1 per extension), bioforged.tendon_drive (passive free, drag Maneuver 2 per
- * attempt) and sigilbound.warded_advance (player chooses 1-5, 2 Ward Pool per Strain) need a storage design the author has not been asked about;
- * soul_forger.bonded_construct and workshop_wisp cost credits in Downtime, not Strain. When one of them is ruled, move it from HELD to RULED.
+ * Hijack Protocol (1), Tendon Drive (2) and Warded Advance (1) joined the list on 2026-12-09 once they had a counter design (usage_first_free, usage_max,
+ * usage_pool; test_counter_pool.js drives those). Two stay blank ON PURPOSE and are asserted blank here, so the gap is bounded and visible rather than silent
+ * (the same treatment as the deferred weaponModDataMap fields): soul_forger.bonded_construct and workshop_wisp cost credits in Downtime, not Strain, and
+ * (ruled 2026-12-09) get no Money Ledger hook because the material costs differently per character. If one is ever ruled, move it from HELD to RULED.
  *
  * The harness EXECUTES the whole worker and drives the real handleTrackerStrainDeduction, so the numbers are what a player's tracker box charges.
  *
@@ -44,8 +44,12 @@ const RULED = {
   soul_forger: { linked_restoration: "2" },
   spirit_warden: { shared_resolve: "1d4" },
   stormweaver: { unbound_power: "1d6" },
+  // the three that needed a counter design (2026-12-09); test_counter_pool.js covers their counter fields
+  bioforged: { tendon_drive: "2" },
+  combat_engineer: { hijack_protocol: "1" },
+  sigilbound: { warded_advance: "1" },
 };
-const HELD = [["combat_engineer", "hijack_protocol"], ["bioforged", "tendon_drive"], ["sigilbound", "warded_advance"], ["soul_forger", "bonded_construct"], ["soul_forger", "workshop_wisp"]];
+const HELD = [["soul_forger", "bonded_construct"], ["soul_forger", "workshop_wisp"]];
 
 /* ── stubs ───────────────────────────────────────────────────────────── */
 let STORE = {};
@@ -79,9 +83,9 @@ Object.entries(RULED).forEach(([ck, ts]) => {
     else eq([p.isFixed, p.diceExpr], [false, want], `${ck}.${tk}: parses as a dice cost`);
   });
 });
-eq(n, 15, "number of ruled talents covered");
+eq(n, 18, "number of ruled talents covered");
 
-/* ── 2. The five held ones are still blank, deliberately ─────────────── */
+/* ── 2. The two held ones are still blank, deliberately ─────────────── */
 HELD.forEach(([ck, tk]) => {
   const t = cdm[ck]?.talents?.[tk];
   if (!t) { bad(`${ck}.${tk} is missing`); return; }
@@ -114,4 +118,4 @@ HELD.forEach(([ck, tk]) => {
 
 console.log = REAL_LOG;
 if (fails.length) { console.log("FAIL — " + fails.length + " problem(s):\n  " + fails.join("\n  ")); process.exit(1); }
-console.log("PASS — composite Strain: 15 ruled costs stored and charged by the tracker box, 5 held blank on purpose, 8 career stamps at 3.261209");
+console.log("PASS — composite Strain: 18 ruled costs stored and charged by the tracker box, 2 held blank on purpose, 11 career stamps at 3.261209");

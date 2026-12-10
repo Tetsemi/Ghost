@@ -32,9 +32,10 @@ def slug(s):
 
 # Composite Strain costs the rules author ruled storable as a plain amount (answer 1, 2026-12-09): (career key, talent key in the file) -> strain.
 # Strain is one pool, so an "additional" cost is charged by the talent's own tracker box and sums with the base action or spell it adds to.
-# NOT in this table, by design: combat_engineer.hijack_protocol (first round free, 1 per extension), bioforged.tendon_drive (passive free, drag
-# Maneuver 2 per attempt), sigilbound.warded_advance (player chooses 1-5, 2 Ward Pool per Strain) all need a storage design the author has not
-# been asked about yet, and soul_forger.bonded_construct / workshop_wisp cost credits in Downtime, not Strain. Those stay blank and flagged.
+# The three that first needed a storage design are in the table too (2026-12-09): bioforged.tendon_drive (passive free, drag Maneuver 2 per attempt),
+# combat_engineer.hijack_protocol (first round free, 1 per extension) and sigilbound.warded_advance (player sets 1-5 by raising the counter, 2 Ward Pool
+# per use). Their counter fields are in COUNTER_RULED below. NOT in this table, by design: soul_forger.bonded_construct / workshop_wisp, which cost
+# credits in Downtime, not Strain and (ruled 2026-12-09) get no Money Ledger hook. Those stay blank and flagged.
 COMPOSITE_RULED = {
     ("codeweaver", "arc_thread_override"): "2",       # "2 Strain plus the spell's normal cost": the spell charges its own cost
     ("codeweaver", "cascade_override"): "2",          # "2 additional Strain"
@@ -48,9 +49,20 @@ COMPOSITE_RULED = {
     ("investigator", "preemptive_positioning"): "2",  # "2 additional Strain"
     ("investigator", "ready_before_it_breaks"): "1",  # "1 additional Strain"
     ("mindbender", "linked_suggestion"): "2",         # "2 additional Strain"
+    ("bioforged", "tendon_drive"): "2",               # passive free; the drag Maneuver costs 2 per attempt, failure included (a per-attempt counter)
+    ("combat_engineer", "hijack_protocol"): "1",      # first round free (usage_first_free), 1 per extension at the start of each turn
+    ("sigilbound", "warded_advance"): "1",            # 1 per use; the player raises the counter to spend up to 5 (usage_max)
     ("soul_forger", "linked_restoration"): "2",       # "+2 Strain": adds 2 to Resonant Patch (4 total)
     ("spirit_warden", "shared_resolve"): "1d4",       # "1d4 additional Strain", only when upgrading Hold Your Ground; the passive is free
     ("stormweaver", "unbound_power"): "1d6",          # "1d6 additional Strain"
+}
+
+# Counter fields ruled 2026-12-09 for the three talents above (the tracker counter charges once per step; see Claude/career_usage_tracking_spec.md):
+#   warded_advance: a counter with a ceiling of 5 (usage_max) and a Ward Pool that gains 2 per use (usage_pool), which the player lowers by hand
+#   hijack_protocol: a counter whose first use is free (usage_first_free), each further step charging the 1 Strain of an extension
+COUNTER_RULED = {
+    ("combat_engineer", "hijack_protocol"): {"usage_tracker": "counter", "usage_first_free": True},
+    ("sigilbound", "warded_advance"): {"usage_tracker": "counter", "usage_max": 5, "usage_pool": 2},
 }
 
 def strain_of(cost):
@@ -115,6 +127,9 @@ for c in trees["careers"]:
                     flags.append("At-will with Strain: counter")
                 elif u not in ("At-will", "Permanent"): flags.append(f"usage '{u}': untracked (ruling 1)")
             else: flags.append(f"unmapped usage '{u}'")
+            if (ck, key) in COUNTER_RULED:
+                extra = {**extra, **COUNTER_RULED[(ck, key)]}
+                flags.append(f"counter fields ruled 2026-12-09: {COUNTER_RULED[(ck, key)]}")
             t = {"tier": x["tier"], "cost": x["xp_cost"], "capstone": bool(x["is_capstone"]),
                  "economy": eco, "strain": strain, "usage_limit": ul, **extra,
                  "source_usage": u, "source_cost": x["cost"], "source_activation": act, "source_tags": x["tags"]}

@@ -347,7 +347,7 @@ check("W2 usageGroupSiblings is declared after hasLimit, getUsageLimitedTalentNa
   dGroup > Math.max(dHas, dNames, dCareer, dAnc) && dHas > 0 && dNames > 0 && dCareer > 0 && dAnc > 0,
   `group ${dGroup}, hasLimit ${dHas}, names ${dNames}, career ${dCareer}, ancestry ${dAnc}`);
 check("W3 the tracker handler follows usageGroupSiblings", hTrack > dGroup && dGroup > 0, `handler ${hTrack}, group ${dGroup}`);
-check("W4 the handler passes the use count, restore value and the attr holding it", /handleTrackerStrainDeduction\(\s*box\s*,\s*\{\s*uses:\s*next\s*-\s*prev\s*,\s*restore:\s*String\(prev\)\s*,\s*restoreAttr:\s*source\s*\}\s*\)/.test(code));
+check("W4 the handler passes the use count, restore value and the attr holding it (and the pool, when the talent has one)", /handleTrackerStrainDeduction\(\s*box\s*,\s*Object\.assign\(\s*\{\s*uses:\s*next\s*-\s*prev\s*,\s*restore:\s*String\(prev\)\s*,\s*restoreAttr:\s*source\s*\}/.test(code));
 check("W6 a silent career cleanup zeroes counted talents' counts", /usage_tracker\s*===\s*"counter"\s*\)\s*\{[\s\S]{0,300}?_uses`\]\s*=\s*"0"/.test(code.slice(code.indexOf("const cleanupInactiveCareers"))));
 check("W5 propagated group writes are silent", /setAttrs\(\s*updates\s*,\s*\{\s*silent:\s*true\s*\}/.test(code));
 

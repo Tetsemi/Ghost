@@ -24261,7 +24261,7 @@
 							<!-- - career_sigilbound_stabilization_glyph (10 XP, scene) -->
 							<!-- - career_sigilbound_threshold_seal (5 XP, scene) -->
 							<!-- - career_sigilbound_unbroken_will (20 XP, scene) -->
-							<!-- - career_sigilbound_warded_advance (10 XP, scene) -->
+							<!-- - career_sigilbound_warded_advance (10 XP, scene, counter) -->
 							<!-- - career_sigilbound_warding_matrix (20 XP, scene) -->
 							<!-- ======================================================================= -->
 
@@ -24370,11 +24370,14 @@
 								<span class="sheet-tracker-label" data-i18n="career_sigilbound_unbroken_will-u"></span>
 							</div>
 
-							<!-- Tracker Career Talent: Warded Advance | key: warded_advance | cost: 10 XP | cadence: scene | attrs: attr_show_sigilbound_warded_advance, attr_used_scene_sigilbound_warded_advance | i18n: career_sigilbound_warded_advance-u -->
+							<!-- Tracker Career Talent: Warded Advance | key: warded_advance | cost: 10 XP | cadence: scene | tracker: counter | attrs: attr_show_sigilbound_warded_advance, attr_used_scene_sigilbound_warded_advance | i18n: career_sigilbound_warded_advance-u -->
 							<input type="hidden" name="attr_show_sigilbound_warded_advance"/>
 							<div class="sheet-tracker-item sheet-tracker-scene sheet-sigilbound-warded-advance">
 								<input type="checkbox" name="attr_used_scene_sigilbound_warded_advance" class="sheet-tracker-checkbox"/>
 								<span class="sheet-tracker-label" data-i18n="career_sigilbound_warded_advance-u"></span>
+								<input type="number" name="attr_used_scene_sigilbound_warded_advance_uses" class="sheet-tracker-counter" value="0" min="1" step="1"/>
+								<span class="sheet-tracker-pool-label" data-i18n="tracker_pool-u"></span>
+								<input type="number" name="attr_used_scene_sigilbound_warded_advance_pool" class="sheet-tracker-counter sheet-tracker-pool" value="0" min="0" step="1"/>
 							</div>
 
 							<!-- Tracker Career Talent: Warding Matrix | key: warding_matrix | cost: 20 XP | cadence: scene | attrs: attr_show_sigilbound_warding_matrix, attr_used_scene_sigilbound_warding_matrix | i18n: career_sigilbound_warding_matrix-u -->
@@ -28220,7 +28223,7 @@
 							<!-- - career_combat_engineer_failsafe_codex (30 XP, session) -->
 							<!-- - career_combat_engineer_field_constructor (30 XP, session) -->
 							<!-- - career_combat_engineer_field_fix (5 XP, session) -->
-							<!-- - career_combat_engineer_hijack_protocol (20 XP, session) -->
+							<!-- - career_combat_engineer_hijack_protocol (20 XP, session, counter) -->
 							<!-- - career_combat_engineer_master_of_collapse (30 XP, session) -->
 							<!-- - career_combat_engineer_precision_override (10 XP, session) -->
 							<!-- - career_combat_engineer_rapid_jury_rig (5 XP, session) -->
@@ -28258,11 +28261,12 @@
 								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_field_fix-u"></span>
 							</div>
 
-							<!-- Tracker Career Talent: Hijack Protocol | key: hijack_protocol | cost: 20 XP | cadence: session | attrs: attr_show_combat_engineer_hijack_protocol, attr_used_session_combat_engineer_hijack_protocol | i18n: career_combat_engineer_hijack_protocol-u -->
+							<!-- Tracker Career Talent: Hijack Protocol | key: hijack_protocol | cost: 20 XP | cadence: session | tracker: counter | attrs: attr_show_combat_engineer_hijack_protocol, attr_used_session_combat_engineer_hijack_protocol | i18n: career_combat_engineer_hijack_protocol-u -->
 							<input type="hidden" name="attr_show_combat_engineer_hijack_protocol"/>
 							<div class="sheet-tracker-item sheet-tracker-session sheet-combat_engineer-hijack-protocol">
 								<input type="checkbox" name="attr_used_session_combat_engineer_hijack_protocol" class="sheet-tracker-checkbox"/>
 								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_hijack_protocol-u"></span>
+								<input type="number" name="attr_used_session_combat_engineer_hijack_protocol_uses" class="sheet-tracker-counter" value="0" min="1" step="1"/>
 							</div>
 
 							<!-- Tracker Career Talent: Master of Collapse | key: master_of_collapse | cost: 30 XP | cadence: session | attrs: attr_show_combat_engineer_master_of_collapse, attr_used_session_combat_engineer_master_of_collapse | i18n: career_combat_engineer_master_of_collapse-u -->
@@ -46345,8 +46349,11 @@ const careerDataMap = {
 				name_key: "career_sigilbound_warded_advance-u",
 				rule_text_key: "career_sigilbound_warded_advance_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "1",
 				usage_limit: "scene",
+				usage_tracker: "counter",
+				usage_max: 5,
+				usage_pool: 2,
 				affected_skill: [],
 				prerequisite: "guardians_mark"
 			},
@@ -46548,7 +46555,7 @@ const careerDataMap = {
 			veil_seal: { name_key: "career_sigilbound_veil_seal-u", tier: 4, cost: 20, usage_limit: "session" },
 			wardmasters_command: { name_key: "career_sigilbound_wardmasters_command-u", tier: 5, cost: 30, usage_limit: "session" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	soulmender: {
 		name: "Soulmender",
@@ -48244,8 +48251,10 @@ const careerDataMap = {
 				name_key: "career_combat_engineer_hijack_protocol-u",
 				rule_text_key: "career_combat_engineer_hijack_protocol_rules-u",
 				type: { economy: "action", tags: [] },
-				strain: "",
+				strain: "1",
 				usage_limit: "session",
+				usage_tracker: "counter",
+				usage_first_free: true,
 				affected_skill: [ "electronics", "mechanics" ],
 				prerequisite: "tactical_recompiler"
 			},
@@ -48322,7 +48331,7 @@ const careerDataMap = {
 				prerequisite: "hijack_protocol"
 			}
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	combat_medic: {
 		name: "Combat Medic",
@@ -52849,7 +52858,7 @@ const careerDataMap = {
 				name_key: "career_bioforged_tendon_drive-u",
 				rule_text_key: "career_bioforged_tendon_drive_rules-u",
 				type: { economy: "passive_maneuver", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				usage_tracker: "counter",
 				affected_skill: [],
@@ -52950,7 +52959,7 @@ const careerDataMap = {
 			thorn_mantle: { name_key: "career_bioforged_thorn_mantle-u", tier: 3, cost: 30, usage_limit: "scene" },
 			unyielding_physiology: { name_key: "career_bioforged_unyielding_physiology-u", tier: 4, cost: 40, usage_limit: "session" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	hexbreaker: {
 		name: "Bladeweaver",
@@ -71623,7 +71632,10 @@ const allTrackerAttrs = [
 
 const trackerCounterAttrs = allTrackerAttrs.filter(a => lookupTalentData(a)?.talent?.usage_tracker === "counter");
 
-const trackerChangeEvent = [...allTrackerAttrs, ...trackerCounterAttrs.map(a => `${a}_uses`)]
+// A counted talent may also carry a pool (usage_pool): a second number the player lowers by hand, raised by the sheet only
+const trackerPoolAttrs = trackerCounterAttrs.filter(a => parseInt(lookupTalentData(a)?.talent?.usage_pool, 10) > 0);
+
+const trackerChangeEvent = [...allTrackerAttrs, ...trackerCounterAttrs.map(a => `${a}_uses`), ...trackerPoolAttrs.map(a => `${a}_pool`)]
   .map(a => `change:${a}`)
   .join(" ");
 
@@ -75272,6 +75284,12 @@ function handleTrackerStrainDeduction(attrName, opts) {
   const restore  = opts?.restore ?? "0";
   const restoreAttr = opts?.restoreAttr ?? attrName;
   const useLabel = uses > 1 ? ` ×${uses}` : "";
+  // A talent whose first use is free (usage_first_free) passes free: it posts the zero-cost line and charges nothing.
+  // A talent with a pool (usage_pool) passes the pool attr and the points to add; they are added only once the use is
+  // allowed (the Exhausted block below returns first), so a blocked tick or step leaves the pool where it was.
+  const freeUse  = opts?.free === true;
+  const poolAttr = opts?.poolAttr || "";
+  const poolAdd  = parseInt(opts?.poolAdd, 10) || 0;
 																												 
   // Guard: skip if clear is in progress
   getAttrs(["clearing_tracker"], (flagVals) => {
@@ -75298,7 +75316,7 @@ function handleTrackerStrainDeduction(attrName, opts) {
       const maxStrain  = parseInt(vals.strain_max, 10) || 0;
 
       // Zero-cost or passive: just send message, no deduction
-      if (parsed.isFixed && parsed.fixedVal === 0) {
+      if ((parsed.isFixed && parsed.fixedVal === 0) || freeUse) {
         startRoll(
           `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}\n(${typeLabel})\n${tr("strain-u")}: (0)}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{remaining_strain=[[${curStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}}`,
           (r) => { finishRoll(r.rollId); }
@@ -75312,6 +75330,16 @@ function handleTrackerStrainDeduction(attrName, opts) {
         startRoll(blockedMsg, (r) => { finishRoll(r.rollId); });
         setAttrs({ [restoreAttr]: restore });
         return;
+      }
+
+      if (poolAttr && poolAdd > 0) {
+        // `<pool>_granted` is everything the sheet has put in the pool since the tick; the player can lower the pool but never raise it past that
+        getAttrs([poolAttr, `${poolAttr}_granted`], (pv) => {
+          setAttrs({
+            [`${poolAttr}_granted`]: String((parseInt(pv[`${poolAttr}_granted`], 10) || 0) + poolAdd),
+            [poolAttr]: String((parseInt(pv[poolAttr], 10) || 0) + poolAdd)
+          });
+        });
       }
 
       if (parsed.isFixed) {
@@ -77759,9 +77787,33 @@ on(trackerChangeEvent, (eventInfo) => {
   // Counter talents (usage_tracker: "counter") keep a checkbox plus a number, `<box attr>_uses`.
   // The number moves only once the box is ticked, so a step up from n to m is (m - n) further uses,
   // charged once each. A step down or a clear costs nothing and refunds nothing, as unticking a checkbox does.
+  // A pool is edited by the player and raised by the sheet. The player can lower it freely but cannot raise it past
+  // what the sheet has granted since the tick (`<pool>_granted`): the pool cannot be replenished. A blank or negative entry reads as 0.
+  if (source.endsWith("_pool")) {
+    const box = source.slice(0, -"_pool".length);
+    const perUse = parseInt(lookupTalentData(box)?.talent?.usage_pool, 10) || 0;
+    if (!perUse) return;
+    const raw = String(newVal ?? "").trim();
+    const next = parseInt(raw, 10);
+    const prev = Math.max(parseInt(eventInfo?.previousValue, 10) || 0, 0);
+    if (isNaN(next) || next < 0) {
+      if (raw !== "0") setAttrs({ [source]: "0" }, { silent: true });
+      return;
+    }
+    getAttrs([`${source}_granted`], (gv) => {
+      const granted = Math.max(parseInt(gv[`${source}_granted`], 10) || 0, 0);
+      if (next > prev && next > granted) {
+        if (debug_on) console.log("[trackerStrainWorker] Pool raised past what was granted:", prev, "->", next, "granted", granted);
+        setAttrs({ [source]: String(prev) }, { silent: true });
+      }
+    });
+    return;
+  }
+
   if (source.endsWith("_uses")) {
     const box = source.slice(0, -"_uses".length);
-    if (lookupTalentData(box)?.talent?.usage_tracker !== "counter") return;
+    const counted = lookupTalentData(box)?.talent;
+    if (counted?.usage_tracker !== "counter") return;
     const next = parseInt(newVal, 10) || 0;
     // A ticked counter box has already paid its first use, so a count read as below 1 is that first use, never a step to charge.
     // Ticking writes the count 0 to 1 silently, but the Roll20 sandbox delivers that write to this handler anyway (seen 2026-12-07:
@@ -77771,7 +77823,16 @@ on(trackerChangeEvent, (eventInfo) => {
       if (debug_on) console.log("[trackerStrainWorker] Counter did not increase:", prev, "->", next);
       return;
     }
-    handleTrackerStrainDeduction(box, { uses: next - prev, restore: String(prev), restoreAttr: source });
+    // A counter with a ceiling (usage_max) refuses a step past it, however it was entered: the previous count goes back and nothing is charged
+    const ceiling = parseInt(counted.usage_max, 10) || 0;
+    if (ceiling > 0 && next > ceiling) {
+      if (debug_on) console.log("[trackerStrainWorker] Counter past its ceiling:", prev, "->", next, "ceiling", ceiling);
+      setAttrs({ [source]: String(prev) }, { silent: true });
+      return;
+    }
+    const perUse = parseInt(counted.usage_pool, 10) || 0;
+    handleTrackerStrainDeduction(box, Object.assign({ uses: next - prev, restore: String(prev), restoreAttr: source },
+      perUse > 0 ? { poolAttr: `${box}_pool`, poolAdd: perUse * (next - prev) } : {}));
     return;
   }
 
@@ -77781,9 +77842,16 @@ on(trackerChangeEvent, (eventInfo) => {
   // Ticking a counter talent's box is its first use: the count becomes 1 (silently, so the count's own handler
   // does not charge it a second time) and the box pays once. Unticking, or a Clear, zeroes the count with no refund.
   // A blocked use resets the box to "0", which comes back through here and zeroes the count.
-  if (lookupTalentData(source)?.talent?.usage_tracker === "counter") {
-    setAttrs({ [`${source}_uses`]: ticked ? "1" : "0" }, { silent: true }, () => {
-      if (ticked) handleTrackerStrainDeduction(source);
+  const tickedTalent = lookupTalentData(source)?.talent;
+  if (tickedTalent?.usage_tracker === "counter") {
+    const perUse = parseInt(tickedTalent.usage_pool, 10) || 0;
+    const resets = { [`${source}_uses`]: ticked ? "1" : "0" };
+    if (perUse > 0) { resets[`${source}_pool`] = "0"; resets[`${source}_pool_granted`] = "0"; }   // the pool starts empty on every tick and is filled by the paid use below
+    setAttrs(resets, { silent: true }, () => {
+      if (!ticked) return;
+      handleTrackerStrainDeduction(source, Object.assign(
+        tickedTalent.usage_first_free === true ? { free: true } : {},
+        perUse > 0 ? { poolAttr: `${source}_pool`, poolAdd: perUse } : {}));
     });
     return;
   }

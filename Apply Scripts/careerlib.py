@@ -33,6 +33,10 @@ def tracker_row(ck, key, t, name, T):
            f'{T}\t<span class="sheet-tracker-label" data-i18n="{c}-u"></span>']
     if counter:
         out.append(f'{T}\t<input type="number" name="attr_used_{cad}_{ck}_{key}_uses" class="sheet-tracker-counter" value="0" min="1" step="1"/>')
+        if t.get("usage_pool"):
+            # the pool the counter buys (Warded Advance): a second number the player lowers by hand, hidden until the box is ticked
+            out.append(f'{T}\t<span class="sheet-tracker-pool-label" data-i18n="tracker_pool-u"></span>')
+            out.append(f'{T}\t<input type="number" name="attr_used_{cad}_{ck}_{key}_pool" class="sheet-tracker-counter sheet-tracker-pool" value="0" min="0" step="1"/>')
     out.append(f'{T}</div>')
     return "\n".join(out)
 
@@ -84,7 +88,7 @@ def js(v):
     if isinstance(v, str): return json.dumps(v, ensure_ascii=False)
     raise TypeError(v)
 
-FIELD_ORDER = ["tier", "cost", "capstone", "name_key", "rule_text_key", "type", "strain", "usage_limit", "usage_tracker", "usage_group",
+FIELD_ORDER = ["tier", "cost", "capstone", "name_key", "rule_text_key", "type", "strain", "usage_limit", "usage_tracker", "usage_group", "usage_max", "usage_pool", "usage_first_free",
                "affected_skill", "affected_skill_group", "affected_stat", "prerequisite", "prerequisiteAll", "prerequisiteAny"]
 
 def detect_spaced(region):

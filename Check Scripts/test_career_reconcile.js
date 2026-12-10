@@ -717,8 +717,8 @@ check("BF0d the survivor Perfected Fleshcraft is now a Free Action at 4 Strain b
 check("BF0e the three counters are Compression Anatomy, Tendon Drive and Wounding Shapes, all scene-limited",
   Object.keys(bf?.talents || {}).filter(k => bf.talents[k].usage_tracker === "counter").sort().join() === "compression_anatomy,tendon_drive,wounding_shapes"
   && ["compression_anatomy", "tendon_drive", "wounding_shapes"].every(k => bf.talents[k].usage_limit === "scene"));
-check("BF0f Tendon Drive is the one composite-Strain talent: Passive / Maneuver with its Strain left blank for the rules author; every other Strain is a plain number",
-  bf?.talents?.tendon_drive?.type?.economy === "passive_maneuver" && bf.talents.tendon_drive.strain === ""
+check("BF0f Tendon Drive is Passive / Maneuver and now stores 2 Strain per drag attempt (ruled 2026-12-09, a counter); every other Strain is a plain number",
+  bf?.talents?.tendon_drive?.type?.economy === "passive_maneuver" && bf.talents.tendon_drive.strain === "2" && bf.talents.tendon_drive.usage_tracker === "counter"
   && Object.keys(bf?.talents || {}).filter(k => k !== "tendon_drive").every(k => /^\d*$/.test(bf.talents[k].strain)), JSON.stringify(bf?.talents?.tendon_drive));
 check("BF0g every Tier 2 to 4 talent has exactly one named prerequisite from the tier below, and no OR list, AND list or tier count anywhere",
   Object.values(bf?.talents || {}).every(t => !t.prerequisiteAny && !t.prerequisiteAll && (t.tier === 1 ? !t.prerequisite : (typeof t.prerequisite === "string" && bf.talents[t.prerequisite]?.tier === t.tier - 1))));
@@ -1291,7 +1291,7 @@ eq("SW6 an old Tier 1 talent beside a legal new chain: the old tick is cleared, 
 
 /* ── G16. Combat Engineer: Deadzone Entry retired, Breach and Advance new at Tier 2, one cadence flip, two economy changes, on the real data ── */
 const cen = CDM.combat_engineer;
-check("CE0 Combat Engineer retires nothing (Deadzone Entry is back under its own name), has no Breach and Advance, and carries the 2026-11-01 source", cen?.name === "Combat Engineer" && Object.keys(cen?.retired_talents || {}).length === 0 && !cen?.talents?.breach_and_advance && !!cen?.talents?.deadzone_entry && cen.source?.version === "3.261101" && cen.source?.date === "2026-11-01", JSON.stringify([Object.keys(cen?.retired_talents || {}), cen?.source]));
+check("CE0 Combat Engineer retires nothing (Deadzone Entry is back under its own name), has no Breach and Advance, and carries the 3.261209 source (stamped 2026-12-09 for Hijack Protocol's counter)", cen?.name === "Combat Engineer" && Object.keys(cen?.retired_talents || {}).length === 0 && !cen?.talents?.breach_and_advance && !!cen?.talents?.deadzone_entry && cen.source?.version === "3.261209" && cen.source?.date === "2026-12-09", JSON.stringify([Object.keys(cen?.retired_talents || {}), cen?.source]));
 check("CE0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
   Object.keys(cen?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(cen.talents).filter(t => t.tier === n).length === 5 && Object.values(cen.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
   && Object.keys(cen.talents).filter(k => cen.talents[k].capstone).sort().join() === "catastrophe_buffer,failsafe_codex,field_constructor,master_of_collapse,system_subjugation" && Object.values(cen.talents).filter(t => t.capstone).every(t => t.tier === 5)
@@ -1303,9 +1303,9 @@ check("CE0d no gate changed: every Tier 2 to 5 talent is gated as before (Auto-R
   && JSON.stringify([...cen.talents.auto_repair_subroutines.prerequisite].sort()) === JSON.stringify(["power_splice", "reactive_primer"]) && JSON.stringify([...cen.talents.reactive_tune_up.prerequisite].sort()) === JSON.stringify(["field_fix", "improvised_expertise"])
   && cen.talents.field_constructor.prerequisite === "auto_repair_subroutines"
   && Object.keys(cen.talents).filter(k => !["auto_repair_subroutines", "reactive_tune_up"].includes(k) && cen.talents[k].tier > 1).every(k => typeof cen.talents[k].prerequisite === "string" && cen.talents[cen.talents[k].prerequisite]?.tier === cen.talents[k].tier - 1));
-check("CE0e Auto-Repair Subroutines is now once per scene; Precision Override and Saboteur's Signature become Free Actions; Hijack Protocol's composite Strain is held blank; thirteen scene talents, twelve session, no counter",
-  cen?.talents?.auto_repair_subroutines?.usage_limit === "scene" && ["precision_override", "saboteurs_signature"].every(k => cen.talents[k].type.economy === "free_action") && cen.talents.hijack_protocol.strain === ""
-  && Object.keys(cen.talents).filter(k => cen.talents[k].usage_limit === "scene").length === 13 && Object.keys(cen.talents).filter(k => cen.talents[k].usage_limit === "session").length === 12 && !Object.values(cen.talents).some(t => t.usage_tracker)
+check("CE0e Auto-Repair Subroutines is now once per scene; Precision Override and Saboteur's Signature become Free Actions; Hijack Protocol stores 1 Strain (first round free, 2026-12-09); thirteen scene talents, twelve session, Hijack Protocol the only counter",
+  cen?.talents?.auto_repair_subroutines?.usage_limit === "scene" && ["precision_override", "saboteurs_signature"].every(k => cen.talents[k].type.economy === "free_action") && cen.talents.hijack_protocol.strain === "1" && cen.talents.hijack_protocol.usage_first_free === true
+  && Object.keys(cen.talents).filter(k => cen.talents[k].usage_limit === "scene").length === 13 && Object.keys(cen.talents).filter(k => cen.talents[k].usage_limit === "session").length === 12 && Object.keys(cen.talents).filter(k => cen.talents[k].usage_tracker).join() === "hijack_protocol"
   && cen.talents.failsafe_architect.strain === "2" && cen.talents.field_constructor.strain === "1d4" && cen.talents.master_of_collapse.strain === "1d6");
 const cenCost = (k) => (cen.talents[k] || (cen.retired_talents || {})[k]).cost;
 const cenBase = (xp) => ({ char_creation_lock: "1", primary_career: "combat_engineer", primary_career_xp_spent: String(xp) });

@@ -2,7 +2,7 @@
 
 The rules author's answer 1 (2026-12-09) fixed the amounts of the 20 career talents whose Strain the file writes as prose. Fifteen fit the sheet's existing `strain` field, because Strain is one pool: an "additional" cost is charged by the talent's own tracker box and sums with the base action or spell it adds to, and the tracker already charges a whole number or a dice string. No schema, worker or CSS change was needed.
 
-## Stored (15)
+## Stored in the first batch (15)
 
 | Career | Talent | File text | Stored |
 |---|---|---|---|
@@ -24,11 +24,18 @@ The rules author's answer 1 (2026-12-09) fixed the amounts of the 20 career tale
 
 The eight careers carry `source: { version: "3.261209", date: "2026-12-09" }`. The edit is to nested talents, so the parent career's stamp carries it, and it comes from a direct author ruling, so the stamp takes the ruling date with the major version unchanged.
 
-## Held (5)
+## Built the same day with counter fields (3)
 
-- **Hijack Protocol** (Combat Engineer): the first round is free and each extension costs 1 Strain at the start of your turn. Needs "first use free, then 1 per increment".
-- **Tendon Drive** (Bioforged): the passive is free, the drag Maneuver costs 2 per attempt. A per-turn counter with `strain: "2"` probably fits; not verified.
-- **Warded Advance** (Sigilbound): the player chooses 1 to 5 Strain, 2 Ward Pool points per Strain. A choice does not fit a fixed string, and the Ward Pool is unbuilt (Todo 23).
+The first batch held these three for a storage design; the author's answers (2026-12-09) settled it, and they use the Tracker counter, whose tick charges once and whose further steps charge once each. Three optional fields were added to a counted talent (`Claude/career_usage_tracking_spec.md`):
+
+- **Warded Advance** (Sigilbound): `strain: "1"`, counter, `usage_max: 5`, `usage_pool: 2`. The player raises the counter to spend 1 to 5 Strain; a step or typed number past 5 is refused with the count restored and no charge. A second "Pool" number sits after the counter, gains 2 per paid use (additive) and is lowered by the player by hand; it cannot be raised past what the sheet granted since the tick. The Ward Pool's absorption, ally sharing and expiry are not tracked.
+- **Hijack Protocol** (Combat Engineer): `strain: "1"`, counter, `usage_first_free: true`. The tick (first round) posts the zero-cost line; each step up (an extension) charges 1.
+- **Tendon Drive** (Bioforged): `strain: "2"`; it was already a counter, so a drag attempt charges 2 each time.
+
+The Sigilbound, Combat Engineer and Bioforged stamps become 3.261209 / 2026-12-09 (eleven careers in all). `apply_counter_pool.py` applies the data, the three Tracker rows and the stamps; the worker change that reads the fields is a plain diff. `test_counter_pool.js` guards it, negative-tested with twelve mutants (`mut_counter_pool.py`).
+
+## Held (2)
+
 - **Bonded Construct** and **Workshop Wisp** (Soul Forger): the cost is credits during Downtime, not Strain. **Ruled 2026-12-09: no Money Ledger hook**, because the material may cost differently for each character. They stay blank permanently and are table-adjudicated.
 
 ## How it was applied

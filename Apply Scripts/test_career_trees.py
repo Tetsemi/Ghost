@@ -43,6 +43,7 @@ for ck in MIGRATED:
         for f, a, b in [("tier", m["tier"], s["tier"]), ("cost", m["cost"], s["cost"]), ("capstone", m["capstone"], s["capstone"]),
                         ("economy", m["economy"], s["type"]["economy"]), ("strain", m["strain"] or "", s["strain"]), ("usage_limit", m["usage_limit"], s["usage_limit"]),
                         ("usage_tracker", m.get("usage_tracker"), s.get("usage_tracker")), ("usage_group", m.get("usage_group"), s.get("usage_group")),
+                        ("usage_max", m.get("usage_max"), s.get("usage_max")), ("usage_pool", m.get("usage_pool"), s.get("usage_pool")), ("usage_first_free", m.get("usage_first_free"), s.get("usage_first_free")),
                         ("prerequisite", canon(m.get("prerequisite")), canon(s.get("prerequisite"))),
                         ("prerequisiteAll", canon(m.get("prerequisiteAll")), canon(s.get("prerequisiteAll"))),
                         ("prerequisiteAny", m.get("prerequisiteAny"), s.get("prerequisiteAny"))]:
@@ -155,6 +156,8 @@ def lockstep(ck):
     for k, t in talents.items():
         if t.get("usage_tracker") == "counter":
             check(f"{ck}.{k}: counter talent has its _uses input", f'name="attr_used_{t["usage_limit"]}_{ck}_{k}_uses"' in H)
+    bad_pool = [k for k, t in talents.items() if (f'name="attr_used_{t["usage_limit"]}_{ck}_{k}_pool"' in H) != bool(t.get("usage_pool"))]
+    check(f"{ck}: a pool input exists exactly when the talent declares usage_pool", not bad_pool, str(bad_pool))
 for ck in MIGRATED: lockstep(ck)
 print(f"\nFAIL — {len(fails)} failure(s)" if fails else f"\nPASS — {len(MIGRATED)} migrated career(s) match the trees file")
 sys.exit(1 if fails else 0)

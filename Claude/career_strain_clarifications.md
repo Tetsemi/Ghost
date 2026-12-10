@@ -4,6 +4,8 @@ Source: `Source/GoA_Talent_Trees.json` (format 1.0.1, 2026-11-01) compared with 
 
 ## 1. Strain costs the sheet cannot store as a number or dice (20)
 
+**Update 2026-12-09:** answered. 15 of these are now stored as plain amounts (the 13 "additional Strain" talents, Linked Restoration and Arc-Thread Override); Hijack Protocol, Tendon Drive and Warded Advance are held for a storage design, and Bonded Construct and Workshop Wisp are credit costs, not Strain. See `Documentation/Career Changes/composite_strain_changes.md`. The list below is the original question.
+
 The sheet stores strain as a whole number or a dice expression and charges it when the tracker box is ticked. These costs are prose. For each, the sheet's current parser would charge the amount shown, because it adds every number it finds; that is not always the intended amount.
 
 - `None initially; 1 Strain per additional round` (sheet would charge 1)

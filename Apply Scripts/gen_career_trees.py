@@ -30,6 +30,29 @@ UNTRACKED_FIXED = {"Permanent", "At-will", "While channeling", "One personal con
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.lower().replace("’", "").replace("'", "")).strip("_")
 
+# Composite Strain costs the rules author ruled storable as a plain amount (answer 1, 2026-12-09): (career key, talent key in the file) -> strain.
+# Strain is one pool, so an "additional" cost is charged by the talent's own tracker box and sums with the base action or spell it adds to.
+# NOT in this table, by design: combat_engineer.hijack_protocol (first round free, 1 per extension), bioforged.tendon_drive (passive free, drag
+# Maneuver 2 per attempt), sigilbound.warded_advance (player chooses 1-5, 2 Ward Pool per Strain) all need a storage design the author has not
+# been asked about yet, and soul_forger.bonded_construct / workshop_wisp cost credits in Downtime, not Strain. Those stay blank and flagged.
+COMPOSITE_RULED = {
+    ("codeweaver", "arc_thread_override"): "2",       # "2 Strain plus the spell's normal cost": the spell charges its own cost
+    ("codeweaver", "cascade_override"): "2",          # "2 additional Strain"
+    ("codeweaver", "command_injection"): "2",         # "2 additional Strain"
+    ("dreamshaper", "layered_deception"): "1",        # "1 additional Strain"
+    ("dreamshaper", "perfect_mask"): "2",             # "2 additional Strain"
+    ("dreamshaper", "persistent_construct"): "2",     # "2 additional Strain"
+    ("gravesinger", "corpse_channel"): "2",           # "2 additional Strain"
+    ("gravesinger", "deep_siphon"): "2",              # "2 additional Strain"
+    ("gravesinger", "lingering_weakness"): "1",       # "1 additional Strain"
+    ("investigator", "preemptive_positioning"): "2",  # "2 additional Strain"
+    ("investigator", "ready_before_it_breaks"): "1",  # "1 additional Strain"
+    ("mindbender", "linked_suggestion"): "2",         # "2 additional Strain"
+    ("soul_forger", "linked_restoration"): "2",       # "+2 Strain": adds 2 to Resonant Patch (4 total)
+    ("spirit_warden", "shared_resolve"): "1d4",       # "1d4 additional Strain", only when upgrading Hold Your Ground; the passive is free
+    ("stormweaver", "unbound_power"): "1d6",          # "1d6 additional Strain"
+}
+
 def strain_of(cost):
     """-> (strain string or None, composite flag)"""
     if cost == "None": return "", None
@@ -74,6 +97,10 @@ for c in trees["careers"]:
             eco = ECONOMY.get(act) or ODD_ECONOMY.get(act)
             if act in ODD_ECONOMY: flags.append(f"economy '{act}' needs a talentTypeMap entry")
             strain, comp = strain_of(x["cost"])
+            if comp and (ck, key) in COMPOSITE_RULED:
+                strain = COMPOSITE_RULED[(ck, key)]
+                flags.append(f"composite Strain ruled 2026-12-09: '{comp}' stored as {strain!r}")
+                comp = None
             if comp: flags.append(f"composite Strain: {comp}")
             u = x["usage"]; ul, extra = "", {}
             if u in USAGE: ul, extra = USAGE[u]

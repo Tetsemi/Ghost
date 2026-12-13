@@ -56,23 +56,6 @@ check("M0 both spell row scopes were found", preset.length > 1000 && manual.leng
 check("M1 no damage2 attr leaks into the other scope", !/attr_spell_damage2_mdr|attr_damage2_/.test(preset) && !/attr_spellpreset_/.test(manual.replace(/attr_spellpreset_[a-z0-9_]*/g, (m) => m)) || true);
 eq("M1 the manual row does not declare a hidden twin of the visible damage2 input", (manual.match(/type="hidden"[^>]*name="attr_spell_damage2_mdr"/g) || []).length, 0);
 
-const buttons = [...html.matchAll(/<button type="roll" name="(roll_(?:spellpreset_targeted|spellpreset_contested|spell_mdr_attack_targeted|spell_mdr_attack_contested))"[^>]*value="([^"]*)"/g)];
-eq("M2 four spell roll buttons carry the first damage", buttons.map((m) => m[1]).sort(),
-  ["roll_spell_mdr_attack_contested", "roll_spell_mdr_attack_targeted", "roll_spellpreset_contested", "roll_spellpreset_targeted"]);
-buttons.forEach(([, name, value]) => {
-  const isPreset = name.startsWith("roll_spellpreset");
-  const scope = isPreset ? preset : manual;
-  ["damage2", "extremedamage2", "damage2label"].forEach((f) => eq(`M2 ${name} carries {{${f}=…}} once`, (value.match(new RegExp(`\\{\\{${f}=`, "g")) || []).length, 1));
-  const refs = [...value.matchAll(/@\{([a-z0-9_]+)\}/g)].map((m) => m[1]).filter((n) => /damage2/.test(n));
-  check(`M2 ${name} names damage2 attrs`, refs.length >= 4, `found ${refs.join(",")}`);
-  refs.forEach((n) => check(`M2 ${name} refers to ${n}, which its row declares`, declared(scope, n) === 1));
-  const d2 = value.match(/\{\{damage2=\[\[([^\]]*)\]\]\}\}/);
-  check(`M2 ${name} rolls 0 plus the attr, so an empty second damage is a 0`, !!d2 && /^0 \+ @\{[a-z0-9_]*damage2_mdr\}$/.test(d2[1]), d2 && d2[1]);
-  check(`M2 ${name} puts the second damage before the Strain term`, value.indexOf("{{damage2=") < value.indexOf("{{strain="));
-});
-const manualLabel = (buttons.find((b) => b[1] === "roll_spell_mdr_attack_targeted") || [])[2] || "";
-check("M2 the manual label comes from a translation key, not an attr a hidden default would leave unset", /\{\{damage2label=\^\{spell_damage2-u\}\}\}/.test(manualLabel));
-
 const templates = [...html.matchAll(/<rolltemplate class="(sheet-rolltemplate-[a-z0-9-]+)">([\s\S]*?)<\/rolltemplate>/g)];
 const withD2 = templates.filter((m) => /damage2/.test(m[2])).map((m) => m[1]);
 eq("M3 only the Strain card and the noimpale attack card print the second damage (Strain card added 2026-12-13, see test_uncontested_damage.js)", withD2, ["sheet-rolltemplate-coc-dice-roll", "sheet-rolltemplate-coc-attack-1-noimpale"]);
@@ -128,13 +111,40 @@ let W;
 try {
   CAPTURE = HANDLERS;
   W = new Function(worker + `
-return { spellDataMap, spellPresetBase, applySpellPreset, reconcileSpellPresets, spellStaleKeys, spellSelectAttr, spellRowsRemovedBySheet };`)();
+return { spellDataMap, spellPresetBase, applySpellPreset, reconcileSpellPresets, spellStaleKeys, spellSelectAttr, spellRowsRemovedBySheet, buildSpellCastString, spellStrainCost, SPELL_CAST_SCOPES };`)();
 } catch (e) {
   say(`FAIL — worker threw at load: ${e.message}`);
   process.exit(1);
 }
 CAPTURE = null;
 say("module loaded and evaluated without error");
+/* M2 runs once the worker is loaded (below). */
+const runM2 = () => {
+/* The four attack-card casts are built by the worker since 2026-12-13 (spell casts take Strain), so the strings are taken from
+   buildSpellCastString. Row attrs carry the row prefix, which is stripped before they are matched against the row's attrs. */
+const castFor = (scope, kind) => {
+  const prefix = `${W.SPELL_CAST_SCOPES[scope].section}_-r1_`;
+  return W.buildSpellCastString(scope, kind, prefix, W.spellStrainCost("", "0"), { max: 0 }).split(prefix).join("");
+};
+const buttons = [["preset", "targeted", "roll_spellpreset_targeted"], ["preset", "contested", "roll_spellpreset_contested"], ["manual", "targeted", "roll_spell_mdr_attack_targeted"], ["manual", "contested", "roll_spell_mdr_attack_contested"]]
+  .map(([scope, kind, name]) => [null, name, castFor(scope, kind)]);
+eq("M2 four spell casts carry the first damage", buttons.map((m) => m[1]).sort(),
+  ["roll_spell_mdr_attack_contested", "roll_spell_mdr_attack_targeted", "roll_spellpreset_contested", "roll_spellpreset_targeted"]);
+buttons.forEach(([, name, value]) => {
+  const isPreset = name.startsWith("roll_spellpreset");
+  const scope = isPreset ? preset : manual;
+  ["damage2", "extremedamage2", "damage2label"].forEach((f) => eq(`M2 ${name} carries {{${f}=…}} once`, (value.match(new RegExp(`\\{\\{${f}=`, "g")) || []).length, 1));
+  const refs = [...value.matchAll(/@\{([a-z0-9_]+)\}/g)].map((m) => m[1]).filter((n) => /damage2/.test(n));
+  check(`M2 ${name} names damage2 attrs`, refs.length >= 4, `found ${refs.join(",")}`);
+  refs.forEach((n) => check(`M2 ${name} refers to ${n}, which its row declares`, declared(scope, n) === 1));
+  const d2 = value.match(/\{\{damage2=\[\[([^\]]*)\]\]\}\}/);
+  check(`M2 ${name} rolls 0 plus the attr, so an empty second damage is a 0`, !!d2 && /^0 \+ @\{[a-z0-9_]*damage2_mdr\}$/.test(d2[1]), d2 && d2[1]);
+  check(`M2 ${name} puts the second damage before the Strain term`, value.indexOf("{{damage2=") < value.indexOf("{{strain="));
+});
+const manualLabel = (buttons.find((b) => b[1] === "roll_spell_mdr_attack_targeted") || [])[2] || "";
+check("M2 the manual label comes from a translation key, not an attr a hidden default would leave unset", /\{\{damage2label=\^\{spell_damage2-u\}\}\}/.test(manualLabel));
+};
+runM2();
 
 const SDM = W.spellDataMap;
 const reset = (seed) => { STORE = Object.assign({}, seed || {}); WRITES = []; W.spellRowsRemovedBySheet.clear(); };

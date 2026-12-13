@@ -12,16 +12,24 @@ const tplOf = (cls) => { const m = html.match(new RegExp('<rolltemplate class="s
 const dice = tplOf("coc-dice-roll"), atk = tplOf("coc-attack-1-noimpale");
 ok(!!dice && !!atk, "T0 both templates found");
 
-// ---- buttons ----
-const btn = (name) => { const m = html.match(new RegExp('name="' + name + '"[^>]*value="([^"]*)"')); return m ? m[1] : ""; };
+// ---- casts ----
+// The spell casts are built by the worker since 2026-12-13 (spell casts take Strain), so the strings come from buildSpellCastString.
+const vm = require("vm");
+const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+const noop = () => {};
+const W = new Function("on", "getAttrs", "setAttrs", "getSectionIDs", "removeRepeatingRow", "generateRowID", "getTranslationByKey", "startRoll", "finishRoll",
+	worker + "\nreturn { buildSpellCastString, spellStrainCost, SPELL_CAST_SCOPES };")(noop, noop, noop, noop, noop, () => "-gen", (k) => k, noop, noop);
+const cast = (scope, kind) => { const pre = W.SPELL_CAST_SCOPES[scope].section + "_-r1_"; return W.buildSpellCastString(scope, kind, pre, W.spellStrainCost("", "0"), { max: 0 }).split(pre).join(""); };
+const btn = (name) => ({ roll_spellpreset_uncontested: cast("preset", "uncontested"), roll_strain: cast("manual", "uncontested"),
+	roll_spellpreset_contested: cast("preset", "contested"), roll_spell_mdr_attack_contested: cast("manual", "contested") })[name] || "";
 const pre = btn("roll_spellpreset_uncontested"), man = btn("roll_strain");
-ok(/template:coc-dice-roll/.test(pre) && /\{\{diceroll=\[\[0 \+ @\{spellpreset_strain_mdr\} \+ @\{spellpreset_strain_penalty_mdr\}\]\]\}\}/.test(pre), "B1 preset Uncontested still rolls its Strain");
+ok(/template:coc-dice-roll/.test(pre) && /\{\{diceroll=\[\[0\]\]\}\}/.test(pre) && !/spellstrain/.test(pre), "B1 preset Uncontested still rolls its Strain (no cost: 0, no Remaining Strain fields)");
 ok(/\{\{damage=\[\[0 \+ @\{spellpreset_damage_mdr\}\]\]\}\}/.test(pre) && /\{\{damage2=\[\[0 \+ @\{spellpreset_damage2_mdr\}\]\]\}\}/.test(pre) && /\{\{damage2label=@\{spellpreset_damage2_label_mdr\}\}\}/.test(pre), "B2 preset Uncontested sends damage, damage2 and damage2label");
-ok(/template:coc-dice-roll/.test(man) && /\{\{diceroll=\[\[0 \+ @\{spell_strain_mdr\} \+ @\{strain_penalty\}\]\]\}\}/.test(man), "B3 manual Uncontested still rolls its Strain");
+ok(/template:coc-dice-roll/.test(man) && /\{\{diceroll=\[\[0\]\]\}\}/.test(man) && !/spellstrain/.test(man), "B3 manual Uncontested still rolls its Strain (no cost: 0, no Remaining Strain fields)");
 ok(/\{\{damage=\[\[0 \+ @\{spell_damage_mdr\}\]\]\}\}/.test(man) && /\{\{damage2=\[\[0 \+ @\{spell_damage2_mdr\}\]\]\}\}/.test(man) && /\{\{damage2label=\^\{spell_damage2-u\}\}\}/.test(man), "B4 manual Uncontested sends damage, damage2 and the translated label");
-// no other coc-dice-roll caller was touched
+// no other coc-dice-roll caller was touched: none writes a literal {{damage=, and the one builder sends it
 const callers = [...html.matchAll(/template:coc-dice-roll\}[^"`]*/g)].map(m => m[0]);
-ok(callers.filter(c => /\{\{damage=/.test(c)).length === 2, "B5 exactly two coc-dice-roll callers send damage");
+ok(callers.filter(c => /\{\{damage=/.test(c)).length === 0 && callers.filter(c => /\$\{dmg\}/.test(c)).length === 1, "B5 exactly one coc-dice-roll caller (the spell cast builder) sends damage");
 // guards
 ok(/\{\{#damage\}\}\s*\{\{#\^rollTotal\(\) damage 0\}\}[\s\S]*?\{\{\/\^rollTotal\(\) damage 0\}\}\s*\{\{\/damage\}\}/.test(dice), "G1 the first-damage row sits inside {{#damage}} and {{#^rollTotal() damage 0}}");
 ok(/\{\{#damage2\}\}\s*\{\{#\^rollTotal\(\) damage2 0\}\}[\s\S]*?\{\{\/\^rollTotal\(\) damage2 0\}\}\s*\{\{\/damage2\}\}/.test(dice), "G2 the second-damage row sits inside {{#damage2}} and {{#^rollTotal() damage2 0}}");

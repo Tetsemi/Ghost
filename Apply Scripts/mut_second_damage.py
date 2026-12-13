@@ -18,11 +18,10 @@ def mut(name, expect, old, new, count=1, tr=False):
     return (name, expect, old, new, count, tr)
 
 MUTANTS = [
-    mut("preset targeted button loses its label field", "M2 roll_spellpreset_targeted carries {{damage2label=…}}",
-        "{{damage2label=@{spellpreset_damage2_label_mdr}}} {{strain=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}}\"></button>\n\t\t\t\t\t\t\t\t\t<!--",
-        "{{strain=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}}\"></button>\n\t\t\t\t\t\t\t\t\t<!--", count=0),
-    mut("manual button reads the wrong attr", "M2 roll_spell_mdr_attack_targeted rolls 0 plus the attr",
-        "{{damage2=[[0 + @{spell_damage2_mdr}]]}}", "{{damage2=[[0 + @{spell_damage3_mdr}]]}}", count=3),
+    mut("the casts lose their label field", "M2 roll_spellpreset_targeted carries {{damage2label=…}}",
+        "${dmg2Max} ${dmg2Label} {{strain=", "${dmg2Max} {{strain="),
+    mut("manual cast reads the wrong attr", "M2 roll_spell_mdr_attack_targeted rolls 0 plus the attr",
+        "const dmg2 = `{{damage2=[[0 + ${ref(sc.damage2)}]]}}`;", "const dmg2 = `{{damage2=[[0 + ${ref(\"spell_damage3_mdr\")}]]}}`;"),
     mut("staleness comparison includes the derived dice attrs", "R1 an old row with no damage2 attrs is not stale",
         "\t\t&& !/^spellpreset_damage2_(numdice|dicesize|bonus)_mdr$/.test(k));", "\t\t);"),
     mut("manual watcher writes the first damage's attrs", "W2 2d6+2 parses to the damage2 attrs",
@@ -30,8 +29,8 @@ MUTANTS = [
     mut("template wrapper is never closed", "M3 one 'not 0' wrapper, opened and closed",
         "{{/rollBetween() roll1 2 extreme}}\n\t\t{{/^rollTotal() damage2 0}}\n", "{{/rollBetween() roll1 2 extreme}}\n", count=1),
     mut("template prints the first damage inside the wrapper", "M3 the plain damage row uses",
-        "{{#rollGreater() roll1 extreme}}\n\t\t<tr>\n\t\t\t<td class=\"template_label\"><span data-i18n=\"dam-u\">Dam:</span> {{damage2label}}</td>\n\t\t\t<td class=\"template_value\">{{damage2}}</td>",
-        "{{#rollGreater() roll1 extreme}}\n\t\t<tr>\n\t\t\t<td class=\"template_label\"><span data-i18n=\"dam-u\">Dam:</span> {{damage2label}}</td>\n\t\t\t<td class=\"template_value\">{{damage}}</td>"),
+        "{{#rollGreater() roll1 extreme}}\n\t\t<tr>\n\t\t\t<td class=\"template_label template_label_wrap\"><span data-i18n=\"dam-u\">Dam:</span> {{damage2label}}</td>\n\t\t\t<td class=\"template_value\">{{damage2}}</td>",
+        "{{#rollGreater() roll1 extreme}}\n\t\t<tr>\n\t\t\t<td class=\"template_label template_label_wrap\"><span data-i18n=\"dam-u\">Dam:</span> {{damage2label}}</td>\n\t\t\t<td class=\"template_value\">{{damage}}</td>"),
     mut("preset dice are not parsed", "B4 a positive bonus parses",
         'spellpreset_damage2_numdice_mdr:  dmg2Match ? dmg2Match[1] : "0",', 'spellpreset_damage2_numdice_mdr:  "0",'),
     mut("a second declaration of the preset text attr", "M1 spellpreset_damage2_mdr declared once in the preset row",
@@ -53,19 +52,9 @@ for name, expect, old, new, count, is_tr in MUTANTS:
     src = T if is_tr else H
     old_n, new_n = old.replace("\n", "\r\n"), new.replace("\n", "\r\n")
     n = src.count(old_n)
-    if count == 0:
-        # the unique-context pattern for the first mutant is not stable across files; fall back to the first match of the field
-        old_n = "{{damage2label=@{spellpreset_damage2_label_mdr}}} "
-        new_n = ""
-        n = src.count(old_n)
-        want = 2
-    else:
-        want = count
+    want = count
     assert n == want, f"{name}: pattern found {n}, expected {want}"
-    if count == 0:
-        mutated = src.replace(old_n, new_n, 1)          # only the first of the two preset buttons
-    else:
-        mutated = src.replace(old_n, new_n)
+    mutated = src.replace(old_n, new_n)
     assert mutated != src, f"{name}: mutation did not change the file"
     d = tempfile.mkdtemp()
     try:

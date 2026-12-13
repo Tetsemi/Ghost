@@ -192,13 +192,15 @@ else {
 }
 
 /* ── 6. Roll formulas actually consume the attr ──────────────────────── */
-const presetRolls = raw.match(/name="roll_spellpreset_[a-z]+"[^>]*>/g) || [];
-if (presetRolls.length !== 3) fails.push(`expected 3 preset roll buttons, found ${presetRolls.length}`);
-presetRolls.forEach((b) => {
-  const which = b.match(/roll_spellpreset_([a-z]+)/)[1];
-  if (!b.includes("@{spellpreset_strain_penalty_mdr}"))
-    fails.push(`preset ${which} roll does not add the surcharge`);
-});
+/* Since 2026-12-13 the spell casts are built by the worker (SPELL_CAST_SCOPES / castSpell), not by roll-button strings: each
+   scope names its penalty attr, castSpell reads it, and spellStrainCost adds it to the rolled Strain. test_spell_strain.js
+   executes the sum (K3, C: off-school penalty); this checks the wiring is still there for both scopes. */
+const castCode = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+if (!/preset:\s*\{[\s\S]*?penalty:\s*"spellpreset_strain_penalty_mdr"/.test(castCode)) fails.push("the preset cast does not read spellpreset_strain_penalty_mdr");
+if (!/manual:\s*\{[\s\S]*?penalty:\s*"strain_penalty"/.test(castCode)) fails.push("the manual cast does not read strain_penalty");
+if (!/getAttrs\(\[p \+ sc\.name, p \+ sc\.strain, p \+ sc\.penalty,/.test(castCode)) fails.push("castSpell does not fetch the penalty attr");
+if (!/spellStrainCost\(v\[p \+ sc\.strain\], v\[p \+ sc\.penalty\]\)/.test(castCode)) fails.push("castSpell does not add the penalty to the cost");
+if ((raw.match(/name="roll_spellpreset_[a-z]+"/g) || []).length !== 0) fails.push("an old preset roll button survives");
 if (!raw.includes('name="attr_spellpreset_strain_penalty_mdr"'))
   fails.push("spellpreset_strain_penalty_mdr has no named element in the row");
 

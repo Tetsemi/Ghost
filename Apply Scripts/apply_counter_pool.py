@@ -75,7 +75,7 @@ for (ck, tk), (strain, extra, cad, xp, name, pool) in DATA.items():
         hdr_old = f"cost: {xp} XP | cadence: {cad} | attrs: attr_show_{ck}_{tk}, attr_used_{cad}_{ck}_{tk} | i18n: {c}-u -->"
         out = sub(out, hdr_old, f"cost: {xp} XP | cadence: {cad} | tracker: counter | attrs: attr_show_{ck}_{tk}, attr_used_{cad}_{ck}_{tk} | i18n: {c}-u -->")
         label = f'{T}\t<span class="sheet-tracker-label" data-i18n="{c}-u"></span>\n{T}</div>'
-        rows = f'{T}\t<span class="sheet-tracker-label" data-i18n="{c}-u"></span>\n{T}\t<input type="number" name="attr_used_{cad}_{ck}_{tk}_uses" class="sheet-tracker-counter" value="0" min="1" step="1"/>\n'
+        rows = f'{T}\t<span class="sheet-tracker-label" data-i18n="{c}-u"></span>\n{T}\t<input type="number" name="attr_used_{cad}_{ck}_{tk}_uses" class="sheet-tracker-counter" value="0" min="0" step="1"/>\n'
         if pool:
             rows += f'{T}\t<span class="sheet-tracker-pool-label" data-i18n="tracker_pool-u"></span>\n{T}\t<input type="number" name="attr_used_{cad}_{ck}_{tk}_pool" class="sheet-tracker-counter sheet-tracker-pool" value="0" min="0" step="1"/>\n'
         out = sub(out, label, rows + f"{T}</div>")

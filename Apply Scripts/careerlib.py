@@ -32,7 +32,7 @@ def tracker_row(ck, key, t, name, T):
            f'{T}\t<input type="checkbox" name="attr_used_{cad}_{ck}_{key}" class="sheet-tracker-checkbox"/>',
            f'{T}\t<span class="sheet-tracker-label" data-i18n="{c}-u"></span>']
     if counter:
-        out.append(f'{T}\t<input type="number" name="attr_used_{cad}_{ck}_{key}_uses" class="sheet-tracker-counter" value="0" min="1" step="1"/>')
+        out.append(f'{T}\t<input type="number" name="attr_used_{cad}_{ck}_{key}_uses" class="sheet-tracker-counter" value="0" min="0" step="1"/>')
         if t.get("usage_pool"):
             # the pool the counter buys (Warded Advance): a second number the player lowers by hand, hidden until the box is ticked
             out.append(f'{T}\t<span class="sheet-tracker-pool-label" data-i18n="tracker_pool-u"></span>')

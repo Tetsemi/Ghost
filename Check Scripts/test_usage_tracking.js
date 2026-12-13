@@ -187,7 +187,8 @@ featureAttrs.forEach((f) => {
   if (f.counter) {
     check(`L7 counter has a checkbox and no number on the box attr: ${f.attr}`, chk && !num);
     check(`L7u counter has a _uses number input: ${f.attr}`, usesNum);
-    check(`L7c the count uses sheet-tracker-counter and min 1: ${f.attr}`, new RegExp(`name="attr_${f.attr}_uses"[^>]*class="sheet-tracker-counter"[^>]*min="1"`).test(html));
+    /* min 0, not 1: the default and every untick or Clear write 0, and a hidden input whose value is below its own min is invalid, which makes the browser log "invalid form control is not focusable" for each one on every form validation (test_input_validity.js). */
+    check(`L7c the count uses sheet-tracker-counter and min 0: ${f.attr}`, new RegExp(`name="attr_${f.attr}_uses"[^>]*class="sheet-tracker-counter"[^>]*value="0"[^>]*min="0"`).test(html));
     const ib = html.indexOf(`name="attr_${f.attr}"`), iu = html.indexOf(`name="attr_${f.attr}_uses"`);
     check(`L7o the checkbox precedes the count in its row: ${f.attr}`, ib > 0 && iu > ib && iu - ib < 600, `box ${ib}, count ${iu}`);
   } else check(`L8 non-counter renders as a checkbox alone: ${f.attr}`, chk && !num && !usesNum);

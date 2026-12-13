@@ -47,7 +47,7 @@ Counter:
 - Lowering the count, an equal value, an emptied field and a non-number deduct nothing and refund nothing, which matches unticking a checkbox.
 - Unticking the box, or Clear Scene / Clear Session, zeroes the count with no refund. The next scene's first tick charges again and restarts at 1.
 - If Strain is 0 the use is blocked. A blocked tick resets the box to 0 (which zeroes the count); a blocked step restores the previous count and leaves the box ticked.
-- The count is hidden by CSS until the box is checked (`input.sheet-tracker-checkbox:checked ~ input.sheet-tracker-counter`), `min="1"`.
+- The count is hidden by CSS until the box is checked (`input.sheet-tracker-checkbox:checked ~ input.sheet-tracker-counter`), `min="0"`. The default and every untick or Clear write 0, so a floor of 1 made the hidden input invalid and the browser logged "invalid form control is not focusable" on each form validation; the worker already reads a count below 1 as 1 and charges nothing for it.
 - `cleanupInactiveCareers` writes silently, so it zeroes each counted talent's count itself.
 
 Shared group: ticking one member silently ticks the other members; unticking any member silently unticks all. Writes are silent so propagated ticks cost nothing and post no chat lines. Only the member the player ticked pays Strain. Propagation is skipped while `clearing_tracker` is set, and a blocked tick resets the ticked member to 0, which propagates the untick. A talent is a counter or a group member, not both (validated).
@@ -60,7 +60,7 @@ Neither control enforces the rule it records: a counter cannot tell a new target
 - `trackerCounterAttrs`: the tracked boxes whose talent is `usage_tracker: "counter"`; their `_uses` attrs are appended to `trackerChangeEvent`.
 - `handleTrackerStrainDeduction(attrName, opts)`: `opts.uses`, `opts.restore` and `opts.restoreAttr` (the attr to restore when blocked, default the box); the default call is unchanged.
 - The one existing handler on `trackerChangeEvent` branches: a `_uses` change, a counted box, a grouped box, a plain box. No second handler was registered.
-- Tracker HTML: a counted row is checkbox, label, then `<input type="number" class="sheet-tracker-counter" min="1">` named `attr_used_<cadence>_..._uses`.
+- Tracker HTML: a counted row is checkbox, label, then `<input type="number" class="sheet-tracker-counter" value="0" min="0" step="1">` named `attr_used_<cadence>_..._uses`.
 
 ## Pilot
 

@@ -8,7 +8,8 @@
  *
  *   P  pick logging    a player pick logs Added, a second pick in the same row logs Changed with the stored old
  *                      name, re-picking the same spell, an unknown value and a cleared select log nothing, a
- *                      sheet-sourced pick reads By Sheet, and each school select has exactly one handler
+ *                      sheet-sourced pick reads By Sheet, and each school select has exactly one handler. A swap logs the
+ *                      old row's stored XP as a refund beside the new cost, valued at the price the row stored (P9-P13)
  *   C  close_cast      every spell carries a boolean close_cast and no reflexive; the snapshot and the reactions
  *                      summary show the R flag from it
  *   A  apply           spellPresetBase plus the two character-dependent attrs is exactly what applySpellPreset
@@ -229,18 +230,38 @@ const pick = (id, value, src) => {
   pick("-p1", b);
   r = logRows();
   eq("P2 a second pick in the same row logs Changed", [r.length, r[1].log_change], [2, tr("changelog_change_changed-u")]);
-  eq("P2 the detail names the old stored name and the new one", r[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}`);
+  eq("P2 the detail names the old stored name and the new one", r[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")} (6 ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")})`);
   pick("-p1", b);
   eq("P3 re-picking the same spell logs nothing", logRows().length, 2);
   pick("-p1", c);
   r = logRows();
-  eq("P4 a pick in another school (the school was switched) logs Changed from the stored name", [r.length, r[2].log_detail], [3, `${tr("magic_warding-u")}: Pick B -> Pick C - 4 ${tr("changelog_xp-u")}`]);
+  eq("P4 a pick in another school (the school was switched) logs Changed from the stored name", [r.length, r[2].log_detail], [3, `${tr("magic_warding-u")}: Pick B -> Pick C - 4 ${tr("changelog_xp-u")} (9 ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")})`]);
   reset(LOCKED);
   pick("-p2", "magic_elemental::zz_not_a_spell");
   eq("P5 a value that matches no spell logs nothing and applies nothing", [logRows().length, presetIds().length], [0, 1]);
   reset(LOCKED);
   { const attr = "repeating_spellpreset_-p3_spellpreset_spell_elemental"; STORE[attr] = ""; eventsFor(attr).forEach((t) => fire(t, { sourceAttribute: attr, previousValue: a, newValue: "", sourceType: "player" })); }
   eq("P6 clearing a select logs nothing", logRows().length, 0);
+  /* the swap hands the old cost back, and the log says so (2026-12-13) */
+  const REF = (n) => ` (${n} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")})`;
+  reset(LOCKED);
+  pick("-q1", a); pick("-q1", b);
+  eq("P9 a swap logs the new cost and the refund of the old one", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}${REF(6)}`);
+  reset(LOCKED);
+  pick("-q2", a); STORE["repeating_spellpreset_-q2_spellpreset_xp_mdr"] = "20"; pick("-q2", b);
+  eq("P10 the refund is the XP the row stored (the price paid), not today's catalog price", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}${REF(20)}`);
+  reset(LOCKED);
+  pick("-q3", a); STORE["repeating_spellpreset_-q3_spellpreset_xp_mdr"] = ""; pick("-q3", b);
+  eq("P11 a row with no stored cost logs no refund", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}`);
+  reset(LOCKED);
+  pick("-q4", a); STORE["repeating_spellpreset_-q4_spellpreset_xp_mdr"] = "0"; pick("-q4", b);
+  eq("P11 a stored cost of 0 logs no refund", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}`);
+  reset(LOCKED);
+  STORE["repeating_spellpreset_-q5_spellpreset_xp_mdr"] = "7"; pick("-q5", a);
+  eq("P12 a first pick never logs a refund, even if the row holds a stale cost", logRows()[0].log_detail, `${tr("magic_elemental-u")} - 6 ${tr("changelog_xp-u")}`);
+  reset(LOCKED);
+  pick("-q6", a); STORE["repeating_spellpreset_-q6_spellpreset_xp_mdr"] = "junk"; pick("-q6", b);
+  eq("P13 an unreadable stored cost logs no refund and does not throw", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}`);
   reset(LOCKED);
   pick("-p4", a, "sheetworker");
   eq("P7 a sheet-sourced pick reads By Sheet", logRows()[0].log_by, tr("changelog_by_sheet-u"));
@@ -530,6 +551,7 @@ for (const events of [true, false]) {
   const bare = [...code.matchAll(/getSectionIDs\(\s*["']repeating_spellpreset["']/g)].length;
   check("W5 the only getSectionIDs on the preset section is the one inside getSpellPresetIds", bare === 1, `${bare} found`);
   check("W6 the XP watcher calls recalcSpellXp", /remove:repeating_spellpreset", function \(\) \{[\s\S]{0,200}?recalcSpellXp\(\);/.test(code));
+  check("W7b the pick watcher fetches the row's stored cost and hands it to logSpellPick", /getAttrs\(\[prefix \+ localAttr,[^\]]*"spellpreset_xp_mdr"\][\s\S]{0,600}?logSpellPick\([^)]*"spellpreset_xp_mdr"\] \|\| ""\);/.test(code));
   check("W7 the pick watcher calls logSpellPick before applySpellPreset", /logSpellPick\([^)]*\);\s*applySpellPreset\(prefix, parts\[0\], parts\[1\]\);/.test(code));
   { const i = code.indexOf("const reconcileSpellPresets"); const body = i < 0 ? "" : code.slice(i); check("W8 the spell reconcile pass logs with opts.always", /logChange\(logRows, \{ always: true \}\)/.test(body.slice(0, body.indexOf("\nconst ") > 0 ? body.indexOf("\nconst ") : body.length))); }
   /* getSpellPresetIds filters ids the pass deleted: behaviour, not just text */

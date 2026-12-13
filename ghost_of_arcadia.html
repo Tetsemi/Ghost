@@ -79895,13 +79895,13 @@ on([
 	const rowId = match[1];
 	const prefix = `repeating_spellpreset_${rowId}_`;
 	const localAttr = eventInfo.sourceAttribute.replace(/^repeating_spellpreset_[^_]+_/, "");
-	getAttrs([prefix + localAttr, prefix + "spellpreset_spell_key", prefix + "spellpreset_name_display_mdr"], (vals) => {
+	getAttrs([prefix + localAttr, prefix + "spellpreset_spell_key", prefix + "spellpreset_name_display_mdr", prefix + "spellpreset_xp_mdr"], (vals) => {
 		const raw = vals[prefix + localAttr] || "";
 		if (!raw) return;
 		const parts = raw.split("::");
 		if (parts.length !== 2) return;
-		/* Read before applySpellPreset overwrites the snapshot: the row still holds the spell it had until now. */
-		logSpellPick(eventInfo, vals[prefix + "spellpreset_spell_key"] || "", vals[prefix + "spellpreset_name_display_mdr"] || "", parts[0], parts[1]);
+		/* Read before applySpellPreset overwrites the snapshot: the row still holds the spell it had until now, and the XP it was bought for, which the swap hands back. */
+		logSpellPick(eventInfo, vals[prefix + "spellpreset_spell_key"] || "", vals[prefix + "spellpreset_name_display_mdr"] || "", parts[0], parts[1], vals[prefix + "spellpreset_xp_mdr"] || "");
 		applySpellPreset(prefix, parts[0], parts[1]);
 	});
 });
@@ -83802,18 +83802,22 @@ const changeLogSchoolLabel = (schoolKey) => changeLogLabel(`${schoolKey}-u`, sch
 
 const changeLogSpellLabel = (schoolKey, spellKey, fallback) => changeLogLabel(spellDataMap[schoolKey]?.[spellKey]?.name_key, fallback || spellKey);
 
-/* The pick watcher calls this with what the row held before the pick (spell key and stored name) and the pick itself. */
-const logSpellPick = (eventInfo, oldKey, oldName, newSchool, newKey) => {
+/* The pick watcher calls this with what the row held before the pick (spell key, stored name and the XP it stored) and the pick itself.
+   Swapping a row's spell replaces its XP, so the old cost comes back to the pool: it is logged as a refund, valued at what the row stored
+   (the price paid), not at today's catalog price. A first pick has nothing to refund. */
+const logSpellPick = (eventInfo, oldKey, oldName, newSchool, newKey, oldXp) => {
 	const d = spellDataMap[newSchool]?.[newKey];
 	if (!d || oldKey === newKey) return;
 	const school = changeLogSchoolLabel(newSchool);
 	const name = changeLogSpellLabel(newSchool, newKey);
+	const refund = oldKey ? parseInt(oldXp, 10) : NaN;
+	const refundText = refund > 0 ? ` (${refund} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")})` : "";
 	logChange([{
 		by: eventInfo?.sourceType === "player" ? "player" : "sheet",
 		area: "spell",
 		change: oldKey ? "changed" : "added",
 		subject: name,
-		detail: `${school}${oldKey ? `: ${oldName || oldKey} -> ${name}` : ""}${changeLogCostText(d.xp)}`
+		detail: `${school}${oldKey ? `: ${oldName || oldKey} -> ${name}` : ""}${changeLogCostText(d.xp)}${refundText}`
 	}]);
 };
 

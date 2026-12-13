@@ -45,12 +45,12 @@ t = add_key(t, "spell_strain_unreadable-u", "Strain cost not recognised. Not ded
 
 # ── buttons ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 BUTTONS = [
-    ("roll_spellpreset_uncontested", "sheet-roll-uncontested", "spellpreset_cast_uncontested"),
-    ("roll_spellpreset_targeted",    "sheet-roll-targeted",    "spellpreset_cast_targeted"),
-    ("roll_spellpreset_contested",   "sheet-roll-contested",   "spellpreset_cast_contested"),
-    ("roll_strain",                  "sheet-roll-uncontested", "spell_cast_uncontested"),
-    ("roll_spell_mdr_attack_targeted",  "sheet-roll-targeted",    "spell_cast_targeted"),
-    ("roll_spell_mdr_attack_contested", "sheet-roll-contested",   "spell_cast_contested"),
+    ("roll_spellpreset_uncontested", "sheet-roll-uncontested", "spellpreset-cast-uncontested"),
+    ("roll_spellpreset_targeted",    "sheet-roll-targeted",    "spellpreset-cast-targeted"),
+    ("roll_spellpreset_contested",   "sheet-roll-contested",   "spellpreset-cast-contested"),
+    ("roll_strain",                  "sheet-roll-uncontested", "spell-cast-uncontested"),
+    ("roll_spell_mdr_attack_targeted",  "sheet-roll-targeted",    "spell-cast-targeted"),
+    ("roll_spell_mdr_attack_contested", "sheet-roll-contested",   "spell-cast-contested"),
 ]
 for old, cls, new in BUTTONS:
     pat = re.compile(r'<button type="roll" name="' + re.escape(old) + r'" class="' + re.escape(cls) + r'" value="[^"]*"></button>')
@@ -86,7 +86,7 @@ WORKER = r'''/* Spell casts (2026-12-13). The six spell roll buttons are action 
    posts its card exactly as before and touches nothing. */
 const SPELL_CAST_SCOPES = {
 	manual: {
-		section: "repeating_spellsmdr", button: "spell_cast_",
+		section: "repeating_spellsmdr", button: "spell-cast-",
 		name: "spell_name_mdr", contested: "spell_contested_mdr", skill: "spell_skill_mdr",
 		damage: "spell_damage_mdr", numdice: "damage_numdice", dicesize: "damage_dicesize", bonus: "damage_bonus",
 		damage2: "spell_damage2_mdr", numdice2: "damage2_numdice", dicesize2: "damage2_dicesize", bonus2: "damage2_bonus",
@@ -94,7 +94,7 @@ const SPELL_CAST_SCOPES = {
 		strain: "spell_strain_mdr", penalty: "strain_penalty"
 	},
 	preset: {
-		section: "repeating_spellpreset", button: "spellpreset_cast_",
+		section: "repeating_spellpreset", button: "spellpreset-cast-",
 		name: "spellpreset_name_display_mdr", contested: "spellpreset_vs_mdr", skill: "spellpreset_skill_val_mdr",
 		damage: "spellpreset_damage_mdr", numdice: "spellpreset_damage_numdice_mdr", dicesize: "spellpreset_damage_dicesize_mdr", bonus: "spellpreset_damage_bonus_mdr",
 		damage2: "spellpreset_damage2_mdr", numdice2: "spellpreset_damage2_numdice_mdr", dicesize2: "spellpreset_damage2_dicesize_mdr", bonus2: "spellpreset_damage2_bonus_mdr",
@@ -153,7 +153,10 @@ const spellExhaustedAtZero = (charName) => {
 
 const castSpell = (scopeKey, kind, eventInfo) => {
 	const sc = SPELL_CAST_SCOPES[scopeKey];
-	const m = String((eventInfo && eventInfo.sourceAttribute) || "").match(new RegExp(`^(${sc.section}_[^_]+_)`));
+	const src = String((eventInfo && eventInfo.sourceAttribute) || "");
+	/* The row id runs up to the button name, so an id that contains an underscore still resolves. */
+	const m = src.match(new RegExp(`^(${sc.section}_.+?_)${sc.button}`));
+	if (debug_on) console.log("[castSpell] click", scopeKey, kind, src, m ? m[1] : "NO ROW");
 	if (!m) return;
 	const p = m[1];
 	getAttrs([p + sc.name, p + sc.strain, p + sc.penalty, "name", "strain", "strain_max"], (v) => {
@@ -167,7 +170,10 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 			return;
 		}
 		const costKey = kind === "uncontested" ? "diceroll" : "strain";
-		startRoll(buildSpellCastString(scopeKey, kind, p, cost, { max }), (r) => {
+		const castStr = buildSpellCastString(scopeKey, kind, p, cost, { max });
+		if (debug_on) console.log("[castSpell] roll", { cost, cur, max }, castStr);
+		startRoll(castStr, (r) => {
+			if (debug_on) console.log("[castSpell] rolled", r && r.results);
 			if (!cost.hasCost) { finishRoll(r.rollId); return; }
 			const rolled = parseInt(r.results && r.results[costKey] && r.results[costKey].result, 10);
 			const spent = Math.max(0, isNaN(rolled) ? 0 : rolled);

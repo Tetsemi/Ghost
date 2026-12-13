@@ -83804,14 +83804,17 @@ const changeLogSpellLabel = (schoolKey, spellKey, fallback) => changeLogLabel(sp
 
 /* The pick watcher calls this with what the row held before the pick (spell key, stored name and the XP it stored) and the pick itself.
    Swapping a row's spell replaces its XP, so the old cost comes back to the pool: it is logged as a refund, valued at what the row stored
-   (the price paid), not at today's catalog price. A first pick has nothing to refund. */
+   (the price paid), not at today's catalog price, and followed by the net change to the pool. A first pick has nothing to refund. */
 const logSpellPick = (eventInfo, oldKey, oldName, newSchool, newKey, oldXp) => {
 	const d = spellDataMap[newSchool]?.[newKey];
 	if (!d || oldKey === newKey) return;
 	const school = changeLogSchoolLabel(newSchool);
 	const name = changeLogSpellLabel(newSchool, newKey);
 	const refund = oldKey ? parseInt(oldXp, 10) : NaN;
-	const refundText = refund > 0 ? ` (${refund} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")})` : "";
+	/* The net is the new cost less the refund: what the swap really did to the Spell XP pool. Signed, so +4 reads as 4 more spent and -4 as 4 back. */
+	const net = parseInt(d.xp, 10) - refund;
+	const netText = isNaN(net) ? "" : `, ${tr("changelog_detail_net-u")} ${net > 0 ? "+" : ""}${net}`;
+	const refundText = refund > 0 ? ` (${refund} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")}${netText})` : "";
 	logChange([{
 		by: eventInfo?.sourceType === "player" ? "player" : "sheet",
 		area: "spell",

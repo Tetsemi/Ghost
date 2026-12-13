@@ -14,7 +14,12 @@ M = [
  ("a first pick can log a refund", 'const refund = oldKey ? parseInt(oldXp, 10) : NaN;', 'const refund = parseInt(oldXp, 10);', "P12"),
  ("a stored cost of 0 logs a refund", 'const refundText = refund > 0 ?', 'const refundText = refund >= 0 ?', "P11"),
  ("the refund is never logged", 'const refundText = refund > 0 ?', 'const refundText = false ?', "P9"),
- ("the word refunded is dropped", '${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")})` : "";\n\tlogChange([{', '${tr("changelog_xp-u")})` : "";\n\tlogChange([{', "P9"),
+ ("the word refunded is dropped", ' ${tr("changelog_detail_refunded-u")}${netText})`', '${netText})`', "P9"),
+ ("the net is left out", 'const netText = isNaN(net) ? "" :', 'const netText = true ? "" :', "P9"),
+ ("the net is worked out backwards", 'const net = parseInt(d.xp, 10) - refund;', 'const net = refund - parseInt(d.xp, 10);', "P9"),
+ ("the net loses its plus sign", '${net > 0 ? "+" : ""}${net}', '${net}', "P9"),
+ ("a net of 0 is printed with a plus", '${net > 0 ? "+" : ""}${net}', '${net >= 0 ? "+" : ""}${net}', "P14"),
+ ("the word net is not looked up", '${tr("changelog_detail_net-u")} ${net', 'net ${net', "P14"),
  ("the refund comes before the new cost", '${changeLogCostText(d.xp)}${refundText}`', '${refundText}${changeLogCostText(d.xp)}`', "P9"),
  ("an unreadable or blank cost is read as 1", 'const refund = oldKey ? parseInt(oldXp, 10) : NaN;', 'const refund = oldKey ? (parseInt(oldXp, 10) || 1) : NaN;', "P11"),
 ]

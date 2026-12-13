@@ -230,12 +230,12 @@ const pick = (id, value, src) => {
   pick("-p1", b);
   r = logRows();
   eq("P2 a second pick in the same row logs Changed", [r.length, r[1].log_change], [2, tr("changelog_change_changed-u")]);
-  eq("P2 the detail names the old stored name and the new one", r[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")} (6 ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")})`);
+  eq("P2 the detail names the old stored name and the new one", r[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")} (6 ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")}, ${tr("changelog_detail_net-u")} +3)`);
   pick("-p1", b);
   eq("P3 re-picking the same spell logs nothing", logRows().length, 2);
   pick("-p1", c);
   r = logRows();
-  eq("P4 a pick in another school (the school was switched) logs Changed from the stored name", [r.length, r[2].log_detail], [3, `${tr("magic_warding-u")}: Pick B -> Pick C - 4 ${tr("changelog_xp-u")} (9 ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")})`]);
+  eq("P4 a pick in another school (the school was switched) logs Changed from the stored name", [r.length, r[2].log_detail], [3, `${tr("magic_warding-u")}: Pick B -> Pick C - 4 ${tr("changelog_xp-u")} (9 ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")}, ${tr("changelog_detail_net-u")} -5)`]);
   reset(LOCKED);
   pick("-p2", "magic_elemental::zz_not_a_spell");
   eq("P5 a value that matches no spell logs nothing and applies nothing", [logRows().length, presetIds().length], [0, 1]);
@@ -243,13 +243,24 @@ const pick = (id, value, src) => {
   { const attr = "repeating_spellpreset_-p3_spellpreset_spell_elemental"; STORE[attr] = ""; eventsFor(attr).forEach((t) => fire(t, { sourceAttribute: attr, previousValue: a, newValue: "", sourceType: "player" })); }
   eq("P6 clearing a select logs nothing", logRows().length, 0);
   /* the swap hands the old cost back, and the log says so (2026-12-13) */
-  const REF = (n) => ` (${n} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")})`;
+  const REF = (n, net) => ` (${n} ${tr("changelog_xp-u")} ${tr("changelog_detail_refunded-u")}, ${tr("changelog_detail_net-u")} ${net})`;
   reset(LOCKED);
   pick("-q1", a); pick("-q1", b);
-  eq("P9 a swap logs the new cost and the refund of the old one", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}${REF(6)}`);
+  eq("P9 a swap logs the new cost and the refund of the old one", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}${REF(6, "+3")}`);
+  syn("magic_elemental", "zz_pick_a2", { name: "Pick A2", xp: 6 });
+  reset(LOCKED);
+  pick("-q7", a); pick("-q7", "magic_elemental::zz_pick_a2");
+  eq("P14 a swap that costs the same reads net 0, not +0 or -0", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick A2 - 6 ${tr("changelog_xp-u")}${REF(6, "0")}`);
+  check("P14 the word net comes from a translation key that exists", typeof TRANS["changelog_detail_net-u"] === "string" && TRANS["changelog_detail_net-u"].length > 0);
+  { /* and the log follows it: change the text and the log must change with it, or the word is hardcoded */
+    const was = TRANS["changelog_detail_net-u"]; TRANS["changelog_detail_net-u"] = "NETX";
+    reset(LOCKED); pick("-q8", a); pick("-q8", b);
+    check("P14 the log uses whatever the translation says for net", /, NETX \+3\)$/.test(logRows()[1].log_detail), logRows()[1].log_detail);
+    TRANS["changelog_detail_net-u"] = was;
+  }
   reset(LOCKED);
   pick("-q2", a); STORE["repeating_spellpreset_-q2_spellpreset_xp_mdr"] = "20"; pick("-q2", b);
-  eq("P10 the refund is the XP the row stored (the price paid), not today's catalog price", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}${REF(20)}`);
+  eq("P10 the refund is the XP the row stored (the price paid), not today's catalog price", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}${REF(20, "-11")}`);
   reset(LOCKED);
   pick("-q3", a); STORE["repeating_spellpreset_-q3_spellpreset_xp_mdr"] = ""; pick("-q3", b);
   eq("P11 a row with no stored cost logs no refund", logRows()[1].log_detail, `${tr("magic_elemental-u")}: Pick A -> Pick B - 9 ${tr("changelog_xp-u")}`);

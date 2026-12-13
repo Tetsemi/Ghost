@@ -33,7 +33,9 @@ const wrapRule = css.match(/\.sheet-rolltemplate-coc-attack-1-noimpale\s+td\.she
 ok(!!wrapRule && /white-space:\s*normal/.test(wrapRule[1]), "N8 the wrap exception sets white-space: normal and outranks the nowrap rule");
 const cells = [...body.matchAll(/<td class="(template_label[^"]*)"[^>]*>([\s\S]*?)<\/td>/g)];
 const wrapCells = cells.filter(m => /template_label_wrap/.test(m[1]));
-ok(wrapCells.length === 3 && wrapCells.every(m => /\{\{damage2label\}\}/.test(m[2])), "N9 exactly the three second-damage label cells carry template_label_wrap");
+// The per-spell roll note (test_spell_roll_note.js) is long free text too, so its one cell wraps as well.
+ok(wrapCells.length === 4 && wrapCells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3 && wrapCells.filter(m => /\{\{spellnote\}\}/.test(m[2])).length === 1,
+	"N9 exactly the three second-damage label cells and the one spell-note cell carry template_label_wrap");
 ok(cells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3, "N10 every second-damage label cell is one of them");
 
 // Weapons use the impale and base attack templates too: all three must hold the Value row and the labels on one line.

@@ -26,6 +26,7 @@ H = [  # (name, html pattern, replacement, expected check prefix)
  ("Strain card stops printing the note", None, None, "M2"),
  ("attack card stops printing the note", None, None, "M2"),
  ("block left unbalanced", None, None, "M2"),
+ ("attack card note cell loses its wrap class", '<td class="template_label template_label_wrap" colspan="2">{{spellnote}}</td>', '<td class="template_label" colspan="2">{{spellnote}}</td>', "M2"),
 ]
 T = [  # translation mutants
  ("note text carries a brace", '"Contested if hostile. Resistance: STR (offensive use only)."', '"Contested if hostile. {Resistance}: STR (offensive use only)."', "T1"),

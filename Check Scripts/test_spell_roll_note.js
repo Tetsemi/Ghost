@@ -64,6 +64,8 @@ check("M1 and is a hidden input, which is what a roll string reads", new RegExp(
     eq(`M2 ${cls}: one block, opened and closed`, [(body.match(/\{\{#spellnote\}\}/g) || []).length, (body.match(/\{\{\/spellnote\}\}/g) || []).length], [1, 1]);
     eq(`M2 ${cls}: the value is printed once`, (body.match(/\{\{spellnote\}\}/g) || []).length, 1);
     const blk = body.match(/\{\{#spellnote\}\}([\s\S]*?)\{\{\/spellnote\}\}/);
+    /* The attack card sets white-space: nowrap on every label cell but a template_label_wrap one, so a long note widens the card and clips in a narrow chat pane. */
+    if (cls === "sheet-rolltemplate-coc-attack-1-noimpale") check(`M2 ${cls}: the note cell wraps`, /<td class="template_label template_label_wrap" colspan="2">\{\{spellnote\}\}<\/td>/.test(body));
     check(`M2 ${cls}: the block is one balanced table row`, !!blk && (blk[1].match(/<tr>/g) || []).length === 1 && (blk[1].match(/<\/tr>/g) || []).length === 1, blk && blk[1]);
   });
 }

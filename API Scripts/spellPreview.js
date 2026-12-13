@@ -758,7 +758,7 @@
 	};
 
 	const summaryHtml = (reports) => {
-		const head = ["Character", "Listed", "By hand", "Retired", "Replaced", "Re-priced", "Refund", "XP left", "AC"];
+		const head = ["Character", "Listed", "By hand", "Retired", "Replaced", "Changed", "Refund", "XP left", "AC"];
 		const usage = {};
 		reports.forEach((rep) => rep.removed.forEach((r) => {
 			const k = `${r.status}|${r.school}|${r.name}`;

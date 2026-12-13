@@ -205,6 +205,7 @@ const run = (content, who = "gm") => { world.chat = []; world.created = []; hand
 	const names = ["Handy Hannah", "Kraelen Rhaz'Thyr", "Moved Marcus"];
 	ok(names.every((n) => out[0].includes(n)) && !out[0].includes("Plain Pete"), "C2 the summary lists characters that own spells and not those that do not");
 	ok(out[0].indexOf("Handy Hannah") < out[0].indexOf("Kraelen") && out[0].indexOf("Kraelen") < out[0].indexOf("Moved Marcus"), "C3 characters are sorted by name");
+	ok(out[0].includes("Changed") && !out[0].includes("Re-priced"), "C3b the summary column that counts carried spells with any new XP, AC or Strain is headed Changed, since a Strain change is not a price change");
 	ok(!out[0].includes("Spell XP pool"), "C4 the summary carries no per-character detail");
 	ok(out[1].includes("Arc Spark (Elemental, retired) x1") && out[1].includes("Seal of Binding (Universal, replaced) x2"), "C5 the summary counts dropped and replaced spells in use across characters");
 

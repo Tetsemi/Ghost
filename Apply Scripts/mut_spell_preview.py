@@ -35,6 +35,7 @@ MUTANTS = [
     ("a preset field is misnamed", '"spellpreset_ac_mdr", "spellpreset_strain_mdr", "spellpreset_prepared_mdr",', '"spellpreset_ac", "spellpreset_strain_mdr", "spellpreset_prepared_mdr",', ["F2b", "A10"]),
     ("a pool attr is misnamed", "xpledger_spells_cost)", "xpledger_spell_cost)", ["F2d", "A14"]),
     ("the per-school select is misnamed", "const selectAttr = (school) => `spellpreset_spell_${", "const selectAttr = (school) => `spellpreset_pick_${", ["F2b", "A3"]),
+    ("the summary column is headed Re-priced again", '"Replaced", "Changed", "Refund"', '"Replaced", "Re-priced", "Refund"', ["C3b"]),
     ("data: the replacement table is emptied", None, None, ["L4"]),
 ]
 

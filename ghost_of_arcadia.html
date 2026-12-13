@@ -375,7 +375,10 @@
 				<div class="sheet-wounds-tabs">
 
 					<div class="sheet-wounds-wrapper">
-						<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_major_wounds"/>
+						<div class="sheet-wounds-pair">
+							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_major_wounds" title="Major Wound threshold: half maximum HP, rounded up. One hit that deals that much after protection, or any damage taken at 0 HP, causes a Major Wound." data-i18n-title="major_wounds_threshold_title-u"/>
+							<input class="sheet-attr-input-small" type="number" min="0" name="attr_major_wounds_active" title="Active Major Wounds you are carrying. Edit it by hand; it does not change the Major Wounds button." data-i18n-title="major_wounds_active_title-u"/>
+						</div>
 						<input type="hidden" name="attr_major_wounds_checkbox" value="0"/>
 						<button type="action" name="act_major_wounds" data-i18n="major-wounds-u">Major Wounds</button>
 					</div>
@@ -12362,20 +12365,20 @@
 											<div class="sheet-career-talents">
 
 												<!-- ================== CAREER COMBAT ENGINEER TALENTS: INDEX (Tier 2) (key | cost, cadence) ================== -->
-												<!-- - career_combat_engineer_breach_and_advance (10 XP, scene) -->
+												<!-- - career_combat_engineer_deadzone_entry (10 XP, scene) -->
 												<!-- - career_combat_engineer_precision_override (10 XP, session) -->
 												<!-- - career_combat_engineer_reactive_tune_up (10 XP, scene) -->
 												<!-- - career_combat_engineer_rigged_countermeasure (10 XP, session) -->
 												<!-- - career_combat_engineer_structural_familiarity (10 XP, scene) -->
 												<!-- ============================================================================================================== -->
 
-												<!-- Career Talent: Breach and Advance | key: career_combat_engineer_breach_and_advance | cost: 10 XP | cadence: scene | attrs: attr_combat_engineer_breach_and_advance, attr_combat_engineer_breach_and_advance_lockflag | i18n: career_combat_engineer_breach_and_advance-u | — | career_combat_engineer_breach_and_advance_rules-u -->
+												<!-- Career Talent: Deadzone Entry | key: career_combat_engineer_deadzone_entry | cost: 10 XP | cadence: scene | attrs: attr_combat_engineer_deadzone_entry, attr_combat_engineer_deadzone_entry_lockflag | i18n: career_combat_engineer_deadzone_entry-u | — | career_combat_engineer_deadzone_entry_rules-u -->
 												<div class="sheet-career-talent-row">
-													<input type="hidden" name="attr_combat_engineer_breach_and_advance_enabled" value="0"/>
-													<input type="hidden" name="attr_combat_engineer_breach_and_advance_lockflag" value="0"/>
-													<input type="checkbox" name="attr_combat_engineer_breach_and_advance" value="1" class="sheet-career-talent-checkbox"/>
-													<label class="sheet-career-talent-label"><span data-i18n="career_combat_engineer_breach_and_advance-u"></span></label>
-													<span class="sheet-career-talent-description" data-i18n="career_combat_engineer_breach_and_advance_rules-u"></span>
+													<input type="hidden" name="attr_combat_engineer_deadzone_entry_enabled" value="0"/>
+													<input type="hidden" name="attr_combat_engineer_deadzone_entry_lockflag" value="0"/>
+													<input type="checkbox" name="attr_combat_engineer_deadzone_entry" value="1" class="sheet-career-talent-checkbox"/>
+													<label class="sheet-career-talent-label"><span data-i18n="career_combat_engineer_deadzone_entry-u"></span></label>
+													<span class="sheet-career-talent-description" data-i18n="career_combat_engineer_deadzone_entry_rules-u"></span>
 													<span class="sheet-career-talent-prereq" data-i18n="career_combat_engineer_breachfinders_eye-u"></span>
 												</div>
 
@@ -24277,7 +24280,7 @@
 							<!-- - career_sigilbound_stabilization_glyph (10 XP, scene) -->
 							<!-- - career_sigilbound_threshold_seal (5 XP, scene) -->
 							<!-- - career_sigilbound_unbroken_will (20 XP, scene) -->
-							<!-- - career_sigilbound_warded_advance (10 XP, scene) -->
+							<!-- - career_sigilbound_warded_advance (10 XP, scene, counter) -->
 							<!-- - career_sigilbound_warding_matrix (20 XP, scene) -->
 							<!-- ======================================================================= -->
 
@@ -24386,11 +24389,14 @@
 								<span class="sheet-tracker-label" data-i18n="career_sigilbound_unbroken_will-u"></span>
 							</div>
 
-							<!-- Tracker Career Talent: Warded Advance | key: warded_advance | cost: 10 XP | cadence: scene | attrs: attr_show_sigilbound_warded_advance, attr_used_scene_sigilbound_warded_advance | i18n: career_sigilbound_warded_advance-u -->
+							<!-- Tracker Career Talent: Warded Advance | key: warded_advance | cost: 10 XP | cadence: scene | tracker: counter | attrs: attr_show_sigilbound_warded_advance, attr_used_scene_sigilbound_warded_advance | i18n: career_sigilbound_warded_advance-u -->
 							<input type="hidden" name="attr_show_sigilbound_warded_advance"/>
 							<div class="sheet-tracker-item sheet-tracker-scene sheet-sigilbound-warded-advance">
 								<input type="checkbox" name="attr_used_scene_sigilbound_warded_advance" class="sheet-tracker-checkbox"/>
 								<span class="sheet-tracker-label" data-i18n="career_sigilbound_warded_advance-u"></span>
+								<input type="number" name="attr_used_scene_sigilbound_warded_advance_uses" class="sheet-tracker-counter" value="0" min="1" step="1"/>
+								<span class="sheet-tracker-pool-label" data-i18n="tracker_pool-u"></span>
+								<input type="number" name="attr_used_scene_sigilbound_warded_advance_pool" class="sheet-tracker-counter sheet-tracker-pool" value="0" min="0" step="1"/>
 							</div>
 
 							<!-- Tracker Career Talent: Warding Matrix | key: warding_matrix | cost: 20 XP | cadence: scene | attrs: attr_show_sigilbound_warding_matrix, attr_used_scene_sigilbound_warding_matrix | i18n: career_sigilbound_warding_matrix-u -->
@@ -24965,9 +24971,9 @@
 
 							<!-- Tracker Career Talent INDEX (scene) -->
 							<!-- - career_combat_engineer_auto_repair_subroutines (20 XP, scene) -->
-							<!-- - career_combat_engineer_breach_and_advance (10 XP, scene) -->
 							<!-- - career_combat_engineer_breachfinders_eye (5 XP, scene) -->
 							<!-- - career_combat_engineer_collapse_engineer (20 XP, scene) -->
+							<!-- - career_combat_engineer_deadzone_entry (10 XP, scene) -->
 							<!-- - career_combat_engineer_failsafe_architect (20 XP, scene) -->
 							<!-- - career_combat_engineer_improvised_expertise (5 XP, scene) -->
 							<!-- - career_combat_engineer_power_splice (15 XP, scene) -->
@@ -24986,13 +24992,6 @@
 								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_auto_repair_subroutines-u"></span>
 							</div>
 
-							<!-- Tracker Career Talent: Breach and Advance | key: breach_and_advance | cost: 10 XP | cadence: scene | attrs: attr_show_combat_engineer_breach_and_advance, attr_used_scene_combat_engineer_breach_and_advance | i18n: career_combat_engineer_breach_and_advance-u -->
-							<input type="hidden" name="attr_show_combat_engineer_breach_and_advance"/>
-							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_engineer-breach-and-advance">
-								<input type="checkbox" name="attr_used_scene_combat_engineer_breach_and_advance" class="sheet-tracker-checkbox"/>
-								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_breach_and_advance-u"></span>
-							</div>
-
 							<!-- Tracker Career Talent: Breachfinder’s Eye | key: breachfinders_eye | cost: 5 XP | cadence: scene | attrs: attr_show_combat_engineer_breachfinders_eye, attr_used_scene_combat_engineer_breachfinders_eye | i18n: career_combat_engineer_breachfinders_eye-u -->
 							<input type="hidden" name="attr_show_combat_engineer_breachfinders_eye"/>
 							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_engineer-breachfinders-eye">
@@ -25005,6 +25004,13 @@
 							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_engineer-collapse-engineer">
 								<input type="checkbox" name="attr_used_scene_combat_engineer_collapse_engineer" class="sheet-tracker-checkbox"/>
 								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_collapse_engineer-u"></span>
+							</div>
+
+							<!-- Tracker Career Talent: Deadzone Entry | key: deadzone_entry | cost: 10 XP | cadence: scene | attrs: attr_show_combat_engineer_deadzone_entry, attr_used_scene_combat_engineer_deadzone_entry | i18n: career_combat_engineer_deadzone_entry-u -->
+							<input type="hidden" name="attr_show_combat_engineer_deadzone_entry"/>
+							<div class="sheet-tracker-item sheet-tracker-scene sheet-combat_engineer-deadzone-entry">
+								<input type="checkbox" name="attr_used_scene_combat_engineer_deadzone_entry" class="sheet-tracker-checkbox"/>
+								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_deadzone_entry-u"></span>
 							</div>
 
 							<!-- Tracker Career Talent: Failsafe Architect | key: failsafe_architect | cost: 20 XP | cadence: scene | attrs: attr_show_combat_engineer_failsafe_architect, attr_used_scene_combat_engineer_failsafe_architect | i18n: career_combat_engineer_failsafe_architect-u -->
@@ -28236,7 +28242,7 @@
 							<!-- - career_combat_engineer_failsafe_codex (30 XP, session) -->
 							<!-- - career_combat_engineer_field_constructor (30 XP, session) -->
 							<!-- - career_combat_engineer_field_fix (5 XP, session) -->
-							<!-- - career_combat_engineer_hijack_protocol (20 XP, session) -->
+							<!-- - career_combat_engineer_hijack_protocol (20 XP, session, counter) -->
 							<!-- - career_combat_engineer_master_of_collapse (30 XP, session) -->
 							<!-- - career_combat_engineer_precision_override (10 XP, session) -->
 							<!-- - career_combat_engineer_rapid_jury_rig (5 XP, session) -->
@@ -28274,11 +28280,12 @@
 								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_field_fix-u"></span>
 							</div>
 
-							<!-- Tracker Career Talent: Hijack Protocol | key: hijack_protocol | cost: 20 XP | cadence: session | attrs: attr_show_combat_engineer_hijack_protocol, attr_used_session_combat_engineer_hijack_protocol | i18n: career_combat_engineer_hijack_protocol-u -->
+							<!-- Tracker Career Talent: Hijack Protocol | key: hijack_protocol | cost: 20 XP | cadence: session | tracker: counter | attrs: attr_show_combat_engineer_hijack_protocol, attr_used_session_combat_engineer_hijack_protocol | i18n: career_combat_engineer_hijack_protocol-u -->
 							<input type="hidden" name="attr_show_combat_engineer_hijack_protocol"/>
 							<div class="sheet-tracker-item sheet-tracker-session sheet-combat_engineer-hijack-protocol">
 								<input type="checkbox" name="attr_used_session_combat_engineer_hijack_protocol" class="sheet-tracker-checkbox"/>
 								<span class="sheet-tracker-label" data-i18n="career_combat_engineer_hijack_protocol-u"></span>
+								<input type="number" name="attr_used_session_combat_engineer_hijack_protocol_uses" class="sheet-tracker-counter" value="0" min="1" step="1"/>
 							</div>
 
 							<!-- Tracker Career Talent: Master of Collapse | key: master_of_collapse | cost: 30 XP | cadence: session | attrs: attr_show_combat_engineer_master_of_collapse, attr_used_session_combat_engineer_master_of_collapse | i18n: career_combat_engineer_master_of_collapse-u -->
@@ -29387,10 +29394,6 @@
 			<div class="sheet-section sheet-ledger-section">
 				<h4 class="sheet-section-head" data-i18n="xp_point_tracker-u">XP Point Tracker</h4>
 				<div class="sheet-ledger-xp">
-					<div class="sheet-ledger-row">
-						<div class="sheet-ledger-label" data-i18n="xp_bg_start-u">Background XP Start</div>
-						<input class="sheet-attr-input-small sheet-xp-base sheet-readonly" type="text" name="attr_background_xp" value=0/>
-					</div>
 					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="xp_gained_total-u">XP Gained Total</div>
 						<input class="sheet-attr-input-small sheet-xp-gain sheet-readonly" type="text" name="attr_xpledger_gained_xp"/>
@@ -32852,35 +32855,6 @@
 
 		<!-- -------------------------- Inventory ------------------------- -->
 		<div class="sheet-tab-content sheet-inventory">
-			<div class="sheet-2colrow">
-				<!-- Gear & Possessions Column -->
-				<div class="sheet-col">
-					<h4 class="sheet-section-head" data-i18n="gearandpossessions-u">Gear and Possessions</h4>
-					<div class="sheet-section sheet-gear-flex">
-						<textarea name="attr_gear_and_posessions" class="sheet-gear-textarea"></textarea>
-						<textarea name="attr_gear_and_posessions1" class="sheet-gear-textarea"></textarea>
-					</div>
-				</div>
-				<!-- Cash & Assets Column -->
-				<div class="sheet-col">
-					<h4 class="sheet-section-head" data-i18n="cashandassets-u">Cash and Assets</h4>
-					<div class="sheet-section sheet-cash-grid">
-						<div class="sheet-cash-row">
-							<div class="sheet-cash-label" data-i18n="spendinglevel-u">Spending Level</div>
-							<input type="text" name="attr_spending_level" class="sheet-wide-input"/>
-						</div>
-						<div class="sheet-cash-row">
-							<div class="sheet-cash-label" data-i18n="cash-u">Cash</div>
-							<input type="text" name="attr_cash" class="sheet-wide-input"/>
-						</div>
-						<div class="sheet-cash-row">
-							<div class="sheet-cash-label" data-i18n="assets-u">Assets</div>
-							<textarea name="attr_assets" class="sheet-gear-textarea"></textarea>
-						</div>
-					</div>
-				</div>
-			</div>
-
 			<div class="sheet-colrow sheet-inventory-collapsible">
 				<input type="checkbox" class="sheet-top-collapse" id="inventory_items_appl_collapse" name="attr_inventory_items_appl_collapse" value="1"/>
 
@@ -32956,64 +32930,34 @@
 			</div>
 
 			<div class="sheet-colrow sheet-inventory-collapsible">
-				<input type="checkbox" class="sheet-top-collapse" id="inventory_money_ledger_collapse" name="attr_inventory_money_ledger_collapse" value="1"/>
+				<input type="checkbox" class="sheet-top-collapse" id="inventory_possessions_collapse" name="attr_inventory_possessions_collapse" value="1"/>
 
 				<h4 class="sheet-section-head-collapsible">
-					<span data-i18n="money_ledger-u">Money Ledger</span>
-					<label class="sheet-top-collapse-hit" for="inventory_money_ledger_collapse" title="Toggle section"></label>
+					<span data-i18n="possessions-u">Possessions</span>
+					<label class="sheet-top-collapse-hit" for="inventory_possessions_collapse" title="Toggle section"></label>
 				</h4>
 
 				<div class="sheet-section-body">
+					<!-- Roleplay description: flavour and detail that will not fit an Items row. The attr names keep their historical spelling on purpose. -->
+					<div class="sheet-section sheet-gear-flex">
+						<textarea name="attr_gear_and_posessions" class="sheet-gear-textarea"></textarea>
+						<textarea name="attr_gear_and_posessions1" class="sheet-gear-textarea"></textarea>
+					</div>
+				</div>
+			</div>
+
+			<div class="sheet-colrow sheet-inventory-collapsible">
+				<input type="checkbox" class="sheet-top-collapse" id="inventory_assets_collapse" name="attr_inventory_assets_collapse" value="1"/>
+
+				<h4 class="sheet-section-head-collapsible">
+					<span data-i18n="assets-u">Assets</span>
+					<label class="sheet-top-collapse-hit" for="inventory_assets_collapse" title="Toggle section"></label>
+				</h4>
+
+				<div class="sheet-section-body">
+					<!-- Free-text description of what the character owns. Credits live only in the Money Ledger (Lifestyle tab). -->
 					<div class="sheet-section">
-						<div class="sheet-ledger-header">
-							<div class="sheet-repeating-ledger-row">
-								<div class="flex-cell money-choice"><span data-i18n="money_choice-u">Choice</span></div>
-								<div class="flex-cell money-credit-header"><span data-i18n="money_credit-u">Credit</span></div>
-								<div class="flex-cell money-debit-header"><span data-i18n="money_debit-u">Debit</span></div>
-								<div class="flex-cell money-description"><span data-i18n="money_description-u">Description</span></div>
-								<div class="flex-cell money-total-header"><span data-i18n="money_total-u">Total</span></div>
-							</div>
-						</div>
-
-						<!-- Repeating Rows -->
-						<fieldset class="repeating_moneyledger">
-							<div class="sheet-repeating-ledger-row">
-								<!-- Choice -->
-								<div class="flex-cell money-choice">
-									<select class="sheet-selection-full" name="attr_money_choice">
-										<option value="0" data-i18n="money_choose_type-u" selected> -- Choose Type -- </option>
-										<option value="income" data-i18n="money_income-u">Income</option>
-										<option value="expense" data-i18n="money_expense-u">Expense</option>
-										<option value="debt" data-i18n="money_debt-u">Debt</option>							 
-										<option value="transfer_in" data-i18n="money_transfer_in-u">Transfer In</option>
-										<option value="transfer_out" data-i18n="money_transfer_out-u">Transfer Out</option>
-										<option value="purchase" data-i18n="money_purchase-u">Purchase</option>
-										<option value="sale" data-i18n="money_sale-u">Sale</option>
-									</select>
-								</div>
-
-								<!-- Credit -->
-								<div class="flex-cell money-credit">
-									<input class="sheet-attr-input-small sheet-money-credit" type="text" name="attr_money_credit"/>
-								</div>
-
-								<!-- Debit -->
-								<div class="flex-cell money-debit">
-									<input class="sheet-attr-input-small sheet-money-debit" type="text" name="attr_money_debit"/>
-								</div>
-
-								<!-- Description -->
-								<div class="flex-cell money-description">
-									<input class="sheet-attr-input-wide" type="text" name="attr_money_description"/>
-								</div>
-
-								<!-- Running Total (read-only; filled by sheet worker) -->
-								<div class="flex-cell money-total">
-									<input class="sheet-attr-input-small sheet-readonly sheet-money-total" type="text" name="attr_money_running_total" readonly/>
-								</div>
-							</div>
-						</fieldset>
-
+						<textarea name="attr_assets" class="sheet-gear-textarea"></textarea>
 					</div>
 				</div>
 			</div>
@@ -33112,6 +33056,137 @@
 
 		<!-- -------------------------- Lifestyle ------------------------- -->
 		<div class="sheet-tab-content sheet-lifestyle">
+
+			<!-- Debt (Core Rules Step 11). One optional Debt; the tier writes ONE `debt` Money Ledger row (the credit grant) and repayments are
+			     `debt_repayment` rows. Worker: applyDebtTier / recalcDebt. Lives on the Lifestyle tab above the Money Ledger it feeds. Controllers must sit before the grid so the CSS ~ reaches it. -->
+			<div class="sheet-colrow sheet-lifestyle-collapsible">
+				<input type="checkbox" class="sheet-top-collapse" id="debt_collapse" name="attr_debt_collapse" value="1"/>
+				<h4 class="sheet-section-head-collapsible">
+					<span data-i18n="debt_section-u">Debt</span>
+					<label class="sheet-top-collapse-hit" for="debt_collapse" title="Toggle section"></label>
+				</h4>
+				<div class="sheet-section-body">
+					<div class="sheet-section sheet-debt-section">
+						<input type="hidden" name="attr_debt_tier_applied" value=""/>
+						<input type="hidden" name="attr_debt_grant_row" value=""/>
+						<input type="hidden" name="attr_debt_blocked_css" value="0"/>
+						<div class="sheet-debt-grid">
+							<div class="sheet-debt-row">
+								<div class="sheet-debt-field sheet-debt-field-tier">
+									<label class="sheet-debt-label" data-i18n="debt_tier-u">Tier</label>
+									<select class="sheet-selection-full sheet-debt-tier-select" name="attr_debt_tier">
+										<option value="none" data-i18n="debt_tier_none-u" selected>None</option>
+										<option value="minor" data-i18n="debt_tier_minor-u">Minor (+5,000 Cr)</option>
+										<option value="moderate" data-i18n="debt_tier_moderate-u">Moderate (+15,000 Cr)</option>
+										<option value="major" data-i18n="debt_tier_major-u">Major (+30,000 Cr)</option>
+									</select>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-num">
+									<label class="sheet-debt-label" data-i18n="debt_status-u">Status</label>
+									<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_status_display" readonly/>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-num">
+									<label class="sheet-debt-label" data-i18n="debt_granted-u">Granted</label>
+									<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_granted" readonly/>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-num">
+									<label class="sheet-debt-label" data-i18n="debt_repaid-u">Repaid</label>
+									<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_repaid" readonly/>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-num">
+									<label class="sheet-debt-label" data-i18n="debt_outstanding-u">Outstanding</label>
+									<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_debt_outstanding" readonly/>
+								</div>
+							</div>
+							<div class="sheet-debt-row">
+								<div class="sheet-debt-field sheet-debt-field-holder">
+									<label class="sheet-debt-label" data-i18n="debt_holder-u">Holder</label>
+									<input class="sheet-attr-input-wide" type="text" name="attr_debt_holder"/>
+								</div>
+								<div class="sheet-debt-field sheet-debt-field-wide">
+									<label class="sheet-debt-label" data-i18n="debt_reason-u">Why It Was Incurred</label>
+									<input class="sheet-attr-input-wide" type="text" name="attr_debt_reason"/>
+								</div>
+							</div>
+							<div class="sheet-debt-row">
+								<div class="sheet-debt-field sheet-debt-field-wide">
+									<label class="sheet-debt-label" data-i18n="debt_leverage-u">Holder's Leverage</label>
+									<input class="sheet-attr-input-wide" type="text" name="attr_debt_leverage"/>
+								</div>
+							</div>
+							<div class="sheet-debt-row sheet-debt-settled-row">
+								<input type="checkbox" name="attr_debt_settled" value="1"/>
+								<span class="sheet-debt-settled-label" data-i18n="debt_settled-u">Settled another way (waived or resolved in play)</span>
+							</div>
+							<div class="sheet-debt-note"><span data-i18n="debt_block_blood-u">Debt is unavailable while Blood Debt is taken. They do not stack.</span></div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="sheet-colrow sheet-lifestyle-collapsible">
+				<input type="checkbox" class="sheet-top-collapse" id="inventory_money_ledger_collapse" name="attr_inventory_money_ledger_collapse" value="1"/>
+
+				<h4 class="sheet-section-head-collapsible">
+					<span data-i18n="money_ledger-u">Money Ledger</span>
+					<label class="sheet-top-collapse-hit" for="inventory_money_ledger_collapse" title="Toggle section"></label>
+				</h4>
+
+				<div class="sheet-section-body">
+					<div class="sheet-section">
+						<div class="sheet-ledger-header">
+							<div class="sheet-repeating-ledger-row">
+								<div class="flex-cell money-choice"><span data-i18n="money_choice-u">Choice</span></div>
+								<div class="flex-cell money-credit-header"><span data-i18n="money_credit-u">Credit</span></div>
+								<div class="flex-cell money-debit-header"><span data-i18n="money_debit-u">Debit</span></div>
+								<div class="flex-cell money-description"><span data-i18n="money_description-u">Description</span></div>
+								<div class="flex-cell money-total-header"><span data-i18n="money_total-u">Total</span></div>
+							</div>
+						</div>
+
+						<!-- Repeating Rows -->
+						<fieldset class="repeating_moneyledger">
+							<div class="sheet-repeating-ledger-row">
+								<!-- Choice -->
+								<div class="flex-cell money-choice">
+									<select class="sheet-selection-full" name="attr_money_choice">
+										<option value="0" data-i18n="money_choose_type-u" selected> -- Choose Type -- </option>
+										<option value="income" data-i18n="money_income-u">Income</option>
+										<option value="expense" data-i18n="money_expense-u">Expense</option>
+										<option value="debt" data-i18n="money_debt-u">Debt</option>
+										<option value="debt_repayment" data-i18n="money_debt_repayment-u">Debt Repayment</option>							 
+										<option value="transfer_in" data-i18n="money_transfer_in-u">Transfer In</option>
+										<option value="transfer_out" data-i18n="money_transfer_out-u">Transfer Out</option>
+										<option value="purchase" data-i18n="money_purchase-u">Purchase</option>
+										<option value="sale" data-i18n="money_sale-u">Sale</option>
+									</select>
+								</div>
+
+								<!-- Credit -->
+								<div class="flex-cell money-credit">
+									<input class="sheet-attr-input-small sheet-money-credit" type="text" name="attr_money_credit"/>
+								</div>
+
+								<!-- Debit -->
+								<div class="flex-cell money-debit">
+									<input class="sheet-attr-input-small sheet-money-debit" type="text" name="attr_money_debit"/>
+								</div>
+
+								<!-- Description -->
+								<div class="flex-cell money-description">
+									<input class="sheet-attr-input-wide" type="text" name="attr_money_description"/>
+								</div>
+
+								<!-- Running Total (read-only; filled by sheet worker) -->
+								<div class="flex-cell money-total">
+									<input class="sheet-attr-input-small sheet-readonly sheet-money-total" type="text" name="attr_money_running_total" readonly/>
+								</div>
+							</div>
+						</fieldset>
+
+					</div>
+				</div>
+			</div>
 
 			<!-- ─── Primary Residence ─── -->
 			<div class="sheet-colrow sheet-lifestyle-collapsible">
@@ -40612,7 +40687,6 @@ Body Hit Location---------------------------------------------------------------
 
 <!------------------------- Options Start ------------------------->
 <input type="hidden" name="attr_new_character_flag" value="1" />
-<input type="hidden" name="attr_skill_points_talent_refund" value="0" />
 <input type="hidden" name="attr_bonuspenalty_link" value="" />
 
 <!-------------------------  Options End  ------------------------->
@@ -40624,8 +40698,8 @@ const debug_on_trace = true;
 const debug_on_watcher = true;
 const debug_on_perf = true;		/* [perf] open timings only; independent of the three flags above so it can run with them off */
 
-const SHEET_VERSION = "2.26.07.26";
-const SHEET_BUILD   = "2026-07-26"; // optional (date, short SHA, etc.)
+const SHEET_VERSION = "2.26.12.10";
+const SHEET_BUILD   = "2026-12-10"; // optional (date, short SHA, etc.)
 const SHEET_SCHEMA  = 2;            // bump when you do a breaking data migration
 const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 
@@ -44793,8 +44867,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 30,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			computer_use: "computer_use-u",
 			electronics: "electronics-u",
@@ -44945,7 +45017,7 @@ const careerDataMap = {
 				name_key: "career_codeweaver_arc_thread_override-u",
 				rule_text_key: "career_codeweaver_arc_thread_override_rules-u",
 				type: { economy: "reaction", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "code_injection"
@@ -44957,7 +45029,7 @@ const careerDataMap = {
 				name_key: "career_codeweaver_cascade_override-u",
 				rule_text_key: "career_codeweaver_cascade_override_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "pulse_hijack"
@@ -45018,7 +45090,7 @@ const careerDataMap = {
 				name_key: "career_codeweaver_command_injection-u",
 				rule_text_key: "career_codeweaver_command_injection_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "subroutine_leash"
@@ -45125,7 +45197,7 @@ const careerDataMap = {
 			backdoor_ritual: { name_key: "career_codeweaver_backdoor_ritual-u", tier: 4, cost: 20, usage_limit: "scene" },
 			veil_reactor_stabilizer: { name_key: "career_codeweaver_veil_reactor_stabilizer-u", tier: 4, cost: 20, usage_limit: "session" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	dreamshaper: {
 		name: "Dreamshaper",
@@ -45137,8 +45209,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 30,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			arcana: "arcana-u",
 			deception: "deception-u",
@@ -45246,7 +45316,7 @@ const careerDataMap = {
 				name_key: "career_dreamshaper_layered_deception-u",
 				rule_text_key: "career_dreamshaper_layered_deception_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "1",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "false_cue"
@@ -45318,7 +45388,7 @@ const careerDataMap = {
 				name_key: "career_dreamshaper_persistent_construct-u",
 				rule_text_key: "career_dreamshaper_persistent_construct_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "layered_deception"
@@ -45366,7 +45436,7 @@ const careerDataMap = {
 				name_key: "career_dreamshaper_perfect_mask-u",
 				rule_text_key: "career_dreamshaper_perfect_mask_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "mirror_shroud"
@@ -45472,7 +45542,7 @@ const careerDataMap = {
 			phantom_sound: { name_key: "career_dreamshaper_phantom_sound-u", tier: 1, cost: 5, usage_limit: "scene" },
 			phantom_threat: { name_key: "career_dreamshaper_phantom_threat-u", tier: 2, cost: 10, usage_limit: "scene" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	gravesinger: {
 		name: "Gravesinger",
@@ -45484,8 +45554,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 30,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			magic_necromancy: "magic_necromancy-u",
 			medicine: "medicine-u",
@@ -45587,7 +45655,7 @@ const careerDataMap = {
 				name_key: "career_gravesinger_lingering_weakness-u",
 				rule_text_key: "career_gravesinger_lingering_weakness_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "1",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "borrowed_strength"
@@ -45636,7 +45704,7 @@ const careerDataMap = {
 				name_key: "career_gravesinger_corpse_channel-u",
 				rule_text_key: "career_gravesinger_corpse_channel_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "shared_senses"
@@ -45648,7 +45716,7 @@ const careerDataMap = {
 				name_key: "career_gravesinger_deep_siphon-u",
 				rule_text_key: "career_gravesinger_deep_siphon_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "lingering_weakness"
@@ -45831,7 +45899,7 @@ const careerDataMap = {
 			vitality_tap: { name_key: "career_gravesinger_vitality_tap-u", tier: 1, cost: 5, usage_limit: "session" },
 			wither: { name_key: "career_gravesinger_wither-u", tier: 2, cost: 10, usage_limit: "scene" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	mindbender: {
 		name: "Mindbender",
@@ -45843,8 +45911,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 30,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			arcana: "arcana-u",
 			insight: "insight-u",
@@ -46093,7 +46159,7 @@ const careerDataMap = {
 				name_key: "career_mindbender_linked_suggestion-u",
 				rule_text_key: "career_mindbender_linked_suggestion_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "delayed_suggestion"
@@ -46206,7 +46272,7 @@ const careerDataMap = {
 			turn_the_knife: { name_key: "career_mindbender_turn_the_knife-u", tier: 4, cost: 20, usage_limit: "scene" },
 			unassailable_mind: { name_key: "career_mindbender_unassailable_mind-u", tier: 5, cost: 30, usage_limit: "session" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	sigilbound: {
 		name: "Sigilbound",
@@ -46218,8 +46284,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 30,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			arcana: "arcana-u",
 			insight: "insight-u",
@@ -46369,8 +46433,11 @@ const careerDataMap = {
 				name_key: "career_sigilbound_warded_advance-u",
 				rule_text_key: "career_sigilbound_warded_advance_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "1",
 				usage_limit: "scene",
+				usage_tracker: "counter",
+				usage_max: 5,
+				usage_pool: 2,
 				affected_skill: [],
 				prerequisite: "guardians_mark"
 			},
@@ -46572,7 +46639,7 @@ const careerDataMap = {
 			veil_seal: { name_key: "career_sigilbound_veil_seal-u", tier: 4, cost: 20, usage_limit: "session" },
 			wardmasters_command: { name_key: "career_sigilbound_wardmasters_command-u", tier: 5, cost: 30, usage_limit: "session" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	soulmender: {
 		name: "Soulmender",
@@ -46584,8 +46651,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 30,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			first_aid: "first_aid-u",
 			magic_restoration: "magic_restoration-u",
@@ -46940,8 +47005,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 30,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			arcana: "arcana-u",
 			insight: "insight-u",
@@ -47207,7 +47270,7 @@ const careerDataMap = {
 				name_key: "career_spirit_warden_shared_resolve-u",
 				rule_text_key: "career_spirit_warden_shared_resolve_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "1d4",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "take_the_blow"
@@ -47300,7 +47363,7 @@ const careerDataMap = {
 			wardens_binding_circle: { name_key: "career_spirit_warden_wardens_binding_circle-u", tier: 2, cost: 10, usage_limit: "scene" },
 			wardens_wards: { name_key: "career_spirit_warden_wardens_wards-u", tier: 3, cost: 15, usage_limit: "scene" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	stormweaver: {
 		name: "Stormweaver",
@@ -47312,8 +47375,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 30,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			arcana: "arcana-u",
 			dodge: "dodge-u",
@@ -47626,7 +47687,7 @@ const careerDataMap = {
 				name_key: "career_stormweaver_unbound_power-u",
 				rule_text_key: "career_stormweaver_unbound_power_rules-u",
 				type: { economy: "free_action", tags: ["inherited_spell_tags"] },
-				strain: "",
+				strain: "1d6",
 				usage_limit: "session",
 				affected_skill: [],
 				prerequisite: "elemental_divide"
@@ -47668,7 +47729,7 @@ const careerDataMap = {
 			volcanic_path: { name_key: "career_stormweaver_volcanic_path-u", tier: 3, cost: 15, usage_limit: "session" },
 			voltaic_reflex: { name_key: "career_stormweaver_voltaic_reflex-u", tier: 2, cost: 10, usage_limit: "session" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	veil_dancer: {
 		name: "Veil Dancer",
@@ -47680,8 +47741,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 30,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			athletics: "athletics-u",
 			coordination: "coordination-u",
@@ -48036,8 +48095,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			demolitions: "demolitions-u",
 			electronics: "electronics-u",
@@ -48115,13 +48172,13 @@ const careerDataMap = {
 				affected_skill: [ "mechanics" ],
 				prerequisite: ""
 			},
-			breach_and_advance: {
+			deadzone_entry: {
 				tier: 2,
 				cost: 10,
 				capstone: false,
-				name_key: "career_combat_engineer_breach_and_advance-u",
-				rule_text_key: "career_combat_engineer_breach_and_advance_rules-u",
-				type: { economy: "passive", tags: [] },
+				name_key: "career_combat_engineer_deadzone_entry-u",
+				rule_text_key: "career_combat_engineer_deadzone_entry_rules-u",
+				type: { economy: "maneuver", tags: [] },
 				strain: "",
 				usage_limit: "scene",
 				affected_skill: [],
@@ -48278,8 +48335,10 @@ const careerDataMap = {
 				name_key: "career_combat_engineer_hijack_protocol-u",
 				rule_text_key: "career_combat_engineer_hijack_protocol_rules-u",
 				type: { economy: "action", tags: [] },
-				strain: "",
+				strain: "1",
 				usage_limit: "session",
+				usage_tracker: "counter",
+				usage_first_free: true,
 				affected_skill: [ "electronics", "mechanics" ],
 				prerequisite: "tactical_recompiler"
 			},
@@ -48356,10 +48415,7 @@ const careerDataMap = {
 				prerequisite: "hijack_protocol"
 			}
 		},
-		retired_talents: {
-			deadzone_entry: { name_key: "career_combat_engineer_deadzone_entry-u", tier: 2, cost: 10, usage_limit: "scene" }
-		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	combat_medic: {
 		name: "Combat Medic",
@@ -48371,8 +48427,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			first_aid: "first_aid-u",
 			coordination: "coordination-u",
@@ -48710,8 +48764,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			deception: "deception-u",
 			disguise: "disguise-u",
@@ -49057,8 +49109,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			charm: "charm-u",
 			insight: "insight-u",
@@ -49412,8 +49462,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			investigation: "investigation-u",
 			insight: "insight-u",
@@ -49534,7 +49582,7 @@ const careerDataMap = {
 				name_key: "career_investigator_ready_before_it_breaks-u",
 				rule_text_key: "career_investigator_ready_before_it_breaks_rules-u",
 				type: { economy: "passive", tags: [] },
-				strain: "",
+				strain: "1",
 				usage_limit: "scene",
 				affected_skill: [],
 				prerequisite: "situational_awareness"
@@ -49654,7 +49702,7 @@ const careerDataMap = {
 				name_key: "career_investigator_preemptive_positioning-u",
 				rule_text_key: "career_investigator_preemptive_positioning_rules-u",
 				type: { economy: "passive", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [ "dodge" ],
 				prerequisite: "poised_under_fire"
@@ -49735,7 +49783,7 @@ const careerDataMap = {
 		retired_talents: {
 			pressure_point: { name_key: "career_investigator_pressure_point-u", tier: 1, cost: 5, usage_limit: "scene" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	marksman: {
 		name: "Marksman",
@@ -49747,8 +49795,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			athletics: "athletics-u",
 			firearms_rifle: "firearms_rifle-u",
@@ -50083,8 +50129,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			coordination: "coordination-u",
 			firearms_handgun: "firearms_handgun-u",
@@ -50417,8 +50461,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			navigate: "navigate-u",
 			perception: "perception-u",
@@ -50755,8 +50797,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			drone_operation: "drone_operation-u",
 			gunnery: "gunnery-u",
@@ -51093,8 +51133,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			melee_weapons: "melee_weapons-u",
 			stealth: "stealth-u",
@@ -51426,8 +51464,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			computer_use: "computer_use-u",
 			electronics: "electronics-u",
@@ -51758,8 +51794,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			melee_weapons: "melee_weapons-u",
 			athletics: "athletics-u",
@@ -52092,8 +52126,6 @@ const careerDataMap = {
 		},
 		skill_points_primary_display: "base_skill_points + EDU x 2",
 		skill_points_secondary: 20,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {
 			athletics: "athletics-u",
 			coordination: "coordination-u",
@@ -52425,8 +52457,6 @@ const careerDataMap = {
 		career_cost: 0,
 		skill_points_primary_display: "—",
 		skill_points_secondary: 0,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {},
 		secondary_skills: {},
 		entry_requirements: {
@@ -52724,8 +52754,6 @@ const careerDataMap = {
 		career_cost: 0,
 		skill_points_primary_display: "—",
 		skill_points_secondary: 0,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {},
 		secondary_skills: {},
 		entry_requirements: {
@@ -52914,7 +52942,7 @@ const careerDataMap = {
 				name_key: "career_bioforged_tendon_drive-u",
 				rule_text_key: "career_bioforged_tendon_drive_rules-u",
 				type: { economy: "passive_maneuver", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				usage_tracker: "counter",
 				affected_skill: [],
@@ -53015,7 +53043,7 @@ const careerDataMap = {
 			thorn_mantle: { name_key: "career_bioforged_thorn_mantle-u", tier: 3, cost: 30, usage_limit: "scene" },
 			unyielding_physiology: { name_key: "career_bioforged_unyielding_physiology-u", tier: 4, cost: 40, usage_limit: "session" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	},
 	hexbreaker: {
 		name: "Bladeweaver",
@@ -53023,8 +53051,6 @@ const careerDataMap = {
 		career_cost: 0,
 		skill_points_primary_display: "—",
 		skill_points_secondary: 0,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {},
 		secondary_skills: {},
 		entry_requirements: {
@@ -53326,8 +53352,6 @@ const careerDataMap = {
 		career_cost: 0,
 		skill_points_primary_display: "—",
 		skill_points_secondary: 0,
-		spell_xp_primary: 0,
-		spell_xp_secondary: 0,
 		primary_skills: {},
 		secondary_skills: {},
 		entry_requirements: {
@@ -53510,7 +53534,7 @@ const careerDataMap = {
 				name_key: "career_soul_forger_linked_restoration-u",
 				rule_text_key: "career_soul_forger_linked_restoration_rules-u",
 				type: { economy: "free_action", tags: [] },
-				strain: "",
+				strain: "2",
 				usage_limit: "scene",
 				affected_skill: [ "arcanotech", "mechanics" ],
 				prerequisite: "borrowed_hands"
@@ -53619,7 +53643,7 @@ const careerDataMap = {
 			spirit_static: { name_key: "career_soul_forger_spirit_static-u", tier: 1, cost: 10, usage_limit: "scene" },
 			spitework_rewrite: { name_key: "career_soul_forger_spitework_rewrite-u", tier: 3, cost: 30, usage_limit: "scene" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" }
 	}
 };
 
@@ -67943,13 +67967,13 @@ const registerFlawSummaryWatcher = () => {
   const flawAttrs  = flawKeys.map((k) => `flaw_${k}`);
   /* char_creation_lock is in the event list so the flags recompute the moment
      creation is locked, rather than staying stale until the next click. */
-  const flawEvents = ["clicked:flaws", "change:char_creation_lock", ...flawAttrs.map((a) => `change:${a}`)].join(" ");
+  const flawEvents = ["clicked:flaws", "change:char_creation_lock", "change:debt_tier_applied", ...flawAttrs.map((a) => `change:${a}`)].join(" ");
 
   /* Named so afterAllSets can call it. Lockflags are stored attrs and nothing
      else recomputes them, so a character saved under different rules kept
      stale flags until an entry was checked and unchecked. */
   recalcFlawSummary = () => {
-    getAttrs([...flawAttrs, "perk_selected_count", "char_creation_lock", "xpledger_flaws_gain"], (v) => {
+    getAttrs([...flawAttrs, "perk_selected_count", "char_creation_lock", "xpledger_flaws_gain", "debt_tier_applied"], (v) => {
       const u = {};
       let xpGain   = 0;
       let lines    = [];
@@ -68006,11 +68030,16 @@ const registerFlawSummaryWatcher = () => {
          as one was taken in play. */
       const creationLocked = v.char_creation_lock === "1";
       const selFull    = !creationLocked && (flawPicked + perkPicked) >= 2;
+      /* Core Rules Step 9/11: Blood Debt "cannot be taken alongside the Debt option in Step 11". Hard block in both directions, creation
+         only (a Flaw acquired through play is a consequence, not a selection): a Debt tier locks the Blood Debt checkbox here, and
+         Blood Debt hides the Debt tier select through debt_blocked_css. applyDebtTier refuses the change as a backstop. */
+      const debtTaken  = !!debtTierKey(v.debt_tier_applied);
       flawKeys.forEach((k) => {
         if (creationLocked || v[`flaw_${k}`] === "1") { u[`flaw_${k}_lockflag`] = "0"; return; }
         const cost = Number((flawDataMap[k] || {}).cost) || 0;
-        u[`flaw_${k}_lockflag`] = (selFull || (xpGain + cost) > 10) ? "1" : "0";
+        u[`flaw_${k}_lockflag`] = (selFull || (xpGain + cost) > 10 || (k === "blood_debt" && debtTaken)) ? "1" : "0";
       });
+      u.debt_blocked_css    = (!creationLocked && v.flaw_blood_debt === "1") ? "1" : "0";
       u.flaw_selected_count = String(flawPicked);
       u.flaw_slots_full     = selFull ? "1" : "0";
 
@@ -68416,8 +68445,6 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
     Math.min(75, parseInt(values.language_caltheran_skill_mdr, 10) || 0) +
     Math.min(75, parseInt(values.edu, 10) || 0);
 
-  const refund = parseInt(values.skill_points_talent_refund, 10) || 0;
-  totalSkillPointsSpent += refund;
   update.total_skill_points_spent = totalSkillPointsSpent;
 
   const schoolValues = magicSchools.slice(0, 9).map(attr => parseInt(values[attr], 10) || 0);
@@ -68486,7 +68513,6 @@ if (debug_on_trace) console.log ("[registerBackgroundTalentWatcher] Start");
 const registerXPTrackerWatcher = () => {
   if (debug_on_trace) console.log ("[registerXPTrackerWatcher] Start");
   const xpWatcherEvents = [
-    "change:xp_pool_total_talent",
     "change:showracials",
     ...Object.entries(ancestryDataMap).flatMap(([race, raceData]) =>
       Object.keys(raceData.talents || {}).map(talentKey => `change:${race}_${talentKey}`)
@@ -68494,7 +68520,7 @@ const registerXPTrackerWatcher = () => {
   ];
 
   on(xpWatcherEvents.join(" "), function () {
-	getAttrs(["xp_pool_total_talent", "showracials"], function (values) {
+	getAttrs(["showracials"], function (values) {
 		const race = values.showracials || "alteri";
 		const raceTalents = ancestryDataMap[race]?.talents;
 		if (!raceTalents) return;
@@ -68502,57 +68528,21 @@ const registerXPTrackerWatcher = () => {
 		const talentKeys = Object.keys(raceTalents);
 		const watchedAttrs = talentKeys.map(key => `${race}_${key}`);
 
-		const skillPointRefunds = {
-			alteri: {},
-			draevi: {},
-			human: {}
-		};
-
 		// Characters start with 1 free Ancestry Talent (10 XP credit)
-		getAttrs([...watchedAttrs, "total_skill_points_spent", "skill_points_talent_refund"], function (talentValues) {
+		getAttrs(watchedAttrs, function (talentValues) {
 			let spent = -10;
-			let refund = 0;
 
 			for (let key of talentKeys) {
 				const attrName = `${race}_${key}`;
 				const selected = talentValues[attrName] === "1";
 				const cost = parseInt(raceTalents[key].cost, 10) || 0;
-				if (selected) {
-					spent += cost;
-
-					const raceRefundMap = skillPointRefunds[race] || {};
-					if (raceRefundMap[key]) {
-						refund += raceRefundMap[key];
-						if (debug_on) console.log(`[XP Tracker Refund] ${key} gives ${raceRefundMap[key]}`);
-					}
-				}
+				if (selected) spent += cost;
 			}
 
-			const previousRefund = parseInt(talentValues["skill_points_talent_refund"], 10) || 0;
-			const refundDelta = refund - previousRefund;
+			if (debug_on) console.log(`[Ancestry Talent Credit]: -10, spent ${spent}`);
 
-			const skillSpent = parseInt(talentValues["total_skill_points_spent"], 10) || 0;
-			const adjustedSkillSpent = skillSpent + refundDelta;
-
-			const total = parseInt(values.xp_pool_total_talent, 10) || 0;
-			const remaining = Math.max(0, total - spent);
-
-			if (debug_on) {
-				console.log(`[Old Refund]: ${previousRefund}`);
-				console.log(`[New Refund]: ${refund}`);
-				console.log(`[Delta Refund]: ${refundDelta}`);
-				console.log(`[Original Skill Points Spent]: ${skillSpent}`);
-				console.log(`[Adjusted Skill Points Spent]: ${adjustedSkillSpent}`);
-				console.log(`[Ancestry Talent Credit]: -10`);
-			}
-
-		setAttrs({
-			xp_spent_talent: spent,
-			xp_remaining_talent: remaining,
-			skill_points_talent_refund: refund,
-			total_skill_points_spent: adjustedSkillSpent
+			setAttrs({ xp_spent_talent: spent });
 		});
-	  });
 	});
   });
 };
@@ -68788,6 +68778,14 @@ const migrateSharedGearQty = () => {
 	});
 };
 
+/* Career/Background skill pool rules, ruled 2026-12-09 (author: (EDU x 3) + 80).
+   careerDataMap keeps the legacy 180 + (EDU x 2) on every career. A character takes the
+   new formula only when attr_skill_pool_rules === "2". The stamp is written by
+   initNewCharacterSkills for NEW characters only; a missing or any other value means the
+   legacy formula, because Roll20 never commits an HTML default and so cannot mark old sheets. */
+const SKILL_POOL_RULES_CURRENT = "2";
+const skillPoolRulesV2 = { base_skill_points: 80, attributes: ["EDU"], multipliers: [3] };
+
 const initNewCharacterSkills = () => {
   const updates = {};
 
@@ -68820,8 +68818,32 @@ const initNewCharacterSkills = () => {
   }
 
   updates.new_character_flag = "0";
+  updates.skill_pool_rules = SKILL_POOL_RULES_CURRENT;  // stamp: this character takes the author's Step 7 pool formula
   if (debug_on) console.log("[New Character Skill Init]", updates);
   return updates;
+};
+
+/* Spell XP granted by career choice: ONE rule, held here and not in careerDataMap (ruled 2026-12-09, until the author rules on row 16 of the rules-author
+   questions). A PRIMARY career of type "arcane" grants 30 Spell XP; nothing else does, a secondary career included, and Awakened is not consulted.
+   It is derived on every call and never read back from the stored attr: the old code kept the stored figure whenever it was non-zero, so a character
+   that switched its primary from Arcane to Core kept the 30 (found 2026-12-09). */
+const SPELL_XP_ARCANE_PRIMARY = 30;
+const careerSpellXp = (careerKey, slot) => (slot === "primary" && careerDataMap[careerKey]?.career_type === "arcane") ? SPELL_XP_ARCANE_PRIMARY : 0;
+
+/* Brings the stored primary Spell XP into line with the rule above. Called on open, so a character that already holds a stale figure is corrected, and
+   from the primary-career watcher when no career is selected. A change from a stored figure is logged; a blank store is just filled. The write is not
+   silent: recalcSpellXp's watcher on primary_career_spell_xp_total recomputes Spell XP Remaining from it. */
+const syncPrimarySpellXp = () => {
+	getAttrs(["primary_career", "primary_career_spell_xp_total"], (v) => {
+		const want = careerSpellXp(v.primary_career, "primary");
+		const had = parseInt(v.primary_career_spell_xp_total, 10);
+		if (had === want) return;
+		setAttrs({ primary_career_spell_xp_total: want }, () => {
+			if (isNaN(had)) return;
+			logChange([{ by: "sheet", area: "spell", change: "updated", subject: tr("changelog_area_spell-u"),
+				detail: `${tr("changelog_detail_net_spell_xp-u")}: ${had} -> ${want}` }], { always: true });
+		});
+	});
 };
 
 const registerPrimaryCareerXPWatcher = () => {
@@ -68855,17 +68877,17 @@ const registerPrimaryCareerXPWatcher = () => {
             if (changedCareerKey && selectedCareer && changedCareerKey !== selectedCareer) return;
 
             const career = careerDataMap[selectedCareer];
-            if (!career) return;
+            if (!career) { syncPrimarySpellXp(); return; }	/* no primary career: the 30 must not outlive the career that granted it */
 
             const talentKeys = Object.keys(career.talents || {});
             const statKeys = ["str", "dex", "pow", "con", "app", "edu", "siz", "int"];
             const allKeysToGet = [
                 ...statKeys,
                 ...talentKeys.map(k => `${selectedCareer}_${k}`),
-                "primary_career_spell_xp_total",
                 "secondary_career_xp_total",
 				"char_creation_lock",
-				"showracials"
+				"showracials",
+				"skill_pool_rules"
             ];
 
             getAttrs(allKeysToGet, function (values) {
@@ -68879,9 +68901,10 @@ const registerPrimaryCareerXPWatcher = () => {
 						statLookup[stat] = parseInt(values[stat], 10) || 0;
 					}
 
-					let baseSkillPoints = parseInt(career.base_skill_points, 10) || 0;
+					const poolV2 = values.skill_pool_rules === SKILL_POOL_RULES_CURRENT && !!career.skill_points_primary_formula;
+					let baseSkillPoints = parseInt(poolV2 ? skillPoolRulesV2.base_skill_points : career.base_skill_points, 10) || 0;
 					if (career.skill_points_primary_formula) {
-						const { attributes, multipliers } = career.skill_points_primary_formula;
+						const { attributes, multipliers } = poolV2 ? skillPoolRulesV2 : career.skill_points_primary_formula;
 						for (let i = 0; i < attributes.length; i++) {
 							const attr = attributes[i].toLowerCase();
 							const multiplier = multipliers[i] || 1;
@@ -68897,7 +68920,7 @@ const registerPrimaryCareerXPWatcher = () => {
 						if (debug_on) console.log("[Primary Career] +20 Kitsu racial bonus applied to skill points");
 					}
 
-                const spellXpTotal = parseInt(values["primary_career_spell_xp_total"], 10) || career.spell_xp_primary;
+                const spellXpTotal = careerSpellXp(selectedCareer, "primary");
 
                 let talentXpSpent = -5;
                 for (const [key, talent] of Object.entries(career.talents || {})) {
@@ -69011,7 +69034,7 @@ const registerSecondaryCareerXPWatcher = () => {
                     }
 
                     const skillToXP = parseInt(values[`${prefix}secondary_career_skill_to_xp`], 10) || 0;
-                    const spellXpTotal = parseInt(values[`${prefix}secondary_career_spell_xp_total`], 10) || career.spell_xp_secondary;
+                    const spellXpTotal = careerSpellXp(selectedCareer, "secondary");
                     const xpTotal = rowXP - skillToXP;
                     totalSecondaryXP += rowXP;
 					totalSecondaryXPAdjusted += xpTotal;
@@ -70940,6 +70963,109 @@ const recalcMoneyLedger = () => {
   });
 };
 
+/* Debt (Core Rules Step 11, author ruling 2026-12-09). ONE optional Debt at character creation; the tier is the whole of its mechanics.
+   Per the 2026-08-18 ruling the obligation lives here, on the feature, while the credit grant is written to the Money Ledger as a `debt`
+   row, so the ledger stays a pure cash book (its balance is cash on hand, not net worth). Alphabetical by key. */
+const debtTierDataMap = {
+	major: {
+		label:   "debt_tier_major-u",
+		credits: 30000,
+		source:  { doc: "welcome_to_new_arcadia-u", version: "3.261209", date: "2026-12-09", section: "debt_section-u" }
+	},
+	minor: {
+		label:   "debt_tier_minor-u",
+		credits: 5000,
+		source:  { doc: "welcome_to_new_arcadia-u", version: "3.261209", date: "2026-12-09", section: "debt_section-u" }
+	},
+	moderate: {
+		label:   "debt_tier_moderate-u",
+		credits: 15000,
+		source:  { doc: "welcome_to_new_arcadia-u", version: "3.261209", date: "2026-12-09", section: "debt_section-u" }
+	}
+};
+
+/* Normalise a stored tier: the select stores "none", an unset attr reads "", and a key that outlived its map entry is treated as none. */
+const debtTierKey = (v) => (debtTierDataMap[v] ? v : "");
+
+/* Tier change. `debt_tier_applied` is the tier actually in force and the only thing the Money Ledger grant row and the Blood Debt lock
+   follow; `debt_tier` is merely what the select shows. A change that is refused (creation lock, or Blood Debt taken) is written back to
+   the applied tier, which re-fires this handler with nothing to do. The CSS also dims the select in both cases, so the write-back is the
+   backstop for a keyboard change or an attr written outside the UI. */
+const applyDebtTier = () => {
+	getAttrs(["debt_tier", "debt_tier_applied", "debt_grant_row", "flaw_blood_debt", "char_creation_lock"], (v) => {
+		const want = debtTierKey(v.debt_tier);
+		const have = debtTierKey(v.debt_tier_applied);
+		if (want === have) {
+			/* nothing to apply; make the select agree with the applied tier (it reads "none" for an empty one) */
+			if ((v.debt_tier || "none") !== (have || "none")) setAttrs({ debt_tier: have || "none" }, { silent: true });
+			return;
+		}
+		if (v.char_creation_lock === "1" || v.flaw_blood_debt === "1") {
+			if (debug_on) console.log("[Debt] tier change refused:", v.char_creation_lock === "1" ? "creation lock" : "Blood Debt taken");
+			setAttrs({ debt_tier: have || "none" }, { silent: true });
+			return;
+		}
+		const rowId = v.debt_grant_row || "";
+		const updates = { debt_tier_applied: want };
+		getSectionIDs(SECTION, (ids) => {
+			/* getSectionIDs reports row ids in lowercase while the id is stored as generated, so compare lowercased */
+			const exists = !!rowId && ids.includes(rowId.toLowerCase());
+			if (!want) {
+				if (exists) removeRepeatingRow(`repeating_${SECTION}_${rowId}`);
+				updates.debt_grant_row = "";
+			} else {
+				const credit = String(debtTierDataMap[want].credits);
+				let id = rowId;
+				if (!exists) {
+					/* Keep the id exactly as generated. Roll20 draws rows sorted by their mixed-case id, so a lowercased id sorts after every row the player
+					   adds with +Add and the grant lands at the bottom while the running totals still follow creation order (seen 2026-12-09). */
+					id = uniqueRowId();
+					updates.debt_grant_row = id;
+					updates[`repeating_${SECTION}_${id}_money_choice`] = "debt";
+					updates[`repeating_${SECTION}_${id}_money_description`] = tr("debt_grant_description-u");
+				}
+				updates[`repeating_${SECTION}_${id}_money_credit`] = credit;
+			}
+			if (debug_on) console.log("[Debt] applying tier:", have, "->", want, updates);
+			/* Not silent: the credit write fires recalcMoneyLedger's own watcher, which re-reads the section once the row is committed. */
+			setAttrs(updates, () => recalcDebt());
+		});
+	});
+};
+
+/* Granted, repaid and outstanding, and the status. Repaid is the sum of every `debt_repayment` row's Debit. Status is derived and stateless:
+   Paid when nothing is outstanding or the player ticked "settled another way", otherwise Outstanding, and none without a tier. */
+const recalcDebt = () => {
+	getSectionIDs(SECTION, (ids) => {
+		const read = ["debt_tier_applied", "debt_settled"];
+		ids.forEach((id) => {
+			read.push(`repeating_${SECTION}_${id}_money_choice`);
+			read.push(`repeating_${SECTION}_${id}_money_debit`);
+		});
+		getAttrs(read, (v) => {
+			const key = debtTierKey(v.debt_tier_applied);
+			const granted = key ? debtTierDataMap[key].credits : 0;
+			let repaid = 0;
+			ids.forEach((id) => {
+				if (v[`repeating_${SECTION}_${id}_money_choice`] === "debt_repayment") repaid += toNum(v[`repeating_${SECTION}_${id}_money_debit`]);
+			});
+			/* "Settled another way" shows nothing outstanding so the block agrees with its Paid status; Repaid is left alone because no money moved */
+			const settled = !!key && v.debt_settled === "1";
+			const outstanding = settled ? 0 : Math.max(0, granted - repaid);
+			let status = "debt_status_none-u";
+			if (key) status = (settled || outstanding === 0) ? "debt_status_paid-u" : "debt_status_outstanding-u";
+			const updates = {
+				debt_granted: String(granted),
+				debt_repaid: String(repaid),
+				debt_outstanding: String(outstanding),
+				debt_status_display: tr(status)
+			};
+			if (debug_on) console.log("[Debt] Updates:", updates);
+			setAttrs(updates);
+		});
+	});
+};
+
 const updateBackgroundReadyStates = () => {
 	getAttrs(["background_locked_choice", "background_choice"], (values) => {
 		const lockedChoice = values.background_locked_choice || "";
@@ -71153,7 +71279,7 @@ const initializeSheetOnOpen = (eventInfo) => {
   perfMark("bootstrap returned");
 
   // Read the minimal “open context”
-  getAttrs(["showracials", "new_character_flag", "background_xp", "selected_tab", "character_id", "background_choice", "awakened"], (values) => {
+  getAttrs(["showracials", "new_character_flag", "selected_tab", "character_id", "background_choice", "awakened"], (values) => {
     perfMark("open-context getAttrs returned");
     const race  = values.showracials || "unknown";
     const isNew = values.new_character_flag === "1";
@@ -71169,10 +71295,6 @@ const initializeSheetOnOpen = (eventInfo) => {
 	if (!values.background_choice) {
 		silentInit.background_choice = "academic";
 	}
-
-    // Ensure background XP is 30 (diff-only)
-    const xp = parseInt(values.background_xp || "0", 10);
-    if (xp !== 30) normalUpdates.background_xp = 30;
 
     // Only run new-character init when a real race is selected
     if (isNew) {
@@ -71218,6 +71340,11 @@ const initializeSheetOnOpen = (eventInfo) => {
 		recalcMoneyLedger();				/* on-open refresh: money_running_total and money_balance are
 										   written only by the credit/debit change handler, so stored
 										   rows show blank totals until a row is edited */
+		recalcDebt();						/* on-open refresh: the Debt summary is derived from the tier and the ledger rows and is written only by
+										   change handlers, so a stored character would show blanks until a row or the tier was touched */
+		migrateBackgroundXp();				/* one-time attr migration: Background XP Start retired 2026-12-09 */
+		migrateTalentSkillRefund();			/* one-time attr migration: skill_points_talent_refund retired 2026-12-09 */
+		syncPrimarySpellXp();				/* on-open refresh: the primary watcher runs only on edits, so a stale stored 30 survived a switch from Arcane to Core */
 		initArmorPresets();
 		initCosmeticwarePresets();
 		initCyberAudioPresets();
@@ -71589,7 +71716,10 @@ const allTrackerAttrs = [
 
 const trackerCounterAttrs = allTrackerAttrs.filter(a => lookupTalentData(a)?.talent?.usage_tracker === "counter");
 
-const trackerChangeEvent = [...allTrackerAttrs, ...trackerCounterAttrs.map(a => `${a}_uses`)]
+// A counted talent may also carry a pool (usage_pool): a second number the player lowers by hand, raised by the sheet only
+const trackerPoolAttrs = trackerCounterAttrs.filter(a => parseInt(lookupTalentData(a)?.talent?.usage_pool, 10) > 0);
+
+const trackerChangeEvent = [...allTrackerAttrs, ...trackerCounterAttrs.map(a => `${a}_uses`), ...trackerPoolAttrs.map(a => `${a}_pool`)]
   .map(a => `change:${a}`)
   .join(" ");
 
@@ -74317,7 +74447,6 @@ function registerSkillHandler(racePrefix, triggerSkillsArg = [], talentSources =
     ...magicSchools,
     `${racePrefix}_mdr_checkbox`,
     "showracials",
-    "skill_points_talent_refund",
     ...talentKeys.map(t => `${racePrefix}_${t}_mdr_checkbox`)
   ];
 
@@ -74591,7 +74720,9 @@ function registerStatHandler() {
 			});
 
 			update["pulphp_max"] = Math.floor((icon + isiz)/5) + talentHpBonus + (parseInt(values.ct_hp_bonus_total, 10) || 0);
-			update["major_wounds"]= Math.floor(((icon + isiz)/5)/2) + talentHpBonus + (parseInt(values.ct_hp_bonus_total, 10) || 0);
+			// Major Wound threshold, ruled 2026-12-09: half MAXIMUM HP (bonuses included), rounded up.
+			// It used to be floor(base / 2) with the bonuses added in full, which under-counted by up to 1.
+			update["major_wounds"]= Math.ceil(update["pulphp_max"] / 2);
 
 			// Calculate strain max with career strain buffer
             calculateStrainMax(ipow, icon, update);
@@ -75237,6 +75368,12 @@ function handleTrackerStrainDeduction(attrName, opts) {
   const restore  = opts?.restore ?? "0";
   const restoreAttr = opts?.restoreAttr ?? attrName;
   const useLabel = uses > 1 ? ` ×${uses}` : "";
+  // A talent whose first use is free (usage_first_free) passes free: it posts the zero-cost line and charges nothing.
+  // A talent with a pool (usage_pool) passes the pool attr and the points to add; they are added only once the use is
+  // allowed (the Exhausted block below returns first), so a blocked tick or step leaves the pool where it was.
+  const freeUse  = opts?.free === true;
+  const poolAttr = opts?.poolAttr || "";
+  const poolAdd  = parseInt(opts?.poolAdd, 10) || 0;
 																												 
   // Guard: skip if clear is in progress
   getAttrs(["clearing_tracker"], (flagVals) => {
@@ -75263,7 +75400,7 @@ function handleTrackerStrainDeduction(attrName, opts) {
       const maxStrain  = parseInt(vals.strain_max, 10) || 0;
 
       // Zero-cost or passive: just send message, no deduction
-      if (parsed.isFixed && parsed.fixedVal === 0) {
+      if ((parsed.isFixed && parsed.fixedVal === 0) || freeUse) {
         startRoll(
           `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}\n(${typeLabel})\n${tr("strain-u")}: (0)}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{remaining_strain=[[${curStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}}`,
           (r) => { finishRoll(r.rollId); }
@@ -75277,6 +75414,16 @@ function handleTrackerStrainDeduction(attrName, opts) {
         startRoll(blockedMsg, (r) => { finishRoll(r.rollId); });
         setAttrs({ [restoreAttr]: restore });
         return;
+      }
+
+      if (poolAttr && poolAdd > 0) {
+        // `<pool>_granted` is everything the sheet has put in the pool since the tick; the player can lower the pool but never raise it past that
+        getAttrs([poolAttr, `${poolAttr}_granted`], (pv) => {
+          setAttrs({
+            [`${poolAttr}_granted`]: String((parseInt(pv[`${poolAttr}_granted`], 10) || 0) + poolAdd),
+            [poolAttr]: String((parseInt(pv[poolAttr], 10) || 0) + poolAdd)
+          });
+        });
       }
 
       if (parsed.isFixed) {
@@ -77739,9 +77886,33 @@ on(trackerChangeEvent, (eventInfo) => {
   // Counter talents (usage_tracker: "counter") keep a checkbox plus a number, `<box attr>_uses`.
   // The number moves only once the box is ticked, so a step up from n to m is (m - n) further uses,
   // charged once each. A step down or a clear costs nothing and refunds nothing, as unticking a checkbox does.
+  // A pool is edited by the player and raised by the sheet. The player can lower it freely but cannot raise it past
+  // what the sheet has granted since the tick (`<pool>_granted`): the pool cannot be replenished. A blank or negative entry reads as 0.
+  if (source.endsWith("_pool")) {
+    const box = source.slice(0, -"_pool".length);
+    const perUse = parseInt(lookupTalentData(box)?.talent?.usage_pool, 10) || 0;
+    if (!perUse) return;
+    const raw = String(newVal ?? "").trim();
+    const next = parseInt(raw, 10);
+    const prev = Math.max(parseInt(eventInfo?.previousValue, 10) || 0, 0);
+    if (isNaN(next) || next < 0) {
+      if (raw !== "0") setAttrs({ [source]: "0" }, { silent: true });
+      return;
+    }
+    getAttrs([`${source}_granted`], (gv) => {
+      const granted = Math.max(parseInt(gv[`${source}_granted`], 10) || 0, 0);
+      if (next > prev && next > granted) {
+        if (debug_on) console.log("[trackerStrainWorker] Pool raised past what was granted:", prev, "->", next, "granted", granted);
+        setAttrs({ [source]: String(prev) }, { silent: true });
+      }
+    });
+    return;
+  }
+
   if (source.endsWith("_uses")) {
     const box = source.slice(0, -"_uses".length);
-    if (lookupTalentData(box)?.talent?.usage_tracker !== "counter") return;
+    const counted = lookupTalentData(box)?.talent;
+    if (counted?.usage_tracker !== "counter") return;
     const next = parseInt(newVal, 10) || 0;
     // A ticked counter box has already paid its first use, so a count read as below 1 is that first use, never a step to charge.
     // Ticking writes the count 0 to 1 silently, but the Roll20 sandbox delivers that write to this handler anyway (seen 2026-12-07:
@@ -77751,7 +77922,16 @@ on(trackerChangeEvent, (eventInfo) => {
       if (debug_on) console.log("[trackerStrainWorker] Counter did not increase:", prev, "->", next);
       return;
     }
-    handleTrackerStrainDeduction(box, { uses: next - prev, restore: String(prev), restoreAttr: source });
+    // A counter with a ceiling (usage_max) refuses a step past it, however it was entered: the previous count goes back and nothing is charged
+    const ceiling = parseInt(counted.usage_max, 10) || 0;
+    if (ceiling > 0 && next > ceiling) {
+      if (debug_on) console.log("[trackerStrainWorker] Counter past its ceiling:", prev, "->", next, "ceiling", ceiling);
+      setAttrs({ [source]: String(prev) }, { silent: true });
+      return;
+    }
+    const perUse = parseInt(counted.usage_pool, 10) || 0;
+    handleTrackerStrainDeduction(box, Object.assign({ uses: next - prev, restore: String(prev), restoreAttr: source },
+      perUse > 0 ? { poolAttr: `${box}_pool`, poolAdd: perUse * (next - prev) } : {}));
     return;
   }
 
@@ -77761,9 +77941,16 @@ on(trackerChangeEvent, (eventInfo) => {
   // Ticking a counter talent's box is its first use: the count becomes 1 (silently, so the count's own handler
   // does not charge it a second time) and the box pays once. Unticking, or a Clear, zeroes the count with no refund.
   // A blocked use resets the box to "0", which comes back through here and zeroes the count.
-  if (lookupTalentData(source)?.talent?.usage_tracker === "counter") {
-    setAttrs({ [`${source}_uses`]: ticked ? "1" : "0" }, { silent: true }, () => {
-      if (ticked) handleTrackerStrainDeduction(source);
+  const tickedTalent = lookupTalentData(source)?.talent;
+  if (tickedTalent?.usage_tracker === "counter") {
+    const perUse = parseInt(tickedTalent.usage_pool, 10) || 0;
+    const resets = { [`${source}_uses`]: ticked ? "1" : "0" };
+    if (perUse > 0) { resets[`${source}_pool`] = "0"; resets[`${source}_pool_granted`] = "0"; }   // the pool starts empty on every tick and is filled by the paid use below
+    setAttrs(resets, { silent: true }, () => {
+      if (!ticked) return;
+      handleTrackerStrainDeduction(source, Object.assign(
+        tickedTalent.usage_first_free === true ? { free: true } : {},
+        perUse > 0 ? { poolAttr: `${source}_pool`, poolAdd: perUse } : {}));
     });
     return;
   }
@@ -78942,6 +79129,45 @@ on("change:repeating_ct:show_ct_mod1 change:repeating_ct:show_ct_mod2 change:rep
   });
 });
 
+/* One-time attr migration for skill_points_talent_refund, retired 2026-12-09. The old Human ancestry talents paid -10 / -10 / -30 back into Skills
+   Spent until the 2026-01-21 rewrite removed them; since then nothing set the refund, the XP tracker watcher reset it to 0 on every talent change, and
+   calculateAndUpdateSkillValues still added a stored value to Skills Spent. Retiring the attr removes that addition, so a character that still holds a
+   nonzero value has it zeroed here and the change written to the Change Log (its Skills Spent rises by the amount it had been giving back). Idempotent by
+   construction (a zeroed or empty value returns at once). Skills Spent is recomputed from scratch on every open, so no recompute is chained here. */
+const migrateTalentSkillRefund = () => {
+	getAttrs(["skill_points_talent_refund"], (v) => {
+		const had = parseInt(v.skill_points_talent_refund, 10) || 0;
+		if (had === 0) return;
+		setAttrs({ skill_points_talent_refund: "0" }, () => {
+			logChange([{ by: "sheet", area: "ancestry", change: "updated", subject: tr("changelog_area_ancestry-u"),
+				detail: `${tr("changelog_detail_talent_skill_refund-u")}: ${had} -> 0` }], { always: true });
+		});
+	});
+};
+
+/* One-time attr migration for Background XP Start, retired 2026-12-09. The 30 was the version 1 pool that paid for background talents; backgrounds no
+   longer grant talents, so nothing in the rules grants it. A character that already holds it keeps its pool: the value moves into ONE XP Gained
+   ledger row and the old attr is zeroed, so the player sees it as XP Gained and can edit it. Idempotent by construction (the zeroed attr is the guard),
+   so a row the player later deletes is never recreated. The row id is kept as generated, never lowercased (see recalcDebt). Not silent: the new
+   row's change events run the ledger aggregator, which writes XP Gained Total and so recomputes XP Pool Remaining. The pool formula still reads
+   background_xp, which is 0 after this runs, so a character whose migration has not run yet is never short. New characters have no stored value. */
+const migrateBackgroundXp = () => {
+	getAttrs(["background_xp"], (v) => {
+		const n = parseInt(v.background_xp, 10) || 0;
+		if (n <= 0) return;
+		const p = `repeating_ledger_${uniqueRowId()}_`;
+		setAttrs({
+			background_xp: "0",
+			[p + "ledger_choice"]: "xp_gained",
+			[p + "ledger_choice_value"]: String(n),
+			[p + "ledger_choice_description"]: tr("ledger_foundational_xp-u"),
+		}, () => {
+			logChange([{ by: "sheet", area: "background", change: "changed", subject: tr("xp_gained_total-u"),
+				detail: `${tr("changelog_detail_background_xp_moved-u")}: ${n}` }], { always: true });
+		});
+	});
+};
+
 on("change:background_xp change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change:xp_spent_career_specialist change:xpledger_spells_cost change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain change:xpledger_credits_cost change:xpledger_allies_cost change:xpledger_reputation_cost change:xpledger_faction_cost change:xpledger_flaws_gain change:xpledger_perks_cost change:perk_linguist", function () {
     if (debug_on_trace) console.log ("[change:background_xp] Start");
     getAttrs([
@@ -79131,6 +79357,11 @@ on("add:repeating_secondarycareer remove:repeating_secondarycareer", () => {
 });
 
 on(`change:repeating_${SECTION}:money_credit change:repeating_${SECTION}:money_debit change:_reporder:${SECTION} change:reporder:${SECTION} remove:repeating_${SECTION}`, recalcMoneyLedger);
+
+/* Debt. Separate from the ledger handler above on purpose: the two write disjoint attrs and neither reads the other's output, and the Debt
+   summary also needs money_choice, which the balance does not. */
+on("change:debt_tier", applyDebtTier);
+on(`change:debt_settled change:debt_tier_applied change:repeating_${SECTION}:money_choice change:repeating_${SECTION}:money_debit remove:repeating_${SECTION}`, recalcDebt);
 
 on("change:repeating_minion:npc_weapon_skill1 change:repeating_minion:npc_weapon_skill2 change:repeating_minion:npc_weapon_skill3 change:repeating_minion:minionskillval6 change:repeating_minion:minionskillval7 change:repeating_minion:minionskillval8", function(eventInfo) {
 	if (debug_on_trace) console.log("[NPC] skill/minionskillval change:", eventInfo);

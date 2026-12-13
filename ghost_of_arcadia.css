@@ -8786,7 +8786,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 /* === Skill Val + Button === */
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.sheet-val-roll-wrapper {
-	position: relative;
+	/* No position property here: Roll20 does not recognise an action button inside a positioned container in a repeating row. */
 	flex-basis: 30px;
 	display: flex;
 	flex-direction: column;
@@ -8878,27 +8878,17 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-spelltype-mirror[value="spell_type_targeted"] ~ .sheet-val-roll-wrapper .sheet-roll-targeted,
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-spelltype-mirror[value="spell_type_contested"] ~ .sheet-val-roll-wrapper .sheet-roll-contested,
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-spelltype-mirror[value="spell_type_area_contested"] ~ .sheet-val-roll-wrapper .sheet-roll-contested {
-	display: inline-block;
-	position: absolute;
-	top: 0;
-	left: 0;
+	/* The cast button covers the Val input with a negative top margin, not position, for the reason above. */
+	display: block;
 	width: 100%;
-	height: 100%;
+	height: var(--cs_row_height);
+	margin: calc(-1 * var(--cs_row_height)) 0 0 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
 	opacity: 0;
 	cursor: pointer;
-	z-index: 1;
 	pointer-events: auto;
-}
-
-/* The cast buttons are action buttons (no new-roll class), so they carry the overlay rule themselves. */
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.sheet-val-roll-wrapper button[type="action"].sheet-roll-uncontested,
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.sheet-val-roll-wrapper button[type="action"].sheet-roll-targeted,
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.sheet-val-roll-wrapper button[type="action"].sheet-roll-contested {
-	background: transparent;
-	border: 0;
-	margin: 0;
-	padding: 0;
-	z-index: 2;
 }
 
 
@@ -13921,15 +13911,19 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	font-weight: bold;			   
 }
 
-/* The Value row is the first row of the card. A long label further down (Max Dam: Second damage)
+/* The Value row is the first row of the card (all three attack templates: weapons use the impale and base ones). A long label further down (Max Dam: Second damage)
    widens the label column, and without this the browser splits 75/37/15 at the slashes. Scoped to
    the first row so Ammo Effect, which is long text in the same cell class, still wraps. */
+.sheet-rolltemplate-coc-attack-1 tr:first-child td.sheet-template_value,
+.sheet-rolltemplate-coc-attack-1-impale tr:first-child td.sheet-template_value,
 .sheet-rolltemplate-coc-attack-1-noimpale tr:first-child td.sheet-template_value {
 	white-space: nowrap;
 }
 
 /* Labels hold their line so the Value row cannot squeeze Bonus/Penalty or Ammo Effect into two; the second-damage
    labels, which can be long, are the only ones allowed to wrap. */
+.sheet-rolltemplate-coc-attack-1 td.sheet-template_label,
+.sheet-rolltemplate-coc-attack-1-impale td.sheet-template_label,
 .sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_label {
 	white-space: nowrap;
 }

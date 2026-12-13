@@ -36,5 +36,20 @@ const wrapCells = cells.filter(m => /template_label_wrap/.test(m[1]));
 ok(wrapCells.length === 3 && wrapCells.every(m => /\{\{damage2label\}\}/.test(m[2])), "N9 exactly the three second-damage label cells carry template_label_wrap");
 ok(cells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3, "N10 every second-damage label cell is one of them");
 
+// Weapons use the impale and base attack templates too: all three must hold the Value row and the labels on one line.
+for (const t of ["coc-attack-1", "coc-attack-1-impale", "coc-attack-1-noimpale"]) {
+	const tp = html.match(new RegExp('<rolltemplate class="sheet-rolltemplate-' + t + '">([\\s\\S]*?)</rolltemplate>'));
+	const ft = tp && tp[1].match(/<tr[\s>][\s\S]*?<\/tr>/);
+	ok(!!ft && /data-i18n="value"/.test(ft[0]), "N11 " + t + ": first <tr> is the Value row");
+	const esc = t.replace(/-/g, "\\-");
+	const fr = css.match(new RegExp("\\.sheet-rolltemplate-" + esc + "\\s+tr:first-child\\s+td\\.sheet-template_value\\s*[,{]"));
+	ok(!!fr, "N12 " + t + ": first-row Value selector present");
+	const lr = css.match(new RegExp("\\.sheet-rolltemplate-" + esc + "\\s+td\\.sheet-template_label\\s*[,{]"));
+	ok(!!lr, "N13 " + t + ": label selector present");
+}
+const nowrapBlocks = [...css.matchAll(/([^{}]+)\{([^}]*white-space:\s*nowrap[^}]*)\}/g)].map(m => m[1]);
+ok(nowrapBlocks.filter(x => /attack-1/.test(x) && /tr:first-child/.test(x) && /attack-1-impale/.test(x) && /attack-1-noimpale/.test(x) && /rolltemplate-coc-attack-1\s+tr/.test(x)).length === 1, "N14 one first-row rule covers all three templates");
+ok(nowrapBlocks.filter(x => /attack-1-impale\s+td\.sheet-template_label/.test(x) && /attack-1-noimpale\s+td\.sheet-template_label/.test(x) && /rolltemplate-coc-attack-1\s+td\.sheet-template_label/.test(x)).length === 1, "N15 one label rule covers all three templates");
+
 console.log(fail ? "FAIL_COUNT=" + fail : "PASS");
 process.exit(fail ? 1 : 0);

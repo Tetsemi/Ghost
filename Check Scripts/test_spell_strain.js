@@ -152,12 +152,27 @@ const cardStrain = (s, k) => (STARTED[0] ? STARTED[0].str : "");
     eq(`B1 ${name} is declared once`, (m || []).length, 1);
     check(`B1 ${name} is an action button with no value string`, !!m && /type="action"/.test(m[0]) && !/value=/.test(m[0]), m && m[0]);
     check(`B1 ${name} keeps the class that shows it by spell type`, !!m && m[0].includes(`sheet-roll-${k}`));
+    check(`B2 ${name} has no underscore after act_ (Roll20 wiki, Button: Action Button)`, !/_/.test(name.replace(/^act_/, "")), name);
+    check(`B2 the event ${evName(s, k)} has no underscore in the button part`, !/_/.test(evName(s, k).split(":").pop()));
     eq(`B2 one handler on ${evName(s, k)}`, HANDLERS.filter((h) => h.events.includes(evName(s, k))).length, 1);
   }));
   ["roll_spellpreset_uncontested", "roll_spellpreset_targeted", "roll_spellpreset_contested", "roll_strain", "roll_spell_mdr_attack_targeted", "roll_spell_mdr_attack_contested"]
     .forEach((n) => eq(`B3 the old roll button ${n} is gone`, (html.match(new RegExp(`name="${n}"`, "g")) || []).length, 0));
   const code = strip(worker);
   eq("B4 the registrar is called once and has a single on() site", [(code.match(/registerSpellCastWatchers\(\);/g) || []).length, (code.match(/on\(`clicked:\$\{sc\.section\}:/g) || []).length], [1, 1]);
+}
+
+/* ── P. no positioned container around the cast buttons (Roll20 wiki: such a button is not recognised) ── */
+{
+  const cssPath = nodePath.join(nodePath.dirname(htmlPath), "ghost_of_arcadia.css");
+  if (fs.existsSync(cssPath)) {
+    const css = fs.readFileSync(cssPath, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = css.match(/\.sheet-spellblock-row\.sheet-val-roll-wrapper\s*\{([^}]*)\}/);
+    check("P1 the Val wrapper rule exists", !!rule);
+    check("P1 and sets no position", !!rule && !/position\s*:/.test(rule[1]), rule && rule[1]);
+    const show = css.match(/sheet-roll-contested\s*\{\s*display:\s*block[^}]*\}/);
+    check("P2 the shown cast button overlays with a margin and sets no position", !!show && !/position\s*:/.test(show[0]) && /margin:\s*calc\(-1/.test(show[0]), show && show[0]);
+  }
 }
 
 /* ── C. casts ─────────────────────────────────────────────────────────── */

@@ -1,23 +1,48 @@
 #!/usr/bin/env python3
-"""apply_spell_cast_css.py <in.css> <out.css> — the spell cast buttons are action buttons (2026-12-13), which Roll20 does
-not give the new-roll class the old overlay rule keyed on. Same overlay for them: above the Val input, no button chrome."""
+"""apply_spell_cast_css.py <in.css> <out.css> — the spell cast buttons are action buttons (2026-12-13).
+
+Roll20's wiki (Button, Action Button) says an action button inside a repeating row is not recognised when a container
+around it has a position property. The Val cell used a position: relative wrapper with an absolutely positioned overlay,
+which was right for roll buttons and wrong for these. The wrapper loses its position, and the shown button overlays the
+Val input with a negative top margin instead, so nothing around it is positioned."""
 import sys
 src, out = sys.argv[1:]
 t = open(src, "rb").read().decode()
 assert "\r\n" not in t, "css is LF"
-anchor = ".sheet-roll-contested {\n\tdisplay: inline-block;\n\tposition: absolute;\n\ttop: 0;\n\tleft: 0;\n\twidth: 100%;\n\theight: 100%;\n\topacity: 0;\n\tcursor: pointer;\n\tz-index: 1;\n\tpointer-events: auto;\n}\n"
-assert t.count(anchor) == 1
-add = anchor + """
-/* The cast buttons are action buttons (no new-roll class), so they carry the overlay rule themselves. */
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.sheet-val-roll-wrapper button[type="action"].sheet-roll-uncontested,
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.sheet-val-roll-wrapper button[type="action"].sheet-roll-targeted,
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.sheet-val-roll-wrapper button[type="action"].sheet-roll-contested {
-	background: transparent;
-	border: 0;
-	margin: 0;
-	padding: 0;
-	z-index: 2;
+def sub(old, new):
+    global t
+    assert t.count(old) == 1, (old[:60], t.count(old))
+    t = t.replace(old, new)
+sub(""".sheet-spellblock-row.sheet-val-roll-wrapper {
+	position: relative;
+	flex-basis: 30px;""", """.sheet-spellblock-row.sheet-val-roll-wrapper {
+	/* No position property here: Roll20 does not recognise an action button inside a positioned container in a repeating row. */
+	flex-basis: 30px;""")
+sub(""".sheet-roll-contested {
+	display: inline-block;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+	z-index: 1;
+	pointer-events: auto;
 }
-"""
-open(out, "wb").write(t.replace(anchor, add).encode())
+""", """.sheet-roll-contested {
+	/* The cast button covers the Val input with a negative top margin, not position, for the reason above. */
+	display: block;
+	width: 100%;
+	height: var(--cs_row_height);
+	margin: calc(-1 * var(--cs_row_height)) 0 0 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	opacity: 0;
+	cursor: pointer;
+	pointer-events: auto;
+}
+""")
+open(out, "wb").write(t.encode())
 print("ok")

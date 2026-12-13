@@ -22954,10 +22954,13 @@
 									<input type="text" name="attr_spellpreset_strain_mdr" class="sheet-readonly" readonly/>
 								</div>
 
-								<!-- Range -->
-								<div class="sheet-spellblock-row">
+								<!-- Range: the preview is clipped with an ellipsis, the full text is in the hover bubble (.spell-range in the CSS) -->
+								<div class="sheet-spellblock-row spell-range">
 									<label data-i18n="spell_range-u">Range</label>
-									<input type="text" name="attr_spellpreset_range_mdr" class="sheet-readonly" readonly/>
+									<div class="sheet-skill-tooltip has-notes">
+										<div class="sheet-skill-tooltip-preview"><span name="attr_spellpreset_range_mdr"></span></div>
+										<div class="sheet-tooltip-bubble"><span name="attr_spellpreset_range_mdr"></span></div>
+									</div>
 								</div>
 
 								<!-- Toggle -->
@@ -79717,7 +79720,9 @@ const spellPresetBase = (schoolKey, spellKey) => {
 		spellpreset_duration_mdr:     tr(durKey)   || data.duration || "",
 		spellpreset_name_display_mdr: tr(data.name_key) || spellKey,
 		spellpreset_notes_mdr:        tr(data.notes_key) || "",
-		spellpreset_range_mdr:        tr(rangeKey) || data.range    || "",
+		/* Shown in a span (the Range cell is a clipped preview plus a hover bubble), and Roll20 may not re-render a span set to "",
+		   so a blank range, the two the Guide words in a way the card cannot hold, is written as a single space. */
+		spellpreset_range_mdr:        tr(rangeKey) || data.range    || " ",
 		spellpreset_rarity_mdr:       tr(rarityKey) || data.rarity || "",
 		/* The attr and its label keep the legacy "reflexive" name; the DataMap field is close_cast. */
 		spellpreset_reflexive_mdr:    data.close_cast ? tr("spell_preset_reflexive-u") : "",

@@ -505,7 +505,8 @@ for (const events of [true, false]) {
   /* a field the Guide gave in wording the sheet cannot hold is blank on the card, not a key built from nothing */
   syn("magic_elemental", "zz_h_blank", { name: "H Blank", cast: "", duration: "", range: "", type: "", resistance: "" });
   const bb = W.spellPresetBase("magic_elemental", "zz_h_blank");
-  eq("H5 blank cast, duration, range and type stay blank", [bb.spellpreset_cast_mdr, bb.spellpreset_duration_mdr, bb.spellpreset_range_mdr, bb.spellpreset_type_mdr, bb.spellpreset_vs_mdr], ["", "", "", "", ""]);
+  /* The Range cell is a span, and Roll20 may not re-render a span set to "", so a blank range is one space (test_spell_range_cell.js). */
+  eq("H5 blank cast, duration, range and type stay blank", [bb.spellpreset_cast_mdr, bb.spellpreset_duration_mdr, bb.spellpreset_range_mdr, bb.spellpreset_type_mdr, bb.spellpreset_vs_mdr], ["", "", " ", "", ""]);
   /* spellpreset_type_mirror is a CSS controller value (spell_type_targeted), not display text, so it is left out of the scan */
   const keyLike = Object.entries(bb).filter(([k, x]) => k !== "spellpreset_type_mirror" && /^spell_(cast|duration|range|type)_/.test(String(x)));
   check("H5 no card value is a key built from a blank", keyLike.length === 0, JSON.stringify(keyLike));

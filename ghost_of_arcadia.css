@@ -8799,6 +8799,56 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	flex-basis: 125px; /* or whatever width you prefer */
 }
 
+/* === Range (preset rows): clipped preview, full text in the hover bubble ===
+	The cell is 60px and the longest ranges ("Short (Allies)", "Self/Engaged") need about 90px, so the preview clips with an
+	ellipsis and the bubble shows the whole text. The wrapper must NOT clip (overflow: hidden would cut the bubble off);
+	only the preview does. The bubble is anchored to the right edge because the cell sits at the end of the row. */
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip {
+	display: flex;
+	align-items: stretch;
+	width: 100%;
+	min-width: 0;
+	height: var(--cs_row_height);
+	box-sizing: border-box;
+	background-color: var(--cs_input_bg);
+	border: 1px solid #888;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview {
+	display: flex;
+	align-items: center;
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	padding: 0 4px;
+	font-size: 90%;
+	color: var(--cs_input_text);
+	cursor: help;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview span {
+	display: block;
+	width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	text-align: center;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-tooltip-bubble {
+	left: auto;
+	right: 0;
+	min-width: 0;
+	width: max-content;
+	max-width: 220px;
+	text-align: center;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::before {
+	left: auto;
+	right: 10px;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::after {
+	left: auto;
+	right: 11px;
+}
+
 /* === Skill Val + Button === */
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.sheet-val-roll-wrapper {
 	/* No position property here: Roll20 does not recognise an action button inside a positioned container in a repeating row. */

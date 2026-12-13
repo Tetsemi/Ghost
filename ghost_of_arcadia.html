@@ -22387,6 +22387,7 @@
 								<input type="hidden" name="attr_spellpreset_damage_bonus_mdr" value="0"/>
 								<input type="hidden" name="attr_spellpreset_damage_dicesize_mdr" value="0"/>
 								<input type="hidden" name="attr_spellpreset_damage_numdice_mdr" value="0"/>
+								<input type="hidden" name="attr_spellpreset_roll_note_mdr" value=""/>
 								<input type="hidden" name="attr_spellpreset_soak_ignore_mdr" value=""/>
 								<input type="hidden" name="attr_spellpreset_strain_penalty_mdr" value="0"/>
 								<input type="hidden" name="attr_show_spellpreset_advanced" value="0"/>
@@ -35494,6 +35495,11 @@
 			<td class="template_value">{{computed::spellstrain_left}} / {{spellstrain_max}}</td>
 		</tr>
 		{{/spellstrain_left}}
+		{{#spellnote}}
+		<tr>
+			<td class="template_label" colspan="2">{{spellnote}}</td>
+		</tr>
+		{{/spellnote}}
 		{{#strainnote}}
 		<tr>
 			<td class="template_label" colspan="2">{{strainnote}}</td>
@@ -40810,6 +40816,11 @@ Body Hit Location---------------------------------------------------------------
 			<td class="template_value">{{computed::spellstrain_left}} / {{spellstrain_max}}</td>
 		</tr>
 		{{/spellstrain_left}}
+		{{#spellnote}}
+		<tr>
+			<td class="template_label" colspan="2">{{spellnote}}</td>
+		</tr>
+		{{/spellnote}}
 		{{#strainnote}}
 		<tr>
 			<td class="template_label" colspan="2">{{strainnote}}</td>
@@ -54180,6 +54191,7 @@ spellDataMap = {
 			range: "self_or_engaged",
 			rarity: "common",
 			resistance: "",
+			roll_note_key: "spell_alt_pressure_vault_roll_note-u",
 			school: "magic_alteration",
 			soak_ignore_amount: "",
 			soak_ignore_type: "",
@@ -79726,6 +79738,8 @@ const spellPresetBase = (schoolKey, spellKey) => {
 		spellpreset_rarity_mdr:       tr(rarityKey) || data.rarity || "",
 		/* The attr and its label keep the legacy "reflexive" name; the DataMap field is close_cast. */
 		spellpreset_reflexive_mdr:    data.close_cast ? tr("spell_preset_reflexive-u") : "",
+		/* A spell whose Guide wording the card fields cannot hold may carry roll_note_key. The note is printed on the cast card, and is blank for every other spell so a re-apply clears it. */
+		spellpreset_roll_note_mdr:    data.roll_note_key ? (tr(data.roll_note_key) || "") : "",
 		spellpreset_school_key:       schoolKey,
 		spellpreset_spell_key:        spellKey,
 		spellpreset_strain_mdr:       String(data.strain || ""),
@@ -81941,6 +81955,7 @@ const SPELL_CAST_SCOPES = {
 		damage: "spellpreset_damage_mdr", numdice: "spellpreset_damage_numdice_mdr", dicesize: "spellpreset_damage_dicesize_mdr", bonus: "spellpreset_damage_bonus_mdr",
 		damage2: "spellpreset_damage2_mdr", numdice2: "spellpreset_damage2_numdice_mdr", dicesize2: "spellpreset_damage2_dicesize_mdr", bonus2: "spellpreset_damage2_bonus_mdr",
 		label2: (p) => `@{${p}spellpreset_damage2_label_mdr}`,
+		note: "spellpreset_roll_note_mdr",
 		strain: "spellpreset_strain_mdr", penalty: "spellpreset_strain_penalty_mdr"
 	}
 };
@@ -81973,15 +81988,16 @@ const buildSpellCastString = (scopeKey, kind, p, cost, opts) => {
 	const dmg2 = `{{damage2=[[0 + ${ref(sc.damage2)}]]}}`;
 	const dmg2Max = `{{extremedamage2=[[(${ref(sc.numdice2)}*${ref(sc.dicesize2)})+${ref(sc.bonus2)}]]}}`;
 	const dmg2Label = `{{damage2label=${sc.label2(p)}}}`;
+	const note = sc.note ? ` {{spellnote=${ref(sc.note)}}}` : "";
 	const extras = (cost.hasCost ? ` {{spellstrain_left=[[0]]}} {{spellstrain_max=[[${(opts && opts.max) || 0}]]}}` : "")
 		+ (cost.valid ? "" : ` {{strainnote=${tr("spell_strain_unreadable-u")}}}`);
 	if (kind === "uncontested") {
-		return `&{template:coc-dice-roll} {{name=${ref(sc.name)} - Strain}} {{modifier=[[0 + ${mod}]]}} {{diceroll=[[${cost.rollExpr}]]}} ${dmg} ${dmg2} ${dmg2Label}${extras}`;
+		return `&{template:coc-dice-roll} {{name=${ref(sc.name)} - Strain}} {{modifier=[[0 + ${mod}]]}} {{diceroll=[[${cost.rollExpr}]]}} ${dmg} ${dmg2} ${dmg2Label}${note}${extras}`;
 	}
 	const title = kind === "contested" ? `${ref(sc.name)} vs. ${ref(sc.contested)}` : ref(sc.name);
 	return `&{template:coc-attack-1-noimpale} {{name=${title}}} {{modifier=[[0 + ${mod}]]}} `
 		+ `{{success=[[{1, ${ref(sc.skill)}+${mod}}kh1]]}} {{hard=[[{1, floor((${ref(sc.skill)}+${mod})/2)}kh1]]}} {{extreme=[[{1, floor((${ref(sc.skill)}+${mod})/5)}kh1]]}} `
-		+ `{{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} ${dmg} ${dmgMax} ${dmg2} ${dmg2Max} ${dmg2Label} {{strain=[[${cost.rollExpr}]]}}${extras}`;
+		+ `{{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} ${dmg} ${dmgMax} ${dmg2} ${dmg2Max} ${dmg2Label} {{strain=[[${cost.rollExpr}]]}}${note}${extras}`;
 };
 
 /* Exhausted goes in the first empty status slot; if all four are taken the player is told, as with a talent. */

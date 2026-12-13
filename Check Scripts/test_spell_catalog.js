@@ -72,7 +72,8 @@ schools.forEach((sc) => {
     nLive++;
     const want = { ac: c.ac, cast: blank(c.cast), close_cast: !!c.close_cast, damage: blank(c.damage), damage_type: blank(c.damage_type), duration: blank(c.duration), range: blank(c.range), rarity: c.rarity, resistance: blank(c.resistance), school: sc, soak_ignore_amount: blank(c.soak_ignore_amount), soak_ignore_type: blank(c.soak_ignore_type), strain: String(c.strain), tags: c.tags, type: blank(c.type), xp: c.xp };
     Object.keys(want).forEach((f) => { if (JSON.stringify(e[f]) !== JSON.stringify(want[f])) check(`D2 ${sc}::${key}.${f}`, false, `got ${JSON.stringify(e[f])} want ${JSON.stringify(want[f])}`); });
-    eq(`D3 ${key} carries the canonical field set`, Object.keys(e).sort(), LIVE_FIELDS);
+    /* Pressure Vault alone also carries roll_note_key (2026-12-13, test_spell_roll_note.js); no other spell may. */
+    eq(`D3 ${key} carries the canonical field set`, Object.keys(e).sort(), key === "pressure_vault" ? LIVE_FIELDS.concat("roll_note_key").sort() : LIVE_FIELDS);
     check(`D4 ${key} is not flagged retired`, e.retired === undefined);
     eq(`D5 ${key} carries the catalog stamp`, [e.source.doc, e.source.version, e.source.date], ["ghost_guide_to_the_arcane-u", "3.261212", "2026-12-12"]);
     const abbr = e.name_key.match(/^spell_(\w+?)_/)[1];

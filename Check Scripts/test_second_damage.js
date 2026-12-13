@@ -111,7 +111,7 @@ let W;
 try {
   CAPTURE = HANDLERS;
   W = new Function(worker + `
-return { spellDataMap, spellPresetBase, applySpellPreset, reconcileSpellPresets, spellStaleKeys, spellSelectAttr, spellRowsRemovedBySheet, buildSpellCastString, spellStrainCost, SPELL_CAST_SCOPES };`)();
+return { spellReconcileLive, spellDataMap, spellPresetBase, applySpellPreset, reconcileSpellPresets, spellStaleKeys, spellSelectAttr, spellRowsRemovedBySheet, buildSpellCastString, spellStrainCost, SPELL_CAST_SCOPES };`)();
 } catch (e) {
   say(`FAIL — worker threw at load: ${e.message}`);
   process.exit(1);
@@ -147,12 +147,13 @@ check("M2 the manual label comes from a translation key, not an attr a hidden de
 runM2();
 
 const SDM = W.spellDataMap;
+Object.keys(SDM).forEach((sc) => W.spellReconcileLive.add(sc));   // the reconcile pass is held per school; this test is about what it does when live
 const reset = (seed) => { STORE = Object.assign({}, seed || {}); WRITES = []; W.spellRowsRemovedBySheet.clear(); };
 const school = "magic_elemental";
 const SYN = [];
 const syn = (key, over) => {
   TRANS[`spell_zz_${key}-u`] = key;
-  SDM[school][key] = Object.assign({}, Object.values(SDM[school])[0], { name_key: `spell_zz_${key}-u`, desc_key: "", notes_key: "", ac: 5, xp: 10, strain: "1d4", close_cast: false, cast: "action",
+  SDM[school][key] = Object.assign({}, Object.values(SDM[school]).find((e) => !e.retired), { retired: undefined, name_key: `spell_zz_${key}-u`, desc_key: "", notes_key: "", ac: 5, xp: 10, strain: "1d4", close_cast: false, cast: "action",
     damage2: undefined, damage2_type: undefined, damage2_label_key: undefined }, over);
   SYN.push(key);
   return key;

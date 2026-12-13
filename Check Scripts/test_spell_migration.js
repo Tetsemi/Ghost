@@ -17,6 +17,9 @@
  *                      new key, select, name and cost, re-costed rows are re-applied, the totals agree with the
  *                      rows, the Change Log rows are grouped per school at eight, a second pass writes nothing,
  *                      unidentifiable rows are left alone, and a school move rewrites school, mirror and selects
+ *   H  held            the staged Guide catalog: with spellReconcileLive empty the pass writes, deletes and logs nothing,
+ *                      a retired spell is gone to resolveSpellTarget, one school listed is reconciled alone, blank
+ *                      card fields stay blank
  *   X  ghost rows      with removal deferred and getSectionIDs still listing the row, nothing writes to a deleted row
  *   W  wiring          afterAllSets runs the reconcile pass first and the three preset passes in its continuation,
  *                      no reader of the preset rows bypasses getSpellPresetIds, the XP watcher calls recalcSpellXp
@@ -104,7 +107,7 @@ try {
   W = new Function(worker + `
 return { spellDataMap, retiredSpellKeyMap, reconcileSpellPresets, applySpellPreset, spellPresetBase, getSpellPresetIds, spellRowsRemovedBySheet,
   recalcSpellXp, calcTotalSpellCost, rebuildSpellReactions, skillDataMap, logSpellPick, spellRowIdentity, resolveSpellTarget, spellSelectAttr,
-  registerChangeLogWatchers, spellSchoolKeys };`)();
+  registerChangeLogWatchers, spellSchoolKeys, spellReconcileLive };`)();
 } catch (e) {
   say(`FAIL — worker threw at load: ${e.message}`);
   process.exit(1);
@@ -116,6 +119,9 @@ say("module loaded and evaluated without error");
 
 const tr = (k) => TRANS[k] || k;
 const SDM = W.spellDataMap;
+/* The reconcile pass only touches schools listed in spellReconcileLive (empty while the Guide catalog is staged); every test
+   below that is about what the pass does turns them all on, and section H proves the held state with the set empty. */
+W.spellSchoolKeys.forEach((s) => W.spellReconcileLive.add(s));
 const LOCKED = { char_creation_lock: "1", primary_career_spell_xp_total: "100", secondary_career_spell_xp_total: "0", xpledger_spells_cost: "0" };
 const reset = (seed) => {
   STORE = Object.assign({}, seed || {}); WRITES = []; REMOVALS = []; GHOST = [];
@@ -136,11 +142,11 @@ const A = (id, name) => STORE[`repeating_spellpreset_${id}_${name}`];
 
 /* ── synthetic spells ─────────────────────────────────────────────────── */
 const SCHOOLS = Object.keys(SDM);
-const template = (school) => Object.values(SDM[school])[0];
+const template = (school) => Object.values(SDM[school]).find((e) => !e.retired);
 const mk = (school, key, over) => {
   const name = over.name || key;
   TRANS[`spell_zz_${key}-u`] = name;
-  SDM[school][key] = Object.assign({}, template(school), { name_key: `spell_zz_${key}-u`, desc_key: "", notes_key: "", school, ac: 5, xp: 10, strain: "1d4", close_cast: false, cast: "action" }, over);
+  SDM[school][key] = Object.assign({}, template(school), { retired: undefined, name_key: `spell_zz_${key}-u`, desc_key: "", notes_key: "", school, ac: 5, xp: 10, strain: "1d4", close_cast: false, cast: "action" }, over);
   delete SDM[school][key].name;
   return key;
 };
@@ -449,6 +455,62 @@ for (const events of [true, false]) {
   eq("X3 six rows remain once the deferred removals land", presetIds().length, 6);
   eq("X4 the totals agree with the rows afterwards", [STORE.spell_xp_spent, STORE.total_spellcost], ["60", "19"]);
   ASYNC = false;
+  cleanSyn();
+}
+
+/* ── H. held: the staged Guide catalog ────────────────────────────────── */
+/* The catalog is loaded for every school but a spell it dropped stays in spellDataMap flagged `retired: true`, and the
+   reconcile pass only touches the schools listed in spellReconcileLive. These tests drive the real pass with the set empty,
+   with one school listed, and with both. */
+{
+  const setLive = (...schools) => { W.spellReconcileLive.clear(); schools.forEach((x) => W.spellReconcileLive.add(x)); };
+  const sp = {
+    retE: syn("magic_elemental",   "zz_h_ret_e", { name: "H Ret E", xp: 6, ac: 3 }),
+    retN: syn("magic_enchantment", "zz_h_ret_n", { name: "H Ret N", xp: 7, ac: 3 }),
+    upE:  syn("magic_elemental",   "zz_h_up_e",  { name: "H Up E",  xp: 10, ac: 5 }),
+  };
+  reset(Object.assign({ magic_elemental_mdr: "40", magic_enchantment_mdr: "40", magic_universal_mdr: "30", primary_arcane_career: "@{magic_universal_mdr}" }, LOCKED));
+  Object.values(sp).forEach((v, i) => pick(`-h${i + 1}`, v));
+  eq("H0 three rows built, spent 23", [presetIds().length, STORE.spell_xp_spent], [3, "23"]);
+  SDM.magic_elemental.zz_h_ret_e.retired = true;
+  SDM.magic_enchantment.zz_h_ret_n.retired = true;
+  SDM.magic_elemental.zz_h_up_e.xp = 14;
+
+  setLive();
+  const before = JSON.stringify(STORE), logsBefore = logRows().length, w0 = WRITES.length;
+  W.reconcileSpellPresets(() => {});
+  eq("H1 nothing is live: the store is byte for byte what it was", JSON.stringify(STORE) === before, true);
+  eq("H1 nothing is live: no write, no deletion, no Change Log row", [WRITES.length - w0, REMOVALS.length, logRows().length - logsBefore], [0, 0, 0]);
+  eq("H1 the retired spell keeps its row, its XP and the carried spell keeps the price it was bought at", [presetIds().length, A("-h1", "spellpreset_xp_mdr"), A("-h3", "spellpreset_xp_mdr"), STORE.spell_xp_spent], [3, "6", "10", "23"]);
+
+  setLive("magic_elemental");
+  W.reconcileSpellPresets(() => {});
+  eq("H2 one school live: its retired row is deleted, the other school's retired row stays", presetIds().sort(), ["-h2", "-h3"]);
+  eq("H2 its carried row is re-applied at the new price; the held school's row is untouched", [A("-h3", "spellpreset_xp_mdr"), A("-h2", "spellpreset_xp_mdr")], ["14", "7"]);
+  eq("H2 the refund and the re-price reach the total: 7 + 14 = 21", STORE.spell_xp_spent, "21");
+
+  setLive("magic_elemental", "magic_enchantment");
+  W.reconcileSpellPresets(() => {});
+  eq("H3 both live: the second retired row goes too", presetIds().sort(), ["-h3"]);
+  const w1 = WRITES.length;
+  W.reconcileSpellPresets(() => {});
+  eq("H3 a second pass writes nothing", WRITES.length - w1, 0);
+
+  /* resolveSpellTarget: a retired spell is gone, a live one resolves, in both lookup forms */
+  syn("magic_elemental", "zz_h_ret2", { name: "H Ret 2" });
+  SDM.magic_elemental.zz_h_ret2.retired = true;
+  eq("H4 a retired spell resolves to nothing, by select and by snapshot", [W.resolveSpellTarget({ school: "magic_elemental", key: "zz_h_ret2", from: "select" }), W.resolveSpellTarget({ school: "magic_universal", key: "zz_h_ret2", from: "snapshot" })], [null, null]);
+  eq("H4 a live spell still resolves", W.resolveSpellTarget({ school: "magic_elemental", key: "zz_h_up_e", from: "select" }), { school: "magic_elemental", key: "zz_h_up_e", renamed: false });
+
+  /* a field the Guide gave in wording the sheet cannot hold is blank on the card, not a key built from nothing */
+  syn("magic_elemental", "zz_h_blank", { name: "H Blank", cast: "", duration: "", range: "", type: "", resistance: "" });
+  const bb = W.spellPresetBase("magic_elemental", "zz_h_blank");
+  eq("H5 blank cast, duration, range and type stay blank", [bb.spellpreset_cast_mdr, bb.spellpreset_duration_mdr, bb.spellpreset_range_mdr, bb.spellpreset_type_mdr, bb.spellpreset_vs_mdr], ["", "", "", "", ""]);
+  /* spellpreset_type_mirror is a CSS controller value (spell_type_targeted), not display text, so it is left out of the scan */
+  const keyLike = Object.entries(bb).filter(([k, x]) => k !== "spellpreset_type_mirror" && /^spell_(cast|duration|range|type)_/.test(String(x)));
+  check("H5 no card value is a key built from a blank", keyLike.length === 0, JSON.stringify(keyLike));
+  eq("H5 a blank type still picks a roll card (Targeted)", bb.spellpreset_type_mirror, "spell_type_targeted");
+  W.spellSchoolKeys.forEach((x) => W.spellReconcileLive.add(x));
   cleanSyn();
 }
 

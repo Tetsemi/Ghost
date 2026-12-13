@@ -22770,7 +22770,7 @@
 									<label data-i18n="skill_display-u">Val</label>
 									<input type="text" name="attr_spellpreset_skill_val_mdr" class="sheet-readonly" readonly/>
 									<!-- Uncontested -->
-									<button type="roll" name="roll_spellpreset_uncontested" class="sheet-roll-uncontested" value="&{template:coc-dice-roll} {{name=@{spellpreset_name_display_mdr} - Strain}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{diceroll=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}}"></button>
+									<button type="roll" name="roll_spellpreset_uncontested" class="sheet-roll-uncontested" value="&{template:coc-dice-roll} {{name=@{spellpreset_name_display_mdr} - Strain}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{diceroll=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}} {{damage=[[0 + @{spellpreset_damage_mdr}]]}} {{damage2=[[0 + @{spellpreset_damage2_mdr}]]}} {{damage2label=@{spellpreset_damage2_label_mdr}}}"></button>
 									<!-- Targeted -->
 									<button type="roll" name="roll_spellpreset_targeted" class="sheet-roll-targeted" value="&{template:coc-attack-1-noimpale} {{name=@{spellpreset_name_display_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{hard=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spellpreset_damage_mdr}]]}} {{extremedamage=[[(@{spellpreset_damage_numdice_mdr}*@{spellpreset_damage_dicesize_mdr})+@{spellpreset_damage_bonus_mdr}]]}} {{damage2=[[0 + @{spellpreset_damage2_mdr}]]}} {{extremedamage2=[[(@{spellpreset_damage2_numdice_mdr}*@{spellpreset_damage2_dicesize_mdr})+@{spellpreset_damage2_bonus_mdr}]]}} {{damage2label=@{spellpreset_damage2_label_mdr}}} {{strain=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}}"></button>
 									<!-- Contested -->
@@ -22917,7 +22917,7 @@
 								<label data-i18n="skill_display-u">Val</label>
 								<input type="text" name="attr_spell_skill_mdr_display" class="sheet-readonly"/>
 								<!-- Uncontested / Area (Uncontested) -->
-								<button type="roll" name="roll_strain" class="sheet-roll-uncontested" value="&{template:coc-dice-roll} {{name=@{spell_name_mdr} - Strain}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{diceroll=[[0 + @{spell_strain_mdr} + @{strain_penalty}]]}}"></button>
+								<button type="roll" name="roll_strain" class="sheet-roll-uncontested" value="&{template:coc-dice-roll} {{name=@{spell_name_mdr} - Strain}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{diceroll=[[0 + @{spell_strain_mdr} + @{strain_penalty}]]}} {{damage=[[0 + @{spell_damage_mdr}]]}} {{damage2=[[0 + @{spell_damage2_mdr}]]}} {{damage2label=^{spell_damage2-u}}}"></button>
 
 								<!-- Targeted -->
 								<button type="roll" name="roll_spell_mdr_attack_targeted" class="sheet-roll-targeted" value="&{template:coc-attack-1-noimpale} {{name=@{spell_name_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spell_skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{hard=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spell_damage_mdr}]]}} {{extremedamage=[[(@{damage_numdice}*@{damage_dicesize})+@{damage_bonus}]]}} {{damage2=[[0 + @{spell_damage2_mdr}]]}} {{extremedamage2=[[(@{damage2_numdice}*@{damage2_dicesize})+@{damage2_bonus}]]}} {{damage2label=^{spell_damage2-u}}} {{strain=[[0 + @{spell_strain_mdr} + @{strain_penalty}]]}}"></button>
@@ -35249,6 +35249,23 @@
 			<td class="template_label" data-i18n="rolled">Rolled:</td>
 			<td class="template_value">{{diceroll}}</td>
 		</tr>
+		<!-- Optional damage, sent by spells (and any future talent) that roll it with their Strain; a 0 is hidden -->
+		{{#damage}}
+		{{#^rollTotal() damage 0}}
+		<tr>
+			<td class="template_label" data-i18n="dam-u">Dam:</td>
+			<td class="template_value">{{damage}}</td>
+		</tr>
+		{{/^rollTotal() damage 0}}
+		{{/damage}}
+		{{#damage2}}
+		{{#^rollTotal() damage2 0}}
+		<tr>
+			<td class="template_label"><span data-i18n="dam-u">Dam:</span> {{damage2label}}</td>
+			<td class="template_value">{{damage2}}</td>
+		</tr>
+		{{/^rollTotal() damage2 0}}
+		{{/damage2}}
 		{{#remaining_strain}}
 		<tr>
 			<td class="template_label">Remaining Strain:</td>
@@ -40529,6 +40546,7 @@ Body Hit Location---------------------------------------------------------------
 		{{/rollBetween() roll1 2 extreme}}
 
 		<!-- Second damage: shown in the same three cases as the first, and only when it is not 0 -->
+		{{#damage2}}
 		{{#^rollTotal() damage2 0}}
 		{{#rollGreater() roll1 extreme}}
 		<tr>
@@ -40551,6 +40569,7 @@ Body Hit Location---------------------------------------------------------------
 		</tr>
 		{{/rollBetween() roll1 2 extreme}}
 		{{/^rollTotal() damage2 0}}
+		{{/damage2}}
 
         {{#^rollTotal() strain 0}}
         <tr>

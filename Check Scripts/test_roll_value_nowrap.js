@@ -21,9 +21,20 @@ ok(!!rule && /white-space:\s*nowrap/.test(rule[1]), "N4 the rule sets white-spac
 // Ammo Effect shares the cell class and is long free text, so it must stay wrappable.
 const anyNowrap = [...css.matchAll(/([^{}]+)\{([^}]*white-space:\s*nowrap[^}]*)\}/g)]
 	.map(m => m[1].trim()).filter(s => /noimpale/.test(s));
-ok(anyNowrap.length === 1 && /tr:first-child/.test(anyNowrap[0]),
-	"N5 the only nowrap rule on this template is the first-row one (Ammo Effect still wraps)");
+ok(anyNowrap.length === 2 && anyNowrap.some(x => /tr:first-child/.test(x)) && anyNowrap.some(x => /td\.sheet-template_label$/.test(x)),
+	"N5 the only nowrap rules on this template are the first-row Value cell and the label cells (Ammo Effect, a value cell, still wraps)");
 ok(!!firstTr && body.indexOf("{{ammonote}}") > body.indexOf(firstTr[0]) + firstTr[0].length, "N6 Ammo Effect row comes after the first row");
+
+
+// Labels: never wrap, except the second-damage labels (long), which carry template_label_wrap and may wrap.
+const labelRules = [...css.matchAll(/\.sheet-rolltemplate-coc-attack-1-noimpale\s+td\.sheet-template_label\s*\{([^}]*)\}/g)].map(m => m[1]);
+ok(labelRules.some(r => /white-space:\s*nowrap/.test(r)), "N7 attack-card labels are nowrap");
+const wrapRule = css.match(/\.sheet-rolltemplate-coc-attack-1-noimpale\s+td\.sheet-template_label\.sheet-template_label_wrap\s*\{([^}]*)\}/);
+ok(!!wrapRule && /white-space:\s*normal/.test(wrapRule[1]), "N8 the wrap exception sets white-space: normal and outranks the nowrap rule");
+const cells = [...body.matchAll(/<td class="(template_label[^"]*)"[^>]*>([\s\S]*?)<\/td>/g)];
+const wrapCells = cells.filter(m => /template_label_wrap/.test(m[1]));
+ok(wrapCells.length === 3 && wrapCells.every(m => /\{\{damage2label\}\}/.test(m[2])), "N9 exactly the three second-damage label cells carry template_label_wrap");
+ok(cells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3, "N10 every second-damage label cell is one of them");
 
 console.log(fail ? "FAIL_COUNT=" + fail : "PASS");
 process.exit(fail ? 1 : 0);

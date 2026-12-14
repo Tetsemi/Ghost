@@ -1624,12 +1624,12 @@ disagree, the Todo file wins.
 
 - **Free skill slots, ruled 2026-10-15.** The duplicate `otherskill11` row was fixed: the Tradecraft row is now `otherskill13`, and the two `otherSkills` loops and `otherSlotCount` all cover 1–13, which also repaired `otherskill12`. The free slots are a temporary stopgap for adding a skill in the right section until that section is updated, and stay for now. Etiquette (Ancestries) has no free slot by design. `primary_career_skill_points` stays editable on the Ledger until the 3.0 rules redo, then behaves like `secondary_career_skill_points`. See *Free Skill Slots* under Sheet Workers and `Documentation/Todo list.md`.
 - ~~The Cash fields are still on the sheet~~ — **retired 2026-12-09** with the Possessions restructure; see *The Money Ledger and Credits*.
-- **The Stim Tracker meters are inert.** `attr_health_meter_1..5` and
+- **The Stim Tracker meters are inert.** `attr_health_meter_1..3` and
   `attr_strain_meter_1..3` have no worker logic — no reads, no writes, no
   relationship to `attr_hp` or `attr_strain`. Their controllers
   `attr_show_health_meter` / `attr_show_strain_meter` are hardcoded `value="1"`
   in HTML and never written, so the CSS rules at `ghost_of_arcadia.css`
-  ~9168–9169 always match. Their granularity (5 and 3) matches no formula on the
+  ~9168–9169 always match. Their granularity (three boxes each) matches no formula on the
   sheet. Unfinished feature or vestige — needs a ruling either way.
 
 ### Pending — Next Revision Pass

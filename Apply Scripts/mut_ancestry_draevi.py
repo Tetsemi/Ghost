@@ -15,7 +15,7 @@ MUTANTS = [
 	("discount applies to traits", H, "const discount = isTalentCost(talentData) ?", "const discount = talentData ?"),
 	("discount survives an untick", H, 'v[d.base] === "1" && v[d.box] && v[d.box] !== "0" &&', 'v[d.base] === "1" &&'),
 	("spells not discounted", H, "const spent = applyStrainDiscount(discount, full);", "const spent = full;"),
-	("spell card keeps the full figure", H, "{ spellstrain_left: left, strain_paid: spent }", "{ spellstrain_left: left }"),
+	("spell card keeps the full figure", H, "if (discount) computed.strain_paid = spent;", ""),
 	("Second Wind recovers nothing", H, "setAttrs({ strain: next });\n        finishRoll", "finishRoll"),
 	("Second Wind passes the maximum", H, "Math.max(info.cur, Math.min(info.cur + got, info.max))", "info.cur + got"),
 	("The Road Goes On ignored", H, 'const dice = u[upgrade] === "1" ? rec.upgraded_dice : rec.dice;', "const dice = rec.dice;"),

@@ -12,7 +12,7 @@
  *   B  buttons       six action buttons, no roll button left for them, six handlers registered once each
  *   C  casts         fixed and dice costs deduct what the card rolled, the penalty is included, no cost deducts nothing,
  *                    unreadable text deducts nothing and says so, overspend floors at 0 and applies Exhausted, a full
- *                    status list warns, a cost with no Strain left is refused with the talents' card and rolls nothing,
+ *                    status list warns, Strain that is not there is paid from HP (floor 0) and the card shows it,
  *                    a free spell still casts at 0, the same holds in both scopes, and every roll started is finished
  *   T  cards         both templates print Remaining Strain from the computed value and the note, only when sent, and the
  *                    talents' own Remaining Strain row is untouched
@@ -223,14 +223,22 @@ SCOPES.forEach((s) => {
   seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D" }); click(s, "targeted");
   check(label("with all four status slots full the player is warned"), STARTED.length === 2 && STARTED[1].str.includes(TRANS["perk_roll_status_full-u"]) && STORE.strain === "0");
   finishedOnce(label("status full"));
-  /* refused at 0 */
-  seed(s, { strain: "0", [p + sc.strain]: "2", [p + sc.name]: "Bad }} [[name" }); click(s, "contested");
-  check(label("a cost with no Strain left is refused with the Cannot Activate card"), STARTED.length === 1 && STARTED[0].str.includes(TRANS["perk_roll_cannot_activate-u"]) && STARTED[0].str.includes(TRANS["perk_roll_not_activated-u"]));
-  check(label("and rolls no spell card, deducts nothing, writes nothing"), !/template:coc-attack/.test(STARTED[0].str) && STORE.strain === "0" && WRITES.length === 0);
-  check(label("and text typed into the row cannot break the card"), !/Bad \}\}/.test(STARTED[0].str) && !/\[\[name/.test(STARTED[0].str));
-  finishedOnce(label("refused"));
-  seed(s, { strain: "0", [p + sc.strain]: "" , [p + sc.penalty]: "1" }); click(s, "targeted");
-  check(label("the off-school penalty alone is a cost, so it is refused at 0"), STARTED.length === 1 && STARTED[0].str.includes(TRANS["perk_roll_cannot_activate-u"]));
+  seed(s, { name: "Bad }} [[name", strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D" }); click(s, "targeted");
+  check(label("and a name with braces cannot break the warning card"), STARTED.length === 2 && !/Bad \}\}/.test(STARTED[1].str) && !/\[\[name/.test(STARTED[1].str));
+  /* Strain that is not there comes out of HP */
+  seed(s, { strain: "0", hp: "10", [p + sc.strain]: "2" }); click(s, "contested");
+  eq(label("a cast at 0 Strain is paid from HP"), [STORE.strain, STORE.hp], ["0", "8"]);
+  eq(label("and the card is given both figures"), FINISHED[0]?.computed, { spellstrain_left: 0, spellhp: 2 });
+  check(label("and asks for the From HP row"), /\{\{spellhp=\[\[0\]\]\}\}/.test(cardStrain()) && !/cannot/i.test(cardStrain()));
+  finishedOnce(label("from HP"));
+  seed(s, { strain: "1", hp: "10", [p + sc.strain]: "3" }); click(s, "targeted");
+  eq(label("only the part Strain cannot cover comes from HP"), [STORE.strain, STORE.hp, FINISHED[0]?.computed?.spellhp], ["0", "8", 2]);
+  seed(s, { strain: "0", hp: "1", [p + sc.strain]: "4" }); click(s, "uncontested");
+  eq(label("HP stops at 0 and the card shows what HP lost"), [STORE.hp, FINISHED[0]?.computed?.spellhp], ["0", 1]);
+  seed(s, { strain: "0", hp: "10", [p + sc.strain]: "", [p + sc.penalty]: "1" }); click(s, "targeted");
+  eq(label("the off-school penalty alone is paid from HP too"), STORE.hp, "9");
+  seed(s, { strain: "5", hp: "10", [p + sc.strain]: "2" }); click(s, "targeted");
+  check(label("with enough Strain HP is left alone and there is no From HP row"), STORE.hp === "10" && !WRITES.includes("hp") && !/spellhp/.test(cardStrain()));
   /* malformed source */
   seed(s); let threw = null;
   try { fire(evName(s, "targeted"), { sourceAttribute: "not_a_row_attr" }); } catch (e) { threw = e.message; }
@@ -246,6 +254,7 @@ SCOPES.forEach((s) => {
   check("T1 the attack card does too", rows.test(atk));
   check("T2 the attack card prints them after the Strain row and before Bonus/Penalty", atk.indexOf("{{/^rollTotal() strain 0}}") < atk.indexOf("{{#spellstrain_left}}") && atk.indexOf("{{/strainnote}}") < atk.indexOf("{{#bonusbtn}}"));
   check("T2 the Strain card prints them after the talents' row and before the result row", dice.indexOf("{{/remaining_strain}}") < dice.indexOf("{{#spellstrain_left}}") && dice.indexOf("{{/strainnote}}") < dice.indexOf("{{#result}}"));
+  [dice, atk].forEach((t, i) => check(`T5 card ${i} prints From HP (computed) under Remaining Strain`, /\{\{\/spellstrain_left\}\}\s*\{\{#spellhp\}\}[\s\S]*?data-i18n="strain_from_hp-u"[\s\S]*?\{\{computed::spellhp\}\}[\s\S]*?\{\{\/spellhp\}\}/.test(t)));
   check("T3 the talents' own Remaining Strain row shows their figure, or the recovered one", /\{\{#remaining_strain\}\}\s*<tr>\s*<td class="template_label">Remaining Strain:<\/td>\s*<td class="template_value">\{\{#strain_recovered\}\}\{\{computed::strain_recovered\}\}\{\{\/strain_recovered\}\}\{\{\^strain_recovered\}\}\{\{remaining_strain\}\}\{\{\/strain_recovered\}\} \/ \{\{remaining_strain_max\}\}<\/td>\s*<\/tr>\s*\{\{\/remaining_strain\}\}/.test(dice));
   check("T4 the cast label comes from a translation key", /data-i18n="remaining_strain-u">Remaining Strain:/.test(dice) && /data-i18n="remaining_strain-u">Remaining Strain:/.test(atk));
 }

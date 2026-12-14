@@ -244,6 +244,32 @@ STORE.human_hold_my_beer = "1"; STORE.human_bad_idea_lets_go = "0"; STORE[box2] 
 eq("H29 a talent the reconcile unticks loses both boxes", [STORE.human_hold_my_beer, STORE[box2]], ["0", "0"]);
 DIE = 3;
 
+/* V  Strain the character does not have comes out of HP, and the statuses follow */
+const odds = "used_session_human_ive_run_worse_odds";
+const slots = () => [1, 2, 3, 4].map((i) => STORE[`status${i}`] || "").filter(Boolean).sort();
+const EXH = TRANS["condition_exhausted-u"], BLD = TRANS["condition_bloodied-u"], TIR = TRANS["condition_tired-u"];
+const body = (strainNow, hp, statuses) => { STORE.strain_max = "20"; STORE.pulphp_max = "10"; STORE.hp = String(hp); STORE.strain = String(strainNow); [1, 2, 3, 4].forEach((i) => { STORE[`status${i}`] = (statuses || [])[i - 1] || ""; }); };
+const spendV = (attr, die) => { DIE = die; set(attr, "0"); ROLLS.length = 0; FINISHED.length = 0; set(attr, "on"); return [strain(), STORE.hp, STORE[attr]]; };
+body(2, 10); eq("V1 the part Strain cannot cover comes from HP", spendV(odds, 3), ["0", "8", "on"]);
+check("V2 the card says how much", ROLLS[0].includes(`${TRANS["strain_from_hp-u"]}: 2`), ROLLS[0]);
+// the sheet has always shown Tired beside Exhausted on a PC at 0 Strain
+eq("V3 Exhausted is placed once, beside Tired", slots(), [EXH, TIR]);
+body(4, 8, [TIR]); eq("V4 a rolled cost overflows the same way", [spendV(box2, 6), slots()], [["0", "6", "on"], [EXH, TIR]]);
+body(0, 10); eq("V5 at 0 Strain the whole cost comes from HP", spendV(odds, 3), ["0", "6", "on"]);
+body(4, 7, [TIR]); spendV(odds, 3); eq("V6 reaching 0 Strain keeps one Tired and adds Exhausted", slots(), [EXH, TIR]);
+body(1, 8, [TIR]); spendV(odds, 3);
+eq("V7 Strain and HP written together keep every status", slots(), [BLD, EXH, TIR]);
+body(1, 8); spendV(odds, 3); eq("V7b and from empty slots too", slots(), [BLD, EXH, TIR]);
+body(0, 5, [EXH, BLD, TIR]); spendV(odds, 3); eq("V8 spending again at 0 repeats no status", slots(), [BLD, EXH, TIR]);
+body(0, 2); eq("V9 HP stops at 0", spendV(odds, 3), ["0", "0", "on"]);
+check("V10 and the card shows what HP lost", ROLLS[0].includes(`${TRANS["strain_from_hp-u"]}: 2`), ROLLS[0]);
+body(10, 10); spendV(odds, 3); check("V11 with enough Strain HP and the card are untouched", STORE.hp === "10" && !ROLLS[0].includes(TRANS["strain_from_hp-u"]), ROLLS[0]);
+body("", 10); set("hp", "9"); eq("V12 an HP edit with no Strain entered adds no status", slots(), []);
+body(20, 10); set("hp", "5"); eq("V13 HP alone still sets Bloodied", slots(), [BLD]);
+set("hp", "9"); eq("V14 and clears it", slots(), []);
+body(0, 10); eq("V15 a talent minimum still refuses at 0", spendV(nick, 3), ["0", "10", "0"]);
+DIE = 3;
+
 const rows = [...html.matchAll(/<input type="checkbox" name="attr_(used_(?:scene|session|long_rest)_\w+)" class="sheet-tracker-checkbox"[^>]*>\s*<span class="sheet-tracker-label" data-i18n="([^"]+)"/g)];
 check("N1 the Tracker rows were found", rows.length > 100, String(rows.length));
 const wrong = rows.map(([, attr, key]) => [attr, W.getTalentDisplayName(attr), TRANS[key]]).filter(([, got, want]) => got !== want);

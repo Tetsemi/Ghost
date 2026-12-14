@@ -121,10 +121,15 @@ eq(st(), { strain: 7, uses: "1", pool: "2" }, "ticking again starts a fresh pool
 set(POOL, 3);
 eq(st().pool, "2", "a fresh tick also resets what the sheet has granted: the pool cannot be raised past its new 2");
 
+// only a talent minimum still blocks; without one a use at 0 Strain is paid from HP
+wa.min_strain = 1;
 fresh(0); set(BOX, "on");
 eq([STORE[BOX], STORE[USES], STORE[POOL], +STORE.strain], ["0", "0", "0", 0], "a tick at 0 Strain is blocked: box reset, no count, no pool");
 fresh(10); set(BOX, "on"); STORE.strain = "0"; set(USES, 2);
 eq(st(), { strain: 0, uses: "1", pool: "2" }, "a step at 0 Strain is blocked: the count goes back and the pool is not raised");
+delete wa.min_strain;
+fresh(0); STORE.hp = "10"; set(BOX, "on");
+eq([STORE[BOX], STORE[USES], STORE[POOL], +STORE.strain, +STORE.hp], ["on", "1", "2", 0, 9], "a tick at 0 Strain is paid from HP and opens the pool");
 
 /* ── 3. Hijack Protocol: the first round is free ──────────────────────── */
 const HBOX = "used_session_combat_engineer_hijack_protocol", HUSES = HBOX + "_uses";

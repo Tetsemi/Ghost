@@ -36609,6 +36609,12 @@
 			<td class="template_value">{{computed::spellstrain_left}} / {{spellstrain_max}}</td>
 		</tr>
 		{{/spellstrain_left}}
+		{{#spellhp}}
+		<tr>
+			<td class="template_label" data-i18n="strain_from_hp-u">From HP:</td>
+			<td class="template_value">{{computed::spellhp}}</td>
+		</tr>
+		{{/spellhp}}
 		{{#spellnote}}
 		<tr>
 			<td class="template_label" colspan="2">{{spellnote}}</td>
@@ -41930,6 +41936,12 @@ Body Hit Location---------------------------------------------------------------
 			<td class="template_value">{{computed::spellstrain_left}} / {{spellstrain_max}}</td>
 		</tr>
 		{{/spellstrain_left}}
+		{{#spellhp}}
+		<tr>
+			<td class="template_label" data-i18n="strain_from_hp-u">From HP:</td>
+			<td class="template_value">{{computed::spellhp}}</td>
+		</tr>
+		{{/spellhp}}
 		{{#spellnote}}
 		<tr>
 			<td class="template_label template_label_wrap" colspan="2">{{spellnote}}</td>
@@ -80038,10 +80050,29 @@ function parseStrainExpr(strainStr) {
   return { isFixed: false, fixedVal: null, diceExpr: strainStr };
 }
 
-// Write Exhausted to first empty status slot; return true if placed, false if all full
+/* Strain the character does not have comes out of HP (Core Rules, Exhausted). HP stops at 0.
+   `over` is the part of the cost Strain could not cover, `fromHp` what HP actually lost. */
+const spendStrain = (cur, hpValue, cost) => {
+  const over = Math.max(cost - Math.max(cur, 0), 0);
+  const hp = parseInt(hpValue, 10);
+  const updates = { strain: Math.max(cur - cost, 0) };
+  let fromHp = over;
+  if (over > 0 && !isNaN(hp)) {
+    updates.hp = Math.min(hp, Math.max(hp - over, 0));
+    fromHp = hp - updates.hp;
+  }
+  return { updates, left: updates.strain, over, fromHp };
+};
+
+// Write Exhausted to first empty status slot unless a slot has it; return true if it is on the sheet, false if all full
 function applyExhaustedStatus(charName, cb) {
   getAttrs(["status1", "status2", "status3", "status4"], (statusVals) => {
     const updates = {};
+    const label = getConditionLabel("exhausted");
+    if ([1, 2, 3, 4].some((i) => (statusVals[`status${i}`] || "").trim() === label)) {
+      cb(true);
+      return;
+    }
     let placed = false;
     for (let i = 1; i <= 4; i++) {
       const key = `status${i}`;
@@ -80146,7 +80177,7 @@ function handleTrackerStrainDeduction(attrName, opts) {
 
     const parsed = parseStrainExpr(strainStr);
 
-    getAttrs(["name", "strain", "strain_max", ...strainDiscountAttrs()], (vals) => {
+    getAttrs(["name", "strain", "strain_max", "hp", ...strainDiscountAttrs()], (vals) => {
       const charName   = vals.name || "Character";
       const curStrain  = parseInt(vals.strain, 10) || 0;
       const maxStrain  = parseInt(vals.strain_max, 10) || 0;
@@ -80165,15 +80196,7 @@ function handleTrackerStrainDeduction(attrName, opts) {
         return;
       }
 
-      // Non-zero cost: check if already exhausted
-      if (curStrain <= 0) {
-        const blockedMsg = `&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}\n${charName} is ${getConditionLabel("exhausted")}\n${tr("strain-u")}: (${strainStr || 0})}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${displayName} ${tr("perk_roll_not_activated-u")}}}`;
-        startRoll(blockedMsg, (r) => { finishRoll(r.rollId); });
-        setAttrs({ [restoreAttr]: restore });
-        return;
-      }
-
-      // A cost that needs more current Strain than it takes (min_strain) is refused the same way
+      // A cost that needs more current Strain than it takes (min_strain) is refused
       const needed = parseInt(talentData?.talent?.min_strain, 10) || 0;
       if (curStrain < needed) {
         startRoll(`&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}\n${charName}\n${tr("perk_roll_needs_strain-u")}: (${needed})}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${displayName} ${tr("perk_roll_not_activated-u")}}}`, (r) => { finishRoll(r.rollId); });
@@ -80184,6 +80207,7 @@ function handleTrackerStrainDeduction(attrName, opts) {
       // Several uses charged at once are still separate costs, so a readied discount comes off one of them
       const discount = isTalentCost(talentData) ? strainDiscountReady(vals) : null;
       const discountLine = (saved) => saved > 0 ? `\n${tr(discount.name)}: -${saved}` : "";
+      const hpLine = (spend) => spend.over > 0 ? `\n${tr("strain_from_hp-u")}: ${spend.fromHp}` : "";
 
       if (poolAttr && poolAdd > 0) {
         // `<pool>_granted` is everything the sheet has put in the pool since the tick; the player can lower the pool but never raise it past that
@@ -80199,13 +80223,13 @@ function handleTrackerStrainDeduction(attrName, opts) {
         // Fixed cost — no roll needed
         const saved     = parsed.fixedVal - applyStrainDiscount(discount, parsed.fixedVal);
         const cost      = parsed.fixedVal * uses - saved;
-        const rawNew    = curStrain - cost;
-        const newStrain = Math.max(rawNew, 0);
+        const spend     = spendStrain(curStrain, vals.hp, cost);
+        const newStrain = spend.left;
 
         if (saved > 0) useStrainDiscount(discount);
-        setAttrs({ strain: newStrain });
+        setAttrs(spend.updates);
         startRoll(
-          `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}${useLabel}\n(${typeLabel})\n${tr("strain-u")}: (${cost})${discountLine(saved)}}} {{modifier=[[0]]}} {{diceroll=[[${cost}]]}} {{remaining_strain=[[${newStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}}`,
+          `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}${useLabel}\n(${typeLabel})\n${tr("strain-u")}: (${cost})${discountLine(saved)}${hpLine(spend)}}} {{modifier=[[0]]}} {{diceroll=[[${cost}]]}} {{remaining_strain=[[${newStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}}`,
           (r) => { finishRoll(r.rollId); }
         );
 
@@ -80228,7 +80252,8 @@ function handleTrackerStrainDeduction(attrName, opts) {
         const saved     = reducible === undefined ? 0 : reducible - applyStrainDiscount(discount, reducible);
         const rolled    = rolls.reduce((a, b) => a + b, 0) - saved;
         const rawNew    = curStrain - rolled;
-        const newStrain = Math.max(rawNew, 0);
+        const spend     = spendStrain(curStrain, vals.hp, rolled);
+        const newStrain = spend.left;
 
         // keep_strain: the roll has to leave that much Strain. If it would not, the talent is not activated: nothing is taken and the box is unticked.
         const keep = parseInt(talentData?.talent?.keep_strain, 10) || 0;
@@ -80242,9 +80267,9 @@ function handleTrackerStrainDeduction(attrName, opts) {
         }
 
         if (saved > 0) useStrainDiscount(discount);
-        setAttrs({ strain: newStrain });
+        setAttrs(spend.updates);
         startRoll(
-          `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}${useLabel}\n(${typeLabel})\n${tr("strain-u")}: (${exprLabel})${discountLine(saved)}}} {{modifier=[[0]]}} {{diceroll=[[${rolled}]]}} {{remaining_strain=[[${newStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}}`,
+          `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}${useLabel}\n(${typeLabel})\n${tr("strain-u")}: (${exprLabel})${discountLine(saved)}${hpLine(spend)}}} {{modifier=[[0]]}} {{diceroll=[[${rolled}]]}} {{remaining_strain=[[${newStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}}`,
           (r) => { finishRoll(r.rollId); }
         );
 
@@ -82234,35 +82259,6 @@ on("clicked:major_wounds", (event) => {
 // Re-evaluate whenever HP or Strain changes (bloodied / strained thresholds)
 on("change:hp change:pulphp_max change:strain change:strain_max", recalcDiceModifier);
 
-// Watch HP for Bloodied application and removal
-on("change:hp change:pulphp_max", () => {
-  getAttrs(["hp", "pulphp_max", "name", "status1", "status2", "status3", "status4"], (vals) => {
-    const hp            = parseInt(vals.hp, 10);
-    const hpMax         = parseInt(vals.pulphp_max, 10);
-    const charName      = vals.name || "Character";
-    const isBloodied    = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp <= hpMax / 2;
-    const bloodiedLabel = getConditionLabel("bloodied");
-    const statusKeys    = ["status1", "status2", "status3", "status4"];
-    const updates       = {};
-    const slots         = statusKeys.map(k => (vals[k] || "").trim());
-    const hasBloodied   = slots.some(s => s === bloodiedLabel);
-
-    if (isBloodied && !hasBloodied) {
-      const idx = slots.indexOf("");
-      if (idx !== -1) {
-        updates[statusKeys[idx]] = bloodiedLabel;
-      } else {
-        const warnMsg = `&{template:coc-dice-roll} {{name=${tr("perk_roll_status_full-u")}}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${charName} is ${bloodiedLabel} — ${tr("perk_roll_status_slot_full-u")}}}`;
-        startRoll(warnMsg, (r) => { finishRoll(r.rollId); });
-      }
-    } else if (!isBloodied && hasBloodied) {
-      statusKeys.forEach((k, i) => { if (slots[i] === bloodiedLabel) updates[k] = ""; });
-    }
-
-    if (Object.keys(updates).length > 0) setAttrs(updates);
-  });
-});
-
 on("clicked:repeating_minion:minionwounds", (eventInfo) => {
   if (debug_on_watcher) console.log("[clicked:repeating_minion:minionwounds]", eventInfo && eventInfo.sourceAttribute);
   const src   = (eventInfo && eventInfo.sourceAttribute) ? eventInfo.sourceAttribute : "";
@@ -82786,14 +82782,22 @@ on(trackerChangeEvent, (eventInfo) => {
   });
 });
 
-// Watch strain for Exhausted/Tired application and removal
-on("change:strain", () => {
-  getAttrs(["strain", "strain_max", "name", "status1", "status2", "status3", "status4"], (vals) => {
+/* Watch HP and Strain for Bloodied, Exhausted and Tired. One watcher for all three: overspent Strain writes both
+   attrs at once, and two watchers would read the same empty slot and overwrite each other. Each run works from the
+   whole current state; only the attr that changed reports a full status list. */
+on("change:strain change:hp change:pulphp_max", (eventInfo) => {
+  getAttrs(["strain", "strain_max", "hp", "pulphp_max", "name", "status1", "status2", "status3", "status4"], (vals) => {
     const curStrain      = parseInt(vals.strain, 10) || 0;
     const maxStrain      = parseInt(vals.strain_max, 10) || 0;
+    const hp             = parseInt(vals.hp, 10);
+    const hpMax          = parseInt(vals.pulphp_max, 10);
+    const fromStrain     = String(eventInfo?.sourceAttribute || "strain") === "strain";
+    const isBloodied     = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp <= hpMax / 2;
+    const bloodiedLabel  = getConditionLabel("bloodied");
     const charName       = vals.name || "Character";
-    const isExhausted    = maxStrain > 0 && curStrain === 0;
-    const isTired        = maxStrain > 0 && curStrain <= maxStrain / 2;
+    const hasStrain      = (vals.strain || "") !== "" || fromStrain;
+    const isExhausted    = hasStrain && maxStrain > 0 && curStrain === 0;
+    const isTired        = hasStrain && maxStrain > 0 && curStrain <= maxStrain / 2;
     const exhaustedLabel = getConditionLabel("exhausted");
     const tiredLabel     = getConditionLabel("tired");
     const statusKeys     = ["status1", "status2", "status3", "status4"];
@@ -82811,7 +82815,7 @@ on("change:strain", () => {
       if (idx !== -1) {
         updates[statusKeys[idx]] = exhaustedLabel;
         slots[idx] = exhaustedLabel; // mark as taken for Tired pass below
-      } else {
+      } else if (fromStrain) {
         const warnMsg = `&{template:coc-dice-roll} {{name=${tr("perk_roll_status_full-u")}}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${charName} is ${exhaustedLabel} — ${tr("perk_roll_status_slot_full-u")}}}`;
         startRoll(warnMsg, (r) => { finishRoll(r.rollId); });
       }
@@ -82824,12 +82828,27 @@ on("change:strain", () => {
       const idx = slots.indexOf("");
       if (idx !== -1) {
         updates[statusKeys[idx]] = tiredLabel;
-      } else {
+        slots[idx] = tiredLabel;
+      } else if (fromStrain) {
         const warnMsg = `&{template:coc-dice-roll} {{name=${tr("perk_roll_status_full-u")}}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${charName} is ${tiredLabel} — ${tr("perk_roll_status_slot_full-u")}}}`;
         startRoll(warnMsg, (r) => { finishRoll(r.rollId); });
       }
     } else if (!isTired && hasTired) {
       statusKeys.forEach((k, i) => { if (slots[i] === tiredLabel) { updates[k] = ""; } });
+    }
+
+    // ── Bloodied ──
+    const hasBloodied = slots.some(s => s === bloodiedLabel);
+    if (isBloodied && !hasBloodied) {
+      const idx = slots.indexOf("");
+      if (idx !== -1) {
+        updates[statusKeys[idx]] = bloodiedLabel;
+      } else if (!fromStrain) {
+        const warnMsg = `&{template:coc-dice-roll} {{name=${tr("perk_roll_status_full-u")}}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${charName} is ${bloodiedLabel} — ${tr("perk_roll_status_slot_full-u")}}}`;
+        startRoll(warnMsg, (r) => { finishRoll(r.rollId); });
+      }
+    } else if (!isBloodied && hasBloodied) {
+      statusKeys.forEach((k, i) => { if (slots[i] === bloodiedLabel) { updates[k] = ""; } });
     }
 
     if (Object.keys(updates).length > 0) setAttrs(updates);
@@ -83454,6 +83473,12 @@ const spellStrainCost = (expr, penalty) => {
 	return { valid: true, hasCost, rollExpr: hasCost ? `0 + ${base}` + (pen > 0 ? ` + ${pen}` : "") : "0" };
 };
 
+/* The most a readable cast cost can roll: each NdM at its top face plus the flat numbers. */
+const spellCostMax = (rollExpr) => String(rollExpr).split("+").reduce((sum, term) => {
+	const [n, sides] = term.trim().split(/d/i);
+	return sum + (parseInt(n, 10) || 0) * (parseInt(sides, 10) || 1);
+}, 0);
+
 /* The roll string for one cast. Row attrs are written out with the row prefix, because startRoll does not resolve
    a bare @{attr} to the row that was clicked. */
 const buildSpellCastString = (scopeKey, kind, p, cost, opts) => {
@@ -83467,6 +83492,7 @@ const buildSpellCastString = (scopeKey, kind, p, cost, opts) => {
 	const dmg2Label = `{{damage2label=${sc.label2(p)}}}`;
 	const note = sc.note ? ` {{spellnote=${ref(sc.note)}}}` : "";
 	const extras = (cost.hasCost ? ` {{spellstrain_left=[[0]]}} {{spellstrain_max=[[${(opts && opts.max) || 0}]]}}` : "")
+		+ (opts && opts.fromHp ? ` {{spellhp=[[0]]}}` : "")
 		+ (cost.valid ? (opts && opts.note ? ` {{strainnote=${opts.note}}} {{strain_paid=[[0]]}}` : "") : ` {{strainnote=${tr("spell_strain_unreadable-u")}}}`);
 	if (kind === "uncontested") {
 		return `&{template:coc-dice-roll} {{name=${ref(sc.name)} - Strain}} {{modifier=[[0 + ${mod}]]}} {{diceroll=[[${cost.rollExpr}]]}} ${dmg} ${dmg2} ${dmg2Label}${note}${extras}`;
@@ -83494,19 +83520,16 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 	if (debug_on) console.log("[castSpell] click", scopeKey, kind, src, m ? m[1] : "NO ROW");
 	if (!m) return;
 	const p = m[1];
-	getAttrs([p + sc.name, p + sc.strain, p + sc.penalty, "name", "strain", "strain_max", ...strainDiscountAttrs()], (v) => {
+	getAttrs([p + sc.name, p + sc.strain, p + sc.penalty, "name", "strain", "strain_max", "hp", ...strainDiscountAttrs()], (v) => {
 		const cost = spellStrainCost(v[p + sc.strain], v[p + sc.penalty]);
 		const discount = cost.hasCost ? strainDiscountReady(v) : null;
 		const charName = spellRollText(v.name || "Character");
 		const cur = parseInt(v.strain, 10) || 0;
 		const max = parseInt(v.strain_max, 10) || 0;
-		if (cost.hasCost && cur <= 0) {
-			const costLabel = spellRollText(v[p + sc.strain]) || "0";
-			startRoll(`&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}\n${charName} is ${getConditionLabel("exhausted")}\n${tr("strain-u")}: (${costLabel})}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${spellRollText(v[p + sc.name])} ${tr("perk_roll_not_activated-u")}}}`, (r) => { finishRoll(r.rollId); });
-			return;
-		}
 		const note = discount ? `${tr(discount.name)}: ${tr("strain_discount_note-u")}` : "";
-		const castStr = buildSpellCastString(scopeKey, kind, p, cost, { max, note });
+		// the From HP row is only asked for when this cast could cost more than the Strain left
+		const fromHp = cost.hasCost && applyStrainDiscount(discount, spellCostMax(cost.rollExpr)) > cur;
+		const castStr = buildSpellCastString(scopeKey, kind, p, cost, { max, note, fromHp });
 		if (debug_on) console.log("[castSpell] roll", { cost, cur, max }, castStr);
 		startRoll(castStr, (r) => {
 			if (debug_on) console.log("[castSpell] rolled", r && r.results);
@@ -83515,11 +83538,15 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 			const rolled = parseInt(r.results && r.results[costKey] && r.results[costKey].result, 10);
 			const full = Math.max(0, isNaN(rolled) ? 0 : rolled);
 			const spent = applyStrainDiscount(discount, full);
-			const left = Math.max(cur - spent, 0);
+			const spend = spendStrain(cur, v.hp, spent);
+			const left = spend.left;
 			if (spent < full) useStrainDiscount(discount);
-			setAttrs({ strain: left });
+			setAttrs(spend.updates);
 			// the card shows what was actually paid
-			finishRoll(r.rollId, discount ? { spellstrain_left: left, strain_paid: spent } : { spellstrain_left: left });
+			const computed = { spellstrain_left: left };
+			if (discount) computed.strain_paid = spent;
+			if (fromHp) computed.spellhp = spend.fromHp;
+			finishRoll(r.rollId, computed);
 			if (spent > 0 && left === 0) spellExhaustedAtZero(charName);
 		});
 	});

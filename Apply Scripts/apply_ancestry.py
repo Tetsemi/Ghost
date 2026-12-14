@@ -15,6 +15,8 @@ SKILL_PICK_EXCLUDE = ["combat", "magic"]
 SKILL_PICK_LABELS = {"language_own": "skill_pick_language_native-u"}
 TYPES = {"Action": "action", "Maneuver": "maneuver", "Free Action": "free_action", "Passive": "passive",
          "Downtime": "downtime_activity", "Reaction": "reaction"}
+DRAEVI_MARKS = ["anthropology", "bureaucracy", "history", "investigation"]
+DRAEVI_SURVIVAL = ["survival_urban", "survival_veil_touched", "survival_wilderness"]
 CONFIG = {
 	"alteri": {
 		"pin": "8ccef54ab385098b",
@@ -55,6 +57,49 @@ CONFIG = {
 		# talent: number of Skills the player picks on acquiring it
 		"skill_picks": {"living_memory": 2},
 	},
+	"draevi": {
+		"pin": "e53456243e3089ce",
+		"section": 2,
+		"talents": {
+			"deep_reserves":           ("",    "session", [], None, False),
+			"many_hands":              ("",    "scene",   [], None, False),
+			"marks_of_the_road":       ("",    "scene",   DRAEVI_MARKS, None, False),
+			"read_the_ground":         ("",    "scene",   ["navigate"] + DRAEVI_SURVIVAL, None, False),
+			"weathered_constitution":  ("",    "scene",   [], None, False),
+			"body_like_the_road":      ("",    "scene",   [], None, False),
+			"eyes_of_the_pathkeeper":  ("",    "scene",   ["listen", "perception"], None, False),
+			"in_step":                 ("",    "scene",   [], None, False),
+			"lessons_carved_in_flesh": ("2",   "scene",   DRAEVI_MARKS, None, False),
+			"measured_pace":           ("",    "scene",   [], None, False),
+			"a_place_at_the_fire":     ("",    "session", [], None, False),
+			"hardened_by_experience":  ("2",   "session", [], None, False),
+			"knowledge_made_practice": ("2",   "scene",   DRAEVI_MARKS, None, False),
+			"second_wind":             ("",    "session", [], None, False),
+			"warning_in_time":         ("2",   "scene",   [], None, False),
+			"keeper_of_the_last_fire": ("",    "",        [], None, False),
+			"still_standing":          ("1d6", "session", [], None, False),
+			"the_record_endures":      ("1d6", "session", DRAEVI_MARKS, None, False),
+			"the_road_goes_on":        ("",    "",        [], None, False),
+			"unbroken_path":           ("1d6", "session", ["athletics", "coordination", "dodge", "navigate"] + DRAEVI_SURVIVAL, None, False),
+		},
+		"traits": {
+			"economical_motion":       ("scene",   [], None),
+			"environmental_intuition": ("session", ["listen", "perception"], None),
+			"horned_physiology":       ("",        [], None),
+			"inured_to_hardship":      ("session", [], None),
+		},
+		# DataMap fields only some talents and traits carry; the worker reads them
+		"fields": {
+			"deep_reserves":     ["strain_discount: 2"],
+			"second_wind":       ['strain_recovery: { dice: "1d6+2", upgraded_by: "the_road_goes_on", upgraded_dice: "2d6+3" }'],
+			"economical_motion": ['strain: "2"', "min_strain: 3"],
+		},
+		# one Skill from Technical, Science or Knowledge, not one Marks of the Road already covers, and only a trained one
+		"skill_picks": {"knowledge_made_practice": {"count": 1, "categories": ["knowledge", "science", "techcyber"],
+		                                             "exclude_skills": DRAEVI_MARKS, "trained": True}},
+		# attrs of the old Marks of the Road single-skill choice
+		"dropped_attrs": ["attr_marks_of_the_road_choices", "attr_show_marks_of_the_road_bonus"],
+	},
 	"lyranni": {
 		"pin": "740b6f8b9c54db76",
 		"section": 7,
@@ -90,7 +135,9 @@ CONFIG = {
 		},
 	},
 }
-NEW_I18N = {"changelog_detail_net_ancestry_xp-u": "Ancestry talent XP", "changelog_detail_skill_pick-u": "Skill pick", "science-u": "Science",
+NEW_I18N = {"changelog_detail_net_ancestry_xp-u": "Ancestry talent XP", "changelog_detail_skill_pick-u": "Skill pick", "skill_pick_untrained-u": "is not trained, so it cannot be picked. Tick its T box first.",
+            "perk_roll_needs_strain-u": "Strain needed", "strain_discount_note-u": "Cost reduced by 2 (minimum 1)", "strain_recovered-u": "Strain recovered",
+            "science-u": "Science",
             "skill_pick_category-u": "Skill Category", "skill_pick_language_native-u": "Language (Native)", "skill_pick_skill-u": "Skill"}
 
 def die(msg):
@@ -178,7 +225,14 @@ def skill_categories(html, tr):
 		out.setdefault(cat, []).append((key, lk, names.get(lk) or NEW_I18N.get(lk) or die("no label for skill " + key)))
 	return out
 
-def picker_markup(attr, count, cats, indent):
+def pick_config(v):
+	"""A skill pick is a count, or a dict when it narrows which skills may be chosen."""
+	return v if isinstance(v, dict) else {"count": v}
+
+def picker_markup(attr, pick, cats, indent):
+	pick = pick_config(pick)
+	count, skip = pick["count"], set(pick.get("exclude_skills", []))
+	cats = {c: [x for x in v if x[0] not in skip] for c, v in cats.items() if c in pick.get("categories", cats)}
 	order = sorted(cats)
 	L = []
 	a = lambda depth, s: L.append(indent + "\t" * depth + s)
@@ -225,6 +279,7 @@ def datamap(race, src, cfg, head, retired):
 		L.append('\t\t\t\tname_key: "racial_%s_%s-u",' % (race, key))
 		L.append('\t\t\t\trule_text_key: "racial_%s_%s_rules-u",' % (race, key))
 		L.append('\t\t\t\ttype: { economy: %s },' % economy(traits[key]["type"]))
+		L += ["\t\t\t\t%s," % f for f in cfg.get("fields", {}).get(key, [])]
 		if skills:
 			L.append("\t\t\t\taffected_skill: %s," % jslist(skills))
 		if groups:
@@ -247,8 +302,12 @@ def datamap(race, src, cfg, head, retired):
 		L.append('\t\t\t\tusage_limit: "%s",' % limit)
 		if counter:
 			L.append('\t\t\t\tusage_tracker: "counter",')
+		L += ["\t\t\t\t%s," % f for f in cfg.get("fields", {}).get(key, [])]
 		if key in cfg.get("skill_picks", {}):
-			L.append('\t\t\t\tskill_picks: { count: %d, exclude: %s },' % (cfg["skill_picks"][key], jslist(SKILL_PICK_EXCLUDE)))
+			pick = pick_config(cfg["skill_picks"][key])
+			extra = "".join(", %s: %s" % (n, jslist(pick[n])) for n in ("categories", "exclude_skills") if pick.get(n))
+			extra += ", trained: true" if pick.get("trained") else ""
+			L.append('\t\t\t\tskill_picks: { count: %d, exclude: %s%s },' % (pick["count"], jslist(SKILL_PICK_EXCLUDE), extra))
 		L.append("\t\t\t\taffected_skill: %s," % jslist(skills))
 		if groups:
 			L.append("\t\t\t\taffected_skill_group: %s," % jslist(groups))
@@ -461,6 +520,20 @@ def trait_css(css, race, src, cfg):
 	keys = sorted(t["key"] for t in src["features"] + [src["inherent_trait"]])
 	return old.sub("".join("%s%s { }\n" % (stub, k.replace("_", "-")) for k in keys), css, 1)
 
+def drop_long_rest(html, css, race, cfg):
+	"""3.0 has no long-rest talents: take out an ancestry's long-rest tracker rows and their reveal rule."""
+	if any(v[1] == "long_rest" for v in cfg["talents"].values()):
+		die("long-rest talents are not supported")
+	head = re.search(r"^\t+<!-- =+ TRACKER %s TALENTS: INDEX \(long_rest\)[^\n]*\n" % race.upper(), html, re.M)
+	if head:
+		end = re.compile(r"^\t{6}</div>\n|^\t+<!-- =+ TRACKER [A-Z]+ TALENTS: INDEX", re.M).search(html, head.end())
+		block = html[head.start():end.start()]
+		if [m for m in TRACKER_ROW.finditer(block) if m.group("race") != race]:
+			die("another feature's row is inside the %s long-rest block" % race)
+		html = html[:head.start()] + html[end.start():]
+	rule = re.compile(r"^/\* Racial Talent Tracker - %s - Long Rest \*/\n(?:\.ui-dialog [^\n]*\n)+\tdisplay: flex;\n\}\n\n" % race.title(), re.M)
+	return html, rule.sub("", css)
+
 def css_selectors(css, race, src, cfg):
 	"""Replace the ancestry's tracker reveal lines in each of the scene and session selector lists."""
 	pat = re.compile(r'^\.ui-dialog \.tab-content \.charsheet input\[name="attr_show_%s_[a-z0-9_]+"\]\[value="1"\] ~ \.sheet-%s-[a-z0-9-]+( ?[,{])\n' % (race, race), re.M)
@@ -565,7 +638,9 @@ def main():
 		for m in foreign:
 			html = relocate_row(html, m.group("race"), m.group("key"), cadence, m.group(0))
 
-	lost = sorted(n for n in set(ATTR_NAME.findall(original)) - set(ATTR_NAME.findall(html)) if "_%s_" % race not in n)
+	html, css = drop_long_rest(html, css, race, cfg)
+
+	lost = sorted(n for n in set(ATTR_NAME.findall(original)) - set(ATTR_NAME.findall(html)) if "_%s_" % race not in n and n not in cfg.get("dropped_attrs", []))
 	if lost:
 		die("attrs of other features were removed: " + ", ".join(lost))
 

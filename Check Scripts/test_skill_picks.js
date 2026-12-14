@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* test_skill_picks.js — a talent with skill_picks (Alteri Living Memory) asks for Skills by category, then skill.
+/* test_skill_picks.js — a talent with skill_picks (Alteri Living Memory, Draevi Knowledge Made Practice) asks for Skills
+ * by category, then skill.
  *
  * Executes the whole worker with queued reads and writes; change events are delivered even for silent writes.
  *
@@ -9,6 +10,7 @@
  *   U  untick   the picks are emptied without a log row of their own
  *   L  lock     after creation is locked a complete set is put back; an incomplete one can still be finished
  *   I  idle     a second pass writes nothing
+ *   K  trained  Knowledge Made Practice offers only its own categories, refuses an untrained Skill and says so
  *
  * Usage: node test_skill_picks.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
@@ -24,7 +26,7 @@ const fails = [];
 const check = (n, ok, d) => { if (!ok) fails.push(`${n}${d ? ` — ${d}` : ""}`); };
 const eq = (n, g, w) => check(n, JSON.stringify(g) === JSON.stringify(w), `got ${JSON.stringify(g)} want ${JSON.stringify(w)}`);
 
-let STORE = {}, ROWSEQ = 0, WRITES = 0; const H = {}; const ERRORS = []; let QUEUE = [];
+const ROLLS = []; let STORE = {}, ROWSEQ = 0, WRITES = 0; const H = {}; const ERRORS = []; let QUEUE = [];
 const on = (ev, fn) => String(ev).trim().split(/\s+/).forEach((k) => (H[k] = H[k] || []).push(fn));
 const fire = (ev, info) => (H[ev] || []).slice().forEach((h) => { try { h(info || {}); } catch (e) { ERRORS.push(`${ev}: ${e.message}`); } });
 const getAttrs = (keys, cb) => QUEUE.push(() => { const o = {}; keys.forEach((k) => { o[k] = STORE[k] !== undefined ? STORE[k] : ""; }); cb(o); });
@@ -44,7 +46,7 @@ Object.assign(globalThis, {
   on, getAttrs, setAttrs, getSectionIDs,
   removeRepeatingRow: () => {}, generateRowID: () => `-r${++ROWSEQ}`,
   getTranslationByKey: (k) => TRANS[k], getTranslationLanguage: () => "en", setTranslation: () => {},
-  startRoll: () => {}, finishRoll: () => {},
+  startRoll: (str) => ROLLS.push(str), finishRoll: () => {},
 });
 globalThis.setTimeout = (fn) => { QUEUE.push(fn); return 0; };
 let W;
@@ -54,7 +56,7 @@ catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1);
 const B = "alteri_living_memory";
 /* M */
 const talents = W.skillPickTalents();
-eq("M0 Living Memory is the only talent with picks", talents.map((t) => t.base), [B]);
+eq("M0 the talents with picks", talents.map((t) => t.base).sort(), [B, "draevi_knowledge_made_practice"]);
 const eligible = Object.entries(W.skillDataMap).filter(([, d]) => { const g = [].concat(d.group || []); return g.length && !g.includes("combat") && !g.includes("magic"); }).map(([k]) => k).sort();
 for (let n = 1; n <= 2; n++) {
   const select = (name) => [...html.matchAll(new RegExp(`<select name="attr_${B}_pick${n}_${name}"[^>]*>([\\s\\S]*?)</select>`, "g"))];
@@ -120,6 +122,33 @@ eq("L4 changing the category is put back", [resolved()[1], STORE[`${B}_pick2_cat
 eq("L5 neither is logged", rows().length, m);
 set("char_creation_lock", "0");
 eq("L6 unlocking frees the picks", STORE[`${B}_picks_lockflag`], "0");
+
+/* K */
+const K = "draevi_knowledge_made_practice";
+const kSelect = (name) => [...html.matchAll(new RegExp(`<select name="attr_${K}_pick1_${name}"[^>]*>([\\s\\S]*?)</select>`, "g"))];
+const kValues = (s) => s.length ? [...s[0][1].matchAll(/<option value="([^"]+)"/g)].map((x) => x[1]) : [];
+const KCATS = ["knowledge", "science", "techcyber"], MARKS = ["anthropology", "bureaucracy", "history", "investigation"];
+eq("K1 the category select lists Technical, Science and Knowledge only", kValues(kSelect("cat")), KCATS);
+eq("K2 every such skill that Marks of the Road does not cover is offered", KCATS.flatMap((c) => kValues(kSelect(c))).sort(),
+  eligible.filter((k) => KCATS.includes(W.skillPickCategory(k)) && !MARKS.includes(k)).sort());
+eq("K3 and no other category has a select", W.SKILL_PICK_CATEGORIES.filter((c) => !KCATS.includes(c) && kSelect(c).length), []);
+STORE = { showracials: "draevi", changelog_log_creation: "1", medicine_mdr_checkbox: "1", slicing_mdr_checkbox: "1" }; ROLLS.length = 0;
+const kp = () => STORE[`${K}_pick1`] || "";
+set(K, "1");
+set(`${K}_pick1_cat`, "knowledge"); set(`${K}_pick1_knowledge`, "arcana");
+eq("K4 an untrained skill is not picked", [kp(), STORE[`${K}_pick1_knowledge`], STORE[`${K}_pick1_cat`]], ["", "", "knowledge"]);
+check("K5 and the chat says why", ROLLS.length === 1 && ROLLS[0].includes("Arcana " + TRANS["skill_pick_untrained-u"]), JSON.stringify(ROLLS));
+set(`${K}_pick1_knowledge`, "medicine");
+eq("K6 a trained one is", [kp(), ROLLS.length], ["medicine", 1]);
+set(`${K}_pick1_knowledge`, "arcana");
+eq("K7 changing to an untrained skill keeps the earlier pick", [kp(), STORE[`${K}_pick1_knowledge`]], ["medicine", "medicine"]);
+set("medicine_mdr_checkbox", "0"); W.syncSkillPicks(); drain();
+eq("K8 unticking T later does not take the pick back", kp(), "medicine");
+set(`${K}_pick1_cat`, "techcyber"); set(`${K}_pick1_techcyber`, "slicing");
+eq("K9 a trained Technical skill replaces it", kp(), "slicing");
+/* Living Memory asks nothing about training */
+ROLLS.length = 0; STORE = { showracials: "alteri", changelog_log_creation: "1" }; set(B, "1"); pick(1, "social", "charm");
+eq("K10 a talent without the rule takes an untrained skill", [resolved()[0], ROLLS.length], ["charm", 0]);
 
 /* R: the bootstrap the sheet itself runs has to register the picker; calling it from a test proves nothing about that */
 check("R1 the bootstrap registers the skill picks beside the Change Log watchers", /\n\s*registerChangeLogWatchers\(\);\n\s*registerSkillPickWatchers\(\);/.test(worker));

@@ -92,7 +92,7 @@ for src in doc["ancestries"]:
 		pre = re.findall(r'"([a-z0-9_]+)"', val(b, "prerequisite") or "")
 		check(n + " D2 prerequisite", pre == ([t["prerequisite"]] if t["prerequisite"] else []), "%s != %s" % (pre, t["prerequisite"]))
 		check(n + " D3 type", ("type: { economy: %s }" % economy(t["type"])) in b)
-		strain = re.match(r"^(\d+d\d+|\d+) Strain$", t["cost"])
+		strain = re.match(r"^(\d+d\d+|\d+) Strain(?:$| for )", t["cost"])
 		check(n + " D4 strain", val(b, "strain") == (strain.group(1) if strain else ""), "%r vs %r" % (val(b, "strain"), t["cost"]))
 		per = re.search(r"1/(Scene|Session)", t["usage"])
 		want = per.group(1).lower() if per else ("scene" if t["usage"] == "At-will" and strain else "")

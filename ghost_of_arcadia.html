@@ -40850,8 +40850,8 @@ const debug_on_trace = true;
 const debug_on_watcher = true;
 const debug_on_perf = true;		/* [perf] open timings only; independent of the three flags above so it can run with them off */
 
-const SHEET_VERSION = "2.26.12.10";
-const SHEET_BUILD   = "2026-12-10"; // optional (date, short SHA, etc.)
+const SHEET_VERSION = "3.26.12.13";
+const SHEET_BUILD   = "2026-12-13"; // optional (date, short SHA, etc.)
 const SHEET_SCHEMA  = 2;            // bump when you do a breaking data migration
 const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 
@@ -42289,14 +42289,18 @@ const flawDataMap = {
 	}
 };
 
+/* Attribute ceilings, ruled 2026-12-13: the same for every ancestry, on the natural score. They replace the per-ancestry
+   stats[x].max values. ancestryDataMap stats hold only the minimum (base). */
+const attributeCeilings = { creation: 80, advancement: 90 };
+
 const ancestryDataMap = {
 	alteri: {
 		label: "Alteri",
 		language: "Nualeth",
 		stats: {
-			str: { base: 15, max: 75 }, dex: { base: 15, max: 80 }, con: { base: 15, max: 75 },
-			siz: { base: 35, max: 80 }, int: { base: 40, max: 80 }, edu: { base: 40, max: 80 },
-			pow: { base: 15, max: 85 }, app: { base: 15, max: 85 }, mag: { base: 0, max: 80 }
+			str: { base: 15 }, dex: { base: 15 }, con: { base: 15 },
+			siz: { base: 35 }, int: { base: 40 }, edu: { base: 40 },
+			pow: { base: 15 }, app: { base: 15 }, mag: { base: 0 }
 		},
 		traits: {
 			fixed_tell: {
@@ -42566,15 +42570,15 @@ const ancestryDataMap = {
 				prerequisite: ["social_blind_spot"]
 			},
 		},
-		source: { doc: "alteri-u", version: "2.260711", date: "2026-07-01", section: "ancestry-u" }
+		source: { doc: "alteri-u", version: "3.261213", date: "2026-12-13", section: "ancestry-u" }
 	},
 	draevi: {
 		label: "Draevi",
 		language: "Khevala",
 		stats: {
-			str: { base: 15, max: 70 }, dex: { base: 15, max: 80 }, con: { base: 15, max: 80 },
-			siz: { base: 35, max: 80 }, int: { base: 40, max: 80 }, edu: { base: 40, max: 80 },
-			pow: { base: 15, max: 80 }, app: { base: 15, max: 80 }, mag: { base: 0, max: 80 }
+			str: { base: 15 }, dex: { base: 15 }, con: { base: 15 },
+			siz: { base: 35 }, int: { base: 40 }, edu: { base: 40 },
+			pow: { base: 15 }, app: { base: 15 }, mag: { base: 0 }
 		},
 		traits: {
 			economical_motion: {
@@ -42849,15 +42853,15 @@ const ancestryDataMap = {
 				prerequisite: ["echoes_beneath_the_stone"]
 			},
 		},
-		source: { doc: "draevi-u", version: "2.260711", date: "2026-07-01", section: "ancestry-u" }
+		source: { doc: "draevi-u", version: "3.261213", date: "2026-12-13", section: "ancestry-u" }
 	},
 	feran: {
 		label: "Feran",
 		language: "Halvrenn",
 		stats: {
-			str: { base: 15, max: 80 }, dex: { base: 15, max: 80 }, con: { base: 15, max: 80 },
-			siz: { base: 35, max: 70 }, int: { base: 40, max: 80 }, edu: { base: 40, max: 80 },
-			pow: { base: 15, max: 80 }, app: { base: 15, max: 80 }, mag: { base: 0, max: 80 }
+			str: { base: 15 }, dex: { base: 15 }, con: { base: 15 },
+			siz: { base: 35 }, int: { base: 40 }, edu: { base: 40 },
+			pow: { base: 15 }, app: { base: 15 }, mag: { base: 0 }
 		},
 		traits: {
 			pack_intuition: {
@@ -43128,15 +43132,15 @@ const ancestryDataMap = {
 				prerequisite: [ "the_second_route" ]
 			},
 		},
-		source: { doc: "feran-u", version: "2.260711", date: "2026-07-01", section: "ancestry-u" }
+		source: { doc: "feran-u", version: "3.261213", date: "2026-12-13", section: "ancestry-u" }
 	},
 	human: {
 		label: "Human",
 		language: "Caltheran",
 		stats: {
-			str: { base: 15, max: 80 }, dex: { base: 15, max: 80 }, con: { base: 15, max: 80 },
-			siz: { base: 35, max: 80 }, int: { base: 40, max: 80 }, edu: { base: 40, max: 80 },
-			pow: { base: 15, max: 80 }, app: { base: 15, max: 80 }, mag: { base: 0, max: 80 }
+			str: { base: 15 }, dex: { base: 15 }, con: { base: 15 },
+			siz: { base: 35 }, int: { base: 40 }, edu: { base: 40 },
+			pow: { base: 15 }, app: { base: 15 }, mag: { base: 0 }
 		},
 		traits: {
 			a_reputation_for_friction: {
@@ -43408,15 +43412,15 @@ const ancestryDataMap = {
 				prerequisite: [ "ive_run_worse_odds" ]
 			},
 		},
-		source: { doc: "human-u", version: "2.260711", date: "2026-07-01", section: "ancestry-u" }
+		source: { doc: "human-u", version: "3.261213", date: "2026-12-13", section: "ancestry-u" }
 	},
 	khadra: {
 		label: "Khadra",
 		language: "Torahn",
 		stats: {
-			str: { base: 15, max: 80 }, dex: { base: 15, max: 70 }, con: { base: 15, max: 80 },
-			siz: { base: 45, max: 80 }, int: { base: 40, max: 80 }, edu: { base: 40, max: 80 },
-			pow: { base: 15, max: 80 }, app: { base: 15, max: 80 }, mag: { base: 0, max: 70 }
+			str: { base: 15 }, dex: { base: 15 }, con: { base: 15 },
+			siz: { base: 45 }, int: { base: 40 }, edu: { base: 40 },
+			pow: { base: 15 }, app: { base: 15 }, mag: { base: 0 }
 		},
 		traits: {
 			burden_of_the_oath: {
@@ -43686,15 +43690,15 @@ const ancestryDataMap = {
 				prerequisite: [ "witness_to_honor" ]
 			},
 		},
-		source: { doc: "khadra-u", version: "2.260711", date: "2026-07-01", section: "ancestry-u" }
+		source: { doc: "khadra-u", version: "3.261213", date: "2026-12-13", section: "ancestry-u" }
 	},
 	kitsu: {
 		label: "Kitsu",
 		language: "Nari",
 		stats: {
-			str: { base: 15, max: 75 }, dex: { base: 15, max: 80 }, con: { base: 15, max: 80 },
-			siz: { base: 35, max: 75 }, int: { base: 40, max: 85 }, edu: { base: 40, max: 80 },
-			pow: { base: 15, max: 80 }, app: { base: 15, max: 80 }, mag: { base: 0, max: 85 }
+			str: { base: 15 }, dex: { base: 15 }, con: { base: 15 },
+			siz: { base: 35 }, int: { base: 40 }, edu: { base: 40 },
+			pow: { base: 15 }, app: { base: 15 }, mag: { base: 0 }
 		},
 		traits: {
 			cyber_spirit_awareness: {
@@ -43966,15 +43970,15 @@ const ancestryDataMap = {
 				prerequisite: [ "strike_on_the_beat" ]
 			},
 		},
-		source: { doc: "kitsu-u", version: "2.260711", date: "2026-07-01", section: "ancestry-u" }
+		source: { doc: "kitsu-u", version: "3.261213", date: "2026-12-13", section: "ancestry-u" }
 	},
 	lyranni: {
 		label: "Lyranni",
 		language: "Thal’Resh",
 		stats: {
-			str: { base: 15, max: 70 }, dex: { base: 15, max: 80 }, con: { base: 15, max: 80 },
-			siz: { base: 35, max: 70 }, int: { base: 40, max: 80 }, edu: { base: 40, max: 80 },
-			pow: { base: 15, max: 80 }, app: { base: 15, max: 80 }, mag: { base: 0, max: 80 }
+			str: { base: 15 }, dex: { base: 15 }, con: { base: 15 },
+			siz: { base: 35 }, int: { base: 40 }, edu: { base: 40 },
+			pow: { base: 15 }, app: { base: 15 }, mag: { base: 0 }
 		},
 		traits: {
 			calculated_composure: {
@@ -44252,15 +44256,15 @@ const ancestryDataMap = {
 				prerequisite: [ "true_veilsight" ]
 			},
 		},
-		source: { doc: "lyranni-u", version: "2.260711", date: "2026-07-01", section: "ancestry-u" }
+		source: { doc: "lyranni-u", version: "3.261213", date: "2026-12-13", section: "ancestry-u" }
 	},
 	veyra: {
 		label: "Veyra",
 		language: "Chirr",
 		stats: {
-			str: { base: 15, max: 80 }, dex: { base: 15, max: 80 }, con: { base: 15, max: 80 },
-			siz: { base: 25, max: 60 }, int: { base: 40, max: 80 }, edu: { base: 40, max: 80 },
-			pow: { base: 15, max: 80 }, app: { base: 15, max: 80 }, mag: { base: 0, max: 80 }
+			str: { base: 15 }, dex: { base: 15 }, con: { base: 15 },
+			siz: { base: 25 }, int: { base: 40 }, edu: { base: 40 },
+			pow: { base: 15 }, app: { base: 15 }, mag: { base: 0 }
 		},
 		traits: {
 			light_sensitivity: {
@@ -44532,7 +44536,7 @@ const ancestryDataMap = {
 				prerequisite: [ "repurposed" ]
 			},
 		},
-		source: { doc: "veyra-u", version: "2.260711", date: "2026-07-01", section: "ancestry-u" }
+		source: { doc: "veyra-u", version: "3.261213", date: "2026-12-13", section: "ancestry-u" }
 	}
 };
 
@@ -74636,6 +74640,7 @@ const initializeSheetOnOpen = (eventInfo) => {
     const afterAllSets = () => {
 		perfMark("afterAllSets reached");
 		applyRaceState();
+		refreshStatLimits();				/* on-open refresh: the over-limit flags are stored and written only by stat change events */
 		migrateRetiredAncestryTalents();	/* one-time attr migration for talents renamed 2026-07-04 */
 		migrateSharedGearQty();				/* one-time attr migration: static gear-row qty attrs split per row 2026-10-15 */
 		updateTrainedSkillsSummary();	/* per character: the bootstrap runs once per worker session, so only the first character got this */
@@ -77938,6 +77943,48 @@ function calculateStrainMax(ipow, icon, update) {
     });
 }
 
+/* Attribute limits. The floor is the ancestry's stats[x].base; applyRacialBaseStats clamps to it on sheet open and on
+   ancestry change. The ceiling is attributeCeilings: creation until char_creation_lock is set, advancement after it,
+   with or without an ancestry. The ceiling is compared with the NATURAL score, so cyberware STR does not count against it.
+
+   This follows the SKILL pattern rather than the clamp: an emptied field is restored to base (as
+   calculateAndUpdateSkillValues does on isNaN), while a value the player typed outside the limits is left alone and
+   FLAGGED, so an illegal figure is visible rather than silently overwritten. The flag attrs drive the same red/white
+   treatment as bloodied and over-capacity. */
+const STAT_LIMIT_KEYS = ["str", "dex", "pow", "con", "app", "edu", "siz", "int"];
+const STAT_LIMIT_INPUTS = [...STAT_LIMIT_KEYS, "showracials", "char_creation_lock", "ct_str_bonus_total"];
+
+const statLimitUpdates = (values) => {
+	const update = {};
+	const raceStats = (ancestryDataMap[(values.showracials || "").trim()] || {}).stats || {};
+	const ceiling = (parseInt(values.char_creation_lock, 10) || 0) === 0 ? attributeCeilings.creation : attributeCeilings.advancement;
+	STAT_LIMIT_KEYS.forEach(stat => {
+		const floorVal = (raceStats[stat] || {}).base;
+		const parsed = parseInt(values[stat], 10);
+		if (isNaN(parsed)) {
+			if (floorVal !== undefined) update[stat] = floorVal;          /* emptied -> restore */
+			update[`${stat}_below_min_css`] = "0";
+			update[`${stat}_over_max_css`]  = "0";
+			return;
+		}
+		const augment = stat === "str" ? (parseInt(values.ct_str_bonus_total, 10) || 0) : 0;
+		update[`${stat}_below_min_css`] = floorVal !== undefined && parsed < floorVal ? "1" : "0";
+		update[`${stat}_over_max_css`]  = parsed - augment > ceiling ? "1" : "0";
+	});
+	return update;
+};
+
+/* On open: the flags are stored attrs written only by the stat handler's change events, so a character saved under
+   older limits keeps a stale flag until a stat is edited. Writes the flags only, never a score. */
+const refreshStatLimits = () => {
+	getAttrs(STAT_LIMIT_INPUTS, (values) => {
+		const updates = statLimitUpdates(values);
+		const flags = {};
+		Object.keys(updates).filter(k => k.endsWith("_css")).forEach(k => { flags[k] = updates[k]; });
+		setAttrs(flags, { silent: true });
+	});
+};
+
 function registerStatHandler() {
 	if (debug_on_trace) console.log ("[registerStatHandler] Start");
 
@@ -77982,39 +78029,7 @@ function registerStatHandler() {
 
             const update = {};
 
-			/* Attribute minimums. stats[x].base in ancestryDataMap is the floor, and
-			   applyRacialBaseStats clamps to it on sheet open and on ancestry change.
-			   That left a gap: clearing a stat mid-session produced 0 and every derived
-			   value recomputed from it until the next reload.
-			
-			   This follows the SKILL pattern rather than the clamp: an emptied field is
-			   restored to base (as calculateAndUpdateSkillValues does on isNaN), while a
-			   value the player typed below base is left alone and FLAGGED, so an illegal
-			   figure is visible rather than silently overwritten. The flag attrs drive
-			   the same red/white treatment as bloodied and over-capacity. */
-			const statRace  = (values.showracials || "").trim();
-			const raceStats = (ancestryDataMap[statRace] || {}).stats;
-			if (raceStats) {
-				const rawStat = { str: values.str, dex: values.dex, pow: values.pow, con: values.con, app: values.app, edu: values.edu, siz: values.siz, int: values.int };
-				Object.keys(rawStat).forEach(stat => {
-					const floorVal = (raceStats[stat] || {}).base;
-					if (floorVal === undefined) return;
-					const parsed = parseInt(rawStat[stat], 10);
-					if (isNaN(parsed)) {
-						update[stat] = floorVal;                       /* emptied -> restore */
-						update[`${stat}_below_min_css`] = "0";
-						update[`${stat}_over_max_css`]  = "0";
-					} else {
-						update[`${stat}_below_min_css`] = parsed < floorVal ? "1" : "0";
-						/* Ancestry maxima are deliberate design, not a flat cap: they run
-						   60-85 with per-ancestry variation (Veyra SIZ 60, Lyranni STR 70,
-						   Alteri POW 85, Kitsu INT 85). Flagged, never clamped, same as
-						   below-minimum. */
-						const ceilVal = (raceStats[stat] || {}).max;
-						update[`${stat}_over_max_css`] = (ceilVal !== undefined && parsed > ceilVal) ? "1" : "0";
-					}
-				});
-			}
+			Object.assign(update, statLimitUpdates(values));
 
 
 			update["vitality_max"] = ipow;

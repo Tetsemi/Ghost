@@ -634,7 +634,7 @@ When a DataMap entry references a skill (e.g. `vehiclesDataMap`), the `skill` fi
 ### `ancestryDataMap` — attribute floors and ceilings
 
 ```javascript
-stats: { siz: { base: 35, max: 80 }, edu: { base: 40, max: 80 }, ... }
+stats: { siz: { base: 35 }, edu: { base: 40 }, ... }
 ```
 
 **`base` IS the enforced minimum.** `applyRacialBaseStats` raises any attribute
@@ -644,19 +644,19 @@ field exists or is needed.
 Core Rules minimums: SIZ 35 default, **Veyra 25**, **Khadra 45**; EDU 40 and
 INT 40 for all.
 
-**`max` is the ANCESTRY ceiling, and it is deliberate design rather than a flat
-cap** — values run 60 to 85 with per-ancestry character (Veyra SIZ 60, Lyranni
-STR/SIZ 70, Khadra DEX 70, Alteri POW/APP 85, Kitsu INT 85). Several exceed the
-document's universal *creation* cap of 80, so `max` reads as the **advancement**
-ceiling. Do not "correct" them toward 80.
+**Ceilings are universal (ruled 2026-12-13):** `attributeCeilings` holds 80 at
+creation and 90 by advancement, chosen by `char_creation_lock`, for every
+ancestry and with none selected. The per-ancestry `stats[x].max` values are
+gone; do not reintroduce them. The ceiling is compared with the natural score:
+STR has `ct_str_bonus_total` taken off first.
 
-Neither bound is clamped during play. `registerStatHandler` follows the **skill
-pattern**: an emptied field is restored to `base` (as
-`calculateAndUpdateSkillValues` does on `isNaN`), while a value below `base` or
-above `max` is left alone and flagged red-on-white via
+Neither bound is clamped during play. `statLimitUpdates` follows the **skill
+pattern**: an emptied field is restored to `base`, while a value below `base` or
+above the ceiling is left alone and flagged red-on-white via
 `attr_<stat>_below_min_css` / `attr_<stat>_over_max_css`. Flagging beats
 clamping here because an illegal figure the player typed should be visible, not
-silently rewritten.
+silently rewritten. The flags are stored, so `refreshStatLimits` rewrites them
+from `afterAllSets`.
 
 Caveat, unresolved: `applyRacialBaseStats` still clamps on sheet open, so a
 flagged below-minimum value is forced up on reload while an over-maximum value

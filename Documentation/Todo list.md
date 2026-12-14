@@ -85,6 +85,7 @@ Repository path: `Documentation/Todo list.md` (LF line endings). Line numbers be
 - SIZ corrected to the Core Rules on six of eight ancestries (lyranni had been below the default floor); EDU floor raised from 15 to 40 on seven of eight (veyra already correct). `source` bumped only on entries actually edited.
 - Emptying a stat restores it to `stats[x].base` inside `registerStatHandler`, following the skill pattern rather than clamping. A value below the minimum, or above the ancestry maximum, is left alone and flagged red-on-white — the bloodied treatment.
 - Ancestry maxima confirmed as **deliberate design, not drift**: 60–85 with per-ancestry variation (veyra SIZ 60, lyranni STR/SIZ 70, khadra DEX 70, alteri POW/APP 85, kitsu INT 85). Several exceed the doc's universal creation cap of 80, so `stats[x].max` reads as the **advancement** ceiling.
+- **Superseded 2026-12-13:** the per-ancestry maxima are removed. Every ancestry caps at 80 at creation and 90 by advancement, on the natural score (`attributeCeilings`).
 - `test_ancestry_minimums.js` and `test_stat_minimums.js` added. The latter asserts each flag rule **outranks** the per-stat edit-mode rule, which is the check that would have caught the CSS failure immediately.
 
 - **STILL OPEN — `applyRacialBaseStats` still clamps on sheet open.** A flagged below-minimum value is silently forced up on the next reload, so the red disappears. Now sharper than before: over-maximum values are **never** clamped, so the two flags behave inconsistently. Leave it, remove it, or restrict it to genuinely empty values?

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Emptying a stat restores it to the ancestry base; a typed value below base is
-   left alone and flagged. Mirrors the skill pattern, not the on-open clamp. */
+/* Emptying a stat restores it to the ancestry base; a typed value below base or above the
+   ceiling is left alone and flagged. Mirrors the skill pattern, not the on-open clamp. */
 const fs=require("fs");
 const p=process.argv[2]||"ghost_of_arcadia.html";
 const raw=fs.readFileSync(p,"utf8");
@@ -14,7 +14,7 @@ Object.assign(globalThis,{on:(e,f)=>String(e).split(/\s+/).forEach(k=>(H[k]=H[k]
  getAttrs:(ks,cb)=>{const o={};ks.forEach(k=>o[k]=STORE[k]!==undefined?STORE[k]:"");cb(o);},
  setAttrs:(o,a,b)=>{Object.assign(STORE,o);Object.assign(WRITES,o);const d=typeof a==="function"?a:b;if(d)d();},
  getSectionIDs:(s,cb)=>cb([]),getTranslationByKey:k=>k,generateRowID:()=>"-n",removeRepeatingRow:()=>{}});
-let mod; try{ mod=new Function(js+"\nregisterStatHandler();\nreturn {ancestryDataMap};")(); }
+let mod; try{ mod=new Function(js+"\nregisterStatHandler();\nreturn {ancestryDataMap,refreshStatLimits};")(); }
 catch(e){ console.log("FAIL — worker threw:\n  "+e.message); process.exit(1); }
 
 const ev=Object.keys(H).find(k=>k==="change:con");
@@ -52,20 +52,45 @@ for(const race of ["lyranni","khadra","veyra"]){
   w=fire("khadra",{siz:String(base+20)});
   if(w.siz_below_min_css!=="0") bad("SIZ above base must not be flagged");
 }
-/* 3b. above the ancestry maximum is flagged, never clamped */
-{
-  const mx=mod.ancestryDataMap.veyra.stats.siz.max;          // 60
-  const w=fire("veyra",{siz:String(mx+10)});
-  if(w.siz!==undefined) bad(`over-max SIZ was overwritten to ${w.siz} — should be flagged, not clamped`);
-  if(w.siz_over_max_css!=="1") bad("over-max SIZ was not flagged");
-  if(w.siz_below_min_css!=="0") bad("over-max SIZ must not also read as below minimum");
-  const at=fire("veyra",{siz:String(mx)});
-  if(at.siz_over_max_css!=="0") bad("SIZ exactly at max must not be flagged");
+/* 3b. ceilings: 80 until the creation lock, 90 after it, the same for every ancestry, flagged and never clamped */
+for(const [lock,cap] of [["",80],["0",80],["1",90]]){
+  for(const race of ["alteri","veyra","lyranni"]){
+    for(const s of STATS){
+      const over=fire(race,{[s]:String(cap+1),char_creation_lock:lock});
+      if(over[s]!==undefined) bad(`${race}/${s}: over-limit value overwritten to ${over[s]}`);
+      if(over[`${s}_over_max_css`]!=="1") bad(`${race}/${s}: ${cap+1} not flagged with lock="${lock}"`);
+      if(over[`${s}_below_min_css`]!=="0") bad(`${race}/${s}: over-limit value also reads as below minimum`);
+      const at=fire(race,{[s]:String(cap),char_creation_lock:lock});
+      if(at[`${s}_over_max_css`]!=="0") bad(`${race}/${s}: ${cap} flagged with lock="${lock}"`);
+    }
+  }
 }
-/* 3c. an emptied field clears both flags */
+/* 3c. the ceiling is on the natural score: cyberware STR does not count against it, and only STR has a bonus */
+{
+  if(fire("human",{str:"90",ct_str_bonus_total:"10"}).str_over_max_css!=="0") bad("augmented STR 90 (natural 80) was flagged at creation");
+  if(fire("human",{str:"91",ct_str_bonus_total:"10"}).str_over_max_css!=="1") bad("augmented STR 91 (natural 81) was not flagged at creation");
+  if(fire("human",{dex:"81",ct_str_bonus_total:"10"}).dex_over_max_css!=="1") bad("the STR bonus was applied to DEX");
+}
+/* 3d. an emptied field clears both flags */
 {
   const w=fire("lyranni",{str:""});
   if(w.str_over_max_css!=="0") bad("restored field must clear the over-max flag");
+}
+/* 3e. the ceiling needs no ancestry */
+{
+  STORE={con:"81"}; WRITES={}; (H["change:con"]||[]).forEach(f=>f({sourceAttribute:"con"}));
+  if(WRITES.con_over_max_css!=="1") bad("no ancestry: CON 81 not flagged");
+  if(WRITES.con_below_min_css!=="0") bad("no ancestry: there is no floor to flag against");
+}
+/* 3f. on open: stale flags are rewritten, no score is written, and afterAllSets calls it */
+{
+  STORE={showracials:"alteri",str:"78",pow:"85",str_over_max_css:"1",pow_over_max_css:"0",con:""}; WRITES={};
+  mod.refreshStatLimits();
+  if(WRITES.str_over_max_css!=="0"||WRITES.pow_over_max_css!=="1") bad("on-open refresh did not correct stale flags");
+  const scores=Object.keys(WRITES).filter(k=>STATS.includes(k));
+  if(scores.length) bad("on-open refresh wrote scores: "+scores.join(","));
+  const code=js.replace(/\/\*[\s\S]*?\*\//g,"").replace(/^\s*\/\/.*$/gm,"");
+  if(!/const afterAllSets[\s\S]{0,4000}?\brefreshStatLimits\(\);/.test(code)) bad("afterAllSets does not call refreshStatLimits");
 }
 
 /* 4. all eight stats participate */
@@ -113,5 +138,5 @@ try{ const w=fire("human",{}); STORE.showracials="unknown"; WRITES={};
 }catch(e){ bad("threw on an unknown race: "+e.message); }
 
 if(fails.length){console.log(`FAIL — ${fails.length}:`);fails.forEach(f=>console.log("   "+f));process.exit(1);}
-console.log(`stats: ${STATS.length}   restore-on-empty, flag-below-base, markup and CSS all verified`);
-console.log("\nPASS — attribute minimums follow the skill pattern and flag in the display.");
+console.log(`stats: ${STATS.length}   restore-on-empty, floors, 80/90 ceilings, on-open refresh, markup and CSS all verified`);
+console.log("\nPASS — attribute limits follow the skill pattern and flag in the display.");

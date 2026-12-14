@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* test_ancestry_mechanics.js — the Draevi talents and traits the sheet acts on.
+/* test_ancestry_mechanics.js — the Draevi and Human talents and traits the sheet acts on.
  *
  * Executes the whole worker with queued reads and writes; change events are delivered even for silent writes. Every die
  * rolls DIE, both in Roll20 rolls (startRoll) and in Math.random.
@@ -11,6 +11,8 @@
  *   M  minimum   Economical Motion is refused below 3 current Strain
  *   C  cards     what the roll template shows for Strain: the discounted and recovered figures, not the roll's own
  *   L  lock      a skill choice saved by the old Marks of the Road is cleared, so the talent is not left locked
+ *   H  human     migration refunds; skill picks that grant the T box, take it back and refuse a trained Skill; Practical
+ *                Ingenuity takes trained Skills only; Hold My Beer's second box; In the Nick of Time rolls first
  *
  * Usage: node test_ancestry_mechanics.js ghost_of_arcadia.html
  */
@@ -174,6 +176,71 @@ STORE = {
 click("sheet:opened", {});
 eq("L1 the saved lock and choice are cleared", [STORE.draevi_marks_of_the_road_lockflag_skill, STORE.draevi_marks_of_the_road_mdr_checkbox], ["0", "0"]);
 eq("L2 so the talent is unlocked and still ticked", [STORE.draevi_marks_of_the_road_lockflag, STORE.draevi_marks_of_the_road], ["0", "1"]);
+
+/* H */
+const HU = W.ancestryDataMap.human;
+const was = ["bad_idea_lets_go", "ill_handle_it", "borrowed_authority", "close_enough", "make_it_work"];
+STORE = {
+  showracials: "human", new_character_flag: "0", changelog_during_creation: "1", xp_spent_talent: "60", strain: "20", strain_max: "20",
+  ...Object.fromEntries(was.map((k) => [`human_${k}`, "1"])),
+};
+click("sheet:opened", {});
+eq("H1 only Bad Idea stays ticked", Object.keys(HU.talents).concat(Object.keys(HU.retired_talents)).filter((k) => STORE[`human_${k}`] === "1"), ["bad_idea_lets_go"]);
+eq("H2 and the XP follows", STORE.xp_spent_talent, "0");
+const logged = Object.values(STORE).filter((v) => String(v).includes(TRANS["changelog_detail_refunded-u"]));
+const tierRow = (n) => logged.find((d) => d.startsWith(`${TRANS["changelog_tier-u"]} ${n}:`) && d.endsWith(TRANS["changelog_detail_unmet-u"])) || "";
+check("H3 the old I'll Handle It is refunded as the Tier 1 it was bought as", tierRow(1).includes(`- 10 ${TRANS["changelog_xp-u"]}`), JSON.stringify(logged));
+check("H4 and the old Make It Work as Tier 2", tierRow(2).includes(`- 20 ${TRANS["changelog_xp-u"]}`), JSON.stringify(logged));
+
+const t = (k) => STORE[`${k}_mdr_checkbox`] || "0";
+const pickAs = (base, n, cat, skill) => { set(`${base}_pick${n}_cat`, cat); set(`${base}_pick${n}_${cat}`, skill); };
+const BA = "human_broad_aptitude", QS = "human_quick_study", PI = "human_practical_ingenuity";
+ROLLS.length = 0;
+pickAs(BA, 1, "social", "charm");
+eq("H5 Broad Aptitude needs no talent and ticks the T box", [STORE[`${BA}_pick1`], t("charm")], ["charm", "1"]);
+check("H6 the trained summary lists it", (STORE.trained_skills_summary || "").includes(TRANS["charm-u"]), STORE.trained_skills_summary);
+set(`${BA}_pick1_social`, "persuade");
+eq("H7 changing the pick moves the T box", [t("charm"), t("persuade")], ["0", "1"]);
+set("law_mdr_checkbox", "1"); ROLLS.length = 0; set(`${BA}_pick1_cat`, "knowledge");
+eq("H8 changing the category takes it back", t("persuade"), "0");
+set(`${BA}_pick1_knowledge`, "law");
+eq("H9 an already trained Skill is refused", [STORE[`${BA}_pick1`] || "", t("law")], ["", "1"]);
+check("H10 and the chat says why", ROLLS.length === 1 && ROLLS[0].includes(TRANS["skill_pick_trained-u"]), JSON.stringify(ROLLS));
+pickAs(BA, 1, "social", "charm");
+set(QS, "1"); pickAs(QS, 1, "physical", "athletics"); pickAs(QS, 2, "physical", "coordination");
+eq("H11 Quick Study grants both", [t("athletics"), t("coordination")], ["1", "1"]);
+set("bg_athletics_mdr_checkbox", "1"); set(QS, "0");
+eq("H12 unticking it takes back only what nothing else grants", [t("athletics"), t("coordination"), t("charm")], ["1", "0", "1"]);
+set("charm_mdr_checkbox", "0"); click("sheet:opened", {});
+eq("H13 opening the sheet restores a granted T box", t("charm"), "1");
+set(PI, "1"); ROLLS.length = 0; pickAs(PI, 1, "social", "persuade");
+eq("H14 Practical Ingenuity refuses an untrained Skill", [STORE[`${PI}_pick1`] || "", ROLLS.length, t("persuade")], ["", 1, "0"]);
+pickAs(PI, 1, "knowledge", "law"); set(PI, "0");
+eq("H15 takes a trained one, and unticking it leaves that training", t("law"), "1");
+set("showracials", "alteri");
+eq("H16 leaving the ancestry takes Broad Aptitude back", [STORE[`${BA}_pick1`] || "", t("charm")], ["", "0"]);
+set("showracials", "human");
+
+const box1 = "used_scene_human_hold_my_beer", box2 = `${box1}_failure`;
+const use = (attr, cur, die) => { DIE = die; set(attr, "0"); set("strain", cur); ROLLS.length = 0; FINISHED.length = 0; set(attr, "on"); return [strain(), STORE[attr]]; };
+set("human_hold_my_beer", "1");
+eq("H17 Hold My Beer costs 2", use(box1, "10", 3), ["8", "on"]);
+eq("H18 and its second box rolls 1d6", use(box2, "8", 3), ["5", "on"]);
+click("clicked:clear_scene_uses", {});
+eq("H19 Clear Scene empties both", [STORE[box1], STORE[box2]], ["0", "0"]);
+eq("H20 I've Run Worse Odds costs 4", use("used_session_human_ive_run_worse_odds", "10", 3), ["6", "on"]);
+const nick = "used_session_human_in_the_nick_of_time";
+eq("H21 In the Nick of Time takes its roll when Strain is left", use(nick, "4", 3), ["1", "on"]);
+eq("H22 a roll that would leave none takes nothing and spends the use", use(nick, "3", 3), ["3", "on"]);
+check("H23 and the card says so, with the roll", ROLLS.length === 1 && ROLLS[0].includes(TRANS["perk_roll_not_activated-u"]) && ROLLS[0].includes(`${TRANS["perk_roll_needs_strain-u"]}: (4)`), JSON.stringify(ROLLS));
+eq("H24 the card shows the roll and the Strain left", [shown("diceroll"), shown("remaining_strain")], ["3", `3 / ${STORE.strain_max}`]);
+eq("H25 at 1 Strain it is refused without spending the use", use(nick, "1", 3), ["1", "0"]);
+eq("H26 Make Every Second Count needs 3", use("used_scene_human_make_every_second_count", "2", 3), ["2", "0"]);
+eq("H27 Stubborn Vitality costs 2", use("used_session_human_stubborn_vitality", "10", 3), ["8", "on"]);
+eq("H28 Fail Forward rolls 1d4", use("used_session_human_fail_forward", "10", 3), ["8", "on"]);
+STORE.human_hold_my_beer = "1"; STORE.human_bad_idea_lets_go = "0"; STORE[box2] = "on"; click("sheet:opened", {});
+eq("H29 a talent the reconcile unticks loses both boxes", [STORE.human_hold_my_beer, STORE[box2]], ["0", "0"]);
+DIE = 3;
 
 check("Z no handler threw", !ERRORS.length, ERRORS.slice(0, 3).join(" | "));
 if (fails.length) { say("FAIL"); fails.forEach((f) => say("  " + f)); process.exit(1); }

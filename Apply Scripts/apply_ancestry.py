@@ -100,6 +100,52 @@ CONFIG = {
 		# attrs of the old Marks of the Road single-skill choice
 		"dropped_attrs": ["attr_marks_of_the_road_choices", "attr_show_marks_of_the_road_bonus"],
 	},
+	"human": {
+		"pin": "237bef9845a860b4",
+		"section": 4,
+		"talents": {
+			"bad_idea_lets_go":        ("",    "scene",   [], None, False),
+			"know_the_system":         ("",    "scene",   ["bureaucracy", "law", "streetwise"], ["etiquette"], False),
+			"practical_ingenuity":     ("",    "scene",   [], None, False),
+			"quick_on_the_uptake":     ("2",   "scene",   [], None, False),
+			"quick_study":             ("",    "",        [], None, False),
+			"hold_my_beer":            ("2",   "scene",   [], None, False),
+			"ill_handle_it":           ("2",   "scene",   [], None, False),
+			"its_who_you_know":        ("",    "",        [], None, False),
+			"make_every_second_count": ("2",   "scene",   [], None, False),
+			"no_time_to_waste":        ("2",   "scene",   [], None, False),
+			"better_terms":            ("",    "",        [], None, False),
+			# 2 of its own and the 2 a Push costs (ruled 2026-12-14)
+			"ive_run_worse_odds":      ("4",   "session", [], None, False),
+			"make_it_work":            ("2",   "session", [], None, False),
+			"seize_the_opening":       ("2",   "session", [], None, False),
+			"transferable_experience": ("2",   "scene",   [], None, False),
+			"breakthrough":            ("1d6", "session", [], None, False),
+			"in_the_nick_of_time":     ("1d6", "session", [], None, False),
+			"never_tell_me_the_odds":  ("1d6", "session", [], None, False),
+			"opportunity_knocks":      ("",    "",        [], None, False),
+			"renaissance_mind":        ("1d6", "session", [], None, False),
+		},
+		"traits": {
+			"broad_aptitude":    ("",        [], None),
+			"fail_forward":      ("session", [], None),
+			"stubborn_vitality": ("session", [], None),
+			"the_first_word":    ("session", [], None),
+		},
+		"fields": {
+			"fail_forward":            ['strain: "1d4"'],
+			"stubborn_vitality":       ['strain: "2"'],
+			# rolled first: it takes nothing unless at least 1 Strain is left, so below 2 it cannot succeed at all
+			"in_the_nick_of_time":     ["min_strain: 2", "keep_strain: 1"],
+			"make_every_second_count": ["min_strain: 3"],
+			"hold_my_beer":            ['extra_use: { key: "failure", strain: "1d6" }'],
+		},
+		# talent: label of its second Tracker box
+		"extra_uses": {"hold_my_beer": "Hold My Beer (Failure)"},
+		"skill_picks": {"broad_aptitude": {"count": 1, "grant": True},
+		                "practical_ingenuity": {"count": 3, "trained": True},
+		                "quick_study": {"count": 2, "grant": True}},
+	},
 	"lyranni": {
 		"pin": "740b6f8b9c54db76",
 		"section": 7,
@@ -138,7 +184,7 @@ CONFIG = {
 NEW_I18N = {"changelog_detail_net_ancestry_xp-u": "Ancestry talent XP", "changelog_detail_skill_pick-u": "Skill pick", "skill_pick_untrained-u": "is not trained, so it cannot be picked. Tick its T box first.",
             "perk_roll_needs_strain-u": "Strain needed", "strain_discount_note-u": "Cost reduced by 2 (minimum 1)", "strain_recovered-u": "Strain recovered",
             "science-u": "Science",
-            "skill_pick_category-u": "Skill Category", "skill_pick_language_native-u": "Language (Native)", "skill_pick_skill-u": "Skill"}
+            "skill_pick_category-u": "Skill Category", "skill_pick_trained-u": "is already trained, so it cannot be picked.", "skill_pick_language_native-u": "Language (Native)", "skill_pick_skill-u": "Skill"}
 
 def die(msg):
 	sys.exit("ABORT: " + msg)
@@ -256,7 +302,13 @@ def picker_markup(attr, pick, cats, indent):
 	a(0, "</div>")
 	return L
 
-def datamap(race, src, cfg, head, retired):
+def picks_field(v):
+	pick = pick_config(v)
+	extra = "".join(", %s: %s" % (n, jslist(pick[n])) for n in ("categories", "exclude_skills") if pick.get(n))
+	extra += "".join(", %s: true" % n for n in ("trained", "grant") if pick.get(n))
+	return "skill_picks: { count: %d, exclude: %s%s }," % (pick["count"], jslist(SKILL_PICK_EXCLUDE), extra)
+
+def datamap(race, src, cfg, head, retired, moved):
 	L = [head.rstrip("\n")]
 	L.append("\t\ttraits: {")
 	traits = {t["key"]: t for t in src["features"] + [src["inherent_trait"]]}
@@ -280,6 +332,8 @@ def datamap(race, src, cfg, head, retired):
 		L.append('\t\t\t\trule_text_key: "racial_%s_%s_rules-u",' % (race, key))
 		L.append('\t\t\t\ttype: { economy: %s },' % economy(traits[key]["type"]))
 		L += ["\t\t\t\t%s," % f for f in cfg.get("fields", {}).get(key, [])]
+		if key in cfg.get("skill_picks", {}):
+			L.append("\t\t\t\t" + picks_field(cfg["skill_picks"][key]))
 		if skills:
 			L.append("\t\t\t\taffected_skill: %s," % jslist(skills))
 		if groups:
@@ -303,11 +357,10 @@ def datamap(race, src, cfg, head, retired):
 		if counter:
 			L.append('\t\t\t\tusage_tracker: "counter",')
 		L += ["\t\t\t\t%s," % f for f in cfg.get("fields", {}).get(key, [])]
+		if key in moved:
+			L.append("\t\t\t\twas: { tier: %s, cost: %s }," % (moved[key]["tier"], moved[key]["cost"]))
 		if key in cfg.get("skill_picks", {}):
-			pick = pick_config(cfg["skill_picks"][key])
-			extra = "".join(", %s: %s" % (n, jslist(pick[n])) for n in ("categories", "exclude_skills") if pick.get(n))
-			extra += ", trained: true" if pick.get("trained") else ""
-			L.append('\t\t\t\tskill_picks: { count: %d, exclude: %s%s },' % (pick["count"], jslist(SKILL_PICK_EXCLUDE), extra))
+			L.append("\t\t\t\t" + picks_field(cfg["skill_picks"][key]))
 		L.append("\t\t\t\taffected_skill: %s," % jslist(skills))
 		if groups:
 			L.append("\t\t\t\taffected_skill_group: %s," % jslist(groups))
@@ -409,6 +462,16 @@ def tracker_markup(race, src, cfg, cadence):
 			L.append(T + '\t<input type="number" name="%s_uses" class="sheet-tracker-counter" value="0" min="0" step="1"/>' % used)
 		L.append(T + "</div>")
 		L.append("")
+		if key in cfg.get("extra_uses", {}):
+			# Shares the talent's show_ controller and row class, so the one reveal selector shows both rows
+			suffix = re.search(r'key: "(\w+)"', next(f for f in cfg["fields"][key] if f.startswith("extra_use"))).group(1)
+			L.append(T + "<!-- Tracker Ancestry Talent: %s | key: %s | cost: %d XP | cadence: %s | attrs: %s_%s -->"
+			         % (cfg["extra_uses"][key], key, t["xp"], cadence, used, suffix))
+			L.append(T + '<div class="sheet-tracker-item sheet-tracker-%s sheet-%s-%s">' % (cadence, race, key.replace("_", "-")))
+			L.append(T + '\t<input type="checkbox" name="%s_%s" class="sheet-tracker-checkbox"/>' % (used, suffix))
+			L.append(T + '\t<span class="sheet-tracker-label" data-i18n="talent_%s_%s_%s-u"></span>' % (race, key, suffix))
+			L.append(T + "</div>")
+			L.append("")
 	return "\n".join(L) + "\n"
 
 ATTR_NAME = re.compile(r'name="(attr_[\w-]+)"')
@@ -436,7 +499,7 @@ def relocate_row(html, race, key, cadence, row):
 	block = block[:i] + line + block[i:]
 	return html[:start.start()] + block + html[start.start() + size:]
 
-def trait_markup(html, race, src):
+def trait_markup(html, race, src, cfg, cats):
 	"""Replace the trait rows of the ancestry tab."""
 	T = "\t" * 9
 	traits = sorted(src["features"] + [src["inherent_trait"]], key=lambda t: t["key"])
@@ -455,6 +518,8 @@ def trait_markup(html, race, src):
 		L.append(T + '<div class="sheet-racial-trait-row sheet-%s-%s">' % (race, t["key"].replace("_", "-")))
 		L.append(T + '\t<div class="sheet-racial-trait-name" data-i18n="%s-u">%s</div>' % (key, t["name"]))
 		L.append(T + '\t<div class="sheet-racial-trait-text" data-i18n="%s_rules-u">rule text</div>' % key)
+		if t["key"] in cfg.get("skill_picks", {}):
+			L.extend(picker_markup("attr_%s_%s" % (race, t["key"]), cfg["skill_picks"][t["key"]], cats, T + "\t"))
 		L.append(T + "</div>")
 		L.append("")
 	return html[:start.start()] + "\n".join(L) + "\n" + html[end.start():]
@@ -571,6 +636,9 @@ def translations(text, race, src, cfg, retired, old_traits):
 		new["talent_%s_%s_rules-u" % (race, t["key"])] = rules_text(t)
 	for k, v in cfg.get("trackers", {}).items():
 		new["racial_%s_%s-u" % (race, k)] = v[2]
+	for k, label in cfg.get("extra_uses", {}).items():
+		suffix = re.search(r'key: "(\w+)"', next(f for f in cfg["fields"][k] if f.startswith("extra_use"))).group(1)
+		new["talent_%s_%s_%s-u" % (race, k, suffix)] = label
 	drop = {"talent_%s_%s_rules-u" % (race, k) for k in retired}
 	for k in set(old_traits) - set(cfg["traits"]) - set(cfg.get("trackers", {})):
 		drop |= {"racial_%s_%s-u" % (race, k), "racial_%s_%s_rules-u" % (race, k)}
@@ -610,12 +678,16 @@ def main():
 	if got != cfg["pin"]:
 		die("%s DataMap entry hash is %s, pinned %s" % (race, got, cfg["pin"]))
 	old = old_entries(body, "talents")
+	# A talent that keeps its key but changed tier or cost: what an old tick paid, for the refund row
+	tiers = {t["key"]: (str(t["tier"]), str(t["xp"])) for t in src["talents"]}
+	moved = {k: {"tier": field(b, "tier"), "cost": field(b, "cost")} for k, b in old.items()
+	         if k in tiers and (field(b, "tier"), field(b, "cost")) != tiers[k]}
 	retired = {}
 	for k, b in old.items():
 		if k not in cfg["talents"]:
 			retired[k] = {"tier": field(b, "tier"), "cost": field(b, "cost"), "usage_limit": field(b, "usage_limit") or ""}
 	head = body[:body.index("\t\ttraits: {")]
-	html = html[:s] + datamap(race, src, cfg, head, retired) + html[e:]
+	html = html[:s] + datamap(race, src, cfg, head, retired, moved) + html[e:]
 
 	# talent markup: everything between the ancestry's container and the next one
 	n = cfg["section"]
@@ -624,7 +696,7 @@ def main():
 		die("talent container not found")
 	end = html.index('\n\t\t\t</div>\n\t\t\t<!-- ', m.end())
 	html = html[:m.end()] + talent_markup(race, src, cfg, skill_categories(html, tr)) + html[end + 1:]
-	html = trait_markup(html, race, src)
+	html = trait_markup(html, race, src, cfg, skill_categories(html, tr))
 	for cadence in ("scene", "session"):
 		html = trait_tracker(html, race, src, cfg, cadence)
 

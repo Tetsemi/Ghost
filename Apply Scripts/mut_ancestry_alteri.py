@@ -11,10 +11,10 @@ TT = os.path.abspath("Apply Scripts/test_ancestry_trees.py")
 MUTANTS = [
 	("category change keeps the old skill", H, 'SKILL_PICK_CATEGORIES.forEach((c) => put(`${p}_${c}`, c === cat ? skill : ""));', 'put(`${p}_${cat}`, skill);'),
 	("duplicate pick allowed", H, 'if (skill && chosen.includes(skill)) skill = "";', ""),
-	("untick keeps picks", H, 'const ticked = v[base] === "1";\n', 'const ticked = true;\n'),
+	("untick keeps picks", H, ': v[base] === "1";\n', ': true;\n'),
 	("lock not enforced", H, 'if (fixed) { skill = v[p]; cat = skillPickCategory(skill); }', ""),
 	("lock applied before creation is locked", H, 'const fixed = ticked && v.char_creation_lock === "1" && picks.every((p) => v[p]);', 'const fixed = ticked && picks.every((p) => v[p]);'),
-	("pick not logged", H, "setAttrs(updates, {}, () => { logChange(log); done(); });", "setAttrs(updates, {}, () => { done(); });"),
+	("pick not logged", H, "setAttrs(updates, {}, () => { logChange(log); settle(); });", "setAttrs(updates, {}, () => { settle(); });"),
 	("pick missing from the summary", H, "[...normalizeAffectedSkills(data.affected_skill), ...picked]", "[...normalizeAffectedSkills(data.affected_skill)]"),
 	("picker never registered", H, "  registerSkillPickWatchers();\n", "\n"),
 	("a category select not revealed", C, 'input.sheet-pick-cat[value="pilot"] ~ select.sheet-pick-pilot', 'input.sheet-pick-cat[value="pilot"] ~ select.sheet-pick-pilots'),

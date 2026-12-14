@@ -73,7 +73,7 @@ const walk = (o, where) => {
 /* Found 2026-11-26: 58 existing talents (53 special_immediate, 4 special, 1 active) name an economy the
    map does not declare, so the Summary Type tab never lists them; its markup still carries blocks for
    all three. Not fixed here: restoring the types is a ruling. Self-clearing, like C1_EXCEPTIONS. */
-const TT6_EXCEPTIONS = new Set(["special_immediate", "special"]);
+const TT6_EXCEPTIONS = new Set(["special_immediate"]);
 const stale = [...TT6_EXCEPTIONS].filter((e) => types[e] || ![...used.values()].includes(e));
 check("TT6 every declared exception is still needed (remove it from TT6_EXCEPTIONS)", stale.length === 0, stale.join(", "));
 const unknown = [...used].filter(([, e]) => !types[e] && !TT6_EXCEPTIONS.has(e)).map(([w, e]) => `${w}=${e}`);

@@ -4,7 +4,7 @@
  *
  * The author's formula is (EDU x 3) + 80. careerDataMap still carries the legacy
  * 180 + (EDU x 2) on every core/arcane career, and the new formula applies only to a
- * character stamped attr_skill_pool_rules === "2". The stamp is written by
+ * character stamped attr_skill_pool_rules "2" or "3". "3" also drops the Human and Kitsu +20. The stamp is written by
  * initNewCharacterSkills (new characters only). Roll20 does not commit an HTML hidden
  * default, so a missing stamp cannot be told from "old sheet" any other way: missing,
  * empty and any other value must mean legacy.
@@ -49,7 +49,7 @@ withFormula.forEach(([k, c]) => {
   eq(JSON.stringify(c.skill_points_primary_formula), JSON.stringify({ attributes: ["EDU"], multipliers: [2] }), `${k} formula (legacy value must stay)`);
 });
 eq(JSON.stringify(mod.skillPoolRulesV2), JSON.stringify({ base_skill_points: 80, attributes: ["EDU"], multipliers: [3] }), "skillPoolRulesV2");
-eq(mod.SKILL_POOL_RULES_CURRENT, "2", "stamp value");
+eq(mod.SKILL_POOL_RULES_CURRENT, "3", "stamp value");
 
 console.log = () => {};
 mod.registerPrimaryCareerXPWatcher();
@@ -69,6 +69,9 @@ eq(run(core, "2", { edu: 50 }), 230, "stamp '2', EDU 50 -> 230 (author's worked 
 eq(run(core, undefined, { edu: 50 }), 280, "no stamp, EDU 50 -> 280");
 eq(run(core, "2", { race: "human" }), 295, "stamp '2' human keeps the +20");
 eq(run(core, "2", { race: "kitsu" }), 295, "stamp '2' kitsu keeps the +20");
+eq(run(core, "3"), 275, "stamp '3' takes the same pool formula");
+eq(run(core, "3", { race: "human" }), 275, "stamp '3' human has no +20 (ruled 2026-12-13)");
+eq(run(core, "3", { race: "kitsu" }), 275, "stamp '3' kitsu has no +20");
 eq(run(core, undefined, { race: "human" }), 330, "no stamp human keeps the +20");
 eq(run(core, "2", { lock: 1 }), undefined, "locked character is never written (new formula)");
 eq(run(core, undefined, { lock: 1 }), undefined, "locked character is never written (legacy)");
@@ -80,7 +83,7 @@ if (spec) eq(run(spec[0], "2"), run(spec[0], undefined), `${spec[0]} (no formula
 /* The stamp is written for new characters. */
 const init = mod.initNewCharacterSkills();
 console.log = _log;
-eq(init.skill_pool_rules, "2", "initNewCharacterSkills stamps a new character");
+eq(init.skill_pool_rules, "3", "initNewCharacterSkills stamps a new character");
 eq(init.new_character_flag, "0", "initNewCharacterSkills still clears the new-character flag");
 
 /* Call-site guard on comment-stripped source: the stamp must be reachable from the open
@@ -92,4 +95,4 @@ const writers = (st.match(/(?:\.|["'])?skill_pool_rules["']?\s*(?::|=(?!=))/g) |
 eq(writers, 1, "writers of skill_pool_rules (initNewCharacterSkills only)");
 
 if (fails.length) { console.log("FAIL\n  " + fails.join("\n  ")); process.exit(1); }
-console.log("PASS — legacy 180+EDUx2 preserved, stamp '2' gives 80+EDUx3, lock guard intact, stamp written for new characters only");
+console.log("PASS — legacy 180+EDUx2 preserved, stamps '2' and '3' give 80+EDUx3, only '3' drops the +20, lock guard intact, stamp written for new characters only");

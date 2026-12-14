@@ -14,6 +14,8 @@ html, css, tr, doc = (open(p, encoding="utf-8").read().replace("\r\n", "\n") for
 tr, doc = json.loads(tr), json.loads(doc)
 TYPES = {"Action": "action", "Maneuver": "maneuver", "Free Action": "free_action", "Passive": "passive", "Downtime": "downtime_activity", "Reaction": "reaction"}
 fails, seen = [], []
+# Figures the author ruled where the chapter's cost line is not the amount one tracker box charges
+RULED_STRAIN = {("human", "ive_run_worse_odds"): "4"}   # 2 of its own and the 2 a Push costs, ruled 2026-12-14
 
 def economy(t):
 	parts = [TYPES[x.strip()] for x in t.split("/")]
@@ -70,6 +72,12 @@ for src in doc["ancestries"]:
 	rows = set(re.findall(r'<input type="checkbox" name="attr_%s_([a-z0-9_]+)" value="1" class="sheet-talent-checkbox' % race, html))
 	check(race + " H1 talent rows match the data", rows == set(talents), str(rows ^ set(talents)))
 	tracker = dict((k, c) for c, k in re.findall(r'<input type="checkbox" name="attr_used_(scene|session)_%s_([a-z0-9_]+)"' % race, html) if k not in traits)
+	# a talent with extra_use has a second tracker box, shown by the talent's own reveal selector
+	extras = {k: re.search(r'extra_use: \{ key: "(\w+)", strain: "([^"]*)" \}', b) for k, b in talents.items()}
+	extras = {k: m.groups() for k, m in extras.items() if m}
+	for k, (suffix, strain) in extras.items():
+		check(race + " " + k + " E1 the second box charges the additional cost", ("additional %s Strain" % strain) in source[k]["cost"], source[k]["cost"])
+		check(race + " " + k + " E2 and it is on the Tracker with a label", tracker.pop("%s_%s" % (k, suffix), None) == val(talents[k], "usage_limit") and bool(tr.get("talent_%s_%s_%s-u" % (race, k, suffix))))
 	shows = set(re.findall(r'input\[name="attr_show_%s_([a-z0-9_]+)"\]\[value="1"\]' % race, css))
 	limited = {k: val(b, "usage_limit") for k, b in talents.items() if val(b, "usage_limit")}
 	check(race + " H2 tracker rows match the usage limits", tracker == limited, "tracker %s data %s" % (tracker, limited))
@@ -92,8 +100,9 @@ for src in doc["ancestries"]:
 		pre = re.findall(r'"([a-z0-9_]+)"', val(b, "prerequisite") or "")
 		check(n + " D2 prerequisite", pre == ([t["prerequisite"]] if t["prerequisite"] else []), "%s != %s" % (pre, t["prerequisite"]))
 		check(n + " D3 type", ("type: { economy: %s }" % economy(t["type"])) in b)
-		strain = re.match(r"^(\d+d\d+|\d+) Strain(?:$| for )", t["cost"])
-		check(n + " D4 strain", val(b, "strain") == (strain.group(1) if strain else ""), "%r vs %r" % (val(b, "strain"), t["cost"]))
+		strain = re.match(r"^(\d+d\d+|\d+) Strain(?:$| for |;)", t["cost"])
+		want_strain = RULED_STRAIN.get((race, k), strain.group(1) if strain else "")
+		check(n + " D4 strain", (re.search(r'\bstrain: "([^"]*)",\n\t{4}usage_limit', b) or [None, None])[1] == want_strain, "%r vs %r" % (val(b, "strain"), t["cost"]))
 		per = re.search(r"1/(Scene|Session)", t["usage"])
 		want = per.group(1).lower() if per else ("scene" if t["usage"] == "At-will" and strain else "")
 		check(n + " D5 cadence", val(b, "usage_limit") == want, "%r, usage %r" % (val(b, "usage_limit"), t["usage"]))
@@ -109,6 +118,13 @@ for src in doc["ancestries"]:
 		have = len(re.findall(r'<select name="attr_%s_%s_pick\d+_cat"' % (race, k), html))
 		check(n + " H8 pick selects match skill_picks", have == (int(picks.group(1)) if picks else 0), "%d" % have)
 		check(n + " H5 enabled flag only above tier 1", row is not None and (('name="attr_%s_%s_enabled"' % (race, k)) in row.group(0)) == (t["tier"] > 1))
+	for k, b in traits.items():
+		picks = re.search(r"skill_picks: \{ count: (\d+)", b)
+		have = len(re.findall(r'<select name="attr_%s_%s_pick\d+_cat"' % (race, k), html))
+		check(race + " " + k + " H9 trait pick selects match skill_picks", have == (int(picks.group(1)) if picks else 0), "%d" % have)
+		if picks:
+			rule = re.search(r"\.sheet-racial-trait-row \.sheet-skill-picker \{([^}]*)\}", css)
+			check(race + " " + k + " H10 the trait row shows its picker", bool(rule) and "display: flex" in rule.group(1))
 	for t in src["features"] + [src["inherent_trait"]]:
 		key = "racial_%s_%s" % (race, t["key"])
 		if "economy" in traits.get(t["key"], ""):

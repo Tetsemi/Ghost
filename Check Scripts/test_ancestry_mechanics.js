@@ -237,8 +237,10 @@ eq("H21 In the Nick of Time takes its roll when Strain is left", use(nick, "4", 
 eq("H22 a roll that would leave none takes nothing and unticks the box", use(nick, "3", 3), ["3", "0"]);
 check("H23 and the card says so, with the roll", ROLLS.length === 1 && ROLLS[0].includes(TRANS["perk_roll_not_activated-u"]) && ROLLS[0].includes(`${TRANS["perk_roll_needs_strain-u"]}: (4)`), JSON.stringify(ROLLS));
 check("H23b and is headed Cannot Activate, not as a use", ROLLS[0].includes(`{{name=${TRANS["perk_roll_cannot_activate-u"]}`) && !ROLLS[0].includes(TRANS["perk_roll_uses-u"] + " "), ROLLS[0]);
+check("H23c a failed roll still shows its number", !/\{\{norolled=/.test(ROLLS[0]) && /\{\{diceroll=\[\[3\]\]\}\}/.test(ROLLS[0]), ROLLS[0]);
 eq("H24 the card shows the roll and the Strain left", [shown("diceroll"), shown("remaining_strain")], ["3", `3 / ${STORE.strain_max}`]);
 eq("H25 at 1 Strain it is refused and the box unticked", use(nick, "1", 3), ["1", "0"]);
+check("H25b a refusal before any roll sends norolled and no roll", ROLLS[0].includes("{{norolled=1}}") && !ROLLS[0].includes("{{diceroll="), ROLLS[0]);
 eq("H26 Make Every Second Count needs 3", use("used_scene_human_make_every_second_count", "2", 3), ["2", "0"]);
 eq("H27 Stubborn Vitality costs 2", use("used_session_human_stubborn_vitality", "10", 3), ["8", "on"]);
 eq("H28 Fail Forward rolls 1d4", use("used_session_human_fail_forward", "10", 3), ["8", "on"]);
@@ -284,6 +286,12 @@ check("N2 each card name is the row's label", !wrong.length, `${wrong.length} of
 	check("W1 the status watcher was found", a >= 0 && b > a);
 	const outside = (code.slice(0, a) + code.slice(b)).match(/(?<![A-Za-z_])status(?:[1-4](?![0-9])|\$\{)/g) || [];
 	eq("W2 nothing but the status watcher names a status slot", outside, []);
+}
+{
+	const tpl = (html.match(/<rolltemplate class="sheet-rolltemplate-coc-dice-roll">([\s\S]*?)<\/rolltemplate>/) || [])[1] || "";
+	check("P1 the Rolled row is hidden when a card sends norolled", /\{\{#\^norolled\}\}\s*<tr>\s*<td class="template_label" data-i18n="rolled">[\s\S]*?<\/tr>\s*\{\{\/\^norolled\}\}/.test(tpl));
+	const refusals = worker.split("\n").filter((l) => l.includes("startRoll(") && l.includes('tr("perk_roll_cannot_activate-u")') && !l.includes("diceroll=[[${"));
+	check("P2 every refusal made before a roll sends norolled", refusals.length === 2 && refusals.every((l) => l.includes("{{norolled=1}}")), `${refusals.length} found`);
 }
 check("Z no handler threw", !ERRORS.length, ERRORS.slice(0, 3).join(" | "));
 if (fails.length) { say("FAIL"); fails.forEach((f) => say("  " + f)); process.exit(1); }

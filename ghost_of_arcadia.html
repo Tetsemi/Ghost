@@ -36568,10 +36568,13 @@
 		{{#^rollTotal() modifier 0}}
         <caption>{{name}} | {{modifier}}</caption>
 		{{/^rollTotal() modifier 0}}
+		<!-- A card that refuses before anything is rolled sends norolled -->
+		{{#^norolled}}
         <tr>
 			<td class="template_label" data-i18n="rolled">Rolled:</td>
 			<td class="template_value">{{#strain_paid}}{{computed::strain_paid}}{{/strain_paid}}{{^strain_paid}}{{diceroll}}{{/strain_paid}}</td>
 		</tr>
+		{{/^norolled}}
 		<!-- Optional damage, sent by spells (and any future talent) that roll it with their Strain; a 0 is hidden -->
 		{{#damage}}
 		{{#^rollTotal() damage 0}}
@@ -78908,7 +78911,7 @@ let skillPickBusy = false;
 let skillPickAgain = false;
 const skillPickRefused = (skills, reason) => {
   const names = skills.map((k) => tr(SKILL_PICK_LABELS[k] || skillDataMap[k]?.label) || k).join(", ");
-  startRoll(`&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${names} ${tr(reason)}}}`, (r) => { finishRoll(r.rollId); });
+  startRoll(`&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${names} ${tr(reason)}}}`, (r) => { finishRoll(r.rollId); });
 };
 const syncSkillPicks = () => {
   if (skillPickBusy) { skillPickAgain = true; return; }
@@ -80164,7 +80167,7 @@ function handleTrackerStrainDeduction(attrName, opts) {
       // A cost that needs more current Strain than it takes (min_strain) is refused
       const needed = parseInt(talentData?.talent?.min_strain, 10) || 0;
       if (curStrain < needed) {
-        startRoll(`&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}\n${charName}\n${tr("perk_roll_needs_strain-u")}: (${needed})}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${displayName} ${tr("perk_roll_not_activated-u")}}}`, (r) => { finishRoll(r.rollId); });
+        startRoll(`&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}\n${charName}\n${tr("perk_roll_needs_strain-u")}: (${needed})}} {{modifier=[[0]]}} {{norolled=1}} {{result=${displayName} ${tr("perk_roll_not_activated-u")}}}`, (r) => { finishRoll(r.rollId); });
         setAttrs({ [restoreAttr]: restore });
         return;
       }

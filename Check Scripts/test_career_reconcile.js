@@ -1616,7 +1616,7 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
   callers.delete("logChange");
   callers.forEach(c => check(`G1 ${c} calls logChange but is not classified`, ALLOWED[c] !== undefined, "decide whether it unticks career talents, then add it to ALLOWED"));
   Object.keys(ALLOWED).forEach(c => check(`G2 ${c} still calls logChange`, callers.has(c)));
-  check("G3 the watcher skips sheet-originated career unticks", /change === "removed" && d\.area === "career" && eventInfo\.sourceType !== "player"\) return;/.test(code));
+  check("G3 the watcher skips sheet-originated career and ancestry unticks", /change === "removed" && \(d\.area === "career" \|\| d\.area === "ancestry"\) && eventInfo\.sourceType !== "player"\) return;/.test(code));
   /* Clear Inactive Careers end to end, events dispatched on silent writes */
   reset({ char_creation_lock: "1", primary_career: "combat_medic", combat_medic_ready: "1" });
   const idle = Object.keys(CDM).find(c => c !== "combat_medic" && Object.keys(CDM[c].talents || {}).length > 2);

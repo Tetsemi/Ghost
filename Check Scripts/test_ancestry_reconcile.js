@@ -59,7 +59,7 @@ Object.assign(globalThis, {
 const realSetTimeout = setTimeout;
 globalThis.setTimeout = (fn) => { QUEUE.push(fn); return 0; };
 let W;
-try { W = new Function(worker + `\nreturn { ancestryDataMap, updateTalentEnables, registerXPTrackerWatcher, registerAllTalentChangeWatchers };`)(); }
+try { W = new Function(worker + `\nreturn { ancestryDataMap, updateTalentEnables, registerXPTrackerWatcher, registerAllTalentChangeWatchers, registerChangeLogWatchers };`)(); }
 catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 const LY = W.ancestryDataMap.lyranni;
 
@@ -73,7 +73,7 @@ const character = () => ({
 const ticked = () => Object.keys(STORE).filter((k) => /^lyranni_[a-z_]+$/.test(k) && !/_(lockflag|enabled|prereq|skill|sources)$/.test(k) && !/lockflag/.test(k) && STORE[k] === "1").sort();
 const lyRows = () => rows().filter((r) => /Refunded|refunded|Ancestry talent XP/.test(r.detail));
 
-W.registerXPTrackerWatcher(); W.registerAllTalentChangeWatchers();
+W.registerXPTrackerWatcher(); W.registerAllTalentChangeWatchers(); W.registerChangeLogWatchers();
 
 /* M */
 STORE = character();
@@ -119,6 +119,8 @@ tickIt("echoes_in_the_veil", "0");
 eq("N4 removing a middle talent takes the ones above it", ticked(), ["lyranni_veilsight"]);
 eq("N5 and returns their XP", STORE.xp_spent_talent, "0");
 
+eq("N6 ticks are still logged one each, and no sheet untick has a row of its own", [rows().filter((r) => !/refunded|->/.test(r.detail)).length, rows().filter((r) => /refunded/.test(r.detail)).length], [3, 6]);
+
 /* S */
 STORE = { showracials: "alteri", new_character_flag: "0", changelog_during_creation: "1", xp_spent_talent: "50", lyranni_born_adjacent: "1" };
 W.updateTalentEnables("lyranni"); drain();
@@ -137,7 +139,7 @@ W = new Function(worker + `\nreturn { ancestryDataMap };`)();
 STORE = character(); fire("sheet:opened", {}); drain();
 eq("O1 opening the sheet migrates the character", ticked(), ["lyranni_veilsight"]);
 eq("O2 with the same total", STORE.xp_spent_talent, "0");
-eq("O3 and the same five rows", lyRows().length, 5);
+eq("O3 and the same five rows and no other", [lyRows().length, rows().length], [5, 5]);
 eq("O4 no Strain charged on open", STORE.strain, "20");
 globalThis.setTimeout = realSetTimeout;
 

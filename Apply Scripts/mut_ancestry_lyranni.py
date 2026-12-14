@@ -8,6 +8,7 @@ J = os.path.abspath("Source/GoA_Ancestries.json")
 RT = os.path.abspath("Check Scripts/test_ancestry_reconcile.js")
 TT = os.path.abspath("Apply Scripts/test_ancestry_trees.py")
 MUTANTS = [
+	("sheet untick logged twice", H, '(d.area === "career" || d.area === "ancestry") && eventInfo.sourceType !== "player") return;', 'd.area === "career" && eventInfo.sourceType !== "player") return;'),
 	("retired talents never cleared", H, "const retiredHeld = retiredKeys.filter(k => before[`${race}_${k}`] === \"1\");", "const retiredHeld = [];"),
 	("unmet prerequisite left ticked", H, "if (held(key) && !prereqMet(key)) {", "if (false) {"),
 	("no re-entry guard", H, "if (ancestryReconcilePending.has(race)) return; // the call", "// the call"),

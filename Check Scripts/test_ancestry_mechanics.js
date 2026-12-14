@@ -289,7 +289,10 @@ check("N2 each card name is the row's label", !wrong.length, `${wrong.length} of
 }
 {
 	const tpl = (html.match(/<rolltemplate class="sheet-rolltemplate-coc-dice-roll">([\s\S]*?)<\/rolltemplate>/) || [])[1] || "";
-	check("P1 the Rolled row is hidden when a card sends norolled", /\{\{#\^norolled\}\}\s*<tr>\s*<td class="template_label" data-i18n="rolled">[\s\S]*?<\/tr>\s*\{\{\/\^norolled\}\}/.test(tpl));
+	check("P1 the Rolled row is hidden when a card sends norolled", /\{\{\^norolled\}\}\s*<tr>\s*<td class="template_label" data-i18n="rolled">[\s\S]*?<\/tr>\s*\{\{\/norolled\}\}/.test(tpl));
+	/* Roll20 inverts a plain property with {{^name}}…{{/name}}; {{#^…}} is only for helper functions, written with () */
+	const bad = html.match(/\{\{(?:#|\/)\^(?![A-Za-z]+\(\))[^}]*\}\}/g) || [];
+	eq("P1b no template writes a plain property in the helper-function form", bad, []);
 	const refusals = worker.split("\n").filter((l) => l.includes("startRoll(") && l.includes('tr("perk_roll_cannot_activate-u")') && !l.includes("diceroll=[[${"));
 	check("P2 every refusal made before a roll sends norolled", refusals.length === 2 && refusals.every((l) => l.includes("{{norolled=1}}")), `${refusals.length} found`);
 }

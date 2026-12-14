@@ -10,9 +10,51 @@ was written against and aborts, writing nothing, if that entry has changed.
 """
 import hashlib, json, os, re, sys
 
+SKILL_PICK_EXCLUDE = ["combat", "magic"]
+# A picker option whose ordinary label would be ambiguous outside its own skill row
+SKILL_PICK_LABELS = {"language_own": "skill_pick_language_native-u"}
 TYPES = {"Action": "action", "Maneuver": "maneuver", "Free Action": "free_action", "Passive": "passive",
          "Downtime": "downtime_activity", "Reaction": "reaction"}
 CONFIG = {
+	"alteri": {
+		"pin": "8ccef54ab385098b",
+		"section": 1,
+		"talents": {
+			"attentive_senses":     ("",    "scene",   ["insight", "perception"], None, False),
+			"deliberate_motion":    ("",    "scene",   ["coordination", "stealth"], None, False),
+			"living_memory":        ("",    "session", [], None, False),
+			"second_skin":          ("",    "",        [], None, False),
+			"versatile_expression": ("",    "",        ["charm", "deception", "intimidate"], ["etiquette", "perform"], False),
+			"measured_breath":      ("",    "scene",   [], None, False),
+			"practiced_cooperation": ("",   "scene",   [], None, False),
+			"seamless_transition":  ("",    "",        [], None, False),
+			"second_look":          ("2",   "scene",   ["insight", "perception"], None, False),
+			"shared_understanding": ("",    "",        [], None, False),
+			"familiar_refrain":     ("2",   "scene",   [], None, False),
+			"fluid_identity":       ("",    "",        [], None, False),
+			"read_ahead":           ("2",   "scene",   ["dodge", "insight"], None, True),
+			"self_possession":      ("2",   "scene",   [], None, False),
+			"versatile_presence":   ("2",   "scene",   ["charm", "deception", "intimidate"], ["etiquette", "perform"], False),
+			"command_of_self":      ("1d6", "session", [], None, False),
+			"many_lives_one_self":  ("",    "",        ["perform_impersonation"], None, False),
+			"nothing_overlooked":   ("1d6", "session", ["insight", "perception"], None, False),
+			"shared_resolve":       ("1d6", "session", [], None, False),
+			"unshaken_presence":    ("1d6", "session", ["charm", "deception", "intimidate"], ["etiquette", "perform"], False),
+		},
+		"traits": {
+			"adaptive_rapport": ("scene", ["charm"], ["etiquette", "perform"]),
+			"fixed_tell":       ("",      [], None),
+			"living_tradition": ("scene", [], None),
+			"shifting_form":    ("",      [], None),
+		},
+		# Tracker counters that belong to a trait with more than one Strain cost: key: (trait, strain, label)
+		"trackers": {
+			"minor_shift":           ("shifting_form", "1", "Shifting Form: Minor Shift"),
+			"unprepared_appearance": ("shifting_form", "2", "Shifting Form: Unprepared Appearance"),
+		},
+		# talent: number of Skills the player picks on acquiring it
+		"skill_picks": {"living_memory": 2},
+	},
 	"lyranni": {
 		"pin": "740b6f8b9c54db76",
 		"section": 7,
@@ -48,7 +90,8 @@ CONFIG = {
 		},
 	},
 }
-NEW_I18N = {"changelog_detail_net_ancestry_xp-u": "Ancestry talent XP", "science-u": "Science"}
+NEW_I18N = {"changelog_detail_net_ancestry_xp-u": "Ancestry talent XP", "changelog_detail_skill_pick-u": "Skill pick", "science-u": "Science",
+            "skill_pick_category-u": "Skill Category", "skill_pick_language_native-u": "Language (Native)", "skill_pick_skill-u": "Skill"}
 
 def die(msg):
 	sys.exit("ABORT: " + msg)
@@ -109,22 +152,85 @@ def field(body, name):
 def jslist(v):
 	return "[ " + ", ".join(q(x) for x in v) + " ]" if v else "[]"
 
+def economy(t):
+	"""A combined type ("Reaction / Free Action") is stored as a list so every consumer can show each part."""
+	parts = [TYPES[x.strip()] for x in t.split("/")]
+	return jslist(parts) if len(parts) > 1 else q(parts[0])
+
+def skill_categories(html, tr):
+	"""category -> [(skill key, label key, English label)] for every skill a pick may choose."""
+	names = json.loads(tr)
+	m = re.search(r"^const skillDataMap = \{", html, re.M)
+	body = html[m.start():block_end(html, m.start())]
+	out = {}
+	for e in re.finditer(r"^\t([a-z0-9_]+):\s*\{", body, re.M):
+		entry = body[e.start():block_end(body, e.start())]
+		label = field(entry, "label")
+		g = re.search(r'\bgroup:\s*(\[[^\]]*\]|"[^"]*")', entry)
+		if not g:
+			continue
+		groups = re.findall(r'"([a-z_]+)"', g.group(1))
+		if set(groups) & set(SKILL_PICK_EXCLUDE):
+			continue
+		cat = "etiquette" if "etiquette" in groups else ("knowledge" if groups[0] == "lore" else groups[0])
+		key = e.group(1)
+		lk = SKILL_PICK_LABELS.get(key, label)
+		out.setdefault(cat, []).append((key, lk, names.get(lk) or NEW_I18N.get(lk) or die("no label for skill " + key)))
+	return out
+
+def picker_markup(attr, count, cats, indent):
+	order = sorted(cats)
+	L = []
+	a = lambda depth, s: L.append(indent + "\t" * depth + s)
+	a(0, '<div class="sheet-skill-picker">')
+	a(1, '<input type="hidden" name="%s_picks_lockflag" value="0" class="sheet-pick-lock"/>' % attr)
+	for n in range(1, count + 1):
+		a(1, '<div class="sheet-skill-pick">')
+		a(2, '<input type="hidden" name="%s_pick%d_cat" class="sheet-pick-cat"/>' % (attr, n))
+		a(2, '<select name="%s_pick%d_cat" class="sheet-pick-category">' % (attr, n))
+		a(3, '<option value="" data-i18n="skill_pick_category-u">Skill Category</option>')
+		for c in order:
+			a(3, '<option value="%s" data-i18n="%s-u">%s</option>' % (c, c, c.title()))
+		a(2, "</select>")
+		for c in order:
+			a(2, '<select name="%s_pick%d_%s" class="sheet-pick-skill sheet-pick-%s">' % (attr, n, c, c))
+			a(3, '<option value="" data-i18n="skill_pick_skill-u">Skill</option>')
+			for key, lk, text in sorted(cats[c], key=lambda s: s[2]):
+				a(3, '<option value="%s" data-i18n="%s">%s</option>' % (key, lk, text))
+			a(2, "</select>")
+		a(1, "</div>")
+	a(0, "</div>")
+	return L
+
 def datamap(race, src, cfg, head, retired):
 	L = [head.rstrip("\n")]
 	L.append("\t\ttraits: {")
 	traits = {t["key"]: t for t in src["features"] + [src["inherent_trait"]]}
-	for i, key in enumerate(sorted(traits)):
-		limit, skills, groups = cfg["traits"][key]
+	trackers = cfg.get("trackers", {})
+	keys = sorted(set(traits) | set(trackers))
+	for i, key in enumerate(keys):
 		L.append("\t\t\t%s: {" % key)
+		if key in trackers:
+			parent, strain, _ = trackers[key]
+			L.append('\t\t\t\tname_key: "racial_%s_%s-u",' % (race, key))
+			L.append('\t\t\t\ttracker_only: true,')
+			L.append('\t\t\t\ttracker_of: "%s",' % parent)
+			L.append('\t\t\t\ttype: { economy: %s },' % economy(traits[parent]["type"]))
+			L.append('\t\t\t\tstrain: "%s",' % strain)
+			L.append('\t\t\t\tusage_limit: "scene",')
+			L.append('\t\t\t\tusage_tracker: "counter"')
+			L.append("\t\t\t}" + ("," if i < len(keys) - 1 else ""))
+			continue
+		limit, skills, groups = cfg["traits"][key]
 		L.append('\t\t\t\tname_key: "racial_%s_%s-u",' % (race, key))
 		L.append('\t\t\t\trule_text_key: "racial_%s_%s_rules-u",' % (race, key))
-		L.append('\t\t\t\ttype: { economy: "%s" },' % TYPES[traits[key]["type"]])
+		L.append('\t\t\t\ttype: { economy: %s },' % economy(traits[key]["type"]))
 		if skills:
 			L.append("\t\t\t\taffected_skill: %s," % jslist(skills))
 		if groups:
 			L.append("\t\t\t\taffected_skill_group: %s," % jslist(groups))
 		L.append('\t\t\t\tusage_limit: "%s"' % limit)
-		L.append("\t\t\t}" + ("," if i < len(traits) - 1 else ""))
+		L.append("\t\t\t}" + ("," if i < len(keys) - 1 else ""))
 	L.append("\t\t},")
 	L.append("\t\ttalents: {")
 	for t in sorted(src["talents"], key=lambda t: (t["tier"], t["key"])):
@@ -136,11 +242,13 @@ def datamap(race, src, cfg, head, retired):
 		L.append("\t\t\t\tcapstone: %s," % ("true" if t["capstone"] else "false"))
 		L.append('\t\t\t\tname_key: "talent_%s_%s-u",' % (race, key))
 		L.append('\t\t\t\trule_text_key: "talent_%s_%s_rules-u",' % (race, key))
-		L.append('\t\t\t\ttype: { economy: "%s" },' % TYPES[t["type"]])
+		L.append('\t\t\t\ttype: { economy: %s },' % economy(t["type"]))
 		L.append('\t\t\t\tstrain: "%s",' % strain)
 		L.append('\t\t\t\tusage_limit: "%s",' % limit)
 		if counter:
 			L.append('\t\t\t\tusage_tracker: "counter",')
+		if key in cfg.get("skill_picks", {}):
+			L.append('\t\t\t\tskill_picks: { count: %d, exclude: %s },' % (cfg["skill_picks"][key], jslist(SKILL_PICK_EXCLUDE)))
 		L.append("\t\t\t\taffected_skill: %s," % jslist(skills))
 		if groups:
 			L.append("\t\t\t\taffected_skill_group: %s," % jslist(groups))
@@ -158,7 +266,7 @@ def datamap(race, src, cfg, head, retired):
 	L.append("\t}")
 	return "\n".join(L)
 
-def talent_markup(race, src):
+def talent_markup(race, src, cfg, cats):
 	up = race.upper()
 	out = []
 	names = {t["key"]: t["name"] for t in src["talents"]}
@@ -210,6 +318,8 @@ def talent_markup(race, src):
 			a(indent + '\t<span class="sheet-talent-description" data-i18n="talent_%s_%s_rules-u"></span>' % (race, key))
 			if t["prerequisite"]:
 				a(indent + '\t<span class="sheet-talent-prereq" data-i18n="talent_%s_%s-u"></span>' % (race, t["prerequisite"]))
+			if key in cfg.get("skill_picks", {}):
+				out.extend(picker_markup(attr, cfg["skill_picks"][key], cats, indent + "\t"))
 			a(indent + '</div>')
 			a('')
 		if tier > 1:
@@ -242,6 +352,115 @@ def tracker_markup(race, src, cfg, cadence):
 		L.append("")
 	return "\n".join(L) + "\n"
 
+ATTR_NAME = re.compile(r'name="(attr_[\w-]+)"')
+TRACKER_ROW = re.compile(r'^\t{7}<!-- Tracker Ancestry Talent: [^\n]*\n(?:\t{7}<input type="hidden"[^\n]*\n)?'
+                         r'\t{7}<div [^\n]*\n\t{8}<input type="checkbox" name="attr_used_(?:scene|session|long_rest)_(?P<race>[a-z]+)_(?P<key>\w+)"[^\n]*\n'
+                         r'(?:\t{8}[^\n]*\n)*?\t{7}</div>\n\n?', re.M)
+
+def relocate_row(html, race, key, cadence, row):
+	"""Put a talent tracker row into its own ancestry's block, in key order, and list it in that block's index."""
+	start = re.search(r"^\t+<!-- =+ TRACKER %s TALENTS: INDEX \(%s\)[^\n]*\n" % (race.upper(), cadence), html, re.M)
+	if not start:
+		die("no %s %s tracker block for the displaced row %s" % (race, cadence, key))
+	nxt = re.compile(r"^\t+<!-- =+ TRACKER [A-Z]+ TALENTS: INDEX \(%s\)" % cadence, re.M).search(html, start.end())
+	block = html[start.start():nxt.start() if nxt else len(html)]
+	size = len(block)
+	rows = list(TRACKER_ROW.finditer(block))
+	if not rows:
+		die("empty %s %s tracker block" % (race, cadence))
+	at = next((m.start() for m in rows if m.group("key") > key), rows[-1].end())
+	block = block[:at] + row.rstrip("\n") + "\n\n" + block[at:]
+	cost = re.search(r"cost: (\d+) XP", row).group(1)
+	line = "\t" * 7 + "<!-- - talent_%s_%s (%s XP) -->\n" % (race, key, cost)
+	index = list(re.finditer(r"^\t+<!-- - talent_%s_(\w+) [^\n]*\n" % race, block, re.M))
+	i = next((m.start() for m in index if m.group(1) > key), index[-1].end())
+	block = block[:i] + line + block[i:]
+	return html[:start.start()] + block + html[start.start() + size:]
+
+def trait_markup(html, race, src):
+	"""Replace the trait rows of the ancestry tab."""
+	T = "\t" * 9
+	traits = sorted(src["features"] + [src["inherent_trait"]], key=lambda t: t["key"])
+	start = re.search(r"^\t+<!-- =+ %s ANCESTRY TRAITS: INDEX [^\n]*\n" % race.upper(), html, re.M)
+	if not start:
+		die("trait list not found")
+	end = re.compile(r"^\t{8}</div>\n", re.M).search(html, start.end())
+	L = [T + "<!-- ================== %s ANCESTRY TRAITS: INDEX (key | cost | cadence) ================== -->" % race.upper()]
+	for t in traits:
+		per = re.search(r"1/(Scene|Session)", t["usage"])
+		L.append(T + "<!-- - racial_%s_%s (0 XP, %s) -->" % (race, t["key"], per.group(1).lower() if per else "none"))
+	L += [T + "<!-- ======================================================================= -->", ""]
+	for t in traits:
+		key = "racial_%s_%s" % (race, t["key"])
+		L.append(T + "<!-- Ancestry Trait: %s | key: %s | cost: 0 XP | i18n: %s-u | %s_rules-u -->" % (t["name"], key, key, key))
+		L.append(T + '<div class="sheet-racial-trait-row sheet-%s-%s">' % (race, t["key"].replace("_", "-")))
+		L.append(T + '\t<div class="sheet-racial-trait-name" data-i18n="%s-u">%s</div>' % (key, t["name"]))
+		L.append(T + '\t<div class="sheet-racial-trait-text" data-i18n="%s_rules-u">rule text</div>' % key)
+		L.append(T + "</div>")
+		L.append("")
+	return html[:start.start()] + "\n".join(L) + "\n" + html[end.start():]
+
+def tracker_traits(cfg, cadence):
+	"""(key, is counter) for every trait row the Tracker needs at this cadence."""
+	rows = [(k, False) for k, v in cfg["traits"].items() if v[0] == cadence]
+	if cadence == "scene":
+		rows += [(k, True) for k in cfg.get("trackers", {})]
+	return sorted(rows)
+
+def trait_tracker(html, race, src, cfg, cadence):
+	T = "\t" * 7
+	rows = tracker_traits(cfg, cadence)
+	names = {t["key"]: t["name"] for t in src["features"] + [src["inherent_trait"]]}
+	names.update({k: v[2] for k, v in cfg.get("trackers", {}).items()})
+	blocks = [(m.start(), m.group(1)) for m in re.finditer(r"^\t+<!-- =+ TRACKER ([A-Z]+) TRAITS: INDEX \(%s\)[^\n]*\n" % cadence, html, re.M)]
+	mine = [at for at, r in blocks if r == race.upper()]
+	if not rows and not mine:
+		return html
+	L = []
+	if rows:
+		L.append(T + "<!-- ================== TRACKER %s TRAITS: INDEX (%s) (key | cost) ================== -->" % (race.upper(), cadence))
+		L += [T + "<!-- - ancestry_%s_%s (0 XP, %s) -->" % (race, k, cadence) for k, _ in rows]
+		L += [T + "<!-- ============================================================================================================== -->", ""]
+	for key, counter in rows:
+		used = "attr_used_%s_%s_%s" % (cadence, race, key)
+		L.append(T + "<!-- Tracker Ancestry Trait: %s | key: %s | cost: 0 XP | cadence: %s%s | attrs: %s | i18n: racial_%s_%s-u -->"
+		         % (names[key], key, cadence, " | tracker: counter" if counter else "", used, race, key))
+		L.append(T + '<div class="sheet-tracker-item sheet-tracker-%s sheet-%s-%s">' % (cadence, race, key.replace("_", "-")))
+		L.append(T + '\t<input type="checkbox" name="%s" class="sheet-tracker-checkbox"/>' % used)
+		L.append(T + '\t<span class="sheet-tracker-label" data-i18n="racial_%s_%s-u">%s</span>' % (race, key, names[key]))
+		if counter:
+			L.append(T + '\t<input type="number" name="%s_uses" class="sheet-tracker-counter" value="0" min="0" step="1"/>' % used)
+		L.append(T + "</div>")
+		L.append("")
+	text = "\n".join(L) + "\n" if L else ""
+	if mine:
+		end = re.compile(r"^\t{6}</div>\n|^\t+<!-- =+ TRACKER [A-Z]+ TRAITS: INDEX", re.M).search(html, html.index("\n", mine[0]) + 1)
+		return html[:mine[0]] + text + html[end.start():]
+	after = [at for at, r in blocks if r > race.upper()]
+	if not after:
+		die("no place for the %s trait tracker block" % cadence)
+	return html[:after[0]] + text + html[after[0]:]
+
+def trait_css(css, race, src, cfg):
+	"""Reveal selectors for the trait rows, and one style stub per trait."""
+	for cadence, title in (("scene", "Scene"), ("session", "Session")):
+		head = "/* Racial Trait Tracker - %s */\n" % title
+		at = css.index(head) + len(head)
+		end = css.find("\n/*", at)
+		section = css[at:end]
+		rule = re.compile(r'(?:^\.ui-dialog [^\n]*input\[name="attr_showracials"\]\[value="%s"\][^\n]*,\n)*^\.ui-dialog [^\n]*input\[name="attr_showracials"\]\[value="%s"\][^\n]*\{\n\tdisplay: flex;\n\}\n\n?' % (race, race), re.M)
+		rows = tracker_traits(cfg, cadence)
+		sel = ['.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-tracker input[name="attr_showracials"][value="%s"] ~ .sheet-tracker-section .sheet-%s-%s' % (race, race, k.replace("_", "-")) for k, _ in rows]
+		block = ",\n".join(sel) + " {\n\tdisplay: flex;\n}\n\n" if sel else ""
+		section = rule.sub("", section)
+		css = css[:at] + block + section + css[end:]
+	stub = ".ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-racials .sheet-%s-" % race
+	old = re.compile(r"(?:^%s[a-z0-9-]+ \{ \}\n)+" % re.escape(stub), re.M)
+	if not old.search(css):
+		die("trait style stubs not found")
+	keys = sorted(t["key"] for t in src["features"] + [src["inherent_trait"]])
+	return old.sub("".join("%s%s { }\n" % (stub, k.replace("_", "-")) for k in keys), css, 1)
+
 def css_selectors(css, race, src, cfg):
 	"""Replace the ancestry's tracker reveal lines in each of the scene and session selector lists."""
 	pat = re.compile(r'^\.ui-dialog \.tab-content \.charsheet input\[name="attr_show_%s_[a-z0-9_]+"\]\[value="1"\] ~ \.sheet-%s-[a-z0-9-]+( ?[,{])\n' % (race, race), re.M)
@@ -264,7 +483,7 @@ def rules_text(e):
 	cost = "—" if e["cost"] == "None" else e["cost"].replace("None; ", "— (") + (")" if e["cost"].startswith("None; ") else "")
 	return "Type: %s • Cost: %s • Usage: %s — %s" % (e["type"], cost, e["usage"], e["description"])
 
-def translations(text, race, src, retired):
+def translations(text, race, src, cfg, retired, old_traits):
 	lines = text.split("\n")
 	entry = re.compile(r'^\t("(?:[^"\\]|\\.)*"): ')
 	def key_of(line):
@@ -277,7 +496,11 @@ def translations(text, race, src, retired):
 	for t in src["talents"]:
 		new["talent_%s_%s-u" % (race, t["key"])] = t["name"]
 		new["talent_%s_%s_rules-u" % (race, t["key"])] = rules_text(t)
+	for k, v in cfg.get("trackers", {}).items():
+		new["racial_%s_%s-u" % (race, k)] = v[2]
 	drop = {"talent_%s_%s_rules-u" % (race, k) for k in retired}
+	for k in set(old_traits) - set(cfg["traits"]) - set(cfg.get("trackers", {})):
+		drop |= {"racial_%s_%s-u" % (race, k), "racial_%s_%s_rules-u" % (race, k)}
 	drop |= {k for k in (key_of(l) for l in lines) if k and re.match(r"talent_%s_[a-z0-9_]+_scene-u$" % race, k)}
 	out = [l for l in lines if key_of(l) not in drop]
 	for k in sorted(new):
@@ -302,6 +525,7 @@ def main():
 	html, css, tr = rd(p("ghost_of_arcadia.html")), rd(p("ghost_of_arcadia.css")), rd(p("translation.json"))
 	crlf = "\r\n" in html
 	html, css, tr = (x.replace("\r\n", "\n") for x in (html, css, tr))
+	original = html
 	doc = json.loads(rd(p("Source/GoA_Ancestries.json")))
 	src = next(a for a in doc["ancestries"] if a["id"] == race)
 	if set(cfg["talents"]) != {t["key"] for t in src["talents"]}:
@@ -326,17 +550,28 @@ def main():
 	if not m:
 		die("talent container not found")
 	end = html.index('\n\t\t\t</div>\n\t\t\t<!-- ', m.end())
-	html = html[:m.end()] + talent_markup(race, src) + html[end + 1:]
+	html = html[:m.end()] + talent_markup(race, src, cfg, skill_categories(html, tr)) + html[end + 1:]
+	html = trait_markup(html, race, src)
+	for cadence in ("scene", "session"):
+		html = trait_tracker(html, race, src, cfg, cadence)
 
 	for cadence in ("scene", "session"):
 		start = re.search(r"^\t+<!-- =+ TRACKER %s TALENTS: INDEX \(%s\)[^\n]*\n" % (race.upper(), cadence), html, re.M)
 		if not start:
 			die("tracker block not found: " + cadence)
 		nxt = re.compile(r"^\t+<!-- =+ TRACKER [A-Z]+ TALENTS: INDEX \(%s\)" % cadence, re.M).search(html, start.end())
+		foreign = [m for m in TRACKER_ROW.finditer(html[start.start():nxt.start()]) if m.group("race") != race]
 		html = html[:start.start()] + tracker_markup(race, src, cfg, cadence) + html[nxt.start():]
+		for m in foreign:
+			html = relocate_row(html, m.group("race"), m.group("key"), cadence, m.group(0))
+
+	lost = sorted(n for n in set(ATTR_NAME.findall(original)) - set(ATTR_NAME.findall(html)) if "_%s_" % race not in n)
+	if lost:
+		die("attrs of other features were removed: " + ", ".join(lost))
 
 	css = css_selectors(css, race, src, cfg)
-	tr = translations(tr, race, src, retired)
+	css = trait_css(css, race, src, cfg)
+	tr = translations(tr, race, src, cfg, retired, old_entries(body, "traits"))
 	for name, text in (("ghost_of_arcadia.html", html), ("ghost_of_arcadia.css", css), ("translation.json", tr)):
 		with open(p(name), "w", encoding="utf-8", newline="") as f:
 			f.write(text.replace("\n", "\r\n") if crlf else text)

@@ -15,6 +15,10 @@ tr, doc = json.loads(tr), json.loads(doc)
 TYPES = {"Action": "action", "Maneuver": "maneuver", "Free Action": "free_action", "Passive": "passive", "Downtime": "downtime_activity", "Reaction": "reaction"}
 fails, seen = [], []
 
+def economy(t):
+	parts = [TYPES[x.strip()] for x in t.split("/")]
+	return "[ " + ", ".join('"%s"' % x for x in parts) + " ]" if len(parts) > 1 else '"%s"' % parts[0]
+
 def check(name, ok, detail=""):
 	if not ok:
 		fails.append("%s — %s" % (name, detail))
@@ -59,7 +63,8 @@ for src in doc["ancestries"]:
 	talents, traits, retired = entries(body, "talents"), entries(body, "traits"), entries(body, "retired_talents")
 	source = {t["key"]: t for t in src["talents"]}
 	check(race + " T1 talent keys", set(talents) == set(source), "%s" % (set(talents) ^ set(source)))
-	check(race + " T2 trait keys", set(traits) == {t["key"] for t in src["features"] + [src["inherent_trait"]]}, str(set(traits)))
+	counters = {k for k, b in traits.items() if val(b, "tracker_only") == "true"}
+	check(race + " T2 trait keys", set(traits) - counters == {t["key"] for t in src["features"] + [src["inherent_trait"]]}, str(set(traits)))
 	check(race + " T3 no key is both live and retired", not set(talents) & set(retired), str(set(talents) & set(retired)))
 	check(race + " T4 source stamp", 'version: "3.261213", date: "2026-12-13"' in body)
 	rows = set(re.findall(r'<input type="checkbox" name="attr_%s_([a-z0-9_]+)" value="1" class="sheet-talent-checkbox' % race, html))
@@ -69,6 +74,15 @@ for src in doc["ancestries"]:
 	limited = {k: val(b, "usage_limit") for k, b in talents.items() if val(b, "usage_limit")}
 	check(race + " H2 tracker rows match the usage limits", tracker == limited, "tracker %s data %s" % (tracker, limited))
 	check(race + " H3 reveal selectors match the tracker rows", shows == set(tracker), str(shows ^ set(tracker)))
+	trait_rows = dict((k, c) for c, k in re.findall(r'<input type="checkbox" name="attr_used_(scene|session)_%s_([a-z0-9_]+)"' % race, html) if k in traits)
+	trait_limited = {k: val(b, "usage_limit") for k, b in traits.items() if val(b, "usage_limit")}
+	check(race + " H6 trait tracker rows match the usage limits", trait_rows == trait_limited, "tracker %s data %s" % (trait_rows, trait_limited))
+	revealed = set(x.replace("-", "_") for x in re.findall(r'input\[name="attr_showracials"\]\[value="%s"\] ~ \.sheet-tracker-section \.sheet-%s-([a-z0-9-]+)' % (race, race), css))
+	check(race + " H7 trait reveal selectors match the trait rows", revealed == set(trait_rows), str(revealed ^ set(trait_rows)))
+	for k in counters:
+		b, parent = traits[k], val(traits[k], "tracker_of")
+		check(race + " " + k + " C1 a tracker counter belongs to a trait and charges Strain", parent in traits and parent not in counters and val(b, "usage_tracker") == "counter" and bool(val(b, "strain")))
+		check(race + " " + k + " C2 and has a label and a counter input", bool(tr.get("racial_%s_%s-u" % (race, k))) and ('name="attr_used_scene_%s_%s_uses"' % (race, k)) in html)
 	for k, t in source.items():
 		b = talents.get(k)
 		if b is None:
@@ -77,22 +91,28 @@ for src in doc["ancestries"]:
 		check(n + " D1 tier/xp/capstone", (val(b, "tier"), val(b, "cost"), val(b, "capstone")) == (str(t["tier"]), str(t["xp"]), "true" if t["capstone"] else "false"))
 		pre = re.findall(r'"([a-z0-9_]+)"', val(b, "prerequisite") or "")
 		check(n + " D2 prerequisite", pre == ([t["prerequisite"]] if t["prerequisite"] else []), "%s != %s" % (pre, t["prerequisite"]))
-		check(n + " D3 type", re.search(r'type: \{ economy: "%s" \}' % TYPES[t["type"]], b) is not None)
+		check(n + " D3 type", ("type: { economy: %s }" % economy(t["type"])) in b)
 		strain = re.match(r"^(\d+d\d+|\d+) Strain$", t["cost"])
 		check(n + " D4 strain", val(b, "strain") == (strain.group(1) if strain else ""), "%r vs %r" % (val(b, "strain"), t["cost"]))
 		per = re.search(r"1/(Scene|Session)", t["usage"])
 		want = per.group(1).lower() if per else ("scene" if t["usage"] == "At-will" and strain else "")
 		check(n + " D5 cadence", val(b, "usage_limit") == want, "%r, usage %r" % (val(b, "usage_limit"), t["usage"]))
-		check(n + " D6 counter only for an At-will talent with a Strain cost", (val(b, "usage_tracker") == "counter") == (t["usage"] == "At-will" and bool(strain)))
+		repeats = t["usage"] == "At-will" or "1/Round" in t["usage"]
+		check(n + " D6 counter only for a repeatable talent with a Strain cost", (val(b, "usage_tracker") == "counter") == (repeats and bool(strain)))
 		key = "talent_%s_%s" % (race, k)
 		check(n + " I1 name", tr.get(key + "-u") == t["name"], repr(tr.get(key + "-u")))
 		check(n + " I2 rules text", tr.get(key + "_rules-u", "").endswith(t["description"]))
 		row = re.search(r'<div class="sheet-talent-row">(?:(?!</div>).)*?name="attr_%s_%s" value="1"(?:(?!</div>).)*?</div>' % (race, k), html, re.S)
 		pres = re.findall(r'class="sheet-talent-prereq" data-i18n="talent_%s_([a-z0-9_]+)-u"' % race, row.group(0)) if row else []
 		check(n + " H4 the row names its prerequisite", pres == ([t["prerequisite"]] if t["prerequisite"] else []), str(pres))
+		picks = re.search(r"skill_picks: \{ count: (\d+)", b)
+		have = len(re.findall(r'<select name="attr_%s_%s_pick\d+_cat"' % (race, k), html))
+		check(n + " H8 pick selects match skill_picks", have == (int(picks.group(1)) if picks else 0), "%d" % have)
 		check(n + " H5 enabled flag only above tier 1", row is not None and (('name="attr_%s_%s_enabled"' % (race, k)) in row.group(0)) == (t["tier"] > 1))
 	for t in src["features"] + [src["inherent_trait"]]:
 		key = "racial_%s_%s" % (race, t["key"])
+		if "economy" in traits.get(t["key"], ""):
+			check(key + " D7 trait type", ("type: { economy: %s }" % economy(t["type"])) in traits[t["key"]])
 		check(key + " I3 trait text", tr.get(key + "-u") == t["name"] and tr.get(key + "_rules-u", "").endswith(t["description"]))
 	for k, b in retired.items():
 		key = "talent_%s_%s" % (race, k)

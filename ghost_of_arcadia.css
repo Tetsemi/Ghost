@@ -1370,10 +1370,10 @@
 /* Ancestry Trait Row Stubs — formatting overrides per trait (no show/hide) */
 
 /* Alteri */
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-racials .sheet-alteri-adaptive-rapport { }
 .ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-racials .sheet-alteri-fixed-tell { }
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-racials .sheet-alteri-living-tradition { }
 .ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-racials .sheet-alteri-shifting-form { }
-.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-racials .sheet-alteri-social-resonance { }
-.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-racials .sheet-alteri-physical-authenticity { }
 
 /* Draevi */
 .ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-racials .sheet-draevi-the-living-ledger { }
@@ -4104,6 +4104,25 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-talent-checkbox      { grid-column: 1; }
 .ui-dialog .tab-content .charsheet .sheet-talent-label         { grid-column: 2; font-size: 13px; opacity: var(--cs_opacity_dim); }
 .ui-dialog .tab-content .charsheet .sheet-talent-description   { grid-column: 3; font-size: 13px; white-space: normal; opacity: var(--cs_opacity_dim); }
+/* Skill picks - a talent that asks for Skills shows its picks once ticked; the category chooses which skill select is visible */
+.ui-dialog .tab-content .charsheet .sheet-skill-picker { grid-column: 2 / -1; display: none; flex-direction: column; gap: 4px; }
+.ui-dialog .tab-content .charsheet input[type="checkbox"].sheet-talent-checkbox:checked ~ .sheet-skill-picker { display: flex; }
+.ui-dialog .tab-content .charsheet .sheet-skill-pick { display: flex; gap: 8px; }
+.ui-dialog .tab-content .charsheet .sheet-skill-pick select { width: 220px; margin: 0; }
+.ui-dialog .tab-content .charsheet .sheet-skill-pick select.sheet-pick-skill { display: none; }
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="etiquette"] ~ select.sheet-pick-etiquette,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="knowledge"] ~ select.sheet-pick-knowledge,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="language"] ~ select.sheet-pick-language,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="perform"] ~ select.sheet-pick-perform,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="physical"] ~ select.sheet-pick-physical,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="pilot"] ~ select.sheet-pick-pilot,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="science"] ~ select.sheet-pick-science,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="social"] ~ select.sheet-pick-social,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="survival"] ~ select.sheet-pick-survival,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="techcyber"] ~ select.sheet-pick-techcyber {
+	display: inline-block;
+}
+.ui-dialog .tab-content .charsheet input.sheet-pick-lock[value="1"] ~ .sheet-skill-pick select { pointer-events: none; opacity: var(--cs_opacity_dim); }
 .ui-dialog .tab-content .charsheet .sheet-talent-prereq        { grid-column: 4; display: none; font-size: 13px; padding-left: .5rem; opacity: var(--cs_opacity_dim); }
 
 /* Any checked talent — restore full opacity unconditionally */
@@ -9367,10 +9386,15 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Racial Talent Tracker - Scene */
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_intent_mirroring"][value="1"] ~ .sheet-alteri-intent-mirroring,
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_predictive_empathy"][value="1"] ~ .sheet-alteri-predictive-empathy,
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_seamless_transition"][value="1"] ~ .sheet-alteri-seamless-transition,
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_social_attunement"][value="1"] ~ .sheet-alteri-social-attunement,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_attentive_senses"][value="1"] ~ .sheet-alteri-attentive-senses,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_deliberate_motion"][value="1"] ~ .sheet-alteri-deliberate-motion,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_familiar_refrain"][value="1"] ~ .sheet-alteri-familiar-refrain,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_measured_breath"][value="1"] ~ .sheet-alteri-measured-breath,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_practiced_cooperation"][value="1"] ~ .sheet-alteri-practiced-cooperation,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_read_ahead"][value="1"] ~ .sheet-alteri-read-ahead,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_second_look"][value="1"] ~ .sheet-alteri-second-look,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_self_possession"][value="1"] ~ .sheet-alteri-self-possession,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_versatile_presence"][value="1"] ~ .sheet-alteri-versatile-presence,
 .ui-dialog .tab-content .charsheet input[name="attr_show_draevi_claim_the_ground"][value="1"] ~ .sheet-draevi-claim-the-ground,
 .ui-dialog .tab-content .charsheet input[name="attr_show_draevi_read_the_ground"][value="1"] ~ .sheet-draevi-read-the-ground,
 .ui-dialog .tab-content .charsheet input[name="attr_show_draevi_stand_when_others_stagger"][value="1"] ~ .sheet-draevi-stand-when-others-stagger,
@@ -9451,6 +9475,13 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Racial Trait Tracker - Scene */
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-tracker input[name="attr_showracials"][value="alteri"] ~ .sheet-tracker-section .sheet-alteri-adaptive-rapport,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-tracker input[name="attr_showracials"][value="alteri"] ~ .sheet-tracker-section .sheet-alteri-living-tradition,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-tracker input[name="attr_showracials"][value="alteri"] ~ .sheet-tracker-section .sheet-alteri-minor-shift,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-tracker input[name="attr_showracials"][value="alteri"] ~ .sheet-tracker-section .sheet-alteri-unprepared-appearance {
+	display: flex;
+}
+
 .ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-tracker input[name="attr_showracials"][value="draevi"] ~ .sheet-tracker-section .sheet-draevi-economical-motion {
 	display: flex;
 }
@@ -9502,12 +9533,11 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Racial Talent Tracker - Alteri - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_author_of_the_moment"][value="1"] ~ .sheet-alteri-author-of-the-moment,
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_hardened_biometric_assimilation"][value="1"] ~ .sheet-alteri-hardened-biometric-assimilation,
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_immaculate_impersonation"][value="1"] ~ .sheet-alteri-immaculate-impersonation,
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_living_mask_archive"][value="1"] ~ .sheet-alteri-living-mask-archive,
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_perfect_adaptation"][value="1"] ~ .sheet-alteri-perfect-adaptation,
-.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_social_null_field"][value="1"] ~ .sheet-alteri-social-null-field {
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_command_of_self"][value="1"] ~ .sheet-alteri-command-of-self,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_living_memory"][value="1"] ~ .sheet-alteri-living-memory,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_nothing_overlooked"][value="1"] ~ .sheet-alteri-nothing-overlooked,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_shared_resolve"][value="1"] ~ .sheet-alteri-shared-resolve,
+.ui-dialog .tab-content .charsheet input[name="attr_show_alteri_unshaken_presence"][value="1"] ~ .sheet-alteri-unshaken-presence {
 	display: flex;
 }
 

@@ -14,6 +14,8 @@
  *   S  scope      a character on another ancestry keeps its XP total and gets no Lyranni net row
  *   R  refund     the reconcile writes the refunded total without relying on the XP watcher
  *   O  open       sheet:opened performs the same migration
+ *   A  alteri     the Alteri test character: two talents stay, 120 -> 20
+ *   T  trackers   Shifting Form's two counters charge 1 and 2 Strain and Clear Scene empties them
  *
  * Usage: node test_ancestry_reconcile.js ghost_of_arcadia.html
  */
@@ -141,6 +143,40 @@ eq("O1 opening the sheet migrates the character", ticked(), ["lyranni_veilsight"
 eq("O2 with the same total", STORE.xp_spent_talent, "0");
 eq("O3 and the same five rows and no other", [lyRows().length, rows().length], [5, 5]);
 eq("O4 no Strain charged on open", STORE.strain, "20");
+/* A: the Alteri test character (six old talents, four used boxes, 120 XP); two names survive, one of them a tier lower */
+Object.keys(H).forEach((k) => delete H[k]);
+W = new Function(worker + `\nreturn { ancestryDataMap };`)();
+STORE = {
+  showracials: "alteri", new_character_flag: "0", changelog_during_creation: "1", xp_spent_talent: "120", strain: "20", strain_max: "20",
+  ...Object.fromEntries(["second_skin", "layered_identity", "seamless_transition", "perfect_adaptation", "social_attunement", "intent_mirroring"].map((k) => [`alteri_${k}`, "1"])),
+  used_scene_alteri_social_attunement: "on", used_scene_alteri_intent_mirroring: "on", used_scene_alteri_seamless_transition: "on", used_session_alteri_perfect_adaptation: "on",
+};
+fire("sheet:opened", {}); drain();
+const alteri = () => Object.keys(W.ancestryDataMap.alteri.talents).concat(Object.keys(W.ancestryDataMap.alteri.retired_talents)).filter((k) => STORE[`alteri_${k}`] === "1").sort();
+const A = (k) => TRANS[`talent_alteri_${k}-u`];
+eq("A1 only Second Skin and Seamless Transition stay ticked", alteri(), ["seamless_transition", "second_skin"]);
+eq("A2 ancestry XP goes 120 -> 20", STORE.xp_spent_talent, "20");
+eq("A3 one row per tier and reason, then the net", lyRows().map((r) => r.detail).sort(), [
+  row(1, [A("social_attunement")], 10, R),
+  row(2, [A("intent_mirroring"), A("layered_identity")], 40, R),
+  row(4, [A("perfect_adaptation")], 40, R),
+  `${TRANS["changelog_detail_net_ancestry_xp-u"]}: 120 -> 20 (-100)`,
+].sort());
+eq("A4 and nothing else is logged", rows().length, 4);
+eq("A5 no Strain is charged", STORE.strain, "20");
+
+/* T: Shifting Form has one counter per Strain cost */
+const use = (k, v) => { setAttrs({ [k]: v }); drain(); };
+use("used_scene_alteri_minor_shift", "on");
+eq("T1 a Minor Shift costs 1", [STORE.strain, STORE.used_scene_alteri_minor_shift_uses], ["19", "1"]);
+use("used_scene_alteri_minor_shift_uses", "3");
+eq("T2 two more cost 2", STORE.strain, "17");
+use("used_scene_alteri_unprepared_appearance", "on");
+eq("T3 an Unprepared Appearance costs 2", STORE.strain, "15");
+use("used_scene_alteri_adaptive_rapport", "on");
+eq("T4 Adaptive Rapport costs nothing", STORE.strain, "15");
+fire("clicked:clear_scene_uses", {}); drain();
+eq("T5 Clear Scene empties both counters and refunds nothing", [STORE.used_scene_alteri_minor_shift, STORE.used_scene_alteri_minor_shift_uses, STORE.used_scene_alteri_unprepared_appearance_uses, STORE.used_scene_alteri_adaptive_rapport, STORE.strain], ["0", "0", "0", "0", "15"]);
 globalThis.setTimeout = realSetTimeout;
 
 check("Z no handler threw", !ERRORS.length, ERRORS.slice(0, 3).join(" | "));

@@ -50,7 +50,7 @@ const eq = (name, got, want) => check(name, got === want, `got ${JSON.stringify(
 
 /* Tracked attrs that predate this feature and have no HTML element. Self-clearing: an entry that gains an element
    fails the check and must be removed. */
-const L_EXCEPTIONS = { used_scene_alteri_social_resonance: "pre-existing: ancestry talent with a Scene limit and no tracker element" };
+const L_EXCEPTIONS = {};
 
 /* ── Roll20 stubs ────────────────────────────────────────────────────── */
 let STORE = {};
@@ -167,6 +167,9 @@ const allTracked = ["long_rest", "scene", "session"].flatMap((c) => RW.getUsageL
 const hasEl = (a) => html.includes(`name="attr_${a}"`);
 const hasShow = (rest) => html.includes(`name="attr_show_${rest}"`);
 const hasReveal = (rest) => css.includes(`name="attr_show_${rest}"][value="1"]`);
+/* An ancestry trait has no show_ input: its row is revealed by the selected ancestry */
+const traitReveal = (rest) => Object.entries(RW.ancestryDataMap).some(([r, d]) => Object.keys(d.traits || {}).some((k) => rest === `${r}_${k}`
+  && css.includes(`input[name="attr_showracials"][value="${r}"] ~ .sheet-tracker-section .sheet-${r}-${k.replace(/_/g, "-")}`)));
 const restOf = (a) => a.replace(/^used_(scene|session|long_rest)_/, "");
 const stillMissing = [];
 allTracked.forEach((a) => {
@@ -179,8 +182,8 @@ allTracked.filter((a) => careerKeys.some((c) => restOf(a).startsWith(c + "_"))).
 });
 featureAttrs.forEach((f) => {
   check(`L4 counted/grouped talent has an element: ${f.attr}`, hasEl(f.attr));
-  check(`L5 counted/grouped talent has an attr_show_ input: ${f.attr}`, hasShow(f.rest));
-  check(`L6 counted/grouped talent has a CSS reveal rule: ${f.attr}`, hasReveal(f.rest));
+  check(`L5 counted/grouped talent has an attr_show_ input: ${f.attr}`, hasShow(f.rest) || traitReveal(f.rest));
+  check(`L6 counted/grouped talent has a CSS reveal rule: ${f.attr}`, hasReveal(f.rest) || traitReveal(f.rest));
   const tag = (name, type) => new RegExp(`<input[^>]*type="${type}"[^>]*name="attr_${name}"|<input[^>]*name="attr_${name}"[^>]*type="${type}"`).test(html);
   const chk = tag(f.attr, "checkbox"), num = tag(f.attr, "number");
   const usesNum = tag(f.attr + "_uses", "number");

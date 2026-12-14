@@ -23,6 +23,7 @@ MUTANTS = [
 	("untrained pick accepted", H, "exclude_skills: [ \"anthropology\", \"bureaucracy\", \"history\", \"investigation\" ], trained: true }", "exclude_skills: [ \"anthropology\", \"bureaucracy\", \"history\", \"investigation\" ] }"),
 	("refusal silent", H, "if (refused.length) skillPickRefused(refused);", ""),
 	("covered skill offered", H, '<option value="medicine" data-i18n="medicine-u">', '<option value="history" data-i18n="history-u">History</option><option value="medicine" data-i18n="medicine-u">'),
+	("saved skill lock left in place", H, "if (!raceTalents[key].skills) {", "if (false) {"),
 	("wrong prerequisite", H, 'prerequisite: [ "weathered_constitution" ]', 'prerequisite: [ "deep_reserves" ]'),
 ]
 bad = 0

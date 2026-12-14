@@ -1599,6 +1599,7 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 - `strain_discount` (Draevi Deep Reserves): ticking the tracker box sets `<talent>_armed`; the next Talent or spell cost the sheet charges is reduced (minimum 1) while the box is still ticked. Traits, perks and flaws are not Talents.
 - `strain_recovery` (Draevi Second Wind): ticking rolls the dice in Roll20 and adds the result up to maximum Strain; `upgraded_by` names the talent that changes the dice.
 - `min_strain` (Draevi Economical Motion): the use is refused below that much current Strain.
+- A talent without `skills` clears its stored `_lockflag_skill` and `_mdr_checkbox` in `updateTalentEnables`, so a choice made under an older version cannot keep it locked (old Draevi Marks of the Road).
 - 3.0 has no long-rest talents; the Long Rest tracker column stays, empty.
 - A tracker block can hold another ancestry's row (Feran Measured Chase sat in the Alteri session block). `apply_ancestry.py` moves such a row to its own block and aborts if any other feature's attr would be lost.
 - Checks: `Check Scripts/test_ancestry_reconcile.js`, `Check Scripts/test_ancestry_mechanics.js`, `Check Scripts/test_skill_picks.js`, `Apply Scripts/test_ancestry_trees.py`, mutants in `Apply Scripts/mut_ancestry_lyranni.py`, `mut_ancestry_alteri.py` and `mut_ancestry_draevi.py`.

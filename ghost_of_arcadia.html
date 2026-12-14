@@ -72314,6 +72314,7 @@ const updateTalentEnables = (race) => {
   const allTalentKeys = Object.keys(raceTalents);
   const allTalentCheckboxes = allTalentKeys.map(k => `${race}_${k}`);
   const skillLockKeys = allTalentKeys.map(k => `${race}_${k}_lockflag_skill`);
+  const skillChoiceKeys = allTalentKeys.map(k => `${race}_${k}_mdr_checkbox`);
   const countedKeys = allTalentKeys.filter(k => raceTalents[k].usage_tracker === "counter");
 
   // Collect ALL prerequisite keys we must read: prerequisite (string or array) + prerequisiteAll (array)
@@ -72333,6 +72334,7 @@ const updateTalentEnables = (race) => {
     ...prereqAttrKeys,
     ...tier4Checkboxes,
     ...skillLockKeys,
+    ...skillChoiceKeys,
     ...allTalentCheckboxes,
     ...retiredKeys.map(k => `${race}_${k}`),
     ...countedKeys.flatMap(k => [`used_scene_${race}_${k}`, `used_scene_${race}_${k}_uses`]),
@@ -72528,6 +72530,12 @@ const updateTalentEnables = (race) => {
     // === Final lock aggregation
     for (let key of allTalentKeys) {
       const prereqLock = isLocked(key) ? "1" : "0";
+      // A talent with no skill choice clears what an earlier version saved for one, or it would stay locked
+      if (!raceTalents[key].skills) {
+        [`${race}_${key}_lockflag_skill`, `${race}_${key}_mdr_checkbox`].forEach(attr => {
+          if (values[attr] && values[attr] !== "0") values[attr] = updates[attr] = "0";
+        });
+      }
       const skillLock = values[`${race}_${key}_lockflag_skill`] || "0";
       const capLock = tier4Checkboxes.includes(`${race}_${key}`) && capstoneLock && values[`${race}_${key}`] !== "1" ? "1" : "0";
       const anyLock = lockFromPrereqAny[key] && lockFromPrereqAny[key].size > 0 ? "1" : "0";

@@ -9,6 +9,7 @@
  *                unticking or Clear Session cancels it
  *   W  recovery  Second Wind rolls 1d6+2 (2d6+3 with The Road Goes On) up to the maximum, even at 0 Strain
  *   M  minimum   Economical Motion is refused below 3 current Strain
+ *   L  lock      a skill choice saved by the old Marks of the Road is cleared, so the talent is not left locked
  *
  * Usage: node test_ancestry_mechanics.js ghost_of_arcadia.html
  */
@@ -142,6 +143,16 @@ const motion = (cur) => { set(em, "0"); set("strain", cur); ROLLS.length = 0; se
 eq("M1 refused at 2 Strain", motion("2"), ["2", "0"]);
 check("M2 with the reason", ROLLS[0].includes(`${TRANS["perk_roll_needs_strain-u"]}: (3)`), ROLLS[0]);
 eq("M3 allowed at 3", motion("3"), ["1", "on"]);
+
+/* L */
+STORE = {
+  showracials: "draevi", new_character_flag: "0", changelog_during_creation: "1", xp_spent_talent: "0",
+  draevi_marks_of_the_road: "1", draevi_marks_of_the_road_lockflag: "1", draevi_marks_of_the_road_lockflag_skill: "1",
+  draevi_marks_of_the_road_mdr_checkbox: "talent_history",
+};
+click("sheet:opened", {});
+eq("L1 the saved lock and choice are cleared", [STORE.draevi_marks_of_the_road_lockflag_skill, STORE.draevi_marks_of_the_road_mdr_checkbox], ["0", "0"]);
+eq("L2 so the talent is unlocked and still ticked", [STORE.draevi_marks_of_the_road_lockflag, STORE.draevi_marks_of_the_road], ["0", "1"]);
 
 check("Z no handler threw", !ERRORS.length, ERRORS.slice(0, 3).join(" | "));
 if (fails.length) { say("FAIL"); fails.forEach((f) => say("  " + f)); process.exit(1); }

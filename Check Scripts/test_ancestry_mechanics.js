@@ -13,6 +13,7 @@
  *   L  lock      a skill choice saved by the old Marks of the Road is cleared, so the talent is not left locked
  *   H  human     migration refunds; skill picks that grant the T box, take it back and refuse a trained Skill; Practical
  *                Ingenuity takes trained Skills only; Hold My Beer's second box; In the Nick of Time rolls first
+ *   N  names     every Tracker row's chat card carries the same name as the row
  *
  * Usage: node test_ancestry_mechanics.js ghost_of_arcadia.html
  */
@@ -68,7 +69,7 @@ Object.assign(globalThis, {
 Math.random = () => (DIE - 1) / 6 + 0.01;
 globalThis.setTimeout = (fn) => { QUEUE.push(fn); return 0; };
 let W;
-try { W = new Function(worker + `\nreturn { ancestryDataMap };`)(); }
+try { W = new Function(worker + `\nreturn { ancestryDataMap, getTalentDisplayName };`)(); }
 catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 const DR = W.ancestryDataMap.draevi;
 /* the value cell of one template row that shows `key`, rendered for the last roll: {{key}} is the roll's own result,
@@ -231,10 +232,11 @@ eq("H19 Clear Scene empties both", [STORE[box1], STORE[box2]], ["0", "0"]);
 eq("H20 I've Run Worse Odds costs 4", use("used_session_human_ive_run_worse_odds", "10", 3), ["6", "on"]);
 const nick = "used_session_human_in_the_nick_of_time";
 eq("H21 In the Nick of Time takes its roll when Strain is left", use(nick, "4", 3), ["1", "on"]);
-eq("H22 a roll that would leave none takes nothing and spends the use", use(nick, "3", 3), ["3", "on"]);
+eq("H22 a roll that would leave none takes nothing and unticks the box", use(nick, "3", 3), ["3", "0"]);
 check("H23 and the card says so, with the roll", ROLLS.length === 1 && ROLLS[0].includes(TRANS["perk_roll_not_activated-u"]) && ROLLS[0].includes(`${TRANS["perk_roll_needs_strain-u"]}: (4)`), JSON.stringify(ROLLS));
+check("H23b and is headed Cannot Activate, not as a use", ROLLS[0].includes(`{{name=${TRANS["perk_roll_cannot_activate-u"]}`) && !ROLLS[0].includes(TRANS["perk_roll_uses-u"] + " "), ROLLS[0]);
 eq("H24 the card shows the roll and the Strain left", [shown("diceroll"), shown("remaining_strain")], ["3", `3 / ${STORE.strain_max}`]);
-eq("H25 at 1 Strain it is refused without spending the use", use(nick, "1", 3), ["1", "0"]);
+eq("H25 at 1 Strain it is refused and the box unticked", use(nick, "1", 3), ["1", "0"]);
 eq("H26 Make Every Second Count needs 3", use("used_scene_human_make_every_second_count", "2", 3), ["2", "0"]);
 eq("H27 Stubborn Vitality costs 2", use("used_session_human_stubborn_vitality", "10", 3), ["8", "on"]);
 eq("H28 Fail Forward rolls 1d4", use("used_session_human_fail_forward", "10", 3), ["8", "on"]);
@@ -242,6 +244,10 @@ STORE.human_hold_my_beer = "1"; STORE.human_bad_idea_lets_go = "0"; STORE[box2] 
 eq("H29 a talent the reconcile unticks loses both boxes", [STORE.human_hold_my_beer, STORE[box2]], ["0", "0"]);
 DIE = 3;
 
+const rows = [...html.matchAll(/<input type="checkbox" name="attr_(used_(?:scene|session|long_rest)_\w+)" class="sheet-tracker-checkbox"[^>]*>\s*<span class="sheet-tracker-label" data-i18n="([^"]+)"/g)];
+check("N1 the Tracker rows were found", rows.length > 100, String(rows.length));
+const wrong = rows.map(([, attr, key]) => [attr, W.getTalentDisplayName(attr), TRANS[key]]).filter(([, got, want]) => got !== want);
+check("N2 each card name is the row's label", !wrong.length, `${wrong.length} of ${rows.length}: ${JSON.stringify(wrong.slice(0, 6))}`);
 check("Z no handler threw", !ERRORS.length, ERRORS.slice(0, 3).join(" | "));
 if (fails.length) { say("FAIL"); fails.forEach((f) => say("  " + f)); process.exit(1); }
 say("PASS — ancestry mechanics");

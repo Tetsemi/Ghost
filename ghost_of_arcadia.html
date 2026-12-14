@@ -79976,7 +79976,7 @@ function lookupTalentData(attrName) {
   for (const raceKey in ancestryDataMap) {
     for (const [talentKey, talent] of Object.entries(ancestryDataMap[raceKey]?.talents || {})) {
       if (talent.extra_use && withoutCadence === `${raceKey}_${talentKey}_${talent.extra_use.key}`) {
-        return { talent: Object.assign({}, talent, { strain: talent.extra_use.strain }), displaySource: raceKey };
+        return { talent: Object.assign({}, talent, { strain: talent.extra_use.strain, name_key: `talent_${withoutCadence}-u` }), displaySource: raceKey };
       }
     }
   }
@@ -80015,84 +80015,14 @@ function lookupTalentData(attrName) {
 }
 
 // Resolve display name from translation map or fallback to key formatting
+// The name on the tracker's chat cards: the translation of the entry's own name key, so it reads as the Tracker row does
 function getTalentDisplayName(attrName) {
-  const withoutCadence = attrName.replace(/^used_(?:scene|session|long_rest)_/, "");
-
-  // Try career i18n key: career_<career>_<talent>-u
-  for (const careerKey in careerDataMap) {
-    if (withoutCadence.startsWith(careerKey + "_")) {
-      const talentKey = withoutCadence.slice(careerKey.length + 1);
-      const i18nKey = `career_${careerKey}_${talentKey}-u`;
-      if (typeof translation !== "undefined" && translation[i18nKey]) {
-        return translation[i18nKey];
-      }
-      // Fallback: format the key
-      return talentKey.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-    }
-  }
-
-  // Try ancestry talent i18n key: talent_<race>_<talent>-u
-  for (const raceKey in ancestryDataMap) {
-    if (withoutCadence.startsWith(raceKey + "_")) {
-      const talentKey = withoutCadence.slice(raceKey.length + 1);
-      const i18nKey = `talent_${raceKey}_${talentKey}-u`;
-      if (typeof translation !== "undefined" && translation[i18nKey]) {
-        return translation[i18nKey];
-      }
-      return talentKey.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-    }
-  }
-
-  // Try ancestry trait i18n key: racial_<race>_<trait>-u
-  for (const raceKey in ancestryDataMap) {
-    if (withoutCadence.startsWith(raceKey + "_")) {
-      const traitKey = withoutCadence.slice(raceKey.length + 1);
-      const i18nKey = `racial_${raceKey}_${traitKey}-u`;
-      if (typeof translation !== "undefined" && translation[i18nKey]) {
-        return translation[i18nKey];
-      }
-      return traitKey.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-    }
-  }
-
-  // Try background feature i18n key via name_key field
-  if (withoutCadence.startsWith("bg_")) {
-    const bgKey = withoutCadence.slice(3);
-    const nameKey = backgroundDataMap[bgKey]?.feature?.name_key;
-    if (nameKey && typeof getTranslationByKey === "function") {
-      const translated = getTranslationByKey(nameKey);
-      if (translated && translated !== nameKey) return translated;
-    }
-    if (nameKey && typeof translation !== "undefined" && translation[nameKey]) {
-      return translation[nameKey];
-    }
-    // Fallback: format the bg key
-    return bgKey.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-  }
-
-  // Try perk map — name_key holds the i18n key
-  if (withoutCadence.startsWith("perk_")) {
-    const perkKey = withoutCadence.slice(5);
-    const nameKey = perkDataMap?.[perkKey]?.name;
-    if (nameKey && typeof getTranslationByKey === "function") {
-      const translated = getTranslationByKey(nameKey);
-      if (translated && translated !== nameKey) return translated;
-    }
-    return perkKey.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-  }
-
-  // Try flaw map — name_key holds the i18n key
-  if (withoutCadence.startsWith("flaw_")) {
-    const flawKey = withoutCadence.slice(5);
-    const nameKey = flawDataMap?.[flawKey]?.name;
-    if (nameKey && typeof getTranslationByKey === "function") {
-      const translated = getTranslationByKey(nameKey);
-      if (translated && translated !== nameKey) return translated;
-    }
-    return flawKey.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-  }
-
-  return withoutCadence;
+  const talent = lookupTalentData(attrName)?.talent;
+  // Perks and flaws keep the key in `name`, everything else in `name_key`
+  const key = talent?.name_key || talent?.name || "";
+  const translated = key ? getTranslationByKey(key) : "";
+  return translated || attrName.replace(/^used_(?:scene|session|long_rest)_/, "")
+    .split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 }
 
 // Parse a strain expression: returns { isFixed, fixedVal, diceExpr }
@@ -80300,13 +80230,14 @@ function handleTrackerStrainDeduction(attrName, opts) {
         const rawNew    = curStrain - rolled;
         const newStrain = Math.max(rawNew, 0);
 
-        // keep_strain: the roll has to leave that much Strain. If it would not, the use is spent and nothing is taken.
+        // keep_strain: the roll has to leave that much Strain. If it would not, the talent is not activated: nothing is taken and the box is unticked.
         const keep = parseInt(talentData?.talent?.keep_strain, 10) || 0;
         if (keep > 0 && rawNew < keep) {
           startRoll(
-            `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}\n(${typeLabel})\n${tr("strain-u")}: (${exprLabel})\n${tr("perk_roll_needs_strain-u")}: (${rolled + keep})}} {{modifier=[[0]]}} {{diceroll=[[${rolled}]]}} {{remaining_strain=[[${curStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}} {{result=${displayName} ${tr("perk_roll_not_activated-u")}}}`,
+            `&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}\n${charName}\n${tr("perk_roll_needs_strain-u")}: (${rolled + keep})}} {{modifier=[[0]]}} {{diceroll=[[${rolled}]]}} {{remaining_strain=[[${curStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}} {{result=${displayName} ${tr("perk_roll_not_activated-u")}}}`,
             (r) => { finishRoll(r.rollId); }
           );
+          setAttrs({ [restoreAttr]: restore });
           return;
         }
 

@@ -192,7 +192,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `getSectionIDsOrdered` | 70344–70352 | getSectionIDs in on-screen (reporder) order. | — | `recalcMoneyLedger` |
 | `getSkillFromMirrorSourceAttr` | 69500–69519 | Parses an event source attr into a skill key. | — | `mirrorSkillCheckboxes` |
 | `grantedSkillAttrs` | 78897–78898 | The pick attrs naming skills a skill pick made trained. | `skillPickAttrs`, `skillPickTalents` | `mirrorSkills`, `updateTrainedSkillsSummary` |
-| `getTalentDisplayName` | 74496–74574 | Display name for a talent from a tracker attr name. | — | `handleTrackerStrainDeduction` |
+| `getTalentDisplayName` | 74496–74574 | Display name for a tracker chat card: the translation of the entry's name key. | `lookupTalentData` | `handleTrackerStrainDeduction` |
 | `getUsageLimitedTalentNames` | 69748–69809 | Lists every used_scene_* / used_session_* tracker attr for a limit type. | `hasLimit` | W094, W108, W109, `allTrackerAttrs` |
 | `grenadeConditionLabel` | 75155–75160 | Resolves a grenade condition key to display text. | — | `buildGrenadeConditionStr`, `buildGrenadeEffectStr`, `buildGrenadeSaveFailStr`, `buildGrenadeSavePassStr` |
 | `grenadeSkillRef` | 75212–75217 | Roll20 skill reference for a grenade delivery. | — | `applyGrenadePreset` |
@@ -276,7 +276,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `strainDiscounts` | 79342–79344 | Every ancestry talent with `strain_discount`, with its owned, tracker-box and amount fields. | — | `strainDiscountAttrs`, `strainDiscountReady` |
 | `syncSkillPicks` | 78057–78099 | Applies the pick rules to the stored values (untick or ancestry change empties, category change and duplicate clear, trained-only and untrained-only refusals, fixed after creation lock), logs changed picks and recomputes the T boxes of granted skills. Idempotent; re-entrant calls run again afterwards. | `changeLogLabel`, `logChange`, `skillPickAttrs`, `skillPickCategory`, `skillPickTalents` | W256, `initializeSheetOnOpen` |
 | `uniqueRowId` | 79751–79762 | Returns a Change Log row id that has not been issued in the current millisecond: Roll20's `generateRowID` can repeat an id inside a run (the `_` to `Z` replacement), so it retries up to 16 times against a one-bucket memory (`rowIdState`) that resets when the millisecond changes. | `generateRowID` | `logChange` |
-| `lookupTalentData` | 74440–74493 | Finds a talent's DataMap entry from a tracker attr name. | — | `handleTrackerStrainDeduction` |
+| `lookupTalentData` | 74440–74493 | Finds a talent's DataMap entry from a tracker attr name. | — | `getTalentDisplayName`, `handleTrackerStrainDeduction` |
 | `lsFmtCr` | 76023–76026 | Formats a credit amount. | — | `applyAmenityPreset`, `applyFeaturePreset`, `applyLifestyleTierPreset`, `recalcLifestyleTotals`, `recalcSafehouseCost` |
 | `migrateBackgroundXp` | 78910–78925 | One-time idempotent migration of the retired Background XP Start (2026-12-09): moves a stored `background_xp` into one XP Gained ledger row, zeroes the attr and writes a Change Log row. | `logChange`, `tr`, `uniqueRowId` | `initializeSheetOnOpen` |
 | `migrateRetiredAncestryTalents` | 68325–68362 | One-time idempotent migration of talents retired 2026-07-04 onto their replacements. | `updateTalentEnables` | `initializeSheetOnOpen` |

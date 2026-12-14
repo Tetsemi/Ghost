@@ -9,6 +9,7 @@
  *                unticking or Clear Session cancels it
  *   W  recovery  Second Wind rolls 1d6+2 (2d6+3 with The Road Goes On) up to the maximum, even at 0 Strain
  *   M  minimum   Economical Motion is refused below 3 current Strain
+ *   C  cards     what the roll template shows for Strain: the discounted and recovered figures, not the roll's own
  *   L  lock      a skill choice saved by the old Marks of the Road is cleared, so the talent is not left locked
  *
  * Usage: node test_ancestry_mechanics.js ghost_of_arcadia.html
@@ -68,6 +69,19 @@ let W;
 try { W = new Function(worker + `\nreturn { ancestryDataMap };`)(); }
 catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 const DR = W.ancestryDataMap.draevi;
+/* the value cell of one template row that shows `key`, rendered for the last roll: {{key}} is the roll's own result,
+   and only {{computed::key}} is what finishRoll passed */
+const shown = (key) => {
+  const str = ROLLS[ROLLS.length - 1], computed = FINISHED[FINISHED.length - 1], results = evaluate(str);
+  const name = str.match(/&\{template:([\w-]+)\}/)[1];
+  const tpl = html.split(`<rolltemplate class="sheet-rolltemplate-${name}">`)[1].split("</rolltemplate>")[0];
+  const cell = [...tpl.matchAll(/<td class="template_value">(.*?)<\/td>/g)].map((m) => m[1]).find((c) => c.includes(`{{${key}}}`));
+  if (!cell) return "no row";
+  const has = (k) => str.includes(`{{${k}=`);
+  return cell.replace(/\{\{([#^])(\w+)\}\}(.*?)\{\{\/\2\}\}/g, (_, t, k, body) => ((t === "#") === has(k) ? body : ""))
+    .replace(/\{\{computed::(\w+)\}\}/g, (_, k) => computed[k] === undefined ? "unset" : computed[k])
+    .replace(/\{\{(\w+)\}\}/g, (_, k) => results[k] ? results[k].result : "");
+};
 const set = (k, v) => { setAttrs({ [k]: v }); drain(); };
 const click = (ev, info) => { fire(ev, info); drain(); };
 const strain = () => STORE.strain;
@@ -119,18 +133,25 @@ const P = "repeating_spellpreset_-s1_";
 Object.assign(STORE, { [`${P}spellpreset_name_display_mdr`]: "Ward", [`${P}spellpreset_strain_mdr`]: "4", [`${P}spellpreset_strain_penalty_mdr`]: "0", [`${P}spellpreset_skill_val_mdr`]: "50" });
 const cast = (kind) => click(`clicked:repeating_spellpreset:spellpreset-cast-${kind}`, { sourceAttribute: `${P}spellpreset-cast-${kind}` });
 fresh(); arm(); cast("targeted");
-eq("E12 a spell of 4 costs 2", [strain(), STORE[armed], FINISHED[FINISHED.length - 1].strain], ["18", "0", 2]);
+eq("E12 a spell of 4 costs 2", [strain(), STORE[armed], FINISHED[FINISHED.length - 1].strain_paid], ["18", "0", 2]);
+eq("C1 the spell card's Strain row shows what was paid", shown("strain"), "2");
 check("E13 the card says the discount is on", ROLLS[ROLLS.length - 1].includes(`{{strainnote=${TRANS["talent_draevi_deep_reserves-u"]}: ${TRANS["strain_discount_note-u"]}}}`), ROLLS[0]);
 fresh(); arm(); cast("uncontested");
-eq("E14 the Strain-only roll shows the reduced figure", [strain(), FINISHED[FINISHED.length - 1].diceroll], ["18", 2]);
+eq("E14 the Strain-only roll shows the reduced figure", [strain(), FINISHED[FINISHED.length - 1].strain_paid], ["18", 2]);
+eq("C2 and so does the Strain-only card", shown("diceroll"), "2");
 fresh(); cast("targeted");
-eq("E15 without it the spell costs 4 and nothing is noted", [strain(), /strainnote/.test(ROLLS[0]), FINISHED[FINISHED.length - 1].strain], ["16", false, undefined]);
+eq("E15 without it the spell costs 4 and nothing is noted", [strain(), /strainnote/.test(ROLLS[0]), FINISHED[FINISHED.length - 1].strain_paid], ["16", false, undefined]);
+eq("C3 without a discount the card shows the roll", shown("strain"), "4");
+Object.assign(STORE, { [`${P}spellpreset_strain_mdr`]: "1" }); fresh(); arm(); cast("targeted");
+eq("C4 a cost the discount cannot lower still shows", [shown("strain"), STORE[armed]], ["1", "1"]);
+Object.assign(STORE, { [`${P}spellpreset_strain_mdr`]: "4" });
 
 /* W */
 const sw = "used_session_draevi_second_wind";
 const wind = (cur, die) => { DIE = die; set(sw, "0"); set("strain", cur); ROLLS.length = 0; FINISHED.length = 0; set(sw, "on"); return strain(); };
 eq("W1 1d6+2 is recovered", wind("5", 3), "10");
-check("W2 rolled by Roll20 and shown on the card", ROLLS[0].includes("[[1d6+2]]") && FINISHED[0].remaining_strain === 10, JSON.stringify([ROLLS, FINISHED]));
+check("W2 rolled by Roll20 and shown on the card", ROLLS[0].includes("[[1d6+2]]") && FINISHED[0].strain_recovered === 10, JSON.stringify([ROLLS, FINISHED]));
+eq("C5 the card shows the Strain after recovering", shown("remaining_strain"), "10 / 20");
 eq("W3 not past the maximum", wind("18", 6), "20");
 eq("W4 it works at 0 Strain", wind("0", 3), "5");
 STORE.draevi_the_road_goes_on = "1";	// set without its chain, which the talent reconcile would untick

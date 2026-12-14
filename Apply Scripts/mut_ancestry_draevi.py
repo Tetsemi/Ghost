@@ -15,7 +15,7 @@ MUTANTS = [
 	("discount applies to traits", H, "const discount = isTalentCost(talentData) ?", "const discount = talentData ?"),
 	("discount survives an untick", H, 'v[d.base] === "1" && v[d.box] && v[d.box] !== "0" &&', 'v[d.base] === "1" &&'),
 	("spells not discounted", H, "const spent = applyStrainDiscount(discount, full);", "const spent = full;"),
-	("spell card keeps the full figure", H, "{ spellstrain_left: left, [costKey]: spent }", "{ spellstrain_left: left }"),
+	("spell card keeps the full figure", H, "{ spellstrain_left: left, strain_paid: spent }", "{ spellstrain_left: left }"),
 	("Second Wind recovers nothing", H, "setAttrs({ strain: next });\n        finishRoll", "finishRoll"),
 	("Second Wind passes the maximum", H, "Math.max(info.cur, Math.min(info.cur + got, info.max))", "info.cur + got"),
 	("The Road Goes On ignored", H, 'const dice = u[upgrade] === "1" ? rec.upgraded_dice : rec.dice;', "const dice = rec.dice;"),
@@ -23,6 +23,9 @@ MUTANTS = [
 	("untrained pick accepted", H, "exclude_skills: [ \"anthropology\", \"bureaucracy\", \"history\", \"investigation\" ], trained: true }", "exclude_skills: [ \"anthropology\", \"bureaucracy\", \"history\", \"investigation\" ] }"),
 	("refusal silent", H, "if (refused.length) skillPickRefused(refused);", ""),
 	("covered skill offered", H, '<option value="medicine" data-i18n="medicine-u">', '<option value="history" data-i18n="history-u">History</option><option value="medicine" data-i18n="medicine-u">'),
+	("spell card shows the roll, not the price", H, "{{#strain_paid}}{{computed::strain_paid}}{{/strain_paid}}{{^strain_paid}}{{strain}}{{/strain_paid}}", "{{strain}}"),
+	("Strain-only card shows the roll", H, "{{#strain_paid}}{{computed::strain_paid}}{{/strain_paid}}{{^strain_paid}}{{diceroll}}{{/strain_paid}}", "{{diceroll}}"),
+	("recovery card shows the roll", H, "{{#strain_recovered}}{{computed::strain_recovered}}{{/strain_recovered}}{{^strain_recovered}}{{remaining_strain}}{{/strain_recovered}}", "{{remaining_strain}}"),
 	("saved skill lock left in place", H, "if (!raceTalents[key].skills) {", "if (false) {"),
 	("wrong prerequisite", H, 'prerequisite: [ "weathered_constitution" ]', 'prerequisite: [ "deep_reserves" ]'),
 ]

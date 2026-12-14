@@ -35814,7 +35814,7 @@
 		{{/^rollTotal() modifier 0}}
         <tr>
 			<td class="template_label" data-i18n="rolled">Rolled:</td>
-			<td class="template_value">{{diceroll}}</td>
+			<td class="template_value">{{#strain_paid}}{{computed::strain_paid}}{{/strain_paid}}{{^strain_paid}}{{diceroll}}{{/strain_paid}}</td>
 		</tr>
 		<!-- Optional damage, sent by spells (and any future talent) that roll it with their Strain; a 0 is hidden -->
 		{{#damage}}
@@ -35836,7 +35836,7 @@
 		{{#remaining_strain}}
 		<tr>
 			<td class="template_label">Remaining Strain:</td>
-			<td class="template_value">{{remaining_strain}} / {{remaining_strain_max}}</td>
+			<td class="template_value">{{#strain_recovered}}{{computed::strain_recovered}}{{/strain_recovered}}{{^strain_recovered}}{{remaining_strain}}{{/strain_recovered}} / {{remaining_strain_max}}</td>
 		</tr>
 		{{/remaining_strain}}
 		{{#spellstrain_left}}
@@ -41157,7 +41157,7 @@ Body Hit Location---------------------------------------------------------------
         {{#^rollTotal() strain 0}}
         <tr>
             <td class="template_label" data-i18n="strain">Strain:</td>
-            <td class="template_value">{{strain}}</td>
+            <td class="template_value">{{#strain_paid}}{{computed::strain_paid}}{{/strain_paid}}{{^strain_paid}}{{strain}}{{/strain_paid}}</td>
         </tr>
         {{/^rollTotal() strain 0}}
 		{{#spellstrain_left}}
@@ -79367,12 +79367,12 @@ const rollStrainRecovery = (data, info) => {
   getAttrs([upgrade], (u) => {
     const dice = u[upgrade] === "1" ? rec.upgraded_dice : rec.dice;
     startRoll(
-      `&{template:coc-dice-roll} {{name=${info.charName} ${tr("perk_roll_uses-u")} ${info.displayName}\n(${info.typeLabel})\n${tr("strain_recovered-u")}: (${dice})}} {{modifier=[[0]]}} {{diceroll=[[${dice}]]}} {{remaining_strain=[[0]]}} {{remaining_strain_max=[[${info.max}]]}}`,
+      `&{template:coc-dice-roll} {{name=${info.charName} ${tr("perk_roll_uses-u")} ${info.displayName}\n(${info.typeLabel})\n${tr("strain_recovered-u")}: (${dice})}} {{modifier=[[0]]}} {{diceroll=[[${dice}]]}} {{remaining_strain=[[0]]}} {{strain_recovered=[[0]]}} {{remaining_strain_max=[[${info.max}]]}}`,
       (r) => {
         const got = parseInt(r.results?.diceroll?.result, 10) || 0;
         const next = info.max > 0 ? Math.max(info.cur, Math.min(info.cur + got, info.max)) : info.cur + got;
         setAttrs({ strain: next });
-        finishRoll(r.rollId, { remaining_strain: next });
+        finishRoll(r.rollId, { strain_recovered: next });
       });
   });
 };
@@ -82721,7 +82721,7 @@ const buildSpellCastString = (scopeKey, kind, p, cost, opts) => {
 	const dmg2Label = `{{damage2label=${sc.label2(p)}}}`;
 	const note = sc.note ? ` {{spellnote=${ref(sc.note)}}}` : "";
 	const extras = (cost.hasCost ? ` {{spellstrain_left=[[0]]}} {{spellstrain_max=[[${(opts && opts.max) || 0}]]}}` : "")
-		+ (cost.valid ? (opts && opts.note ? ` {{strainnote=${opts.note}}}` : "") : ` {{strainnote=${tr("spell_strain_unreadable-u")}}}`);
+		+ (cost.valid ? (opts && opts.note ? ` {{strainnote=${opts.note}}} {{strain_paid=[[0]]}}` : "") : ` {{strainnote=${tr("spell_strain_unreadable-u")}}}`);
 	if (kind === "uncontested") {
 		return `&{template:coc-dice-roll} {{name=${ref(sc.name)} - Strain}} {{modifier=[[0 + ${mod}]]}} {{diceroll=[[${cost.rollExpr}]]}} ${dmg} ${dmg2} ${dmg2Label}${note}${extras}`;
 	}
@@ -82759,13 +82759,13 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 			startRoll(`&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}\n${charName} is ${getConditionLabel("exhausted")}\n${tr("strain-u")}: (${costLabel})}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${spellRollText(v[p + sc.name])} ${tr("perk_roll_not_activated-u")}}}`, (r) => { finishRoll(r.rollId); });
 			return;
 		}
-		const costKey = kind === "uncontested" ? "diceroll" : "strain";
 		const note = discount ? `${tr(discount.name)}: ${tr("strain_discount_note-u")}` : "";
 		const castStr = buildSpellCastString(scopeKey, kind, p, cost, { max, note });
 		if (debug_on) console.log("[castSpell] roll", { cost, cur, max }, castStr);
 		startRoll(castStr, (r) => {
 			if (debug_on) console.log("[castSpell] rolled", r && r.results);
 			if (!cost.hasCost) { finishRoll(r.rollId); return; }
+			const costKey = kind === "uncontested" ? "diceroll" : "strain";
 			const rolled = parseInt(r.results && r.results[costKey] && r.results[costKey].result, 10);
 			const full = Math.max(0, isNaN(rolled) ? 0 : rolled);
 			const spent = applyStrainDiscount(discount, full);
@@ -82773,7 +82773,7 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 			if (spent < full) useStrainDiscount(discount);
 			setAttrs({ strain: left });
 			// the card shows what was actually paid
-			finishRoll(r.rollId, spent < full ? { spellstrain_left: left, [costKey]: spent } : { spellstrain_left: left });
+			finishRoll(r.rollId, discount ? { spellstrain_left: left, strain_paid: spent } : { spellstrain_left: left });
 			if (spent > 0 && left === 0) spellExhaustedAtZero(charName);
 		});
 	});

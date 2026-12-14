@@ -37,7 +37,7 @@ ok(/\{\{#damage2\}\}\s*\{\{#\^rollTotal\(\) damage2 0\}\}/.test(atk) && /\{\{\/\
 // the contested/targeted preset buttons still carry theirs
 ok(["roll_spellpreset_contested", "roll_spell_mdr_attack_contested"].every(n => /\{\{damage2=/.test(btn(n))), "B6 the Contested buttons still carry damage2");
 
-// ---- renderer: handles {{#f}}, {{#^rollTotal() f 0}}, {{/..}}, {{field}}; everything else passes through ----
+// ---- renderer: handles {{#f}}, {{^f}}, {{#^rollTotal() f 0}}, {{/..}}, {{field}}; everything else passes through ----
 function render0(tpl, fields) {
 	const tokens = tpl.split(/(\{\{[^}]*\}\})/);
 	const out = []; const stack = [];
@@ -50,6 +50,8 @@ function render0(tpl, fields) {
 			stack.push({ name: "^" + m[1], on: present ? Number(fields[m[1]]) !== Number(m[2]) : true });
 		} else if ((m = t.match(/^\{\{#(\w+)\}\}$/))) {
 			stack.push({ name: m[1], on: fields[m[1]] !== undefined && fields[m[1]] !== "" });
+		} else if ((m = t.match(/^\{\{\^(\w+)\}\}$/))) {
+			stack.push({ name: m[1], on: fields[m[1]] === undefined || fields[m[1]] === "" });
 		} else if ((m = t.match(/^\{\{\/\^rollTotal\(\) (\w+) (\d+)\}\}$/))) {
 			const top = stack.pop(); if (!top || top.name !== "^" + m[1]) throw new Error("unbalanced " + t);
 		} else if ((m = t.match(/^\{\{\/(\w+)\}\}$/))) {

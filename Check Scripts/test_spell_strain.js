@@ -246,7 +246,7 @@ SCOPES.forEach((s) => {
   check("T1 the attack card does too", rows.test(atk));
   check("T2 the attack card prints them after the Strain row and before Bonus/Penalty", atk.indexOf("{{/^rollTotal() strain 0}}") < atk.indexOf("{{#spellstrain_left}}") && atk.indexOf("{{/strainnote}}") < atk.indexOf("{{#bonusbtn}}"));
   check("T2 the Strain card prints them after the talents' row and before the result row", dice.indexOf("{{/remaining_strain}}") < dice.indexOf("{{#spellstrain_left}}") && dice.indexOf("{{/strainnote}}") < dice.indexOf("{{#result}}"));
-  check("T3 the talents' own Remaining Strain row is unchanged", /\{\{#remaining_strain\}\}\s*<tr>\s*<td class="template_label">Remaining Strain:<\/td>\s*<td class="template_value">\{\{remaining_strain\}\} \/ \{\{remaining_strain_max\}\}<\/td>\s*<\/tr>\s*\{\{\/remaining_strain\}\}/.test(dice));
+  check("T3 the talents' own Remaining Strain row shows their figure, or the recovered one", /\{\{#remaining_strain\}\}\s*<tr>\s*<td class="template_label">Remaining Strain:<\/td>\s*<td class="template_value">\{\{#strain_recovered\}\}\{\{computed::strain_recovered\}\}\{\{\/strain_recovered\}\}\{\{\^strain_recovered\}\}\{\{remaining_strain\}\}\{\{\/strain_recovered\}\} \/ \{\{remaining_strain_max\}\}<\/td>\s*<\/tr>\s*\{\{\/remaining_strain\}\}/.test(dice));
   check("T4 the cast label comes from a translation key", /data-i18n="remaining_strain-u">Remaining Strain:/.test(dice) && /data-i18n="remaining_strain-u">Remaining Strain:/.test(atk));
 }
 

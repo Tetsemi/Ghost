@@ -17,4 +17,5 @@ for s in "Check Scripts"/difftest_*.js "Check Scripts"/test_*.js; do
 done
 cd "$D" && run python3 "$R/Check Scripts/validate_presets.py" ghost_of_arcadia.html; cd "$R"
 run python3 "Apply Scripts/test_career_trees.py" "$H" "$D/translation.json" "Source/GoA_Talent_Trees.json" "Apply Scripts/gen_career_trees.py" "Check Scripts/dump_cdm.js"
+run python3 "Apply Scripts/test_ancestry_trees.py" "$H" "$D/ghost_of_arcadia.css" "$D/translation.json" "Source/GoA_Ancestries.json"
 echo "GATE_FAIL=$fail"; exit $fail

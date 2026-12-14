@@ -1584,6 +1584,17 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 - **Notes** (`notes_key`) are written for new spells and for carried spells whose effect changed, as a Guide stat line (Type; Range; Duration). Nothing on the sheet displays them.
 - **The preset Range cell is a clipped preview plus a hover bubble (2026-12-13).** The 60px cell clipped "Self/Engaged" and "Short (Allies)" silently, and an `<input>` cannot show an ellipsis, so `attr_spellpreset_range_mdr` is now two spans (preview, bubble) in the gear tooltip pattern, scoped by `.spell-range` in the spell block CSS. The wrapper must not clip, and the bubble is right-anchored because the cell ends the row. Because the cell is a span, `spellPresetBase` writes a blank range as ONE space (Roll20 may not re-render a span set to `""`); `test_spell_range_cell.js` guards it. The manual Range cell is a typed input and was left alone. The Roll20 wiki confirms a span can show a saved attr but says nothing about spans inside repeating sections or hover tooltips, so both are sandbox-tested.
 
+## Ancestry 3.0 Migration — In Progress (status 2026-12-13)
+
+`ancestryDataMap` is rewritten one ancestry at a time from `Source/GoA_Ancestries.json` with `Apply Scripts/apply_ancestry.py <ancestry> <repo>` (pin-checked). Order: Lyranni (built), Alteri, Draevi, Human, then Feran, Khadra, Kitsu, Veyra. Retired talents are refunded and repicked; no old-to-new mapping.
+
+- A migrated ancestry has `retired_talents`: `{ key: { tier, cost, name_key, usage_limit } }`. Their `_rules` keys and markup are removed; names stay for the Change Log.
+- `updateTalentEnables` unticks retired talents and unmet prerequisites, clears their tracker state, logs them under Ancestry and, for the selected ancestry, rewrites `xp_spent_talent`. The in-flight set `ancestryReconcilePending` stops the several on-open calls logging twice.
+- An At-will talent with a Strain cost has a Scene counter that charges per use; 1/Downtime talents have no tracker box.
+- Checks: `Check Scripts/test_ancestry_reconcile.js`, `Apply Scripts/test_ancestry_trees.py`, mutants in `Apply Scripts/mut_ancestry_lyranni.py`.
+
+---
+
 ## Known Issues & Pending Work (summary of `Documentation/Todo list.md`)
 
 `Documentation/Todo list.md` is the authoritative list and carries the full

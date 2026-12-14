@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Check every migrated ancestry's four layers against Source/GoA_Ancestries.json.
+
+Usage: python3 -I "Apply Scripts/test_ancestry_trees.py" <html> <css> <translation.json> <GoA_Ancestries.json>
+
+An ancestry is migrated when its DataMap entry has retired_talents. For each one: talent keys, tier, XP, capstone,
+prerequisite and action type match the source; a Strain figure matches the source cost; a talent with a limited use has
+a tracker cadence, and a 1/Downtime talent none; the talent rows, tracker rows, reveal selectors and translation keys
+match the data one for one; retired talents keep a name and nothing else.
+"""
+import json, re, sys
+
+html, css, tr, doc = (open(p, encoding="utf-8").read().replace("\r\n", "\n") for p in sys.argv[1:5])
+tr, doc = json.loads(tr), json.loads(doc)
+TYPES = {"Action": "action", "Maneuver": "maneuver", "Free Action": "free_action", "Passive": "passive", "Downtime": "downtime_activity", "Reaction": "reaction"}
+fails, seen = [], []
+
+def check(name, ok, detail=""):
+	if not ok:
+		fails.append("%s — %s" % (name, detail))
+
+def block(text, start):
+	depth, i = 0, text.index("{", start)
+	while True:
+		c = text[i]
+		if c == '"':
+			i = i + 1
+			while text[i] != '"':
+				i += 2 if text[i] == "\\" else 1
+		elif c == "{":
+			depth += 1
+		elif c == "}":
+			depth -= 1
+			if not depth:
+				return text[start:i + 1]
+		i += 1
+
+def entries(body, name, depth="\t\t\t"):
+	m = re.search(r"^\t\t%s: \{" % name, body, re.M)
+	if not m:
+		return {}
+	inner = block(body, m.start())
+	return {e.group(1): block(inner, e.start()) for e in re.finditer(r"^%s([a-z0-9_]+): \{" % depth, inner, re.M)}
+
+def val(body, name):
+	m = re.search(r'\b%s:\s*("([^"]*)"|true|false|[0-9]+|\[[^\]]*\])' % name, body)
+	if not m:
+		return None
+	return m.group(2) if m.group(2) is not None else m.group(1)
+
+data_at = html.index("const ancestryDataMap = {")
+for src in doc["ancestries"]:
+	race = src["id"]
+	m = re.compile(r"^\t%s: \{" % race, re.M).search(html, data_at)
+	body = block(html, m.start())
+	if "retired_talents:" not in body:
+		continue
+	seen.append(race)
+	talents, traits, retired = entries(body, "talents"), entries(body, "traits"), entries(body, "retired_talents")
+	source = {t["key"]: t for t in src["talents"]}
+	check(race + " T1 talent keys", set(talents) == set(source), "%s" % (set(talents) ^ set(source)))
+	check(race + " T2 trait keys", set(traits) == {t["key"] for t in src["features"] + [src["inherent_trait"]]}, str(set(traits)))
+	check(race + " T3 no key is both live and retired", not set(talents) & set(retired), str(set(talents) & set(retired)))
+	check(race + " T4 source stamp", 'version: "3.261213", date: "2026-12-13"' in body)
+	rows = set(re.findall(r'<input type="checkbox" name="attr_%s_([a-z0-9_]+)" value="1" class="sheet-talent-checkbox' % race, html))
+	check(race + " H1 talent rows match the data", rows == set(talents), str(rows ^ set(talents)))
+	tracker = dict((k, c) for c, k in re.findall(r'<input type="checkbox" name="attr_used_(scene|session)_%s_([a-z0-9_]+)"' % race, html) if k not in traits)
+	shows = set(re.findall(r'input\[name="attr_show_%s_([a-z0-9_]+)"\]\[value="1"\]' % race, css))
+	limited = {k: val(b, "usage_limit") for k, b in talents.items() if val(b, "usage_limit")}
+	check(race + " H2 tracker rows match the usage limits", tracker == limited, "tracker %s data %s" % (tracker, limited))
+	check(race + " H3 reveal selectors match the tracker rows", shows == set(tracker), str(shows ^ set(tracker)))
+	for k, t in source.items():
+		b = talents.get(k)
+		if b is None:
+			continue
+		n = "%s %s" % (race, k)
+		check(n + " D1 tier/xp/capstone", (val(b, "tier"), val(b, "cost"), val(b, "capstone")) == (str(t["tier"]), str(t["xp"]), "true" if t["capstone"] else "false"))
+		pre = re.findall(r'"([a-z0-9_]+)"', val(b, "prerequisite") or "")
+		check(n + " D2 prerequisite", pre == ([t["prerequisite"]] if t["prerequisite"] else []), "%s != %s" % (pre, t["prerequisite"]))
+		check(n + " D3 type", re.search(r'type: \{ economy: "%s" \}' % TYPES[t["type"]], b) is not None)
+		strain = re.match(r"^(\d+d\d+|\d+) Strain$", t["cost"])
+		check(n + " D4 strain", val(b, "strain") == (strain.group(1) if strain else ""), "%r vs %r" % (val(b, "strain"), t["cost"]))
+		per = re.search(r"1/(Scene|Session)", t["usage"])
+		want = per.group(1).lower() if per else ("scene" if t["usage"] == "At-will" and strain else "")
+		check(n + " D5 cadence", val(b, "usage_limit") == want, "%r, usage %r" % (val(b, "usage_limit"), t["usage"]))
+		check(n + " D6 counter only for an At-will talent with a Strain cost", (val(b, "usage_tracker") == "counter") == (t["usage"] == "At-will" and bool(strain)))
+		key = "talent_%s_%s" % (race, k)
+		check(n + " I1 name", tr.get(key + "-u") == t["name"], repr(tr.get(key + "-u")))
+		check(n + " I2 rules text", tr.get(key + "_rules-u", "").endswith(t["description"]))
+		row = re.search(r'<div class="sheet-talent-row">(?:(?!</div>).)*?name="attr_%s_%s" value="1"(?:(?!</div>).)*?</div>' % (race, k), html, re.S)
+		pres = re.findall(r'class="sheet-talent-prereq" data-i18n="talent_%s_([a-z0-9_]+)-u"' % race, row.group(0)) if row else []
+		check(n + " H4 the row names its prerequisite", pres == ([t["prerequisite"]] if t["prerequisite"] else []), str(pres))
+		check(n + " H5 enabled flag only above tier 1", row is not None and (('name="attr_%s_%s_enabled"' % (race, k)) in row.group(0)) == (t["tier"] > 1))
+	for t in src["features"] + [src["inherent_trait"]]:
+		key = "racial_%s_%s" % (race, t["key"])
+		check(key + " I3 trait text", tr.get(key + "-u") == t["name"] and tr.get(key + "_rules-u", "").endswith(t["description"]))
+	for k, b in retired.items():
+		key = "talent_%s_%s" % (race, k)
+		check(race + " " + k + " R1 retired talent keeps tier, cost and name", bool(val(b, "tier") and val(b, "cost") and tr.get(key + "-u")))
+		check(race + " " + k + " R2 and nothing else", key + "_rules-u" not in tr and ('name="attr_%s_%s"' % (race, k)) not in html and k not in shows)
+	stray = [k for k in tr if re.match(r"talent_%s_[a-z0-9_]+_scene-u$" % race, k)]
+	check(race + " I4 no leftover scene labels", not stray, str(stray))
+
+check("T0 at least one ancestry is migrated", bool(seen))
+if fails:
+	print("FAIL\n  " + "\n  ".join(fails))
+	sys.exit(1)
+print("PASS — ancestry layers match the source (%s)" % ", ".join(seen))

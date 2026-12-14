@@ -1604,8 +1604,9 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
      summary row of its own, otherwise the watcher's skip would leave it unlogged. Add it to ALLOWED once decided. */
   /* logSpellPick and reconcileSpellPresets log spell rows only (test_spell_migration.js); neither touches career talents. migrateBackgroundXp (2026-12-09) logs one
      Background row when it moves the retired Background XP Start into an XP Gained ledger row (test_background_xp.js); it touches no career talent either. syncPrimarySpellXp (2026-12-09) logs one Spell row when it corrects a stale stored primary Spell XP
-     (test_spell_xp_rule.js); no career talent either. migrateTalentSkillRefund (2026-12-09) logs one Ancestry row when it zeroes a stored skill_points_talent_refund (test_talent_refund_retired.js); no career talent either. */
-  const ALLOWED = { registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger", reconcileSpellPresets: "spell reconciler", migrateBackgroundXp: "background XP migration", syncPrimarySpellXp: "primary Spell XP sync", migrateTalentSkillRefund: "talent skill refund retirement" };
+     (test_spell_xp_rule.js); no career talent either. migrateTalentSkillRefund (2026-12-09) logs one Ancestry row when it zeroes a stored skill_points_talent_refund (test_talent_refund_retired.js); no career talent either. updateTalentEnables (2026-12-13) unticks ANCESTRY talents only and writes its own rows
+     (test_ancestry_reconcile.js). */
+  const ALLOWED = { registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger", reconcileSpellPresets: "spell reconciler", migrateBackgroundXp: "background XP migration", syncPrimarySpellXp: "primary Spell XP sync", migrateTalentSkillRefund: "talent skill refund retirement", updateTalentEnables: "ancestry reconciler" };
   const tops = [...code.matchAll(/^const (\w+) = /gm)].map(m => [m.index, m[1]]);
   const callers = new Set();
   for (const m of code.matchAll(/(?<![\w.])logChange\(/g)) {

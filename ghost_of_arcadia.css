@@ -2918,12 +2918,27 @@ select[name="attr_damage_bonus"] {
 
 .ui-dialog .tab-content .charsheet .sheet-wounds-wrapper {
 	display: grid;
-	grid-template-columns: 0.5fr 1.5fr;
+	grid-template-columns: 0.9fr 1.1fr;
 	background-color: var(--cs_ui_element_bg);
 	border: 1px solid var(--cs_separator_bg);
 	align-items: center;
 	padding: 2px 0 0 0;
 	height: 100%;
+}
+
+/* Major Wounds: read-only threshold beside the editable active-wound count */
+.ui-dialog .tab-content .charsheet .sheet-wounds-pair {
+	display: flex;
+	gap: 2px;
+	min-width: 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-wounds-pair input {
+	flex: 1 1 0;
+	min-width: 0;
+	width: 100%;
+	box-sizing: border-box;
+	text-align: center;
 }
 
 /* ---------------------------- Wounds End ---------------------------------------- */
@@ -2991,6 +3006,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="backstory"] ~ .sheet-backstory,
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="lifestyle"] ~ .sheet-lifestyle,
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="npcs"] ~ .sheet-npcs,
+.ui-dialog .tab-content .charsheet .sheet-tab-controller[value="changelog"] ~ .sheet-changelog,
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="vehicles"] ~ .sheet-vehicles {
 	display: block;
 }
@@ -3039,6 +3055,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="backstory"] ~ .sheet-tab-buttons button[name="act_backstory"],
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="lifestyle"] ~ .sheet-tab-buttons button[name="act_lifestyle"],
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="npcs"] ~ .sheet-tab-buttons button[name="act_npcs"],
+.ui-dialog .tab-content .charsheet .sheet-tab-controller[value="changelog"] ~ .sheet-tab-buttons button[name="act_changelog"],
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="vehicles"] ~ .sheet-tab-buttons button[name="act_vehicles"] {
 	background-color: var(--cs_btn_active_bg);
 	color: var(--cs_btn_active_text);
@@ -4583,7 +4600,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="spirit_warden"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-spirit_warden,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="stormweaver"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-stormweaver,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="veil_dancer"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-veil_dancer,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-brawler,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-combat_engineer,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_medic"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-combat_medic,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="faceman"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-faceman,
@@ -4596,7 +4612,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="shadowblade"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-shadowblade,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="slicer"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-slicer,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-street_ronin,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-tactician,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-vanguard,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="arcane_gunslinger"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-arcane_gunslinger,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="bioforged"] ~ .sheet-career-section .sheet-career-tabs-container .sheet-tab-bioforged,
@@ -4724,7 +4739,6 @@ select[name="attr_damage_bonus"] {
 }
 
 /* Core careers — active selected */
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-career-section .sheet-career-tabs button[name="act_brawler"],
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-career-section .sheet-career-tabs button[name="act_combat_engineer"],
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_medic"] ~ .sheet-career-section .sheet-career-tabs button[name="act_combat_medic"],
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="faceman"] ~ .sheet-career-section .sheet-career-tabs button[name="act_faceman"],
@@ -4737,7 +4751,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="shadowblade"] ~ .sheet-career-section .sheet-career-tabs button[name="act_shadowblade"],
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="slicer"] ~ .sheet-career-section .sheet-career-tabs button[name="act_slicer"],
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-career-section .sheet-career-tabs button[name="act_street_ronin"],
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-career-section .sheet-career-tabs button[name="act_tactician"],
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-career-section .sheet-career-tabs button[name="act_vanguard"] {
 	background-color: var(--ct_core_bg_color);
 	color: var(--ct_core_txt_color_light);
@@ -4834,7 +4847,6 @@ select[name="attr_damage_bonus"] {
 }
 
 /* Core careers */
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-career-section .sheet-career-talent-tier,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-career-section .sheet-career-talent-tier,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_medic"] ~ .sheet-career-section .sheet-career-talent-tier,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="faceman"] ~ .sheet-career-section .sheet-career-talent-tier,
@@ -4847,7 +4859,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="shadowblade"] ~ .sheet-career-section .sheet-career-talent-tier,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="slicer"] ~ .sheet-career-section .sheet-career-talent-tier,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-career-section .sheet-career-talent-tier,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-career-section .sheet-career-talent-tier,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-career-section .sheet-career-talent-tier {
 	background-color: var(--ct_core_bg_color);
 	border: 1px solid var(--ct_core_dc_color);
@@ -4889,7 +4900,6 @@ select[name="attr_damage_bonus"] {
 }
 
 /* Core careers */
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-career-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-career-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_medic"] ~ .sheet-career-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="faceman"] ~ .sheet-career-section .sheet-career-tier-head,
@@ -4902,9 +4912,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="shadowblade"] ~ .sheet-career-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="slicer"] ~ .sheet-career-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-career-section .sheet-career-tier-head,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-career-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-career-section .sheet-career-tier-head,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-career-section .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-career-section .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_medic"] ~ .sheet-career-section .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="faceman"] ~ .sheet-career-section .sheet-career-talent-row,
@@ -4917,7 +4925,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="shadowblade"] ~ .sheet-career-section .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="slicer"] ~ .sheet-career-section .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-career-section .sheet-career-talent-row,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-career-section .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-career-section .sheet-career-talent-row {
 	border-bottom: 1px solid var(--ct_core_dc_color);
 	border-color: var(--ct_core_dc_color);
@@ -5299,7 +5306,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-tab-stormweaver input[name="attr_stormweaver_ready"][value="1"] ~ .sheet-career-locked-overlay,
 .ui-dialog .tab-content .charsheet .sheet-tab-veil_dancer input[name="attr_veil_dancer_ready"][value="1"] ~ .sheet-career-locked-overlay,
 
-.ui-dialog .tab-content .charsheet .sheet-tab-brawler input[name="attr_brawler_ready"][value="1"] ~ .sheet-career-locked-overlay,
 .ui-dialog .tab-content .charsheet .sheet-tab-combat_engineer input[name="attr_combat_engineer_ready"][value="1"] ~ .sheet-career-locked-overlay,
 .ui-dialog .tab-content .charsheet .sheet-tab-combat_medic input[name="attr_combat_medic_ready"][value="1"] ~ .sheet-career-locked-overlay,
 .ui-dialog .tab-content .charsheet .sheet-tab-faceman input[name="attr_faceman_ready"][value="1"] ~ .sheet-career-locked-overlay,
@@ -5312,7 +5318,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-tab-shadowblade input[name="attr_shadowblade_ready"][value="1"] ~ .sheet-career-locked-overlay,
 .ui-dialog .tab-content .charsheet .sheet-tab-slicer input[name="attr_slicer_ready"][value="1"] ~ .sheet-career-locked-overlay,
 .ui-dialog .tab-content .charsheet .sheet-tab-street_ronin input[name="attr_street_ronin_ready"][value="1"] ~ .sheet-career-locked-overlay,
-.ui-dialog .tab-content .charsheet .sheet-tab-tactician input[name="attr_tactician_ready"][value="1"] ~ .sheet-career-locked-overlay,
 .ui-dialog .tab-content .charsheet .sheet-tab-vanguard input[name="attr_vanguard_ready"][value="1"] ~ .sheet-career-locked-overlay,
 
 .ui-dialog .tab-content .charsheet .sheet-tab-arcane_gunslinger input[name="attr_arcane_gunslinger_ready"][value="1"] ~ .sheet-career-locked-overlay,
@@ -5379,9 +5384,6 @@ select[name="attr_damage_bonus"] {
 }
 
 /* Core careers selected */
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-section-head,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-section,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-section-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-section,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-section .sheet-career-tier-head,
@@ -5418,9 +5420,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-section-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-section,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-section .sheet-career-tier-head,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-section-head,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-section,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-section-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-section,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-section .sheet-career-tier-head {
@@ -5428,8 +5427,6 @@ select[name="attr_damage_bonus"] {
 	color: var(--ct_core_txt_color_light);
 	border-color: var(--ct_core_dc_color);
 }
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-section-head,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="brawler"] ~ .sheet-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-section-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_engineer"] ~ .sheet-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="combat_medic"] ~ .sheet-section-head,
@@ -5454,8 +5451,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="slicer"] ~ .sheet-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-section-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-section .sheet-career-tier-head,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-section-head,
-.ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="tactician"] ~ .sheet-section .sheet-career-tier-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-section-head,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-section .sheet-career-tier-head {
 	background-image: linear-gradient(var(--ct_core_txt_color_dark), var(--ct_core_bg_color));
@@ -5507,7 +5502,6 @@ select[name="attr_damage_bonus"] {
 }
 
 /* Core career tabs */
-.ui-dialog .tab-content .charsheet .sheet-tab-brawler,
 .ui-dialog .tab-content .charsheet .sheet-tab-combat_engineer,
 .ui-dialog .tab-content .charsheet .sheet-tab-combat_medic,
 .ui-dialog .tab-content .charsheet .sheet-tab-faceman,
@@ -5520,7 +5514,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-tab-shadowblade,
 .ui-dialog .tab-content .charsheet .sheet-tab-slicer,
 .ui-dialog .tab-content .charsheet .sheet-tab-street_ronin,
-.ui-dialog .tab-content .charsheet .sheet-tab-tactician,
 .ui-dialog .tab-content .charsheet .sheet-tab-vanguard {
 	background-color: var(--ct_core_bg_color);
 	color: var(--ct_core_txt_color_light);
@@ -5607,8 +5600,6 @@ select[name="attr_damage_bonus"] {
 
 /* --- Core Career Theme --- */
 
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-brawler,
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-brawler .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-combat_engineer,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-combat_engineer .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-combat_medic,
@@ -5633,16 +5624,12 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-slicer .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-street_ronin,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-street_ronin .sheet-career-talent-row,
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-tactician,
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-tactician .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-vanguard,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-vanguard .sheet-career-talent-row {
 	background-color: var(--ct_core_bg_color);
 	color: var(--ct_core_txt_color_light);
 }
 
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-brawler .sheet-career-tier .sheet-section-body,
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-brawler .sheet-career-prereq-toggle-label span,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-combat_engineer .sheet-career-tier .sheet-section-body,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-combat_engineer .sheet-career-prereq-toggle-label span,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-combat_medic .sheet-career-tier .sheet-section-body,
@@ -5667,16 +5654,12 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-slicer .sheet-career-prereq-toggle-label span,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-street_ronin .sheet-career-tier .sheet-section-body,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-street_ronin .sheet-career-prereq-toggle-label span,
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-tactician .sheet-career-tier .sheet-section-body,
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-tactician .sheet-career-prereq-toggle-label span,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-vanguard .sheet-career-tier .sheet-section-body,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-vanguard .sheet-career-prereq-toggle-label span {
 	background-color: var(--ct_core_ac_color);
 	color: var(--ct_core_txt_color_light);
 }
 
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-brawler,
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-brawler .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-combat_engineer,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-combat_engineer .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-combat_medic,
@@ -5701,8 +5684,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-slicer .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-street_ronin,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-street_ronin .sheet-career-talent-row,
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-tactician,
-.ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-tactician .sheet-career-talent-row,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-vanguard,
 .ui-dialog .tab-content .charsheet .sheet-career-block.sheet-career-vanguard .sheet-career-talent-row {
 	border: 1px solid var(--ct_core_dc_color);
@@ -8818,9 +8799,59 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	flex-basis: 125px; /* or whatever width you prefer */
 }
 
+/* === Range (preset rows): clipped preview, full text in the hover bubble ===
+	The cell is 60px and the longest ranges ("Short (Allies)", "Self/Engaged") need about 90px, so the preview clips with an
+	ellipsis and the bubble shows the whole text. The wrapper must NOT clip (overflow: hidden would cut the bubble off);
+	only the preview does. The bubble is anchored to the right edge because the cell sits at the end of the row. */
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip {
+	display: flex;
+	align-items: stretch;
+	width: 100%;
+	min-width: 0;
+	height: var(--cs_row_height);
+	box-sizing: border-box;
+	background-color: var(--cs_input_bg);
+	border: 1px solid #888;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview {
+	display: flex;
+	align-items: center;
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	padding: 0 4px;
+	font-size: 90%;
+	color: var(--cs_input_text);
+	cursor: help;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview span {
+	display: block;
+	width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	text-align: center;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-tooltip-bubble {
+	left: auto;
+	right: 0;
+	min-width: 0;
+	width: max-content;
+	max-width: 220px;
+	text-align: center;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::before {
+	left: auto;
+	right: 10px;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::after {
+	left: auto;
+	right: 11px;
+}
+
 /* === Skill Val + Button === */
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.sheet-val-roll-wrapper {
-	position: relative;
+	/* No position property here: Roll20 does not recognise an action button inside a positioned container in a repeating row. */
 	flex-basis: 30px;
 	display: flex;
 	flex-direction: column;
@@ -8912,15 +8943,16 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-spelltype-mirror[value="spell_type_targeted"] ~ .sheet-val-roll-wrapper .sheet-roll-targeted,
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-spelltype-mirror[value="spell_type_contested"] ~ .sheet-val-roll-wrapper .sheet-roll-contested,
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-spelltype-mirror[value="spell_type_area_contested"] ~ .sheet-val-roll-wrapper .sheet-roll-contested {
-	display: inline-block;
-	position: absolute;
-	top: 0;
-	left: 0;
+	/* The cast button covers the Val input with a negative top margin, not position, for the reason above. */
+	display: block;
 	width: 100%;
-	height: 100%;
+	height: var(--cs_row_height);
+	margin: calc(-1 * var(--cs_row_height)) 0 0 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
 	opacity: 0;
 	cursor: pointer;
-	z-index: 1;
 	pointer-events: auto;
 }
 
@@ -9297,6 +9329,31 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* sheet-tracker-campaign — campaign-duration modifier on sheet-tracker-item */
 .ui-dialog .tab-content .charsheet .sheet-tracker-campaign { }
 
+/* sheet-tracker-counter — use count that follows a counted talent's checkbox (usage_tracker: "counter");
+   it appears once the box is ticked, and the box and count are siblings, so :checked can reach it */
+.ui-dialog .tab-content .charsheet .sheet-tracker-item input.sheet-tracker-counter {
+	display: none;
+	flex: 0 0 auto;
+	width: 42px;
+	min-width: 0;
+	text-align: center;
+}
+.ui-dialog .tab-content .charsheet .sheet-tracker-item input.sheet-tracker-checkbox:checked ~ input.sheet-tracker-counter {
+	display: block;
+}
+
+/* sheet-tracker-pool — the pool a counted talent buys (usage_pool, Warded Advance): a second number after the counter, raised by the sheet
+   with each paid use and lowered by the player by hand. It is an input.sheet-tracker-counter too, so it shares the counter's size and its
+   reveal rule above; only its label needs a rule of its own */
+.ui-dialog .tab-content .charsheet .sheet-tracker-item span.sheet-tracker-pool-label {
+	display: none;
+	flex: 0 0 auto;
+	margin: 0 4px 0 8px;
+}
+.ui-dialog .tab-content .charsheet .sheet-tracker-item input.sheet-tracker-checkbox:checked ~ span.sheet-tracker-pool-label {
+	display: inline;
+}
+
 /* Flaws Tracker - Scene */
 .ui-dialog .tab-content .charsheet input[name="attr_show_flaw_soul_flare"][value="1"] ~ .sheet-flaw-soul-flare {
 	display: flex;
@@ -9558,14 +9615,20 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Career Talent Tracker - Codeweaver - Scene */
+.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_accelerated_execution"][value="1"] ~ .sheet-codeweaver-accelerated-execution,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_arc_thread_override"][value="1"] ~ .sheet-codeweaver-arc-thread-override,
-.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_backdoor_ritual"][value="1"] ~ .sheet-codeweaver-backdoor-ritual,
+.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_cascade_override"][value="1"] ~ .sheet-codeweaver-cascade-override,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_clean_loop_feedback"][value="1"] ~ .sheet-codeweaver-clean-loop-feedback,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_code_injection"][value="1"] ~ .sheet-codeweaver-code-injection,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_command_injection"][value="1"] ~ .sheet-codeweaver-command-injection,
+.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_crash_field"][value="1"] ~ .sheet-codeweaver-crash-field,
+.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_emergency_safeguard"][value="1"] ~ .sheet-codeweaver-emergency-safeguard,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_hardlight_override"][value="1"] ~ .sheet-codeweaver-hardlight-override,
+.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_live_patch_redirect"][value="1"] ~ .sheet-codeweaver-live-patch-redirect,
+.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_null_interference_field"][value="1"] ~ .sheet-codeweaver-null-interference-field,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_pulse_hijack"][value="1"] ~ .sheet-codeweaver-pulse-hijack,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_recursive_pulse"][value="1"] ~ .sheet-codeweaver-recursive-pulse,
+.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_scramble_protocol"][value="1"] ~ .sheet-codeweaver-scramble-protocol,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_signal_sync"][value="1"] ~ .sheet-codeweaver-signal-sync,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_synthetic_harmony"][value="1"] ~ .sheet-codeweaver-synthetic-harmony,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_veil_thread_tap"][value="1"] ~ .sheet-codeweaver-veil-thread-tap {
@@ -9573,144 +9636,176 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Career Talent Tracker - Dreamshaper - Scene */
+.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_distracting_echo"][value="1"] ~ .sheet-dreamshaper-distracting-echo,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_exploit_misjudgment"][value="1"] ~ .sheet-dreamshaper-exploit-misjudgment,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_false_cue"][value="1"] ~ .sheet-dreamshaper-false-cue,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_false_terrain"][value="1"] ~ .sheet-dreamshaper-false-terrain,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_flickering_presence"][value="1"] ~ .sheet-dreamshaper-flickering-presence,
+.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_layered_deception"][value="1"] ~ .sheet-dreamshaper-layered-deception,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_mirage_displacement"][value="1"] ~ .sheet-dreamshaper-mirage-displacement,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_mirror_shroud"][value="1"] ~ .sheet-dreamshaper-mirror-shroud,
+.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_perceptual_isolation"][value="1"] ~ .sheet-dreamshaper-perceptual-isolation,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_perfect_mask"][value="1"] ~ .sheet-dreamshaper-perfect-mask,
-.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_phantom_sound"][value="1"] ~ .sheet-dreamshaper-phantom-sound,
-.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_phantom_threat"][value="1"] ~ .sheet-dreamshaper-phantom-threat,
+.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_persistent_construct"][value="1"] ~ .sheet-dreamshaper-persistent-construct,
+.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_phantom_formation"][value="1"] ~ .sheet-dreamshaper-phantom-formation,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_redirect_perception"][value="1"] ~ .sheet-dreamshaper-redirect-perception,
+.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_sensory_overload"][value="1"] ~ .sheet-dreamshaper-sensory-overload,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_sensory_read"][value="1"] ~ .sheet-dreamshaper-sensory-read,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_shattered_confidence"][value="1"] ~ .sheet-dreamshaper-shattered-confidence,
+.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_threatening_apparition"][value="1"] ~ .sheet-dreamshaper-threatening-apparition,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_veil_cloak"][value="1"] ~ .sheet-dreamshaper-veil-cloak,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_veil_static_field"][value="1"] ~ .sheet-dreamshaper-veil-static-field {
 	display: flex;
 }
 
 /* Career Talent Tracker - Gravesinger - Scene */
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_corpse_anchor"][value="1"] ~ .sheet-gravesinger-corpse-anchor,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_dead_pull"][value="1"] ~ .sheet-gravesinger-dead-pull,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_death_curse"][value="1"] ~ .sheet-gravesinger-death-curse,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_animate_corpse"][value="1"] ~ .sheet-gravesinger-animate-corpse,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_borrowed_strength"][value="1"] ~ .sheet-gravesinger-borrowed-strength,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_corpse_channel"][value="1"] ~ .sheet-gravesinger-corpse-channel,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_corpse_interception"][value="1"] ~ .sheet-gravesinger-corpse-interception,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_dead_hands"][value="1"] ~ .sheet-gravesinger-dead-hands,
 .ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_death_sense"][value="1"] ~ .sheet-gravesinger-death-sense,
 .ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_deathmark"][value="1"] ~ .sheet-gravesinger-deathmark,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_drain_momentum"][value="1"] ~ .sheet-gravesinger-drain-momentum,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_entropy_aura"][value="1"] ~ .sheet-gravesinger-entropy-aura,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_entropy_mark"][value="1"] ~ .sheet-gravesinger-entropy-mark,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_life_siphon"][value="1"] ~ .sheet-gravesinger-life-siphon,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_deep_siphon"][value="1"] ~ .sheet-gravesinger-deep-siphon,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_hold_together"][value="1"] ~ .sheet-gravesinger-hold-together,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_lingering_weakness"][value="1"] ~ .sheet-gravesinger-lingering-weakness,
 .ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_pale_resonance"][value="1"] ~ .sheet-gravesinger-pale-resonance,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_pale_shroud"][value="1"] ~ .sheet-gravesinger-pale-shroud,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_raise_the_dead"][value="1"] ~ .sheet-gravesinger-raise-the-dead,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_wither"][value="1"] ~ .sheet-gravesinger-wither {
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_quick_command"][value="1"] ~ .sheet-gravesinger-quick-command,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_shared_senses"][value="1"] ~ .sheet-gravesinger-shared-senses,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_stolen_recovery"][value="1"] ~ .sheet-gravesinger-stolen-recovery {
 	display: flex;
 }
 
 /* Career Talent Tracker - Mindbender - Scene */
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_emotional_contagion"][value="1"] ~ .sheet-mindbender-emotional-contagion,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_emotional_surge"][value="1"] ~ .sheet-mindbender-emotional-surge,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_false_allegiance"][value="1"] ~ .sheet-mindbender-false-allegiance,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_memory_fog"][value="1"] ~ .sheet-mindbender-memory-fog,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_borrowed_expertise"][value="1"] ~ .sheet-mindbender-borrowed-expertise,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_borrowed_recognition"][value="1"] ~ .sheet-mindbender-borrowed-recognition,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_borrowed_senses"][value="1"] ~ .sheet-mindbender-borrowed-senses,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_delayed_suggestion"][value="1"] ~ .sheet-mindbender-delayed-suggestion,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_divert_attention"][value="1"] ~ .sheet-mindbender-divert-attention,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_erase_encounter"][value="1"] ~ .sheet-mindbender-erase-encounter,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_interrupt_intention"][value="1"] ~ .sheet-mindbender-interrupt-intention,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_leading_thought"][value="1"] ~ .sheet-mindbender-leading-thought,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_linked_suggestion"][value="1"] ~ .sheet-mindbender-linked-suggestion,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_mental_probe"][value="1"] ~ .sheet-mindbender-mental-probe,
 .ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_mental_ward"][value="1"] ~ .sheet-mindbender-mental-ward,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_mind_bastion"][value="1"] ~ .sheet-mindbender-mind-bastion,
 .ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_planted_impulse"][value="1"] ~ .sheet-mindbender-planted-impulse,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_press_the_advantage"][value="1"] ~ .sheet-mindbender-press-the-advantage,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_psychic_lash"][value="1"] ~ .sheet-mindbender-psychic-lash,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_psychic_shell"][value="1"] ~ .sheet-mindbender-psychic-shell,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_read_the_room"][value="1"] ~ .sheet-mindbender-read-the-room,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_subtle_suggestion"][value="1"] ~ .sheet-mindbender-subtle-suggestion,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_thought_leech"][value="1"] ~ .sheet-mindbender-thought-leech,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_turn_the_knife"][value="1"] ~ .sheet-mindbender-turn-the-knife {
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_planted_words"][value="1"] ~ .sheet-mindbender-planted-words,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_puppet_string"][value="1"] ~ .sheet-mindbender-puppet-string,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_read_their_priorities"][value="1"] ~ .sheet-mindbender-read-their-priorities,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_redirect_aggression"][value="1"] ~ .sheet-mindbender-redirect-aggression,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_sever_influence"][value="1"] ~ .sheet-mindbender-sever-influence,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_shared_recollection"][value="1"] ~ .sheet-mindbender-shared-recollection,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_unspoken_influence"][value="1"] ~ .sheet-mindbender-unspoken-influence {
 	display: flex;
 }
 
 /* Career Talent Tracker - Sigilbound - Scene */
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_arcane_lock"][value="1"] ~ .sheet-sigilbound-arcane-lock,
 .ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_barrier_projection"][value="1"] ~ .sheet-sigilbound-barrier-projection,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_counterseal"][value="1"] ~ .sheet-sigilbound-counterseal,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_deflecting_ward"][value="1"] ~ .sheet-sigilbound-deflecting-ward,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_glyph_warder"][value="1"] ~ .sheet-sigilbound-glyph-warder,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_glyphstep"][value="1"] ~ .sheet-sigilbound-glyphstep,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_guardians_step"][value="1"] ~ .sheet-sigilbound-guardians-step,
 .ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_null_field"][value="1"] ~ .sheet-sigilbound-null-field,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_runesight"][value="1"] ~ .sheet-sigilbound-runesight,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_reflective_ward"][value="1"] ~ .sheet-sigilbound-reflective-ward,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_repelling_sigil"][value="1"] ~ .sheet-sigilbound-repelling-sigil,
 .ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_sanctum_sigil"][value="1"] ~ .sheet-sigilbound-sanctum-sigil,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_shelter_the_vulnerable"][value="1"] ~ .sheet-sigilbound-shelter-the-vulnerable,
 .ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_sigil_of_anchoring"][value="1"] ~ .sheet-sigilbound-sigil-of-anchoring,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_sigil_pulse"][value="1"] ~ .sheet-sigilbound-sigil-pulse,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_sigil_reservoir"][value="1"] ~ .sheet-sigilbound-sigil-reservoir,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_spirit_boundary"][value="1"] ~ .sheet-sigilbound-spirit-boundary,
 .ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_stabilization_glyph"][value="1"] ~ .sheet-sigilbound-stabilization-glyph,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_threshold_seal"][value="1"] ~ .sheet-sigilbound-threshold-seal,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_unbroken_will"][value="1"] ~ .sheet-sigilbound-unbroken-will,
 .ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_warded_advance"][value="1"] ~ .sheet-sigilbound-warded-advance,
 .ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_warding_matrix"][value="1"] ~ .sheet-sigilbound-warding-matrix {
 	display: flex;
 }
 
 /* Career Talent Tracker - Soulmender - Scene */
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_corruption_wall"][value="1"] ~ .sheet-soulmender-corruption-wall,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_draw_out_the_taint"][value="1"] ~ .sheet-soulmender-draw-out-the-taint,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_emergency_rite"][value="1"] ~ .sheet-soulmender-emergency-rite,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_mending_attunement"][value="1"] ~ .sheet-soulmender-mending-attunement,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_mending_overflow"][value="1"] ~ .sheet-soulmender-mending-overflow,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_adaptive_recovery"][value="1"] ~ .sheet-soulmender-adaptive-recovery,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_clean_closure"][value="1"] ~ .sheet-soulmender-clean-closure,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_contain_the_taint"][value="1"] ~ .sheet-soulmender-contain-the-taint,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_emergency_intervention"][value="1"] ~ .sheet-soulmender-emergency-intervention,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_functional_recovery"][value="1"] ~ .sheet-soulmender-functional-recovery,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_guided_purification"][value="1"] ~ .sheet-soulmender-guided-purification,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_keep_breathing"][value="1"] ~ .sheet-soulmender-keep-breathing,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_motor_disruption"][value="1"] ~ .sheet-soulmender-motor-disruption,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_nerve_jolt"][value="1"] ~ .sheet-soulmender-nerve-jolt,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_pain_interruption"][value="1"] ~ .sheet-soulmender-pain-interruption,
 .ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_read_the_wound"][value="1"] ~ .sheet-soulmender-read-the-wound,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_resonant_channel"][value="1"] ~ .sheet-soulmender-resonant-channel,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_soul_tether"][value="1"] ~ .sheet-soulmender-soul-tether,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_stabilizing_touch"][value="1"] ~ .sheet-soulmender-stabilizing-touch,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_the_body_remembers"][value="1"] ~ .sheet-soulmender-the-body-remembers,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_triage_read"][value="1"] ~ .sheet-soulmender-triage-read {
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_restoration_surge"][value="1"] ~ .sheet-soulmender-restoration-surge,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_restorative_buffer"][value="1"] ~ .sheet-soulmender-restorative-buffer,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_shared_treatment"][value="1"] ~ .sheet-soulmender-shared-treatment,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_steady_hands"][value="1"] ~ .sheet-soulmender-steady-hands,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_system_shock"][value="1"] ~ .sheet-soulmender-system-shock,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_triage_step"][value="1"] ~ .sheet-soulmender-triage-step {
 	display: flex;
 }
 
 /* Career Talent Tracker - Spirit Warden - Scene */
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_basic_ritual_circle"][value="1"] ~ .sheet-spirit-warden-basic-ritual-circle,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_rite_efficiency"][value="1"] ~ .sheet-spirit-warden-rite-efficiency,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_wardens_binding_circle"][value="1"] ~ .sheet-spirit-warden-wardens-binding-circle,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_circle_marked_recall"][value="1"] ~ .sheet-spirit-warden-circle-marked-recall,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_circle_flow_discipline"][value="1"] ~ .sheet-spirit-warden-circle-flow-discipline,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_silencing_hand"][value="1"] ~ .sheet-spirit-warden-silencing-hand,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_spirit_economy"][value="1"] ~ .sheet-spirit-warden-spirit-economy,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_wardens_wards"][value="1"] ~ .sheet-spirit-warden-wardens-wards,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_purifications_edge"][value="1"] ~ .sheet-spirit-warden-purifications-edge,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_bound_spirit_partner"][value="1"] ~ .sheet-spirit-warden-bound-spirit-partner,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_custodians_stand"][value="1"] ~ .sheet-spirit-warden-custodians-stand,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_wardens_barrier_sigil"][value="1"] ~ .sheet-spirit-warden-wardens-barrier-sigil,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_rite_of_echo_severance"][value="1"] ~ .sheet-spirit-warden-rite-of-echo-severance {
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_bind_the_presence"][value="1"] ~ .sheet-spirit-warden-bind-the-presence,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_borrowed_aspect"][value="1"] ~ .sheet-spirit-warden-borrowed-aspect,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_break_the_influence"][value="1"] ~ .sheet-spirit-warden-break-the-influence,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_companions_senses"][value="1"] ~ .sheet-spirit-warden-companions-senses,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_hold_your_ground"][value="1"] ~ .sheet-spirit-warden-hold-your-ground,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_mend_spirit"][value="1"] ~ .sheet-spirit-warden-mend-spirit,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_reveal_presence"][value="1"] ~ .sheet-spirit-warden-reveal-presence,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_sever_the_working"][value="1"] ~ .sheet-spirit-warden-sever-the-working,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_shared_audience"][value="1"] ~ .sheet-spirit-warden-shared-audience,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_shared_resolve"][value="1"] ~ .sheet-spirit-warden-shared-resolve,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_shelter_the_displaced"][value="1"] ~ .sheet-spirit-warden-shelter-the-displaced,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_spirit_companion"][value="1"] ~ .sheet-spirit-warden-spirit-companion,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_spirit_courtesy"][value="1"] ~ .sheet-spirit-warden-spirit-courtesy,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_spirit_strike"][value="1"] ~ .sheet-spirit-warden-spirit-strike,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_take_the_blow"][value="1"] ~ .sheet-spirit-warden-take-the-blow {
 	display: flex;
 }
 
 /* Career Talent Tracker - Stormweaver - Scene */
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_arc_feedback"][value="1"] ~ .sheet-stormweaver-arc-feedback,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_arc_flare"][value="1"] ~ .sheet-stormweaver-arc-flare,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_burn_current"][value="1"] ~ .sheet-stormweaver-burn-current,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_burnline_pressure"][value="1"] ~ .sheet-stormweaver-burnline-pressure,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_dig_in_the_storm"][value="1"] ~ .sheet-stormweaver-dig-in-the-storm,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_flashstep"][value="1"] ~ .sheet-stormweaver-flashstep,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_hold_the_current"][value="1"] ~ .sheet-stormweaver-hold-the-current,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_scorchmark"][value="1"] ~ .sheet-stormweaver-scorchmark,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_stormcallers_edge"][value="1"] ~ .sheet-stormweaver-stormcallers-edge,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_stormpulse_drive"][value="1"] ~ .sheet-stormweaver-stormpulse-drive,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_veil_backlash"][value="1"] ~ .sheet-stormweaver-veil-backlash,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_veilstorm_mantle"][value="1"] ~ .sheet-stormweaver-veilstorm-mantle {
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_air_channel"][value="1"] ~ .sheet-stormweaver-air-channel,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_attuned_aim"][value="1"] ~ .sheet-stormweaver-attuned-aim,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_conduit_step"][value="1"] ~ .sheet-stormweaver-conduit-step,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_earth_channel"][value="1"] ~ .sheet-stormweaver-earth-channel,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_elemental_aegis"][value="1"] ~ .sheet-stormweaver-elemental-aegis,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_elemental_divide"][value="1"] ~ .sheet-stormweaver-elemental-divide,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_elemental_eruption"][value="1"] ~ .sheet-stormweaver-elemental-eruption,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_elemental_reprisal"][value="1"] ~ .sheet-stormweaver-elemental-reprisal,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_fire_channel"][value="1"] ~ .sheet-stormweaver-fire-channel,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_flow_of_battle"][value="1"] ~ .sheet-stormweaver-flow-of-battle,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_forked_casting"][value="1"] ~ .sheet-stormweaver-forked-casting,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_instinctive_guard"][value="1"] ~ .sheet-stormweaver-instinctive-guard,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_killzone_instinct"][value="1"] ~ .sheet-stormweaver-killzone-instinct,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_measured_release"][value="1"] ~ .sheet-stormweaver-measured-release,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_unyielding_stance"][value="1"] ~ .sheet-stormweaver-unyielding-stance,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_water_channel"][value="1"] ~ .sheet-stormweaver-water-channel,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_woven_assault"][value="1"] ~ .sheet-stormweaver-woven-assault {
 	display: flex;
 }
 
 /* Career Talent Tracker - Veil Dancer - Scene */
 .ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_borrowed_horizon"][value="1"] ~ .sheet-veil-dancer-borrowed-horizon,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_borrowed_step"][value="1"] ~ .sheet-veil-dancer-borrowed-step,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_break_the_rhythm"][value="1"] ~ .sheet-veil-dancer-break-the-rhythm,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_claim_the_space"][value="1"] ~ .sheet-veil-dancer-claim-the-space,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_gravity_hold"][value="1"] ~ .sheet-veil-dancer-gravity-hold,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_grounded_form"][value="1"] ~ .sheet-veil-dancer-grounded-form,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_borrowed_mass"][value="1"] ~ .sheet-veil-dancer-borrowed-mass,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_borrowed_momentum"][value="1"] ~ .sheet-veil-dancer-borrowed-momentum,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_earthshaking_step"][value="1"] ~ .sheet-veil-dancer-earthshaking-step,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_feather_step"][value="1"] ~ .sheet-veil-dancer-feather-step,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_flowing_defense"][value="1"] ~ .sheet-veil-dancer-flowing-defense,
 .ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_impossible_footing"][value="1"] ~ .sheet-veil-dancer-impossible-footing,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_latch_the_moment"][value="1"] ~ .sheet-veil-dancer-latch-the-moment,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_shear_and_slip"][value="1"] ~ .sheet-veil-dancer-shear-and-slip,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_passing_strike"][value="1"] ~ .sheet-veil-dancer-passing-strike,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_reading_the_weight"][value="1"] ~ .sheet-veil-dancer-reading-the-weight,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_redirecting_throw"][value="1"] ~ .sheet-veil-dancer-redirecting-throw,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_rooted_balance"][value="1"] ~ .sheet-veil-dancer-rooted-balance,
 .ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_slip_inside_the_strike"][value="1"] ~ .sheet-veil-dancer-slip-inside-the-strike,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_stonefall_stance"][value="1"] ~ .sheet-veil-dancer-stonefall-stance,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_the_world_says_no"][value="1"] ~ .sheet-veil-dancer-the-world-says-no,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_turn_the_rush"][value="1"] ~ .sheet-veil-dancer-turn-the-rush,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_soft_landing"][value="1"] ~ .sheet-veil-dancer-soft-landing,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_swift_entry"][value="1"] ~ .sheet-veil-dancer-swift-entry,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_tempered_form"][value="1"] ~ .sheet-veil-dancer-tempered-form,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_turning_blow"][value="1"] ~ .sheet-veil-dancer-turning-blow,
 .ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_unbound_dance"][value="1"] ~ .sheet-veil-dancer-unbound-dance,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_veil_economy"][value="1"] ~ .sheet-veil-dancer-veil-economy,
 .ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_veilbreaker_palm"][value="1"] ~ .sheet-veil-dancer-veilbreaker-palm,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_veilstep"][value="1"] ~ .sheet-veil-dancer-veilstep {
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_weight_spike"][value="1"] ~ .sheet-veil-dancer-weight-spike {
 	display: flex;
 }
 
 /* Career Talent Tracker - Combat Engineer - Scene */
+.ui-dialog .tab-content .charsheet input[name="attr_show_combat_engineer_auto_repair_subroutines"][value="1"] ~ .sheet-combat_engineer-auto-repair-subroutines,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_engineer_breachfinders_eye"][value="1"] ~ .sheet-combat_engineer-breachfinders-eye,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_engineer_collapse_engineer"][value="1"] ~ .sheet-combat_engineer-collapse-engineer,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_engineer_deadzone_entry"][value="1"] ~ .sheet-combat_engineer-deadzone-entry,
@@ -9731,6 +9826,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_injector_harness"][value="1"] ~ .sheet-combat_medic-injector-harness,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_medical_override"][value="1"] ~ .sheet-combat_medic-medical-override,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_pain_doesnt_matter"][value="1"] ~ .sheet-combat_medic-pain-doesnt-matter,
+.ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_pressure_seal"][value="1"] ~ .sheet-combat_medic-pressure-seal,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_quickdraw_injector"][value="1"] ~ .sheet-combat_medic-quickdraw-injector,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_stay_with_me"][value="1"] ~ .sheet-combat_medic-stay-with-me,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_triage_commander"][value="1"] ~ .sheet-combat_medic-triage-commander,
@@ -9742,13 +9838,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 /* Career Talent Tracker - Faceman - Scene */
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_adopt_the_angle"][value="1"] ~ .sheet-faceman-adopt-the-angle,
-.ui-dialog .tab-content .charsheet input[name="attr_show_faceman_all_eyes_no_cover"][value="1"] ~ .sheet-faceman-all-eyes-no-cover,
+.ui-dialog .tab-content .charsheet input[name="attr_show_faceman_break_their_confidence"][value="1"] ~ .sheet-faceman-break-their-confidence,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_break_their_rhythm"][value="1"] ~ .sheet-faceman-break-their-rhythm,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_burn_the_opening"][value="1"] ~ .sheet-faceman-burn-the-opening,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_control_the_narrative"][value="1"] ~ .sheet-faceman-control-the-narrative,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_cover_the_team"][value="1"] ~ .sheet-faceman-cover-the-team,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_draw_the_eye"][value="1"] ~ .sheet-faceman-draw-the-eye,
-.ui-dialog .tab-content .charsheet input[name="attr_show_faceman_everyone_watches_you_bleed"][value="1"] ~ .sheet-faceman-everyone-watches-you-bleed,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_false_opening"][value="1"] ~ .sheet-faceman-false-opening,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_familiar_signals"][value="1"] ~ .sheet-faceman-familiar-signals,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_follow_my_lead"][value="1"] ~ .sheet-faceman-follow-my-lead,
@@ -9759,7 +9854,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_set_the_tone"][value="1"] ~ .sheet-faceman-set-the-tone,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_slip_the_moment"][value="1"] ~ .sheet-faceman-slip-the-moment,
 .ui-dialog .tab-content .charsheet input[name="attr_show_faceman_speak_their_language"][value="1"] ~ .sheet-faceman-speak-their-language,
-.ui-dialog .tab-content .charsheet input[name="attr_show_faceman_split_attention"][value="1"] ~ .sheet-faceman-split-attention {
+.ui-dialog .tab-content .charsheet input[name="attr_show_faceman_split_attention"][value="1"] ~ .sheet-faceman-split-attention,
+.ui-dialog .tab-content .charsheet input[name="attr_show_faceman_take_the_heat"][value="1"] ~ .sheet-faceman-take-the-heat {
 	display: flex;
 }
 
@@ -9769,7 +9865,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet input[name="attr_show_icon_burning_signature"][value="1"] ~ .sheet-icon-burning-signature,
 .ui-dialog .tab-content .charsheet input[name="attr_show_icon_command_the_stage"][value="1"] ~ .sheet-icon-command-the-stage,
 .ui-dialog .tab-content .charsheet input[name="attr_show_icon_crowd_momentum"][value="1"] ~ .sheet-icon-crowd-momentum,
-.ui-dialog .tab-content .charsheet input[name="attr_show_icon_hold_the_line"][value="1"] ~ .sheet-icon-hold-the-line {
+.ui-dialog .tab-content .charsheet input[name="attr_show_icon_rally_under_fire"][value="1"] ~ .sheet-icon-rally-under-fire {
 	display: flex;
 }
 
@@ -9780,12 +9876,14 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_clean_execution"][value="1"] ~ .sheet-investigator-clean-execution,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_deliberate_follow_up"][value="1"] ~ .sheet-investigator-deliberate-follow-up,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_exploit_tension"][value="1"] ~ .sheet-investigator-exploit-tension,
+.ui-dialog .tab-content .charsheet input[name="attr_show_investigator_find_the_leverage"][value="1"] ~ .sheet-investigator-find-the-leverage,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_focused_subject"][value="1"] ~ .sheet-investigator-focused-subject,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_initial_read"][value="1"] ~ .sheet-investigator-initial-read,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_preemptive_positioning"][value="1"] ~ .sheet-investigator-preemptive-positioning,
-.ui-dialog .tab-content .charsheet input[name="attr_show_investigator_pressure_point"][value="1"] ~ .sheet-investigator-pressure-point,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_read_the_room"][value="1"] ~ .sheet-investigator-read-the-room,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_ready_before_it_breaks"][value="1"] ~ .sheet-investigator-ready-before-it-breaks,
+.ui-dialog .tab-content .charsheet input[name="attr_show_investigator_reconstructive_pass"][value="1"] ~ .sheet-investigator-reconstructive-pass,
+.ui-dialog .tab-content .charsheet input[name="attr_show_investigator_resonance_trace"][value="1"] ~ .sheet-investigator-resonance-trace,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_situational_awareness"][value="1"] ~ .sheet-investigator-situational-awareness,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_veil_discontinuity_sense"][value="1"] ~ .sheet-investigator-veil-discontinuity-sense {
 	display: flex;
@@ -9815,10 +9913,15 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_close_quarters_ready"][value="1"] ~ .sheet-operator-close-quarters-ready,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_combat_stride"][value="1"] ~ .sheet-operator-combat-stride,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_controlled_pair"][value="1"] ~ .sheet-operator-controlled-pair,
+.ui-dialog .tab-content .charsheet input[name="attr_show_operator_deadzone_entry"][value="1"] ~ .sheet-operator-deadzone-entry,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_fire_and_fade"][value="1"] ~ .sheet-operator-fire-and-fade,
+.ui-dialog .tab-content .charsheet input[name="attr_show_operator_hard_coded_reflexes"][value="1"] ~ .sheet-operator-hard-coded-reflexes,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_quick_reload"][value="1"] ~ .sheet-operator-quick-reload,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_quickdraw"][value="1"] ~ .sheet-operator-quickdraw,
-.ui-dialog .tab-content .charsheet input[name="attr_show_operator_rapid_clearance"][value="1"] ~ .sheet-operator-rapid-clearance {
+.ui-dialog .tab-content .charsheet input[name="attr_show_operator_rapid_clearance"][value="1"] ~ .sheet-operator-rapid-clearance,
+.ui-dialog .tab-content .charsheet input[name="attr_show_operator_saturation_fire"][value="1"] ~ .sheet-operator-saturation-fire,
+.ui-dialog .tab-content .charsheet input[name="attr_show_operator_suppression_discipline"][value="1"] ~ .sheet-operator-suppression-discipline,
+.ui-dialog .tab-content .charsheet input[name="attr_show_operator_tactical_apex"][value="1"] ~ .sheet-operator-tactical-apex {
 	display: flex;
 }
 
@@ -9833,17 +9936,22 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet input[name="attr_show_pathfinder_hollow_watch"][value="1"] ~ .sheet-pathfinder-hollow-watch,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pathfinder_iron_trail"][value="1"] ~ .sheet-pathfinder-iron-trail,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pathfinder_pinned_ground"][value="1"] ~ .sheet-pathfinder-pinned-ground,
+.ui-dialog .tab-content .charsheet input[name="attr_show_pathfinder_read_the_wind"][value="1"] ~ .sheet-pathfinder-read-the-wind,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pathfinder_spotters_call"][value="1"] ~ .sheet-pathfinder-spotters-call,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pathfinder_terrain_ghost"][value="1"] ~ .sheet-pathfinder-terrain-ghost {
 	display: flex;
 }
 
 /* Career Talent Tracker - Pilot - Scene (alphabetized) */
+.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_combat_integration_mesh"][value="1"] ~ .sheet-pilot-combat-integration-mesh,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_combat_rigging"][value="1"] ~ .sheet-pilot-combat-rigging,
+.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_emergency_bypass"][value="1"] ~ .sheet-pilot-emergency-bypass,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_jet_wash_drift"][value="1"] ~ .sheet-pilot-jet-wash-drift,
+.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_overdrive_calibration"][value="1"] ~ .sheet-pilot-overdrive-calibration,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_priority_channel"][value="1"] ~ .sheet-pilot-priority-channel,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_remote_override"][value="1"] ~ .sheet-pilot-remote-override,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_suppressive_vectoring"][value="1"] ~ .sheet-pilot-suppressive-vectoring,
+.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_system_isolation"][value="1"] ~ .sheet-pilot-system-isolation,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_tactical_uplink"][value="1"] ~ .sheet-pilot-tactical-uplink,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_throttle_reflex"][value="1"] ~ .sheet-pilot-throttle-reflex {
 	display: flex;
@@ -9867,101 +9975,124 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* Career Talent Tracker - Slicer - Scene (alphabetized) */
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_aggressive_handshake"][value="1"] ~ .sheet-slicer-aggressive-handshake,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_code_pressure"][value="1"] ~ .sheet-slicer-code-pressure,
+.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_command_fork"][value="1"] ~ .sheet-slicer-command-fork,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_false_readout"][value="1"] ~ .sheet-slicer-false-readout,
-.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_fastjack_ready"][value="1"] ~ .sheet-slicer-fastjack-ready {
+.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_fastjack_ready"][value="1"] ~ .sheet-slicer-fastjack-ready,
+.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_icebreaker_thread"][value="1"] ~ .sheet-slicer-icebreaker-thread,
+.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_kill_switch_routine"][value="1"] ~ .sheet-slicer-kill-switch-routine,
+.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_omnideck_recompiler"][value="1"] ~ .sheet-slicer-omnideck-recompiler,
+.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_predictive_override"][value="1"] ~ .sheet-slicer-predictive-override,
+.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_silent_loop"][value="1"] ~ .sheet-slicer-silent-loop {
 	display: flex;
 }
 
 /* Career Talent Tracker - Street Ronin - Scene */
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_breath_before_the_cut"][value="1"] ~ .sheet-street-ronin-breath-before-the-cut,
 .ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_combat_rhythm"][value="1"] ~ .sheet-street-ronin-combat-rhythm,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_disciplined_focus"][value="1"] ~ .sheet-street-ronin-disciplined-focus,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_urban_footwork"][value="1"] ~ .sheet-street-ronin-urban-footwork,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_interception_cut"][value="1"] ~ .sheet-street-ronin-interception-cut,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_posture_breaker"][value="1"] ~ .sheet-street-ronin-posture-breaker,
 .ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_counterguard_precision"][value="1"] ~ .sheet-street-ronin-counterguard-precision,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_disciplined_focus"][value="1"] ~ .sheet-street-ronin-disciplined-focus,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_draw_cut"][value="1"] ~ .sheet-street-ronin-draw-cut,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_ghost_step"][value="1"] ~ .sheet-street-ronin-ghost-step,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_hold_the_line"][value="1"] ~ .sheet-street-ronin-hold-the-line,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_interception_cut"][value="1"] ~ .sheet-street-ronin-interception-cut,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_no_second_strike"][value="1"] ~ .sheet-street-ronin-no-second-strike,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_posture_breaker"][value="1"] ~ .sheet-street-ronin-posture-breaker,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_slip_the_gap"][value="1"] ~ .sheet-street-ronin-slip-the-gap,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_steel_calm"][value="1"] ~ .sheet-street-ronin-steel-calm,
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_steel_reflex"][value="1"] ~ .sheet-street-ronin-steel-reflex,
 .ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_stillness_in_motion"][value="1"] ~ .sheet-street-ronin-stillness-in-motion,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_ghost_step"][value="1"] ~ .sheet-street-ronin-ghost-step {
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_urban_footwork"][value="1"] ~ .sheet-street-ronin-urban-footwork {
 	display: flex;
 }
 
 /* Career Talent Tracker - Vanguard - Scene */
+.ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_beaten_zone"][value="1"] ~ .sheet-vanguard-beaten-zone,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_controlled_withdrawal"][value="1"] ~ .sheet-vanguard-controlled-withdrawal,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_covering_fire"][value="1"] ~ .sheet-vanguard-covering-fire,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_fieldcraft"][value="1"] ~ .sheet-vanguard-fieldcraft,
+.ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_fire_and_adapt"][value="1"] ~ .sheet-vanguard-fire-and-adapt,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_grind_them_down"][value="1"] ~ .sheet-vanguard-grind-them-down,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_keep_moving"][value="1"] ~ .sheet-vanguard-keep-moving,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_open_the_lane"][value="1"] ~ .sheet-vanguard-open-the-lane,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_read_the_field"][value="1"] ~ .sheet-vanguard-read-the-field,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_sustained_fire"][value="1"] ~ .sheet-vanguard-sustained-fire,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_unit_anchor"][value="1"] ~ .sheet-vanguard-unit-anchor,
+.ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_weapon_platform"][value="1"] ~ .sheet-vanguard-weapon-platform,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_weapon_transition"][value="1"] ~ .sheet-vanguard-weapon-transition,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_weight_of_experience"][value="1"] ~ .sheet-vanguard-weight-of-experience {
 	display: flex;
 }
 
 /* Career Talent Tracker - Arcane Gunslinger - Scene */
-.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_bound_reload"][value="1"] ~ .sheet-arcane_gunslinger-bound-reload,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_anchor_shot"][value="1"] ~ .sheet-arcane_gunslinger-anchor-shot,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_binding_mark"][value="1"] ~ .sheet-arcane_gunslinger-binding-mark,
 .ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_break_contact"][value="1"] ~ .sheet-arcane_gunslinger-break-contact,
 .ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_chain_shot"][value="1"] ~ .sheet-arcane_gunslinger-chain-shot,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_cover_bend"][value="1"] ~ .sheet-arcane_gunslinger-cover-bend,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_disruptive_round"][value="1"] ~ .sheet-arcane_gunslinger-disruptive-round,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_distance_fold"][value="1"] ~ .sheet-arcane_gunslinger-distance-fold,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_flicker_ward"][value="1"] ~ .sheet-arcane_gunslinger-flicker-ward,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_focus_reload"][value="1"] ~ .sheet-arcane_gunslinger-focus-reload,
 .ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_rangefold_step"][value="1"] ~ .sheet-arcane_gunslinger-rangefold-step,
-.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_short_fold"][value="1"] ~ .sheet-arcane_gunslinger-short-fold,
-.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_flicker_ward"][value="1"] ~ .sheet-arcane_gunslinger-flicker-ward {
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_sighting_mark"][value="1"] ~ .sheet-arcane_gunslinger-sighting-mark,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_veil_round"][value="1"] ~ .sheet-arcane_gunslinger-veil-round,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_ward_piercing_round"][value="1"] ~ .sheet-arcane_gunslinger-ward-piercing-round {
 	display: flex;
 }
 
 /* Career Talent Tracker - Bioforged - Scene */
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_adaptive_stance"][value="1"] ~ .sheet-bioforged-adaptive_stance,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_bone_weaponization"][value="1"] ~ .sheet-bioforged-bone_weaponization,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_density_reinforcement"][value="1"] ~ .sheet-bioforged-density_reinforcement,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_density_stance"][value="1"] ~ .sheet-bioforged-density_stance,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_explosive_entry"][value="1"] ~ .sheet-bioforged-explosive_entry,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_extreme_adaptation"][value="1"] ~ .sheet-bioforged-extreme_adaptation,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_fleshcraft_blades"][value="1"] ~ .sheet-bioforged-fleshcraft_blades,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_inertial_bracing"][value="1"] ~ .sheet-bioforged-inertial_bracing,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_kinetic_stance"][value="1"] ~ .sheet-bioforged-kinetic_stance,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_momentum_pressure"][value="1"] ~ .sheet-bioforged-momentum_pressure,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_reactive_hardening"][value="1"] ~ .sheet-bioforged-reactive_hardening, 
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_structural_interface"][value="1"] ~ .sheet-bioforged-structural_interface,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_thorn_mantle"][value="1"] ~ .sheet-bioforged-thorn_mantle {
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_anchor_response"][value="1"] ~ .sheet-bioforged-anchor_response,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_catch_and_carry"][value="1"] ~ .sheet-bioforged-catch_and_carry,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_compression_anatomy"][value="1"] ~ .sheet-bioforged-compression_anatomy,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_impact_web"][value="1"] ~ .sheet-bioforged-impact_web,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_interlocking_guard"][value="1"] ~ .sheet-bioforged-interlocking_guard,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_living_bulwark"][value="1"] ~ .sheet-bioforged-living_bulwark,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_protean_anatomy"][value="1"] ~ .sheet-bioforged-protean_anatomy,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_slip_the_hold"][value="1"] ~ .sheet-bioforged-slip_the_hold,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_springline_leap"][value="1"] ~ .sheet-bioforged-springline_leap,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_tendon_drive"][value="1"] ~ .sheet-bioforged-tendon_drive,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_wounding_shapes"][value="1"] ~ .sheet-bioforged-wounding_shapes {
 	display: flex;
 }
 
-/* Career Talent Tracker - Hexbreaker - Scene */
+/* Career Talent Tracker - Bladeweaver - Scene */
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_binding_cut"][value="1"] ~ .sheet-hexbreaker-binding_cut,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_breaching_temper"][value="1"] ~ .sheet-hexbreaker-breaching_temper,
 .ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_close_in_guard"][value="1"] ~ .sheet-hexbreaker-close_in_guard,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_disruptive_grip"][value="1"] ~ .sheet-hexbreaker-disruptive_grip,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_press_the_fault"][value="1"] ~ .sheet-hexbreaker-press_the_fault,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_crack_the_timing"][value="1"] ~ .sheet-hexbreaker-crack_the_timing,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_stay_the_blade"][value="1"] ~ .sheet-hexbreaker-stay_the_blade,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_turn_the_guard"][value="1"] ~ .sheet-hexbreaker-turn_the_guard,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_breakers_reversal"][value="1"] ~ .sheet-hexbreaker-breakers_reversal,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_faultline_strike"][value="1"] ~ .sheet-hexbreaker-faultline_strike,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_marked_by_contact"][value="1"] ~ .sheet-hexbreaker-marked_by_contact  {
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_disrupting_blow"][value="1"] ~ .sheet-hexbreaker-disrupting_blow,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_echoing_cut"][value="1"] ~ .sheet-hexbreaker-echoing_cut,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_false_edge"][value="1"] ~ .sheet-hexbreaker-false_edge,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_folded_assault"][value="1"] ~ .sheet-hexbreaker-folded_assault,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_interceding_blade"][value="1"] ~ .sheet-hexbreaker-interceding_blade,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_reaching_arc"][value="1"] ~ .sheet-hexbreaker-reaching_arc,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_reversing_current"][value="1"] ~ .sheet-hexbreaker-reversing_current,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_shared_guard"][value="1"] ~ .sheet-hexbreaker-shared_guard,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_slipstream_cut"][value="1"] ~ .sheet-hexbreaker-slipstream_cut,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_veil_temper"][value="1"] ~ .sheet-hexbreaker-veil_temper,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_weapon_recall"][value="1"] ~ .sheet-hexbreaker-weapon_recall {
 	display: flex;
 }
 
-/*Career Talent Tracker - Soul Forger - Scene */
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_battlefield_reclamation"][value="1"] ~ .sheet-soul_forger-battlefield_reclamation,
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_counteremp_veil"][value="1"] ~ .sheet-soul_forger-counteremp_veil,
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_hand_of_the_forge"][value="1"] ~ .sheet-soul_forger-hand_of_the_forge,
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_helmgeist_protocol"][value="1"] ~ .sheet-soul_forger-helmgeist_protocol,
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_infused_shielding"][value="1"] ~ .sheet-soul_forger-infused_shielding,
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_overclock_lattice"][value="1"] ~ .sheet-soul_forger-overclock_lattice,
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_soulstitch"][value="1"] ~ .sheet-soul_forger-soulstitch,
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_spirit_lattice_field"][value="1"] ~ .sheet-soul_forger-spirit_lattice_field,
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_spirit_static"][value="1"] ~ .sheet-soul_forger-spirit_static,
-.ui-dialog .tab-content .charsheet .sheet-tracker input[name="attr_show_soul_forger_spitework_rewrite"][value="1"] ~ .sheet-soul_forger-spitework_rewrite {
+/* Career Talent Tracker - Soul Forger - Scene */
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_battlefield_reclamation"][value="1"] ~ .sheet-soul_forger-battlefield_reclamation,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_brace_the_frame"][value="1"] ~ .sheet-soul_forger-brace_the_frame,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_crew_signals"][value="1"] ~ .sheet-soul_forger-crew_signals,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_emergency_restart"][value="1"] ~ .sheet-soul_forger-emergency_restart,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_linked_restoration"][value="1"] ~ .sheet-soul_forger-linked_restoration,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_resonant_armament"][value="1"] ~ .sheet-soul_forger-resonant_armament,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_resonant_patch"][value="1"] ~ .sheet-soul_forger-resonant_patch,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_return_to_the_bond"][value="1"] ~ .sheet-soul_forger-return_to_the_bond,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_second_current"][value="1"] ~ .sheet-soul_forger-second_current,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_stand_behind_me"][value="1"] ~ .sheet-soul_forger-stand_behind_me,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_wake_the_mechanism"][value="1"] ~ .sheet-soul_forger-wake_the_mechanism {
 	display: flex;
 }
 
 /* Career Talent Tracker - Codeweaver - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_crash_field"][value="1"] ~ .sheet-codeweaver-crash-field,
-.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_live_patch_redirect"][value="1"] ~ .sheet-codeweaver-live-patch-redirect,
-.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_cascade_override"][value="1"] ~ .sheet-codeweaver-cascade-override,
-.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_veil_reactor_stabilizer"][value="1"] ~ .sheet-codeweaver-veil-reactor-stabilizer,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_overcode_detonation"][value="1"] ~ .sheet-codeweaver-overcode-detonation,
-.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_signal_possession"][value="1"] ~ .sheet-codeweaver-signal-possession,
-.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_reality_patch"][value="1"] ~ .sheet-codeweaver-reality-patch,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_protocol_ascendance"][value="1"] ~ .sheet-codeweaver-protocol-ascendance,
+.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_reality_patch"][value="1"] ~ .sheet-codeweaver-reality-patch,
+.ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_signal_possession"][value="1"] ~ .sheet-codeweaver-signal-possession,
 .ui-dialog .tab-content .charsheet input[name="attr_show_codeweaver_system_sovereignty_protocol"][value="1"] ~ .sheet-codeweaver-system-sovereignty-protocol {
 	display: flex;
 }
@@ -9969,9 +10100,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* Career Talent Tracker - Dreamshaper - Session */
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_constructed_nightmare"][value="1"] ~ .sheet-dreamshaper-constructed-nightmare,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_ghost_protocol"][value="1"] ~ .sheet-dreamshaper-ghost-protocol,
-.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_perceptual_isolation"][value="1"] ~ .sheet-dreamshaper-perceptual-isolation,
-.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_phantom_formation"][value="1"] ~ .sheet-dreamshaper-phantom-formation,
-.ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_sensory_overload"][value="1"] ~ .sheet-dreamshaper-sensory-overload,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_the_scene_is_mine"][value="1"] ~ .sheet-dreamshaper-the-scene-is-mine,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_total_perceptual_collapse"][value="1"] ~ .sheet-dreamshaper-total-perceptual-collapse,
 .ui-dialog .tab-content .charsheet input[name="attr_show_dreamshaper_unreality_cloak"][value="1"] ~ .sheet-dreamshaper-unreality-cloak {
@@ -9979,99 +10107,72 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Career Talent Tracker - Gravesinger - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_army_of_dusk"][value="1"] ~ .sheet-gravesinger-army-of-dusk,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_command_the_dead"][value="1"] ~ .sheet-gravesinger-command-the-dead,
 .ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_death_knell"][value="1"] ~ .sheet-gravesinger-death-knell,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_grave_pact"][value="1"] ~ .sheet-gravesinger-grave-pact,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_pale_dominion"][value="1"] ~ .sheet-gravesinger-pale-dominion,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_pale_servant"][value="1"] ~ .sheet-gravesinger-pale-servant,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_soul_harvest"][value="1"] ~ .sheet-gravesinger-soul-harvest,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_soul_rend"][value="1"] ~ .sheet-gravesinger-soul-rend,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_the_last_word"][value="1"] ~ .sheet-gravesinger-the-last-word,
-.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_vitality_tap"][value="1"] ~ .sheet-gravesinger-vitality-tap {
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_harvest_life"][value="1"] ~ .sheet-gravesinger-harvest-life,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_pale_champion"][value="1"] ~ .sheet-gravesinger-pale-champion,
+.ui-dialog .tab-content .charsheet input[name="attr_show_gravesinger_the_last_word"][value="1"] ~ .sheet-gravesinger-the-last-word {
 	display: flex;
 }
 
 /* Career Talent Tracker - Mindbender - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_cascade_failure"][value="1"] ~ .sheet-mindbender-cascade-failure,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_ego_death"][value="1"] ~ .sheet-mindbender-ego-death,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_fractured_reality"][value="1"] ~ .sheet-mindbender-fractured-reality,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_inevitable_choice"][value="1"] ~ .sheet-mindbender-inevitable-choice,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_overwhelming_urge"][value="1"] ~ .sheet-mindbender-overwhelming-urge,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_planted_certainty"][value="1"] ~ .sheet-mindbender-planted-certainty,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_psychic_aegis"][value="1"] ~ .sheet-mindbender-psychic-aegis,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_psychic_scream"][value="1"] ~ .sheet-mindbender-psychic-scream,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_puppet_string"][value="1"] ~ .sheet-mindbender-puppet-string,
-.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_unassailable_mind"][value="1"] ~ .sheet-mindbender-unassailable-mind {
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_direct_control"][value="1"] ~ .sheet-mindbender-direct-control,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_mass_compulsion"][value="1"] ~ .sheet-mindbender-mass-compulsion,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_rewrite_memory"][value="1"] ~ .sheet-mindbender-rewrite-memory,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_shared_consciousness"][value="1"] ~ .sheet-mindbender-shared-consciousness,
+.ui-dialog .tab-content .charsheet input[name="attr_show_mindbender_unassailable_minds"][value="1"] ~ .sheet-mindbender-unassailable-minds {
 	display: flex;
 }
 
 /* Career Talent Tracker - Sigilbound - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_counterglyph"][value="1"] ~ .sheet-sigilbound-counterglyph,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_arcane_reversal"][value="1"] ~ .sheet-sigilbound-arcane-reversal,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_glyphstep"][value="1"] ~ .sheet-sigilbound-glyphstep,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_mirror_sigil"][value="1"] ~ .sheet-sigilbound-mirror-sigil,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_veil_seal"][value="1"] ~ .sheet-sigilbound-veil-seal,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_runesovereign"][value="1"] ~ .sheet-sigilbound-runesovereign,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_wardmasters_command"][value="1"] ~ .sheet-sigilbound-wardmasters-command,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_sigilburst_protocol"][value="1"] ~ .sheet-sigilbound-sigilburst-protocol,
 .ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_aegis_absolute"][value="1"] ~ .sheet-sigilbound-aegis-absolute,
-.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_line_unbroken"][value="1"] ~ .sheet-sigilbound-line-unbroken {
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_binding_sanctum"][value="1"] ~ .sheet-sigilbound-binding-sanctum,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_fortress_sigil"][value="1"] ~ .sheet-sigilbound-fortress-sigil,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_guardians_recall"][value="1"] ~ .sheet-sigilbound-guardians-recall,
+.ui-dialog .tab-content .charsheet input[name="attr_show_sigilbound_punishing_ground"][value="1"] ~ .sheet-sigilbound-punishing-ground {
 	display: flex;
 }
 
 /* Career Talent Tracker - Soulmender - Session */
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_cascade_failure"][value="1"] ~ .sheet-soulmender-cascade-failure,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_deep_extraction"][value="1"] ~ .sheet-soulmender-deep-extraction,
 .ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_draw_back_from_the_edge"][value="1"] ~ .sheet-soulmender-draw-back-from-the-edge,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_full_purge"][value="1"] ~ .sheet-soulmender-full-purge,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_mass_restoration"][value="1"] ~ .sheet-soulmender-mass-restoration,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_living_renewal"][value="1"] ~ .sheet-soulmender-living-renewal,
 .ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_purification_absolute"][value="1"] ~ .sheet-soulmender-purification-absolute,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_restoration_surge"][value="1"] ~ .sheet-soulmender-restoration-surge,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_restoration_without_end"][value="1"] ~ .sheet-soulmender-restoration-without-end,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_soul_catch"][value="1"] ~ .sheet-soulmender-soul-catch,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_soul_sovereign"][value="1"] ~ .sheet-soulmender-soul-sovereign,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_the_mending_holds"][value="1"] ~ .sheet-soulmender-the-mending-holds,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_veil_scar_mapping"][value="1"] ~ .sheet-soulmender-veil-scar-mapping,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_wardens_grace"][value="1"] ~ .sheet-soulmender-wardens-grace {
+.ui-dialog .tab-content .charsheet input[name="attr_show_soulmender_the_body_remembers"][value="1"] ~ .sheet-soulmender-the-body-remembers {
 	display: flex;
 }
 
 /* Career Talent Tracker - Spirit Warden - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_avatars_mandate"][value="1"] ~ .sheet-spirit-warden-avatars-mandate,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_domain_resonance_circle"][value="1"] ~ .sheet-spirit-warden-domain-resonance-circle,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_eidolon_apotheosis"][value="1"] ~ .sheet-spirit-warden-eidolon-apotheosis,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_grand_exorcism_rite"][value="1"] ~ .sheet-spirit-warden-grand-exorcism-rite,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_lesser_companion_bond"][value="1"] ~ .sheet-spirit-warden-lesser-companion-bond,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_line_held_against_the_veil"][value="1"] ~ .sheet-spirit-warden-line-held-against-the-veil,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_sanctify_the_ground"][value="1"] ~ .sheet-spirit-warden-sanctify-the-ground,
-.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_wardbreaker_gesture"][value="1"] ~ .sheet-spirit-warden-wardbreaker-gesture {
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_banish_the_hostile"][value="1"] ~ .sheet-spirit-warden-banish-the-hostile,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_greater_accord"][value="1"] ~ .sheet-spirit-warden-greater-accord,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_preserve_the_spirit"][value="1"] ~ .sheet-spirit-warden-preserve-the-spirit,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_restore_the_spirit"][value="1"] ~ .sheet-spirit-warden-restore-the-spirit,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_spirit_guardian"][value="1"] ~ .sheet-spirit-warden-spirit-guardian,
+.ui-dialog .tab-content .charsheet input[name="attr_show_spirit_warden_true_partnership"][value="1"] ~ .sheet-spirit-warden-true-partnership {
 	display: flex;
 }
 
 /* Career Talent Tracker - Stormweaver - Session */
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_effortless_channel"][value="1"] ~ .sheet-stormweaver-effortless-channel,
 .ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_eye_of_the_storm"][value="1"] ~ .sheet-stormweaver-eye-of-the-storm,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_flashfire_assault"][value="1"] ~ .sheet-stormweaver-flashfire-assault,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_shockstep_conduit"][value="1"] ~ .sheet-stormweaver-shockstep-conduit,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_singularity_discharge"][value="1"] ~ .sheet-stormweaver-singularity-discharge,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_stormbreak"][value="1"] ~ .sheet-stormweaver-stormbreak,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_surge_engine"][value="1"] ~ .sheet-stormweaver-surge-engine,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_tinder_spark"][value="1"] ~ .sheet-stormweaver-tinder-spark,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_total_elemental_collapse"][value="1"] ~ .sheet-stormweaver-total-elemental-collapse,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_veilcore_meltdown"][value="1"] ~ .sheet-stormweaver-veilcore-meltdown,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_volcanic_path"][value="1"] ~ .sheet-stormweaver-volcanic-path,
-.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_voltaic_reflex"][value="1"] ~ .sheet-stormweaver-voltaic-reflex {
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_primal_ruin"][value="1"] ~ .sheet-stormweaver-primal-ruin,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_shelter_of_the_elements"][value="1"] ~ .sheet-stormweaver-shelter-of-the-elements,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_unbound_power"][value="1"] ~ .sheet-stormweaver-unbound-power,
+.ui-dialog .tab-content .charsheet input[name="attr_show_stormweaver_unstoppable_advance"][value="1"] ~ .sheet-stormweaver-unstoppable-advance {
 	display: flex;
 }
 
 /* Career Talent Tracker — Veil Dancer — Session */
 .ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_falling_star_impact"][value="1"] ~ .sheet-veil-dancer-falling-star-impact,
 .ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_heaven_shattering_sequence"][value="1"] ~ .sheet-veil-dancer-heaven-shattering-sequence,
+.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_seven_shadows_strike"][value="1"] ~ .sheet-veil-dancer-seven-shadows-strike,
 .ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_stillness_between_heartbeats"][value="1"] ~ .sheet-veil-dancer-stillness-between-heartbeats,
-.ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_the_veil_will_not_let_you_fall"][value="1"] ~ .sheet-veil-dancer-the-veil-will-not-let-you-fall,
 .ui-dialog .tab-content .charsheet input[name="attr_show_veil_dancer_zero_point_mastery"][value="1"] ~ .sheet-veil-dancer-zero-point-mastery {
 	display: flex;
 }
 
 /* Career Talent Tracker - Combat Engineer - Session (alphabetized) */
-.ui-dialog .tab-content .charsheet input[name="attr_show_combat_engineer_auto_repair_subroutines"][value="1"] ~ .sheet-combat_engineer-auto-repair-subroutines,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_engineer_catastrophe_buffer"][value="1"] ~ .sheet-combat_engineer-catastrophe-buffer,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_engineer_failsafe_codex"][value="1"] ~ .sheet-combat_engineer-failsafe-codex,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_engineer_field_constructor"][value="1"] ~ .sheet-combat_engineer-field-constructor,
@@ -10088,7 +10189,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Career Talent Tracker - Combat Medic - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_pressure_seal"][value="1"] ~ .sheet-combat_medic-pressure-seal,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_surgical_clarity"][value="1"] ~ .sheet-combat_medic-surgical-clarity,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_combat_revive"][value="1"] ~ .sheet-combat_medic-combat-revive,
 .ui-dialog .tab-content .charsheet input[name="attr_show_combat_medic_veil_immunologist"][value="1"] ~ .sheet-combat_medic-veil-immunologist,
@@ -10123,7 +10223,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet input[name="attr_show_icon_pulse_of_the_crowd"][value="1"] ~ .sheet-icon-pulse-of-the-crowd,
 .ui-dialog .tab-content .charsheet input[name="attr_show_icon_shared_spotlight"][value="1"] ~ .sheet-icon-shared-spotlight,
 .ui-dialog .tab-content .charsheet input[name="attr_show_icon_signature_crescendo"][value="1"] ~ .sheet-icon-signature-crescendo,
-.ui-dialog .tab-content .charsheet input[name="attr_show_icon_this_moment_will_be_remembered"][value="1"] ~ .sheet-icon-th-is-moment-will-be-remembered, 
+.ui-dialog .tab-content .charsheet input[name="attr_show_icon_this_moment_will_be_remembered"][value="1"] ~ .sheet-icon-th-is-moment-will-be-remembered,
 .ui-dialog .tab-content .charsheet input[name="attr_show_icon_voice_of_the_moment"][value="1"] ~ .sheet-icon-voice-of-the-moment {
 	display: flex;
 }
@@ -10136,8 +10236,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_decisive_leverage"][value="1"] ~ .sheet-investigator-decisive-leverage,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_operational_override"][value="1"] ~ .sheet-investigator-operational-override,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_poised_under_fire"][value="1"] ~ .sheet-investigator-poised-under-fire,
-.ui-dialog .tab-content .charsheet input[name="attr_show_investigator_reconstructive_pass"][value="1"] ~ .sheet-investigator-reconstructive-pass,
-.ui-dialog .tab-content .charsheet input[name="attr_show_investigator_resonance_trace"][value="1"] ~ .sheet-investigator-resonance-trace,
 .ui-dialog .tab-content .charsheet input[name="attr_show_investigator_temporal_intuition"][value="1"] ~ .sheet-investigator-temporal-intuition {
 	display: flex;
 }
@@ -10153,18 +10251,13 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Career Talent Tracker - Operator - Session (alphabetized) */
-.ui-dialog .tab-content .charsheet input[name="attr_show_operator_deadzone_entry"][value="1"] ~ .sheet-operator-deadzone-entry,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_grim_resolve"][value="1"] ~ .sheet-operator-grim-resolve,
-.ui-dialog .tab-content .charsheet input[name="attr_show_operator_hard_coded_reflexes"][value="1"] ~ .sheet-operator-hard-coded-reflexes,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_hard_exit_protocol"][value="1"] ~ .sheet-operator-hard-exit-protocol,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_kinetic_retaliation"][value="1"] ~ .sheet-operator-kinetic-retaliation,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_last_man_doctrine"][value="1"] ~ .sheet-operator-last-man-doctrine,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_precision_reacquired"][value="1"] ~ .sheet-operator-precision-reacquired,
-.ui-dialog .tab-content .charsheet input[name="attr_show_operator_saturation_fire"][value="1"] ~ .sheet-operator-saturation-fire,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_shatterpoint_protocol"][value="1"] ~ .sheet-operator-shatterpoint-protocol,
-.ui-dialog .tab-content .charsheet input[name="attr_show_operator_suppression_discipline"][value="1"] ~ .sheet-operator-suppression-discipline,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_sweep_and_reposition"][value="1"] ~ .sheet-operator-sweep-and-reposition,
-.ui-dialog .tab-content .charsheet input[name="attr_show_operator_tactical_apex"][value="1"] ~ .sheet-operator-tactical-apex,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_tactical_lock_in"][value="1"] ~ .sheet-operator-tactical-lock-in,
 .ui-dialog .tab-content .charsheet input[name="attr_show_operator_zeroed_vector_killbox"][value="1"] ~ .sheet-operator-zeroed-vector-killbox {
 	display: flex;
@@ -10180,22 +10273,18 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Career Talent Tracker - Pilot - Session (alphabetized) */
-.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_aerial_pivot_shot"][value="1"] ~ .sheet-pilot-aerial-pivot-shot,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_airspace_denial_vector"][value="1"] ~ .sheet-pilot-airspace-denial-vector,
-.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_black_sky_suppression"][value="1"] ~ .sheet-pilot-black-sky-suppression,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_burn_vector_gambit"][value="1"] ~ .sheet-pilot-burn-vector-gambit,
-.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_combat_integration_mesh"][value="1"] ~ .sheet-pilot-combat-integration-mesh,
+.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_crash_discipline"][value="1"] ~ .sheet-pilot-crash-discipline,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_deadzone_reflex"][value="1"] ~ .sheet-pilot-deadzone-reflex,
-.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_drop_vector_override"][value="1"] ~ .sheet-pilot-drop-vector-override,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_drone_lock_protocol"][value="1"] ~ .sheet-pilot-drone-lock-protocol,
+.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_drop_vector_override"][value="1"] ~ .sheet-pilot-drop-vector-override,
+.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_last_flight_protocol"][value="1"] ~ .sheet-pilot-last-flight-protocol,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_overclock_sync_node"][value="1"] ~ .sheet-pilot-overclock-sync-node,
-.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_overdrive_calibration"][value="1"] ~ .sheet-pilot-overdrive-calibration,
-.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_rigsight_linkage"][value="1"] ~ .sheet-pilot-rigsight-linkage,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_swarm_logic_override"][value="1"] ~ .sheet-pilot-swarm-logic-override,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_tactical_exfiltration_protocol"][value="1"] ~ .sheet-pilot-tactical-exfiltration-protocol,
 .ui-dialog .tab-content .charsheet input[name="attr_show_pilot_tethered_assault_ai"][value="1"] ~ .sheet-pilot-tethered-assault-ai,
-.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_thruster_kickout"][value="1"] ~ .sheet-pilot-thruster-kickout,
-.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_trace_disruptor_grid"][value="1"] ~ .sheet-pilot-trace-disruptor-grid {
+.ui-dialog .tab-content .charsheet input[name="attr_show_pilot_thruster_kickout"][value="1"] ~ .sheet-pilot-thruster-kickout {
 	display: flex;
 }
 
@@ -10211,90 +10300,71 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 /* Career Talent Tracker - Slicer - Session */
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_black_trace_nullifier"][value="1"] ~ .sheet-slicer-black-trace-nullifier,
-.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_command_fork"][value="1"] ~ .sheet-slicer-command-fork,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_dead_mans_switch"][value="1"] ~ .sheet-slicer-dead-mans-switch,
-.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_deck_hardening_suite"][value="1"] ~ .sheet-slicer-deck-hardening-suite,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_digital_ghost_state"][value="1"] ~ .sheet-slicer-digital-ghost-state,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_emergency_partition"][value="1"] ~ .sheet-slicer-emergency-partition,
-.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_expanded_node_logic"][value="1"] ~ .sheet-slicer-expanded-node-logic,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_failsafe_override_core"][value="1"] ~ .sheet-slicer-failsafe-override-core,
-.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_icebreaker_thread"][value="1"] ~ .sheet-slicer-icebreaker-thread,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_iceburn_protocol"][value="1"] ~ .sheet-slicer-iceburn-protocol,
-.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_kill_switch_routine"][value="1"] ~ .sheet-slicer-kill-switch-routine,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_null_pulse_routine"][value="1"] ~ .sheet-slicer-null-pulse-routine,
-.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_omnideck_recompiler"][value="1"] ~ .sheet-slicer-omnideck-recompiler,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_pulse_cloak_shell"][value="1"] ~ .sheet-slicer-pulse-cloak-shell,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_root_authority_rewrite"][value="1"] ~ .sheet-slicer-root-authority-rewrite,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_signal_ghost"][value="1"] ~ .sheet-slicer-signal-ghost,
-.ui-dialog .tab-content .charsheet input[name="attr_show_slicer_silent_loop"][value="1"] ~ .sheet-slicer-silent-loop,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_total_signal_collapse"][value="1"] ~ .sheet-slicer-total-signal-collapse,
 .ui-dialog .tab-content .charsheet input[name="attr_show_slicer_trace_evasion_protocol"][value="1"] ~ .sheet-slicer-trace-evasion-protocol {
 	display: flex;
 }
 
 /* Career Talent Tracker - Street Ronin - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_breath_before_the_cut"][value="1"] ~ .sheet-street-ronin-breath-before-the-cut,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_draw_cut"][value="1"] ~ .sheet-street-ronin-draw-cut,
 .ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_duelmasters_claim"][value="1"] ~ .sheet-street-ronin-duelmasters-claim,
 .ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_final_cut_doctrine"][value="1"] ~ .sheet-street-ronin-final-cut-doctrine,
 .ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_flow_reversal"][value="1"] ~ .sheet-street-ronin-flow-reversal,
 .ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_ghost_walk"][value="1"] ~ .sheet-street-ronin-ghost-walk,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_hold_the_line"][value="1"] ~ .sheet-street-ronin-hold-the-line,
 .ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_last_breath"][value="1"] ~ .sheet-street-ronin-last-breath,
 .ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_measured_finality"][value="1"] ~ .sheet-street-ronin-measured-finality,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_moment_severed"][value="1"] ~ .sheet-street-ronin-moment-severed,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_no_second_strike"][value="1"] ~ .sheet-street-ronin-no-second-strike,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_slip_the_gap"][value="1"] ~ .sheet-street-ronin-slip-the-gap,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_steel_calm"][value="1"] ~ .sheet-street-ronin-steel-calm,
-.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_steel_reflex"][value="1"] ~ .sheet-street-ronin-steel-reflex {
+.ui-dialog .tab-content .charsheet input[name="attr_show_street_ronin_moment_severed"][value="1"] ~ .sheet-street-ronin-moment-severed {
 	display: flex;
 }
 
 /* Career Talent Tracker - Vanguard - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_beaten_zone"][value="1"] ~ .sheet-vanguard-beaten-zone,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_dead_ground"][value="1"] ~ .sheet-vanguard-dead-ground,
-.ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_fire_and_adapt"][value="1"] ~ .sheet-vanguard-fire-and-adapt,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_last_round"][value="1"] ~ .sheet-vanguard-last-round,
+.ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_old_dog"][value="1"] ~ .sheet-vanguard-old-dog,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_tactical_anchor"][value="1"] ~ .sheet-vanguard-tactical-anchor,
 .ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_unbroken"][value="1"] ~ .sheet-vanguard-unbroken,
-.ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_unstoppable_barrage"][value="1"] ~ .sheet-vanguard-unstoppable-barrage,
-.ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_weapon_platform"][value="1"] ~ .sheet-vanguard-weapon-platform {
+.ui-dialog .tab-content .charsheet input[name="attr_show_vanguard_unstoppable_barrage"][value="1"] ~ .sheet-vanguard-unstoppable-barrage {
 	display: flex;
 }
 
 /* Career Talent Tracker - Arcane Gunslinger - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_anchor_shot"][value="1"]        ~ .sheet-arcane_gunslinger-anchor-shot,
-.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_blackout_salvo"][value="1"]    ~ .sheet-arcane_gunslinger-blackout-salvo,
-.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_deadmark_beacon"][value="1"]   ~ .sheet-arcane_gunslinger-deadmark-beacon,
-.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_severing_round"][value="1"]    ~ .sheet-arcane_gunslinger-severing-round,
-.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_spell_conduit_round"][value="1"] ~ .sheet-arcane_gunslinger-spell-conduit-round {
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_crossfire_sequence"][value="1"] ~ .sheet-arcane_gunslinger-crossfire-sequence,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_exposing_mark"][value="1"] ~ .sheet-arcane_gunslinger-exposing-mark,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_impossible_angle"][value="1"] ~ .sheet-arcane_gunslinger-impossible-angle,
+.ui-dialog .tab-content .charsheet input[name="attr_show_arcane_gunslinger_wardbreaker_round"][value="1"] ~ .sheet-arcane_gunslinger-wardbreaker-round {
 	display: flex;
 }
 
 /* Career Talent Tracker - Bioforged - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_adamant_frame"][value="1"] ~ .sheet-bioforged-adamant_frame,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_adaptive_apex"][value="1"] ~ .sheet-bioforged-adaptive_apex,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_kinetic_singularity"][value="1"] ~ .sheet-bioforged-kinetic_singularity,
 .ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_perfected_fleshcraft"][value="1"] ~ .sheet-bioforged-perfected_fleshcraft,
-.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_unyielding_physiology"][value="1"] ~ .sheet-bioforged-unyielding_physiology {
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_sovereign_strength"][value="1"] ~ .sheet-bioforged-sovereign_strength,
+.ui-dialog .tab-content .charsheet input[name="attr_show_bioforged_unbroken_motion"][value="1"] ~ .sheet-bioforged-unbroken_motion {
 	display: flex;
 }
 
-/* Career Talent Tracker - Hexbreaker - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_break_the_pattern"][value="1"] ~ .sheet-hexbreaker-break_the_pattern,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_edge_of_attrition"][value="1"] ~ .sheet-hexbreaker-edge_of_attrition,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_final_rend"][value="1"] ~ .sheet-hexbreaker-final_rend,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_oath_of_the_breach"][value="1"] ~ .sheet-hexbreaker-oath_of_the_breach,
-.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_stand_the_line"][value="1"] ~ .sheet-hexbreaker-stand_the_line {
+/* Career Talent Tracker - Bladeweaver - Session */
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_dancing_weapon"][value="1"] ~ .sheet-hexbreaker-dancing_weapon,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_guardians_reach"][value="1"] ~ .sheet-hexbreaker-guardians_reach,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_phantom_flurry"][value="1"] ~ .sheet-hexbreaker-phantom_flurry,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_unbroken_binding"][value="1"] ~ .sheet-hexbreaker-unbroken_binding,
+.ui-dialog .tab-content .charsheet input[name="attr_show_hexbreaker_weave_the_battlefield"][value="1"] ~ .sheet-hexbreaker-weave_the_battlefield {
 	display: flex;
 }
 
 /* Career Talent Tracker - Soul Forger - Session */
-.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_bound_warchassis"][value="1"] ~ .sheet-soul_forger-bound_warchassis,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_aegis_engine"][value="1"] ~ .sheet-soul_forger-aegis_engine,
 .ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_cathedral_of_scrap"][value="1"] ~ .sheet-soul_forger-cathedral_of_scrap,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_circuit_apotheosis"][value="1"] ~ .sheet-soul_forger-circuit_apotheosis,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_city_weave_circuit"][value="1"] ~ .sheet-soul_forger-city_weave_circuit,
-.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_nullwave_bloom"][value="1"] ~ .sheet-soul_forger-nullwave_bloom {
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_living_workshop"][value="1"] ~ .sheet-soul_forger-living_workshop,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_masterwork_bond"][value="1"] ~ .sheet-soul_forger-masterwork_bond,
+.ui-dialog .tab-content .charsheet input[name="attr_show_soul_forger_unbroken_creation"][value="1"] ~ .sheet-soul_forger-unbroken_creation {
 	display: flex;
 }
 
@@ -10433,8 +10503,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	color: var(--cs_budget_text);
 }
 
-.ui-dialog .tab-content .charsheet .sheet-skill-base,
-.ui-dialog .tab-content .charsheet .sheet-xp-base {
+.ui-dialog .tab-content .charsheet .sheet-skill-base {
 	background-color: var(--cs_input_bg);
 	color: var(--cs_input_text);
 }
@@ -11568,43 +11637,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 .ui-dialog .tab-content .charsheet .sheet-gear-flex {
 	display: flex;
-	flex-direction: row;
-	gap: 6px;
-}
-
-/* Grid layout for Cash and Assets inputs */
-.ui-dialog .tab-content .charsheet .sheet-cash-grid {
-	display: flex;
 	flex-direction: column;
-	gap: 8px;
-	padding: 8px;
-	background-color: var(--cs_ui_element_bg);
-	border: 1px solid var(--cs_input_border) ;
-	box-sizing: border-box;
-}
-
-/* Each label/input or label/textarea pair */
-.ui-dialog .tab-content .charsheet .sheet-cash-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-/* Label column style */
-.ui-dialog .tab-content .charsheet .sheet-cash-label {
-	width: 110px;
-	font-weight: bold;
-	font-size: 100%;
-	white-space: nowrap;
-	color: var(--cs_txt_primary);
-	padding: 4px;
-}
-
-.ui-dialog .tab-content .charsheet .sheet-cash-grid input,
-.ui-dialog .tab-content .charsheet .sheet-cash-grid textarea {
-	margin: 0; /* remove any unwanted margin */
-	padding: 4px; /* ensure inner spacing */
-	box-sizing: border-box;
+	gap: 6px;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-gear-textarea {
@@ -11619,37 +11653,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	box-sizing: border-box;
 }
 
-/* ------------------------ Money Ledger (reuses core ledger row styles) ------------------------ */
-.ui-dialog .tab-content .charsheet .money-choice         { flex: 1 1 18%; }
-.ui-dialog .tab-content .charsheet .money-credit,
-.ui-dialog .tab-content .charsheet .money-credit-header   { flex: 1 1 10%; }
-.ui-dialog .tab-content .charsheet .money-debit,
-.ui-dialog .tab-content .charsheet .money-debit-header    { flex: 1 1 10%; }
-.ui-dialog .tab-content .charsheet .money-description     { flex: 2 1 52%; }
-.ui-dialog .tab-content .charsheet .money-total,
-.ui-dialog .tab-content .charsheet .money-total-header    { flex: 1 1 10%; }
-
-/* Numeric alignment for amount fields */
-.ui-dialog .tab-content .charsheet .money-credit input,
-.ui-dialog .tab-content .charsheet .money-debit input,
-.ui-dialog .tab-content .charsheet .money-total input {
-	text-align: right;
-}
-
-/* Scope to the repeating group and target the actual INPUTS */
-.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_moneyledger"] .flex-cell input.sheet-money-credit {
-	background-color: var(--cs_budget_ok_bg);
-}
-
-.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_moneyledger"] .flex-cell input.sheet-money-debit {
-	background-color: var(--cs_budget_over_bg);
-	color: var(--cs_budget_text);
-}
-
-.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_moneyledger"] .flex-cell input.sheet-money-total {
-  background-color: var(--cs_budget_neutral_bg);
-  color: var(--cs_budget_text);
-}
 /* ------------------- Gear and Inventory - End ----------------------------- */
 
 /* ------------------- Backstory - Start ----------------------------- */
@@ -12433,6 +12436,117 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet input[name="attr_la_loc_display"][value="s6"] ~ .loc-box-track-row .loc-box-label.loc-box-s6 { display: inline-block; }
 
 
+/* Debt section: same neutral panel as the other character-ledger blocks */
+.ui-dialog .tab-content .charsheet .sheet-debt-section {
+	background-color: var(--cs_ui_element_bg);
+	border-color: var(--cs_input_border);
+	color: var(--cs_txt_primary);
+}
+
+/* Debt block (Lifestyle tab, above the Money Ledger). Controllers: debt_blocked_css (Blood Debt taken) and the creation lock both dim the tier select;
+   the note appears only for the Blood Debt case. */
+.ui-dialog .tab-content .charsheet .sheet-debt-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 4px 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-row {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field-tier {
+	flex: 0 0 190px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field-num {
+	flex: 0 0 100px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field-holder {
+	flex: 1 1 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field-wide {
+	flex: 2 1 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-label {
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.1;
+	margin-bottom: 3px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-field input[type="text"] {
+	width: 100%;
+	max-width: 100%;
+	text-align: center;
+	font-size: 100%;
+	padding: 2px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-settled-row {
+	align-items: center;
+	gap: 6px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-debt-note {
+	display: none;
+	font-size: 11px;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_debt_blocked_css"][value="1"] ~ .sheet-debt-grid .sheet-debt-tier-select,
+.ui-dialog .tab-content .charsheet .sheet-char-creation-lock-controller[name="attr_char_creation_lock"][value="1"]:checked ~ .sheet-tab-content .sheet-debt-tier-select {
+	pointer-events: none;
+	opacity: 0.5;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_debt_blocked_css"][value="1"] ~ .sheet-debt-grid .sheet-debt-note {
+	display: block;
+}
+
+/* ------------------------ Money Ledger (reuses core ledger row styles) ------------------------ */
+.ui-dialog .tab-content .charsheet .money-choice         { flex: 1 1 18%; }
+.ui-dialog .tab-content .charsheet .money-credit,
+.ui-dialog .tab-content .charsheet .money-credit-header   { flex: 1 1 10%; }
+.ui-dialog .tab-content .charsheet .money-debit,
+.ui-dialog .tab-content .charsheet .money-debit-header    { flex: 1 1 10%; }
+.ui-dialog .tab-content .charsheet .money-description     { flex: 2 1 52%; }
+.ui-dialog .tab-content .charsheet .money-total,
+.ui-dialog .tab-content .charsheet .money-total-header    { flex: 1 1 10%; }
+
+/* Numeric alignment for amount fields */
+.ui-dialog .tab-content .charsheet .money-credit input,
+.ui-dialog .tab-content .charsheet .money-debit input,
+.ui-dialog .tab-content .charsheet .money-total input {
+	text-align: right;
+}
+
+/* Scope to the repeating group and target the actual INPUTS */
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_moneyledger"] .flex-cell input.sheet-money-credit {
+	background-color: var(--cs_budget_ok_bg);
+}
+
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_moneyledger"] .flex-cell input.sheet-money-debit {
+	background-color: var(--cs_budget_over_bg);
+	color: var(--cs_budget_text);
+}
+
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_moneyledger"] .flex-cell input.sheet-money-total {
+  background-color: var(--cs_budget_neutral_bg);
+  color: var(--cs_budget_text);
+}
 /* ------------------- Lifestyle - End ----------------------------- */
 
 /* ----------------------- Perks and Flaws - Start ------------------------------- */
@@ -13069,6 +13183,156 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* --------------------------- NPC - End ------------------------------------------------------------*/
+
+/* ------------------------------------ Change Log - Start ------------------------------------ */
+/* Column widths sum to 813px: 125 + 60 + 90 + 70 + 195 + 257 + 16.
+   Change = widest value (Removed, ~60px at 14px Arial) + input chrome. Subject = widest
+   career, ancestry, background, perk, flaw or talent name that fits (195px); the few longer
+   talent names clip in the input. Detail takes the remainder. */
+.ui-dialog .tab-content .charsheet .sheet-changelog {
+	background-color: var(--cs_bg_color);
+	color: var(--cs_txt_primary);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-section {
+	background-color: var(--cs_ui_element_bg);
+	border-color: var(--cs_input_border);
+	color: var(--cs_txt_primary);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog-note {
+	padding: 4px 0;
+	color: var(--cs_txt_primary);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog-option {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 0 8px;
+	color: var(--cs_txt_primary);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog-header {
+	background-color: var(--cs_btn_inactive_bg);
+	color: var(--cs_btn_inactive_text);
+	font-weight: bold;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog-header .flex-cell {
+	background-color: var(--cs_btn_inactive_bg);
+	color: var(--cs_btn_inactive_text);
+	text-align: center;
+}
+
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_changelog"] {
+	margin: 0;
+	padding: 0;
+	border: none;
+}
+
+/* The log is written by the sheet only, so rows are not added by hand. Delete stays available through Modify. */
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_changelog"] ~ .repcontrol .repcontrol_add {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-repeating-changelog-row {
+	display: flex;
+	flex-wrap: nowrap;
+	flex-direction: row;
+	align-items: center;
+	width: 100%;
+	height: var(--cs_row_height);
+	padding: 0;
+	margin: 0;
+	gap: 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-when    { flex: 0 0 125px; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-by      { flex: 0 0 60px; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-area    { flex: 0 0 90px; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-change  { flex: 0 0 70px; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-subject { flex: 0 0 195px; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-detail  { flex: 0 0 257px; width: 257px; min-width: 0; max-width: 257px; position: relative; overflow: visible; }
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-toggle  { flex: 0 0 16px; }
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .flex-cell input[type="text"] {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+/* Per-row expand: the checkbox sits over the 16px toggle cell; ticked, the full Detail text wraps in a panel under the row */
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-changelog-item {
+	position: relative;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-changelog-item input[type="checkbox"].sheet-changelog-expand {
+	position: absolute;
+	right: 0;
+	top: 4px;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	padding: 0;
+	z-index: 1;
+	cursor: pointer;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-changelog-expanded {
+	display: none;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 4px 8px;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	background-color: var(--cs_ui_element_bg);
+	color: var(--cs_txt_primary);
+	border-bottom: 1px solid var(--cs_input_border);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-changelog-item input[type="checkbox"].sheet-changelog-expand:checked ~ .sheet-changelog-expanded {
+	display: block;
+}
+
+/* Detail cell: truncated preview, full text in the tooltip bubble */
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-detail .sheet-skill-tooltip {
+	display: flex;
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	align-items: stretch;
+	min-height: var(--cs_row_height);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-detail .sheet-skill-tooltip-preview {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	padding: 0 4px;
+	color: var(--cs_txt_primary);
+	cursor: help;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-detail .sheet-skill-tooltip-preview span {
+	display: block;
+	width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-changelog .changelog-detail .sheet-tooltip-bubble {
+	min-width: 280px;
+	max-width: 380px;
+	left: auto;
+	right: 0;
+	white-space: normal;
+	color: var(--cs_txt_primary);
+}
+/* ------------------------------------ Change Log - End ------------------------------------ */
 
 /* --------------------------- Vehicles - Start -------------------------------------------------------------*/
 
@@ -13766,6 +14030,27 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_value_fumble {
 	text-align: center;
 	font-weight: bold;			   
+}
+
+/* The Value row is the first row of the card (all three attack templates: weapons use the impale and base ones). A long label further down (Max Dam: Second damage)
+   widens the label column, and without this the browser splits 75/37/15 at the slashes. Scoped to
+   the first row so Ammo Effect, which is long text in the same cell class, still wraps. */
+.sheet-rolltemplate-coc-attack-1 tr:first-child td.sheet-template_value,
+.sheet-rolltemplate-coc-attack-1-impale tr:first-child td.sheet-template_value,
+.sheet-rolltemplate-coc-attack-1-noimpale tr:first-child td.sheet-template_value {
+	white-space: nowrap;
+}
+
+/* Labels hold their line so the Value row cannot squeeze Bonus/Penalty or Ammo Effect into two; the second-damage
+   labels, which can be long, are the only ones allowed to wrap. */
+.sheet-rolltemplate-coc-attack-1 td.sheet-template_label,
+.sheet-rolltemplate-coc-attack-1-impale td.sheet-template_label,
+.sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_label {
+	white-space: nowrap;
+}
+
+.sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_label.sheet-template_label_wrap {
+	white-space: normal;
 }
 
 .sheet-rolltemplate-coc-attack-1 td.sheet-template_value_critical,

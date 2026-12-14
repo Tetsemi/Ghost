@@ -25,6 +25,13 @@ Checks
   Duplicates
     D1  hidden+visible twin with disagreeing defaults, never written
     D2  same attr on more than one visible input in one scope (self-clearing allow-list)
+  Career tags
+    T8  careerTagMap entries: snake_case key, label_key exists in translation.json, full source, alphabetical
+    T9  careerDataMap has no single `tag:` literal; every type.tags list is snake_case with no repeats
+    T10 every tag on a career at source version 3.261101 is defined in careerTagMap
+    T11 every affected_skill key on a career talent is a skillDataMap key
+  Roll20 CSS filter
+    R3  the CSS and markup hold none of Roll20's ten forbidden words (data:, eval, cookie, window, parent, this, behaviour, behavior, expression, moz-binding) outside a comment
 
 Usage:  python3 validate_presets.py [html] [translation.json]
 Exit:   0 = all invariants hold, 1 = at least one violation
@@ -481,6 +488,92 @@ def main():
                        f"(the traits list would render the raw key)")
         for t in sorted(labelled - used):
             fail("T7", f"traitLabelMap declares '{t}' but no weapon carries it")
+
+    # ---- T8/T9: career talents store type.tags (a list) and resolve it through careerTagMap.
+    # T8: the map is the only link between a career tag and the label the player sees, and a key with no
+    # translation renders the raw key. Every entry needs a label that exists, a full source, a snake_case
+    # key, and the entries stay alphabetical.
+    # T9: the list shape. A leftover single `tag:` inside careerDataMap would be read by nothing
+    # (workerTagLabels takes type.tags for careers) and the talent would silently lose its tag.
+    ctm = re.search(r"const careerTagMap\s*=\s*\{", raw)
+    if not ctm:
+        fail("T8", "careerTagMap not found")
+    else:
+        ctm_seg = brace_match(raw, ctm.end() - 1)
+        ctm_keys = []
+        for m in re.finditer(r"^\s*(\w+):\s*\{\s*label_key:\s*\"([^\"]+)\",\s*source:\s*\{([^}]*)\}", ctm_seg, re.M):
+            k, lk, src = m.group(1), m.group(2), m.group(3)
+            ctm_keys.append(k)
+            if not re.fullmatch(r"[a-z][a-z0-9]*(_[a-z0-9]+)*", k):
+                fail("T8", f"careerTagMap key '{k}' is not snake_case")
+            if lk not in i18n_keys:
+                fail("T8", f"careerTagMap['{k}'].label_key '{lk}' not in translation.json (the tag would render its raw key)")
+            if not all(re.search(rf"\b{f}:\s*\"[^\"]+\"", src) for f in ("doc", "version", "date", "section")):
+                fail("T8", f"careerTagMap['{k}'] has an incomplete source")
+        if not ctm_keys:
+            fail("T8", "careerTagMap has no readable entries")
+        elif ctm_keys != sorted(ctm_keys):
+            fail("T8", "careerTagMap entries are not alphabetical by key")
+    cdm_seg = datamap_segment(raw, "careerDataMap", "\nconst weaponDataMap")
+    for m in re.finditer(r"\btag:", cdm_seg):
+        line = cdm_seg.count("\n", 0, m.start()) + 1
+        fail("T9", f"careerDataMap still has a single `tag:` literal (segment line {line}); careers store type.tags")
+    for m in re.finditer(r"type:\s*\{[^}]*\btags:\s*\[([^\]]*)\]", cdm_seg):
+        vals = re.findall(r'"([^"]*)"', m.group(1))
+        if len(vals) != len(set(vals)):
+            fail("T9", f"a career talent repeats a tag: {vals}")
+        for v in vals:
+            if not re.fullmatch(r"[a-z][a-z0-9]*(_[a-z0-9]+)*", v):
+                fail("T9", f"career tag '{v}' is not snake_case")
+
+    # ---- T10: a career taken from the 2026-11-01 trees file carries only tags careerTagMap defines.
+    # workerPrettyTag falls back to talentTagMap and then to Title Case, so an unmapped tag on a migrated
+    # career still renders and nothing fails; the label would just be whatever the key happens to Title Case to
+    # (a "V" or "AoE" written by the file would come out as "V" and "Aoe"). Un-migrated careers are exempt.
+    if ctm and ctm_keys:
+        ctm_set = set(ctm_keys)
+        blocks = re.split(r"\n\t(?=\w+: \{\r?\n\t\tname:)", cdm_seg)
+        for b in blocks[1:]:
+            nm = re.match(r"(\w+):", b).group(1)
+            if 'version: "3.261101"' not in b:
+                continue
+            for m in re.finditer(r"type:\s*\{[^}]*\btags:\s*\[([^\]]*)\]", b):
+                for v in re.findall(r'"([^"]*)"', m.group(1)):
+                    if v not in ctm_set:
+                        fail("T10", f"migrated career '{nm}' uses tag '{v}' which careerTagMap does not define")
+
+    # ---- T11: every affected_skill key on a career talent is a skillDataMap key.
+    # The Career Talents Skill Summary files a talent under displayForMachineKey(key); an unknown key renders as a
+    # prettified raw key ("Magic Technomancy") and the talent never appears under the real skill.
+    sk_seg = datamap_segment(raw, "skillDataMap", "\nconst conditionsDataMap")
+    skill_keys = set(re.findall(r"\n\t(\w+): \{\s*\n\s*label:", sk_seg))
+    if not skill_keys:
+        fail("T11", "skillDataMap keys not readable")
+    else:
+        for m in re.finditer(r"affected_skill:\s*\[([^\]]*)\]", cdm_seg):
+            for v in re.findall(r'"([^"]*)"', m.group(1)):
+                if v not in skill_keys:
+                    fail("T11", f"a career talent lists affected_skill '{v}' which is not in skillDataMap")
+
+    # ---- R3: Roll20's CSS security filter throws the WHOLE stylesheet out ("Potential CSS security violation; character sheet
+    # template styling thrown out") when it finds the word `this` in a rule. A hyphen is a word boundary to it, so a class
+    # named .sheet-icon-this-moment-... trips it. The Icon tracker class is therefore spelled th-is, deliberately, in the
+    # tracker row and in its reveal selector (found 2026-12-07 when "correcting" the spelling took the styling down).
+    # Comments are stripped by the filter's own pre-pass in practice (six "this" in comments ship today), so only code counts.
+    if css_raw:
+        css_code = re.sub(r"/\*.*?\*/", "", css_raw, flags=re.S)
+        # The wiki's known list (Character_Sheet_Development/Restrictions, Building_Character_Sheets#Security_Filtering, supplied 2026-12-08):
+        # data:, eval, cookie, window, parent, this, behaviour, behavior, expression, moz-binding. "window" was found the hard way 2026-12-08 (a Marksman
+        # reveal selector .sheet-marksman-ghost-window); the live spelling win_dow was deliberate. The filter matches on word boundaries for every word but eval
+        # (underscore is a word character: attr_show_marksman_ghost_window and "transparent" ship today), and eval is forbidden anywhere inside a name.
+        # Scanned: the CSS and the markup before the worker script, comments stripped. The worker is not scanned: it holds `this` 70 times and `eval` inside other words 43 times and runs.
+        markup_code = re.sub(r"<!--.*?-->", "", html_only, flags=re.S)
+        for where, code_ in (("CSS", css_code), ("markup", markup_code)):
+            for word in ("data:", "eval", "cookie", "window", "parent", "this", "behaviour", "behavior", "expression", "moz-binding"):
+                pat = re.escape(word) if word == "eval" else r"(?<![A-Za-z0-9_])" + re.escape(word) + r"(?![A-Za-z0-9_])"
+                bad = [m.start() for m in re.finditer(pat, code_, flags=re.I)]
+                if bad:
+                    fail("R3", f"the {where} holds the forbidden word '{word}' outside a comment ({len(bad)} place(s), first: ...{code_[max(0, bad[0]-60):bad[0]+30]!r}); Roll20 rejects the stylesheet or sheet. Respell the name (e.g. th-is, win_dow)")
 
     # ---- P1/P2: Perk and Flaw costs against the Core Rules.
     # Three perks had drifted (last_clear_thought 15 vs 10, linguist 10 vs 5,

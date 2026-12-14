@@ -8,13 +8,13 @@
 
 Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claude`). They were reorganised on 2026-10-15; `Claude.md` moved from `Documentation/` to `Claude/`.
 
-**The three sheet files are not synced to the Claude Project** (excluded 2026-10-15 to stay inside the knowledge-size limit). They live in git, but must be uploaded at the start of every session. Everything else below is synced.
+**`ghost_of_arcadia.html` is the only file not synced to the Claude Project** (too large for the knowledge-size limit). It lives in git, but must be uploaded at the start of every session. `ghost_of_arcadia.css` and `translation.json` were excluded with it on 2026-10-15 and have been in the sync filter since 2026-11-25. Everything else below is synced.
 
 | Path | Purpose |
 |---|---|
 | `ghost_of_arcadia.html` | Sheet HTML + all embedded `<script>` sheet workers + all DataMaps + roll templates. **Upload each session** |
-| `ghost_of_arcadia.css` | All styling, themes (Dark / Light / Cyberpunk / Ancestry), CSS variables. **Upload each session** |
-| `translation.json` | All i18n string keys used by `data-i18n` attributes. **Upload each session** |
+| `ghost_of_arcadia.css` | All styling, themes (Dark / Light / Cyberpunk / Ancestry), CSS variables. Synced to the project |
+| `translation.json` | All i18n string keys used by `data-i18n` attributes. Synced to the project |
 | `sheet.json` | Roll20 sheet manifest: html/css names, authors, preview image, the `theme_mode` user option |
 | `README.md` | Public description of the sheet |
 | `Ghost_Logo.png`, `GoA_Preview.png` | Repository imagery (the preview is referenced from `sheet.json`) |
@@ -22,13 +22,20 @@ Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claud
 | `API Scripts/dexInitiative.js` | Roll20 API script — DEX-based initiative for PCs |
 | `API Scripts/dexInitiativeNPC.js` | Roll20 API script — DEX-based initiative for NPCs |
 | `API Scripts/moveNPC.js` | Roll20 API script — NPC movement helper |
-| `Check Scripts/` | The verification suite. See *Verification Tooling* for each script; `barrel_baseline.json` is the saved baseline for `difftest_barrel.js` (pass it explicitly: `--check "Check Scripts/barrel_baseline.json"`). The folder's `.gitattributes` is only `* text=auto`, so it does not protect CRLF |
+| `API Scripts/spellPreview.js` | Roll20 API script — read-only `!spellpreview` report (GM only): what the Guide to the Arcane update would do to each character's spells (retired and replaced rows with XP refunds, re-priced carried spells, prepared Arcane Capacity before and after, XP remaining under both pricing policies). Changes nothing on any character; `--handout` writes one GM-only handout. Its data block is generated from the catalog by `Apply Scripts/gen_spell_preview_data.py` (`--check` reports drift) |
+| `Apply Scripts/` | The per-career migration tooling. `apply_career_<name>.py` (one per migrated career, pin-checked, CRLF-pinned by design), `careerlib.py`, `gen_career_trees.py`, `dryrun_career_trees.py`, the `mut_*.py` mutants that negative-test each migration, and `test_career_trees.py` (checks every migrated career against `Source/GoA_Talent_Trees.json`; it imports its sibling modules, so it stays in this folder). The checkers `validate_presets.py` and `verify_tag_derivations.py` moved to `Check Scripts/` on 2026-12-08. Also the spell tooling: `apply_spell_catalog.py` (the staged Guide import, pin-checked, `<sheet_dir> <catalog.json> <out_dir>`; `--pins` prints the pins), `mut_spell_catalog.py` (its mutants), `gen_spell_preview_data.py`, `apply_spell_cast_css.py`, `apply_spell_strain.py` and their mutants |
+| `gate.sh` | The pre-delivery gate, at the repository root. `./gate.sh [dir]` runs every `Check Scripts/` difftest and test, `validate_presets.py` and `test_career_trees.py` against the sheet files in `dir` (default: the repository root) and prints `GATE_FAIL=0` on success. Repository-relative; accepts LF or CRLF sheet files; needs `acorn` on `NODE_PATH`. It skips `difftest_talent_tags.js`, which compares two sheets |
+| `Check Scripts/` | The verification suite, including `validate_presets.py` and `verify_tag_derivations.py`. See *Verification Tooling* for each script; `barrel_baseline.json` is the saved baseline for `difftest_barrel.js` (pass it explicitly: `--check "Check Scripts/barrel_baseline.json"`). The folder's `.gitattributes` is only `* text=auto`, so it does not protect CRLF; there is no root `.gitattributes`, and the repository stores the sheet files with **LF** while a working copy may be CRLF (the upload of 2026-12-08 was CRLF and identical to the repo apart from line endings). Compare with `tr -d '\r'`. Also holds the career-migration checks (`test_career_lockstep.js`, `test_career_open.js`, `test_career_prereqs.js`, `test_career_reconcile.js`, `test_career_xp_order.js`, `test_changelog.js`, `test_summary_on_open.js`, `test_talent_tags.js`, `test_talent_types.js`, `test_usage_tracking.js`, `difftest_talent_tags.js`), `measure_open.js`, `dump_cdm.js` and the `cdm_pre_*.json` snapshots |
+| `Source/GoA_Talent_Trees.json` | The rules author's rewritten career talent trees (format 1.0.1, 2026-11-01; 26 careers). The input to the career migration; see *Career Talent Tree Migration* |
 | `Claude/Claude.md` | This file. LF line endings |
 | `Claude/Dead_Code_Removal_Plan.md` | The Todo 10 procedure, test plan and commit messages. Historical record; keep |
 | `Claude/ancestry_patch_instructions.md`, `Claude/career_patch_instructions.md` | Operational reference for the generic Ancestry Talent and Career updaters |
+| `Claude/career_migration_logging_spec.md`, `Claude/career_strain_clarifications.md`, `Claude/career_usage_tracking_spec.md` | Change Log design for migrations, the strain costs the sheet cannot store (for the rules author), and the usage-tracker design |
 | `Documentation/Todo list.md` | Active bugs, pending tasks and the Core Rules review. LF line endings |
 | `Documentation/GoA_UI_Framework.md` | Structural map of every UI region and tab, with the consolidation analysis the 2026-08-17 restructure rulings came out of. Line numbers refer to the 2026-08-17 upload and are stale |
-| `Documentation/Sheet Workers.md` | AST and runtime analysis of every sheet worker (note the space in the name). Originally generated at commit `dd3dcc9` and regenerated 2026-10-15 against the post-sweep sheet (sha256 `2a2f25f4…`) and refreshed the same day for `migrateSharedGearQty` (sha256 `ad77b370…`; 242 functions, 245 watchers). Sections 5 and 6 are mechanical; sections 1 to 4 and 7 are hand-written analysis. Line numbers go stale with every edit; `Check Scripts/test_sheet_workers_doc.js` checks names and counts only. The repository may still carry the older underscore spelling `Sheet_Workers.md`; `git mv` it |
+| `Documentation/Sheet Workers.md` | AST and runtime analysis of every sheet worker (note the space in the name; a second copy spelled `SheetWorkers.md` was the live one until 2026-12-08 and has been merged into this path). Originally generated at commit `dd3dcc9`, regenerated 2026-10-15, and kept in step since (258 named functions, 250 `on()` sites as of 2026-12-08, ending with `workerTagLabels`). Sections 5 and 6 are mechanical; sections 1 to 4 and 7 are hand-written analysis. Line numbers go stale with every edit; `Check Scripts/test_sheet_workers_doc.js` checks names and counts only |
+| `Documentation/Career Changes/` | Per-delivery change notes written by the career migration (`<career>_changes.md`, `affected_skill_changes.md`, `career_trees_dry_run.md`, `doc_updates.md`, `tracker_counter_fix.md`, `xp_order_changes.md`). Historical record. Moved here 2026-12-08 |
+| `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md` | Open questions to the rules author, accumulated across the migration |
 | `Documentation/Templates/` | `GoA_Gear_Section_Template.md` (gear-tab patterns) and `lifestyle_tab_spec.md` |
 | `Documentation/frameworks/` | Fill-in templates for adding a background, career, flaw, perk, ancestry or talent entry |
 | `Documentation/DataMaps/` | **Reference copies, not the source of truth.** Six files (`conditionsDataMap`, `flawDataMap`, `perkDataMap`, `skillDataMap`, `talentTagMap`, `talentTypeMap`). Only `flawDataMap.js` is byte-identical to the declaration in the sheet; `perkDataMap.js` still carries `shadow_mark` at cost 10 where the sheet and `validate_presets.py` say 5. Read the sheet, not these |
@@ -42,7 +49,7 @@ Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claud
 ## Workflow Rules
 
 ### File Handling
-- **Always copy from uploaded files** (`/mnt/user-data/uploads/`) at the start of every session. Never copy from `/mnt/project/` — that path may be stale and not reflect the user's latest edits. `ghost_of_arcadia.html`, `ghost_of_arcadia.css` and `translation.json` are not in the project at all (see *Files*), so a session without those three uploads has no sheet to work on. Say so rather than reconstructing them from search snippets.
+- **Always copy from uploaded files** (`/mnt/user-data/uploads/`) at the start of every session. Never copy from `/mnt/project/` — that path may be stale and not reflect the user's latest edits. `ghost_of_arcadia.html` is not in the project at all (see *Files*), so a session without that upload has no sheet to work on. Say so rather than reconstructing it from search snippets. `ghost_of_arcadia.css` and `translation.json` are synced, but the synced copy may be stale and is indexed as search chunks, not as a working file, so upload them whenever a change touches them.
 - **Never overwrite mid-session.** Once working files are copied at session start, do not re-copy from uploads or project again during the same session. Files uploaded *later* in a session that were not previously present (validation scripts, reference docs) are additions, not overwrites, and may be copied in freely.
 - **Deliver changes as outputs** from the working copies. The user merges outputs back into the project.
 - **Use `str_replace` for targeted edits** — never use large Python block replacements that reproduce entire file sections verbatim. Large replacements require matching the exact current file content and silently overwrite any user edits in that block if the match is stale.
@@ -87,6 +94,26 @@ Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claud
   round and both theories were wrong. A console log proves what the worker
   computed; only a screenshot proves what the player sees, and the two questions
   are routinely confused.
+- **Never ask the player to untick a talent that a ticked higher-tier talent
+  locks.** The lock is the sheet working as designed: a lower-tier talent that
+  a ticked higher-tier talent depends on cannot be unticked from the UI, so a
+  step that needs it is impossible rather than a test. Ruled 2026-12-08 after
+  the request recurred ("Stop asking for that behavior"). A negative half that
+  needs a state change must reach it another way: build the pre-migration
+  character so the state already exists, or use a Clear button, or test the
+  other direction (tick upward and confirm the sheet accepts it).
+- **The Tracker lists only the talents the character owns.** Never predict a
+  Scene or Session count from the career's data; count the talents the test
+  character has ticked that carry that cadence. Pathfinder's test was written
+  with 12 Scene talents where the correct figure for that character was 9.
+
+### Confirm Roll20 Behaviour Against the Roll20 Wiki
+
+- **Before building anything on a Roll20 mechanism, read its page on https://wiki.roll20.net and confirm the naming,
+  the markup and the documented bugs.** Action buttons, roll buttons, `startRoll` and `finishRoll`, repeating sections,
+  `computed::` values, and sheet worker events each have a page. Do this before the first build, not after a failed
+  sandbox test: the Delivery 5 action-button naming and positioning faults are both on the Button page and cost four
+  builds. Cite the page in the commit body when it decided a design choice. Ruled 2026-12-13.
 
 ### Commit Messages
 
@@ -136,20 +163,39 @@ Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claud
 | `validate_presets.py` | Preset select ↔ DataMap invariants (W1–W8), spell schools (S1–S2), i18n (T1–T3), tag-layer lockstep (T4–T7), explosives conditions and immunity notes (C1–C2), duplicate declarations (D1), visible duplicates within a scope (D2) | Before every delivery |
 | `difftest_tags.js` | 12,096-combination differential test of `deriveWeaponTags` against the canonical derivation | After any tag-layer change |
 | `verify_tag_derivations.py` | Static equivalence prover; takes `<html> <functionName>`. Its position map knows only `buildTagsStr` and `computeWeaponDice`; any other name (including the already-converted `deriveWeaponTags`) ends in `KeyError`, on the pristine file as well. Unfinished, not a sheet defect | Before any positional collapse of one of those two functions |
+| `difftest_talent_tags.js` | Takes **two** sheets (`<before.html> <after.html>`) and requires identical Summary Type and tracker-roll text for every talent of both. A one-off for the tag-shape change; `gate.sh` skips it | Only when comparing a build against its predecessor |
 | `difftest_modbuttons.js` | Runs the retired literal `computeModButtonsLegacy` against the wired implementation across all 74 weapons x 13 mods | After any change to `weaponModDataMap` or the mod button logic |
 | `difftest_modeffects.js` | Checks each mod's mechanical fields (die ranges, hit bonuses, mode restrictions) against their implementation | Same |
 | `difftest_barrel.js` | Fires all barrel buttons in all scopes and diffs the resulting writes against a saved baseline (`--save` / `--check`) | Before and after any watcher consolidation. Covers barrel, internal-mod, optics, range, mode and ammo buttons: 387 cases, plus cap-counter and aim-cycle cases: 421 total |
 | `difftest_ammo.js` | Transcribed pre-wiring ammo logic vs `ammoEffects` across 9 types × 3 active states; key-space bijection; per-scope CSS `[value=]` coverage; asserts the declared-but-unconsumed fields are present with their expected values. It prints 8 `GAP` lines; seven are genuine, and the eighth, `subsonic_rounds.suppressed_bf_enabled`, **is** consumed (`ammoDataMap[ammoType || ""].suppressed_bf_enabled` in `applyBarrelModeRestriction`) but through a form the test's scan does not recognise. Takes `<html> [css]` | After any ammo change |
+| `test_spell_preview.js` | Runs the real `API Scripts/spellPreview.js` in a vm under a mocked Roll20 API, with fixture characters whose figures are worked out by hand (pool, paid, refund, both pricing policies, prepared Arcane Capacity before and after, replaced, moved and unidentified rows, row ids containing an underscore, mixed-case attribute names, hand-typed rows named like dropped spells). Also: the embedded data equals `Source/GoA_Spells.json` (248 spells, 16 replacements, 183 dropped names), every attribute the script reads exists in the sheet's own markup and `spellDataMap` has the same ten schools, output is neutralised and bounded in size (HTML included), non-GMs get nothing, and no attribute is ever set or removed. `SPELL_PREVIEW_JS=<path>` points it at a mutant. Negative-tested with 25 one-edit mutants (`Apply Scripts/mut_spell_preview.py`), each failing on a named check | After any change to the preview script or the spell catalog |
+| `test_input_validity.js` | No input starts in a state the browser calls invalid: every number input's default is within its own `min` and `max` (V1), on its `step` grid counted from `min` (V2) and numeric (V3), and no input declares `required`, `pattern` or `minlength` (V4). A control that is invalid while hidden makes the browser log "The invalid form control with name='…' is not focusable" for each one on every form validation (adding a repeating row does): the 29 career usage counters were `value="0" min="1"` and logged 29 per click. Run against the pre-fix sheet it reports exactly those 29. Negative-tested with 8 one-edit mutants (`Apply Scripts/mut_input_validity.py <sheet_dir>`), two of which exercise `test_usage_tracking.js` L7c | After adding or changing any number input, and after any counter or tracker markup change |
+| `test_spell_range_cell.js` | The Range cell of a spell preset row, a clipped preview plus a hover bubble: one cell in the `repeating_spellpreset` fieldset built as label + `.sheet-skill-tooltip.has-notes` holding a preview div and a `sheet-tooltip-bubble` div (not the `sheet-skill-tooltip-bubble` spelling, which has no hover rule), each with a span named `attr_spellpreset_range_mdr`, no input still declaring the attr, no button in the positioned wrapper, the manual Range input untouched; the CSS wrapper does not clip (`overflow: hidden` would cut the bubble off), the preview and its span clip with an ellipsis, the bubble is right-anchored and its specificity out-ranks the generic left-anchored bubble, all inside the spell block section; and executes the worker: `spellPresetBase` writes a non-empty range for all 431 spells, its translated label or ONE space when the Guide gave no mappable range. Negative-tested with 20 one-edit mutants (`Apply Scripts/mut_spell_range_cell.py <sheet_dir>`), each required to fail on its named check | After any spell card layout or range change |
+| `test_spell_roll_note.js` | The per-spell roll note (`roll_note_key`, first used by Pressure Vault, whose Guide Type "Contested if hostile" the card cannot hold). Executes the worker: the hidden `spellpreset_roll_note_mdr` is declared once in the preset row only; `coc-dice-roll` and `coc-attack-1-noimpale` each print `{{spellnote}}` in one balanced row and no other template does; every preset cast string carries it once on the row's own attr and no manual string does; the text carries no brace, bracket or pipe; exactly one live spell carries the key; every other spell's note is an empty string and re-applying one clears a note; an old row lacking the attr is not stale, a Pressure Vault row stored before the note is re-applied once and a second pass writes nothing. The attack card's note cell must carry `template_label_wrap` (that card sets `nowrap` on every other label cell, so a long note widens it and clips in a narrow chat pane). Negative-tested with 19 one-edit mutants (`Apply Scripts/mut_spell_roll_note.py`) | After adding or changing a spell roll note, or the cast roll strings |
+| `test_spell_migration.js` | Spell picks in the Change Log, `close_cast`, and the reconcile pass, executing the worker with change and remove events dispatched and synthetic `zz_*` spells. A player pick logs Added, and swapping a row's spell logs Changed with the old stored name, the new cost and the old row's stored XP as a refund, `Firewall Flicker -> False Feed - 12 XP (10 XP refunded, net +2)`, valued at the price the row stored and never at the catalog price, with the net signed and "net" read from `changelog_detail_net-u` (P9-P14, W7b; `Apply Scripts/mut_spell_pick_refund.py`, 14 one-edit mutants, each caught by a named check). Also: retired rows are deleted and refunded, renamed rows keep their prepared state, re-costed rows are re-applied, the pass writes nothing while `spellReconcileLive` is empty, and `afterAllSets` runs the reconcile pass first | After any spell pick, Change Log, reconcile or catalog-staging change |
+| `test_spell_catalog.js` | Static checks of the staged Guide catalog in `spellDataMap`: every one of the 248 catalog spells equals `Source/GoA_Spells.json` field for field and carries the 3.261212 stamp and the canonical field set (no `reflexive`, no `damage2`); the 183 dropped spells are exactly the preview script's `OLD_NAMES`, each flagged `retired: true`, not re-stamped, keeping its name; the ten preset selects list placeholder, catalog spells, then (only where a school has any) a disabled separator and the disabled retired spells, each option naming its entry's `name_key` and text; every name, description and notes key and every stat word a live spell uses exists; descriptions hold each rules paragraph and every flagged Guide wording verbatim; unmapped resistances are blank; tags are in `careerTagMap`; `spellReconcileLive` is declared once and holds exactly `LIVE` (edit `LIVE` in the delivery that turns a school on); the pass, `resolveSpellTarget` and `spellPresetBase` honour the hold, the retired flag and blank fields. Negative-tested with 26 one-edit mutants (`Apply Scripts/mut_spell_catalog.py`, which also drives the executed held-state section H of `test_spell_migration.js`) | After any spell data, spell select, spell translation or reconcile change |
 | `test_ammo_reconcile.js` | Executes the worker; `reconcileAmmoTypes` across all three ammo scopes, idempotency, non-destruction of unresolvable values, and that it is actually called from `afterAllSets` | After any ammo key-space change |
 | `test_ammo_note.js` | Six roll buttons, both attack templates, `effect_summary_key` resolution, `translation.json` alphabetical position, and note-write ≥ label-write parity | After any ammo note or roll-template change |
 | `test_grenade_i18n.js` | Asserts every grenade display string resolves through `tr()`, that each key exists in `translation.json`, and that each function declares its own local `tr` | After any grenade/explosives display change |
 | `test_subsonic_bf.js` | Fires the real barrel and ammo click handlers in both orders; asserts subsonic lifts the Suppressor's BF cap and that Compensator, Silencer and other ammo do not. Harness dispatches `change:` events | After any mode-availability or ammo change |
 | `test_stat_minimums.js` | Emptied stat restores to `stats[x].base`; a below-base value is flagged not clamped; asserts each below-min CSS rule **outranks** the per-stat edit-mode rule | After any stat-minimum or edit-mode CSS change |
 | `test_ancestry_minimums.js` | The eight SIZ minimums and the INT 40 floor against the Core Rules, and that `applyRacialBaseStats` still clamps to `stats[x].base` | After any ancestry stat change |
+| `test_spell_xp_rule.js` | Executes the worker with change-event dispatch: `careerSpellXp` over all 26 careers (exactly the nine Arcane primaries give 30, no secondary gives any, blank and unknown give 0), no `spell_xp_*` field left in the data or worker, `syncPrimarySpellXp` corrects and logs a stale figure on open and leaves a correct one alone, and the REAL primary-career watcher takes the 30 away on Arcane to Core, gives it back on the return, keeps 30 (not 60) between two Arcane careers and clears it with no primary. Negative-tested with nine one-edit mutants | After any Spell XP or primary-career change |
+| `test_background_xp.js` | Executes the worker with change-event dispatch: `migrateBackgroundXp` moves a stored `background_xp` into ONE XP Gained ledger row (id kept as generated), zeroes the attr and writes one Change Log row under Background; XP Pool Remaining is unchanged by the move; running again adds nothing and a deleted row is not recreated; a new character stores nothing and starts at the two free-pick credits (15); garbage values create no row. Static: field, label, `xp_bg_start-u`, `.sheet-xp-base` and the forced-to-30 line are gone, the formula still reads `background_xp`, the call is in `afterAllSets`, `translation.json` sorted and unique. Negative-tested with ten one-edit mutants | After any XP pool, ledger or Background XP change |
+| `test_xp_tracker_cleanup.js` | Executes the worker and captures the handler `registerXPTrackerWatcher` registers: `xp_pool_total_talent`, `xp_remaining_talent` and the `skillPointRefunds` map are gone, and the watcher still fires on `change:showracials` and every ancestry talent checkbox. Six scenarios compare its `setAttrs` with an independent transcription (`xp_spent_talent` = -10 plus the ticked costs, and nothing else written). `--against <old.html>` also requires the same `xp_spent_talent` as a pre-change worker. Negative-tested with seven one-edit mutants | After any ancestry talent XP or refund change |
+| `test_talent_refund_retired.js` | Executes the worker with change-event dispatch: the `skill_points_talent_refund` input, the `calculateAndUpdateSkillValues` reader and the watcher's refund chain are gone (the worker mentions the attr exactly three times, all in `migrateTalentSkillRefund`); the migration zeroes a stored -10 or +30 once, writes ONE Ancestry Change Log row naming `-10 -> 0`, leaves Skills Spent alone, and does nothing for empty, `0`, garbage or missing values; the real XP tracker watcher's own write is `xp_spent_talent` only and nothing writes the refund or Skills Spent; call site in `afterAllSets`; `translation.json` sorted and unique. Negative-tested with nine one-edit mutants | After any ancestry talent XP, Skills Spent or refund change |
+| `test_composite_strain.js` | Executes the worker: the 18 composite-Strain talents the author ruled storable hold their amount (integers 1 or 2, `1d4` Shared Resolve, `1d6` Unbound Power), each parses through `parseStrainExpr` as the right kind, and the real `handleTrackerStrainDeduction` charges exactly that (the dice ones are rolled and vary over 400 ticks); Linked Restoration's 2 sits beside Resonant Patch's own 2 (4 total); the eleven careers carry the 3.261209 stamp. The two held talents (Bonded Construct, Workshop Wisp) are asserted blank and charge nothing, so the gap is bounded and visible. Negative-tested with eight one-edit mutants; `apply_composite_strain.py` aborts on a changed pin and accepts LF or CRLF | After any composite Strain, ruled-cost or career Strain change |
+| `test_counter_pool.js` | Executes the worker and drives the real tracker handler through a store that dispatches a change event for EVERY write, silent ones too (the Roll20 sandbox does, seen 2026-12-07). Warded Advance: a tick charges 1 and opens a pool of 2; each step up adds 2 to the pool (additive, so a hand-lowered pool stays lowered); a step or typed number past `usage_max` 5 is refused outright, count restored, no Strain, no pool; the pool can be lowered by hand but not raised past what the sheet granted since the tick (`<pool>_granted`); blank and negative entries read as 0; unticking zeroes count, pool and grant; a blocked tick or step (Strain 0) leaves the pool alone. Hijack Protocol: the first round is free, each extension 1. Tendon Drive: 2 per attempt. Also the data (the only talents with `usage_pool`, `usage_max`, `usage_first_free`), the row order in the markup, the CSS reveal rules and `tracker_pool-u`. Negative-tested with twelve one-edit mutants (`Apply Scripts/mut_counter_pool.py`), each caught by a named assertion; a missing handler fails by name rather than crashing | After any tracker counter, pool, ceiling or free-first-use change |
+| `test_possessions.js` | Static checks of the Possessions tab: `attr_cash` and `attr_spending_level` gone from markup and worker, the retired keys (`cash-u`, `spendinglevel-u`, `cashandassets-u`, `gearandpossessions-u`) and the "Assests" typo gone, the tab button still `act_inventory` with `inventory-u` reading Possessions, four collapsibles in the ruled order with matching ids, two textareas in Possessions (the `posessions` attr names untouched) and one in Assets, no Money Ledger on the tab, `.sheet-gear-flex` a column, `.sheet-gear-textarea` 200px, no orphaned `.sheet-cash-*` CSS. Negative-tested with twelve one-edit mutants | After any Possessions tab change |
+| `test_debt.js` | Executes the worker with a harness that dispatches `change:` and `remove:` events from `setAttrs`: picking a tier writes ONE `debt` ledger row and the balance follows; changing the tier edits it in place; only `debt_repayment` rows reduce Outstanding; status is derived (Paid on zero outstanding or settled); clearing removes the grant row and leaves other rows; Blood Debt and the creation lock refuse the tier and Blood Debt is locked by a tier before the lock only; a deleted grant row is not resurrected; the summary heals on open; markup, CSS and translation keys. Negative-tested with eleven one-edit mutants (`/tmp/mut_debt.py`, not kept), each failing on the expected check | After any Debt, Money Ledger choice or Blood Debt change |
+| `test_major_wounds.js` | Executes the worker and fires `registerStatHandler`: the Major Wound threshold is `ceil(max HP / 2)` with HP bonuses already in the maximum (13 max HP gives 7, 15 gives 8), the active-wound count is declared once, editable, and read by no worker code, the status checkbox still sits before its button, and both titles resolve. Negative-tested against the old floor formula and a doubled declaration | After any wound, max-HP or Wounds-panel change |
+| `test_skill_pool_rules.js` | Executes the worker and fires the primary-career watcher: the legacy 180 + (EDU x 2) stays on every career, stamp `skill_pool_rules` = `"2"` gives 80 + (EDU x 3) (275 at EDU 65, 230 at EDU 50), a missing stamp stays legacy, the creation lock still blocks the write, and `initNewCharacterSkills` is the only writer of the stamp. Negative-tested with five mutants | After any skill-pool, new-character or primary-career change |
 | `test_career_bundle.js` | Asserts `career_type` and `skill_points_secondary` agree with the rules, that no primary-career conversion survives, that the N/A controller precedes its targets, the CSS swap rules exist, and that over-cap entries are deliberately NOT clamped | After any career XP or skill-bundle change |
+| `test_career_lockstep.js` | Pairs `careerDataMap` with the Careers-tab layers in both directions: one tab panel and ready controller per career (K1), the picker options (K2: both dropdowns, specialists in the secondary one only), one tab button (K3), the `career_<key>-u` labels (K4), CSS value rules (K5), and that `brawler` and `tactician` appear nowhere (K6). Negative-tested with seven one-edit mutants, each failing on the expected check. Takes `<html> [css]` | After adding or removing a career |
 | `test_tagfetch.js` | Records the keys actually passed to `getAttrs` at runtime and asserts every `deriveWeaponTags` consumer fetches every attr `weaponTagInputs` declares; also cross-checks each entry's `attrs` against the keys its `derive` closure reads | After any tag-layer or fetch-list change |
 | `test_money_ledger.js` | Executes the worker; running-total accumulation in row order, balance order-independence, blank/malformed input, empty section, single registration on the credit event, and the `afterAllSets` call site asserted against comment-stripped source | After any money ledger, ledger-relocation or credits change |
 | `find_orphans.js` | AST walk (acorn) reporting `const` bindings with zero resolved references. Regex use-counting gives false negatives on names that also appear as string literals on their own declaration line (`internal === "qst"`) | Before any orphan sweep |
+| `test_group_labels.js` | Every skill-group key used in a DataMap (`affected_skill_group` values and the `group:` arrays) has a non-empty `<key>-u` entry in `translation.json`, read as a sibling of the HTML. The summary builders resolve `tr(`${groupKey}-u`)` at runtime, so a missing key logs `Translation Error` on every open while the prettify fallback keeps the label looking right. Comment-stripped; negative-tested against the pre-fix `translation.json` (4 misses) and a copy with one key removed. Takes `<html> [css]` | After adding a skill group or a career talent that names a new `affected_skill_group` |
 | `test_other_skill_slots.js` | The 13 free `otherskillN` slots: each of the five attrs declared exactly once outside repeating sections, both `otherSkills` calculation loops and `otherSlotCount` cover all 13, `calculateAndUpdateSkillValues` computes every slot's `_mdr`, and `initNewCharacterSkills` seeds every slot not in `skillDataMap`. Executes the worker. Negative-tested against the pre-fix file, a rename into an occupied slot, and a fix that changed only the comment | After adding, removing or renaming a free skill slot |
 | `test_gear_qty_migration.js` | Executes the worker: each of the twelve gear tables declares `<x>1_qty` and `<x>2_qty` once at the top level and `<x>_qty` only inside its repeating rows; `migrateSharedGearQty` copies a stored shared value into both new attrs, resets the old one, is idempotent, never overwrites a value already on a new attr, never copies the default `"1"`, and is called from `afterAllSets`. Negative-tested with the call removed, a reverted rename, the overwrite guard dropped, and the old-attr reset dropped | After any gear-table quantity or static-row attr change |
 | `test_sheet_workers_doc.js` | Parses the worker (acorn) and compares it with `Documentation/Sheet Workers.md`: every named top-level function has a section 5 row and no row names a removed one, the summary's function and `on()` counts match, and section 6 holds one W### row per `on()` site numbered 1..N. Line-range drift is reported, not failed. Takes `<html> [doc] [--rows]`; needs `acorn` | After any change that adds, removes or renames a worker function or watcher |
@@ -158,7 +204,7 @@ Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claud
 | `apply_dead_code_removal.py` | Pin-checked, CRLF-safe deletion of the Todo 10 targets (`<in.html> <out.html> --phase 1\|2`; `--pins` previews). Aborts without writing if any block count, line span or content hash differs from the file it was written against. Deleted in commit 7656ae9 and restored in the 2026-10-15 reorganisation commit | Retired with Todo 10; keep as the worked example. Running it on the post-sweep file aborts, by design |
 | `test_dead_code_removal.js` | Executes the whole worker: 20 removal targets, 18 protected bindings, 16 scenarios whose ordered write logs are diffed against a saved baseline (`--save` / `--check`; `--scope phase1` for the first phase). `--phase post` runs the static checks only and passes on the current file. The `baseline.json.gz` the differential half needs is deliberately not in the repository (`Claude/Dead_Code_Removal_Plan.md` §3 says to keep it out), so `--check` has nothing to compare against until a baseline is saved from a pre-change file | Before and after any dead-code removal |
 
-**Invocation.** Run from a directory holding the three sheet files, passing paths explicitly: `node "Check Scripts/<script>.js" ghost_of_arcadia.html ghost_of_arcadia.css` for the difftests and tests, `python3 "Check Scripts/validate_presets.py" ghost_of_arcadia.html`, and `node "Check Scripts/difftest_barrel.js" ghost_of_arcadia.html --check "Check Scripts/barrel_baseline.json"` (the baseline path is a required argument, not implied). Checkers that read `translation.json` resolve it as a sibling of the HTML under test. Last full run, 2026-10-15 against the file with the gear quantity split (sha256 `ad77b370…`): `validate_presets.py` PASS, the seventeen difftest and test scripts above PASS (including `test_other_skill_slots.js` and `test_gear_qty_migration.js`), `test_sheet_workers_doc.js` PASS, `difftest_barrel.js` 421 cases identical to the saved baseline, `test_dead_code_removal.js --phase post` PASS.
+**Invocation.** The whole gate is `./gate.sh [dir]` from the repository root (see *Files*). To run one script, run from a directory holding the three sheet files, passing paths explicitly: `node "Check Scripts/<script>.js" ghost_of_arcadia.html ghost_of_arcadia.css` for the difftests and tests, `python3 "Check Scripts/validate_presets.py" ghost_of_arcadia.html`, and `node "Check Scripts/difftest_barrel.js" ghost_of_arcadia.html --check "Check Scripts/barrel_baseline.json"` (the baseline path is a required argument, not implied). Checkers that read `translation.json` resolve it as a sibling of the HTML under test. Last full run recorded here is 2026-10-15 (sha256 `ad77b370…`, 17 difftest and test scripts); it predates the career migration and is no longer current. The sandbox gate on 2026-12-08 ran 30 scripts plus `validate_presets.py` against the Shadowblade build (`GATE_FAIL=0`), and `test_sheet_workers_doc.js` passes against the merged doc at repo HEAD `ca72bf6`. Re-run the whole gate at session start rather than trusting this paragraph. Original text: 2026-10-15 against the file with the gear quantity split (sha256 `ad77b370…`): `validate_presets.py` PASS, the seventeen difftest and test scripts above PASS (including `test_other_skill_slots.js` and `test_gear_qty_migration.js`), `test_sheet_workers_doc.js` PASS, `difftest_barrel.js` 421 cases identical to the saved baseline, `test_dead_code_removal.js --phase post` PASS.
 
 `difftest_barrel.js` extracts its ammo button fixture from the sheet under test — do not reintroduce a literal copy (see *Test Fixtures That Copy Sheet Data Go Stale*).
 
@@ -411,7 +457,7 @@ file before and after each phase and compare it with the hash of what was tested
 - **Tab-based only.** Never use spaces for indentation.
 - This applies to HTML, CSS, JavaScript, and JSON alike.
 - When editing existing code, match the surrounding tab depth exactly.
-- **Known pre-existing exception (counted 2026-10-15).** About 9,390 lines of `ghost_of_arcadia.html` are space-indented (9,491 in the pre-sweep file), almost all inside the three `<rolltemplate>` bodies (~L35194–39892) plus roughly 41 lines in the worker, and 113 lines of `ghost_of_arcadia.css`. The rule governs new and edited code; it is not a reason to reformat those blocks inside an unrelated change. Normalising them is its own formatting-only commit (Todo 19).
+- **Known pre-existing exception (recounted 2026-12-08).** About 9,420 lines of `ghost_of_arcadia.html` are space-indented (9,491 in the pre-sweep file; 9,390 on 2026-10-15), almost all inside the three `<rolltemplate>` bodies (~L35194–39892) plus roughly 41 lines in the worker, and 118 lines of `ghost_of_arcadia.css` (113 on 2026-10-15). The rule governs new and edited code; it is not a reason to reformat those blocks inside an unrelated change. Normalising them is its own formatting-only commit (Todo 19).
 
 ### Alphabetical Ordering
 - All sections within a file must be ordered alphabetically where applicable.
@@ -450,8 +496,9 @@ file before and after each phase and compare it with the hash of what was tested
   `attr_ancestry_draevi_traits_open`, the CSS classes, and
   `"draevi-u": "Draevi"`. GoA Core Rules Chapter One (2026-07-01) says "Dravi".
 - The sheet is authoritative; flag the divergence rather than changing the
-  sheet. **Unlike Pistol → Handgun this is a proper noun**, so confirm with the
-  author before correcting the doc.
+  sheet. **Unlike Pistol → Handgun this is a proper noun**, so the author had to
+  confirm it: **confirmed 2026-12-09** — Draevi throughout the manuscript and
+  the sheet; the December 8 ancestry chapter already uses it.
 - The eight ancestries are: alteri, draevi, feran, human, khadra, kitsu,
   lyranni, veyra.
 
@@ -483,7 +530,7 @@ DataMaps are the **single source of truth** for all game data. Do not hard-code 
 
 ### Complete List of DataMaps (in `ghost_of_arcadia.html`)
 
-Forty-four `const …DataMap` declarations, listed in the order the sheet declares them. Nine cyberware maps (`cosmeticwareDataMap` through `cyberlimbModDataMap`, between `vehicleModsDataMap` and `districtDataMap`) were missing from this list until the 2026-10-15 completeness check. The maps are not alphabetical — the alphabetical rule applies to the entries *within* each map.
+Forty-five `const …DataMap` declarations, listed in the order the sheet declares them. Nine cyberware maps (`cosmeticwareDataMap` through `cyberlimbModDataMap`, between `vehicleModsDataMap` and `districtDataMap`) were missing from this list until the 2026-10-15 completeness check. The maps are not alphabetical — the alphabetical rule applies to the entries *within* each map.
 
 ```
 skillDataMap
@@ -530,6 +577,7 @@ cyberlimbModDataMap
 districtDataMap
 lifestyleFeatureDataMap
 lifestyleTierDataMap
+debtTierDataMap        (declared beside the Money Ledger worker, after recalcMoneyLedger; Debt tiers, added 2026-12-09)
 ```
 
 `Documentation/DataMaps/` holds reference copies of six maps; they are stale snapshots (see *Files*), not a place to edit.
@@ -757,14 +805,15 @@ balance field and no reconciliation to perform — the free-form `cash`,
 2026-08-18 on the ruling that the running total already reports available
 credits.
 
-**Status, checked 2026-10-15: ruled but not yet shipped.** The markup still
-carries `attr_spending_level`, `attr_cash` and `attr_assets` under the
-"Cash and Assests" heading (`cashandassets-u`; HTML ~L32834–32842). Removing
-them is item 6 of *UI Restructure*, which ships with the Possessions relayout.
-Until then a player can type a second, hand-kept balance that nothing
-reconciles with the ledger. Every "retired" in this file about those fields
-means the ruling, not the markup; the commit that removes them updates this
-paragraph.
+**Status: SHIPPED 2026-12-09 with the Possessions restructure.** The markup no
+longer carries `attr_spending_level` or `attr_cash`, and the keys `cash-u`,
+`spendinglevel-u`, `cashandassets-u` (with its "Assests" typo) and
+`gearandpossessions-u` are gone. `attr_assets` stays, now as a plain
+description textarea in its own Assets section: it was never a currency field
+after the ruling, and removing it would have discarded whatever players wrote.
+The first two attrs remain in the Roll20 store for existing characters,
+unread; a later export showing them is not a defect. A player can no longer
+keep a second, hand-typed balance. `test_possessions.js` guards all of it.
 
 ### Choice semantics
 
@@ -774,26 +823,43 @@ convention, and the convention matters because two queued features write rows:
 | choice | meaning | side |
 |---|---|---|
 | `transfer_in` | money arriving free and clear — the 20,000 starting grant | credit |
-| `debt` | money arriving that is **owed** — taking on a loan or a Debt tier | credit |
+| `debt` | money arriving that is **owed** — taking on a loan or a Debt tier. The Debt feature writes exactly one of these (the grant) and edits it in place | credit |
+| `debt_repayment` | money leaving to pay down the Debt feature; the only choice that reduces its Outstanding figure | debit |
 | `income` | earned money | credit |
 | `sale` | proceeds of selling a possession | credit |
-| `expense` | money leaving, **including repaying a debt** | debit |
+| `expense` | money leaving, including repaying a loan the sheet does not track; a Debt-feature repayment is tagged `debt_repayment` instead | debit |
 | `purchase` | money leaving for an item | debit |
 | `transfer_out` | money leaving free and clear | debit |
 
-**Debt is the credit side, taking it on; repayment is an Expense.** Ruled
+**Debt is the credit side, taking it on; repayment is a debit.** Ruled
 2026-08-18 after an initial reading had it backwards. This means the balance is
 **cash on hand, not net worth** — it reads the same whether the character owes
-nothing or owes 30,000, and nothing on the sheet records the obligation.
+nothing or owes 30,000. The obligation is recorded on the **Debt feature** (Ledger
+tab, built 2026-12-09), not in the ledger. Repaying the Debt feature is a
+`debt_repayment` row (still a debit; the 2026-12-09 refinement of "an Expense").
 
 ### Consequences for queued features
 
-- **Todo 14 (Debt, Core Rules Ch. 4 Step 11)** — ruled 2026-08-18: the **tier
-  lives as a field on the Debt feature**, alongside the holder and leverage, and
-  the credit grant (+5,000 / +15,000 / +30,000) is written as a `debt` ledger
-  row. The obligation gets a home; the ledger stays a pure cash book. Do not
-  invent a separate credits field for it, and do not repurpose the freeform
-  `debt` choice as the feature itself.
+- **Todo 14 (Debt, Core Rules Ch. 4 Step 11) — BUILT 2026-12-09.** The **tier
+  lives as a field on the Debt feature** (Ledger tab: `debt_tier`, holder, why
+  incurred, leverage, "settled another way"), and the credit grant (+5,000 /
+  +15,000 / +30,000) is ONE `debt` ledger row whose id is stored in
+  `debt_grant_row`; changing the tier edits that row in place, clearing it
+  removes it. `debt_tier_applied` is the tier in force and is what the ledger
+  row and the Blood Debt lock follow; `debt_tier` is what the select shows. The
+  Granted / Repaid / Outstanding / Status readouts are derived by `recalcDebt`
+  from the tier and the `debt_repayment` rows. Status is stateless: Paid when
+  nothing is outstanding or "settled another way" is ticked. A grant row the
+  player deletes is not resurrected on open. The tier freezes at the creation
+  lock (refused by write-back, dimmed in CSS). Do not invent a separate credits
+  field for it, and do not repurpose the freeform `debt` choice as the feature
+  itself. The block is collapsible (`attr_debt_collapse`, the Lifestyle tab's `.sheet-lifestyle-collapsible` pattern) so a character with no Debt, or a paid one, can fold it away. The Lifestyle tab opens with Debt, then the Money Ledger it feeds, then Primary Residence (ruled 2026-12-09; both moved there from Ledger and Possessions).
+- **Todo 15 (Blood Debt exclusion) — BUILT 2026-12-09, hard block, creation
+  only.** A Debt tier in force locks the Blood Debt checkbox (`flaw_blood_debt_lockflag`,
+  written by `recalcFlawSummary`); Blood Debt taken hides the tier select
+  (`debt_blocked_css`) and `applyDebtTier` refuses the change as a backstop.
+  After the creation lock neither applies, because a Flaw acquired in play is a
+  consequence and not a selection.
 - **XP→Credits** — the `xp_credits` option in `repeating_ledger` totals into
   `xpledger_credits_cost` and the credits it buys currently land nowhere. It
   should feed or generate a `transfer_in` money ledger row.
@@ -852,6 +918,17 @@ read as an accident.
 renaming discards whatever players have written unless a migration ships with
 it. The `-u` keys can be spelled correctly regardless — only the attrs are
 stuck.
+
+**Do not correct the other deliberate spellings either** (see *Roll20 Security
+Filtering*). `be_havioral_read` is the Pathfinder talent key, and its tracker
+class is `.sheet-pathfinder-be-havioral-read`. The word `behavioral` trips
+Roll20's CSS filter, so the key stays misspelled and the tree file's
+`behavioral_read` is mapped onto it. Every `th-is` class (Human, Icon and
+others) and `win_dow` (Marksman's `.sheet-marksman-ghost-win_dow`) are the
+same defence. **Before renaming or "fixing" any odd spelling, find out why it
+is spelled that way** (`git log -S`, `validate_presets.py` R3, this file). A
+misspelling that survives several careers is more likely protecting something
+than overlooked.
 
 ---
 
@@ -979,9 +1056,10 @@ The CSS file is divided into named sections with start/end markers, e.g.:
 **Always read the surrounding section markers before inserting any CSS.** Insert rules inside the correct section only. Never add vehicle CSS to the Combat section, gear CSS to the Vehicle section, etc. The Combat fieldset reset block (inside the Combat section) is Combat-only — vehicle and new gear fieldset resets belong in their own sections.
 
 **When a feature moves between tabs, its CSS moves with it.** Relocating the
-Money Ledger to the Ledger tab means its `.money-*` rules leave the
-`/* Gear and Inventory */` block; leaving them behind creates orphaned styling
-in a section that no longer contains the feature.
+Money Ledger to the Lifestyle tab (2026-12-09) moved its `.money-*` rules out of
+the `/* Gear and Inventory */` block and into the Lifestyle block; leaving them
+behind creates orphaned styling in a section that no longer contains the
+feature. `test_debt.js` asserts the rules sit inside the Lifestyle section.
 
 ### Val+Roll Pattern (sheet-val-roll-static)
 
@@ -1168,10 +1246,10 @@ const migrateRetiredX = () => {
 **Omitting a migration is a decision that must be stated, not a default.**
 `cash` and `spending_level` were ruled retired 2026-08-18 with no migration, on
 the ruling that both are free-form leftovers and all money is already in the
-ledger. When the markup is removed (not yet — see *The Money Ledger and
-Credits*), the attrs orphan in the Roll20 store for existing characters —
-harmless and unreachable, but a later export showing them should not be
-mistaken for a defect, which is why that commit body must name them.
+ledger. The markup was removed 2026-12-09 (see *The Money Ledger and
+Credits*), so the attrs are orphaned in the Roll20 store for existing
+characters — harmless and unreachable, but a later export showing them should
+not be mistaken for a defect, which is why that commit body names them.
 
 ---
 
@@ -1400,6 +1478,9 @@ Casting outside the primary school costs a **flat +1 Strain** on top of the spel
 
 Doc defects to raise with the author: the Casting Quick Reference (printed p.240) states "additional Strain cost on cast" without the +1, and its Universal row says "use best Magic skill" where the p.37 body says Universal is cast using the school you trained in. Those diverge whenever a secondary school is rated above the primary. The sheet follows p.37.
 
+### Background XP Start — retired 2026-12-09
+`attr_background_xp` ("Background XP Start", 30) was the version 1 pool that paid for background talents, which backgrounds no longer grant. The field is gone from the Ledger tab and the open handler no longer forces it to 30. A character that holds it keeps its pool: `migrateBackgroundXp` (called from `afterAllSets`) writes ONE `xp_gained` row to `repeating_ledger` and zeroes the attr, so the player sees it as XP Gained. New characters have no stored value and start with no pool beyond the free Ancestry (-10) and Career (-5) pick credits. The pool formula still reads `background_xp` (0 after the move) so a character whose migration has not run is never short. The old attr and the dead `xp_pool_total_talent` / `xp_remaining_talent` stay in the Roll20 store for existing characters; a later export showing them is not a defect. The Spell XP pool is separate and untouched by that change; since 2026-12-09 it is granted by one worker rule, `careerSpellXp`: a PRIMARY career of type `arcane` grants 30, nothing else does, and the figure is derived on every call (never read back from the stored attr) with `syncPrimarySpellXp` correcting a stale stored value on open. There is no `spell_xp_*` field in `careerDataMap`. Ruled 2026-12-09: only a PRIMARY Arcane career grants the 30; a secondary Arcane career grants none, and Awakened is not consulted. The code already matches, so the ruling needed no change.
+
 ### Currencies
 Credits (Cr) — primary economy unit. Tracked exclusively in the Money Ledger;
 see *The Money Ledger and Credits* for the choice semantics and the ruling that
@@ -1413,8 +1494,9 @@ These are author decisions with no code written. They came out of
 `Documentation/GoA_UI_Framework.md`. Recorded here so the sequencing survives a
 session boundary. Rechecked against the 2026-10-15 sheet: Summary Text and
 Summary Type are still separate tab buttons, Perks and Flaws are still
-separate, and the Cash fields are still present, so items 1, 2 and 6 are
-confirmed unshipped.
+separate, and the Cash fields were still present, so items 1, 2 and 6 were
+confirmed unshipped at that date. Item 6 shipped 2026-12-09; items 1 and 2 are
+tracked as Todo 24.
 
 1. **Merge Summary Text + Summary Type** into one Summary tab with a
    Source/Type grouping toggle. Both are readonly spans over the same selected
@@ -1430,7 +1512,14 @@ confirmed unshipped.
    commit — related to the unenforced +10 XP Flaw lockout and the orphaned
    `flaw5Keys` / `flaw10Keys`.
 3. **Move Summary to row 1**, since all five of its sources are row-1 tabs.
-4. **Rebalance to 6/6/5** with `max-width: 140px`:
+4. **Rebalance to 6/6/5** with `max-width: 140px` — **SUPERSEDED 2026-12-09** by
+   the author's target row set: the **top row** becomes Skills, Ancestry,
+   Background, Careers, **Summary**, Tracker, Ledger, Change Log (exactly eight,
+   so the 104.75px maximum is unchanged); then Combat, Spells, Cybertech, Gear,
+   Possessions, Backstory, Lifestyle, Vehicles; then Perks & Flaws and NPCs. The
+   Summary tab's label is "Choices Summary" (ruled 2026-12-09; check the
+   rendered width, see Todo 24). Tracked as Todo 24. The 6/6/5 plan below is
+   kept for the reasoning only:
    - Build — Skills, Ancestry, Background, Careers, Perks & Flaws, Summary
    - Play — Combat, Spells, Tracker, Cybertech, Gear, Vehicles
    - Records — Possessions, Lifestyle, Ledger, Backstory, NPCs
@@ -1441,27 +1530,59 @@ confirmed unshipped.
    currently rendering the 5-column coat shape while Vehicles carries HP, DR,
    Defense, Speed, Handling, Crew, Hardpoints and Mod Slots. Gear drops from 30
    fieldsets to 26. Section names do not change, so no attr migration.
-6. **Possessions restructure** (next to ship) — retire `cash` and
+6. **Possessions restructure — SHIPPED 2026-12-09.** Retire `cash` and
    `spending_level`, relayout to full-width stacked, two new collapsibles, and
    the `inventory-u` relabel. Order: Items w/Applications, Items, Possessions
    (2 × 200px textarea), Assets (1 × 200px textarea). `.sheet-gear-flex` flips
    to `column`. `cashandassets-u` also has a typo ("Assests") and the header
    becomes just Assets.
-7. **Money Ledger moves to the Ledger tab**, joining the Skill Point Tracker and
-   XP Point Tracker so all three currencies (SP, XP, Cr) share one tab. Add a
-   mirror of `lifestyle_monthly_total_mdr` — note it is written through
-   `lsFmtCr` and is a **formatted string**, so a display mirror is fine but any
-   arithmetic needs the raw number written alongside. The `.money-*` CSS moves
-   with it. **Align the two ledger headers**: `repeating_ledger` is
-   Choice · Value · SP Gain · Description and `repeating_moneyledger` is
-   Choice · Credit · Debit · Description · Total; stacked on one tab with
-   different column boundaries they will read as broken.
+7. **Money Ledger moves out of Possessions — SUPERSEDED and SHIPPED 2026-12-09.**
+   The earlier plan (move it to the Ledger tab beside the Skill and XP trackers)
+   was replaced by an author ruling: the **Lifestyle tab** now opens with
+   **Debt, Money Ledger, Primary Residence**, so the money a character holds and
+   owes sits with how they live. Both are `.sheet-lifestyle-collapsible`
+   sections. The `.money-*` and `repeating_moneyledger` CSS moved into the
+   Lifestyle block of the stylesheet with it. No attr, section or collapse-attr
+   name changed (the Money Ledger keeps `attr_inventory_money_ledger_collapse`,
+   the Possessions-era name, on purpose, so a character's collapsed state
+   survives), so no migration was needed. The mirror of
+   `lifestyle_monthly_total_mdr` and the ledger-header alignment from the old
+   plan are dropped with it: the Ledger tab no longer carries a money ledger to
+   align with. The Ledger tab keeps the Skill Point and XP trackers and the XP
+   `repeating_ledger`.
 
 Deliberately **not** done: folding Vehicles into Gear (vehicle-mounted weapons
 is a combat surface, and burying a live-play tab under 15 collapsibles costs a
 scroll during a chase), and renaming Possessions into a container for hardware.
 
 ---
+
+## Career Talent Tree Migration — In Progress (status 2026-12-08)
+
+`careerDataMap` is being rewritten one career at a time from `Source/GoA_Talent_Trees.json` (format 1.0.1, 2026-11-01, 26 careers). **All 26 are migrated and sandbox-confirmed** (Street Ronin and Vanguard, the last, confirmed 2026-12-08). Latest commit on branch `Claude` before the Vanguard commit: the Street Ronin migration. The per-career rulings and open author questions live in the project memory note `career-talent-rewrite` and in `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md`; this section records only the standing rules.
+
+- **Procedure per career:** a test plan with predictions and a difference summary (prerequisite chains first) is presented; the user builds a pre-migration test character and sends the log and screenshots; the user says "Go"; the delivery carries every changed file cumulatively, the commit message in the reply, and a named sandbox test. Run `Apply Scripts/apply_career_<name>.py` (pin-checked), `test_career_trees.py`, the career checks and `validate_presets.py`, and negative-test with a `mut_*.py` mutant.
+- **Reconciler only in `updateCareerTalentEnables`.** A retired talent or an unmet prerequisite is unticked, its XP refunded and a Change Log row written ("talent retired" / "prerequisite no longer met") plus a net row "Career talent XP: A -> B (-N)". No attr migration is shipped for these.
+- **Prerequisites:** `prerequisite` is an OR list, `prerequisiteAll` an AND list, `prerequisiteAny` a tier count.
+- **Tracker class spelling:** Veil Dancer, Spirit Warden and Street Ronin use a hyphen in the career part of the tracker class and the CSS reveal selector (`.sheet-street-ronin-slip-the-gap`); every other career keeps the underscore. The apply scripts carry a `CLS` lambda for it and `test_career_trees.py` holds the set in `HYPHEN_CLASS`. A career whose live tracker block opens with `<!-- Tracker INDEX: <Name> (cad) -->` (Marksman, Soul Forger, Street Ronin) is normalised to the standard header by its apply script.
+- **Source stamp:** `version: "3.261101"`, `date: "2026-11-01"`. Eleven careers carry `3.261209` / `2026-12-09` instead (Bioforged, Codeweaver, Combat Engineer, Dreamshaper, Gravesinger, Investigator, Mindbender, Sigilbound, Soul Forger, Spirit Warden, Stormweaver): the author's answer 1 let 18 composite Strain costs be stored, three of them (Hijack Protocol, Tendon Drive, Warded Advance) through counter fields (a nested edit, stamped at the parent with the ruling date).
+- **Held for the author:** two composite-Strain talents are still blank on purpose and asserted blank by `test_composite_strain.js`: Bonded Construct and Workshop Wisp cost credits in Downtime, not Strain, and (ruled 2026-12-09) get no Money Ledger hook because the material costs differently per character. The other 18 were stored 2026-12-09 through `COMPOSITE_RULED` and `COUNTER_RULED` in `gen_career_trees.py` and `Apply Scripts/apply_composite_strain.py` / `apply_counter_pool.py`; one capstone per career; per-turn, per-round and per-target talents that cost Strain become scene counters; file tags replace stored tags; `affected_skill` and groups are derived from the description text.
+- **Primary career** stores ticks minus the free first Tier 1 pick (the "-5 base"). The Tracker lists only talents the character owns; never predict a Scene or Session count from the career's data.
+- **Never ask the player to untick a talent a ticked higher-tier talent locks**, and read each prerequisite chain before writing sandbox steps (see *Sandbox Tests*).
+
+---
+
+## Spell Catalog — Staged Import (2026-12-13)
+
+`Source/GoA_Spells.json` (Guide 3.261212, dated 2026-12-12) is loaded into `spellDataMap` by `Apply Scripts/apply_spell_catalog.py`, **data only**: no character changes until a school is switched on. What the import did and the rules that follow from it:
+
+- **Every Guide spell is in the map** (248: 118 carried over, 130 new) with the catalog's values, the catalog stamp, and `tags` (snake_case keys of `careerTagMap`; stored now, nothing displays them yet). `close_cast` is the old Reflexive flag. A field the Guide gives in wording the sheet cannot hold (Duration 23, Range 2, Type 1, Resistance 31 unmapped) is **blank**, never defaulted, and the Guide's wording is appended to the spell's description ("Guide wording, kept as written because the card fields cannot hold it: ..."). A flagged compound field (Range 17, Type 5) keeps the nearest sheet value and also gets that line.
+- **Every spell the Guide dropped or replaced (183, including the 16 replacements) is still in the map**, byte for byte, with `retired: true` and its old stamp, so an owner's row keeps its name, cost and card. Nothing goes in `retiredSpellKeyMap`; the 16 replacements are retire-plus-add, not renames.
+- **The preset selects** list the catalog spells, then, where the school has any, a disabled separator (`select_sep_retired_spells-u`) and the retired spells, also `disabled`, so nobody can newly pick one while an owner's row still shows its name. The Roll20 wiki says nothing about `disabled` on `<option>`; the sheet already used it on 57 separators and the Roll20 sandbox test of the import is what confirms it for a selected retired option.
+- **`spellReconcileLive` is the hold.** `reconcileSpellPresets` ignores every row whose school is not in that set, so the retire/refund/re-price pass changes nothing yet; a retired spell is "gone" to `resolveSpellTarget`, so the moment a school is listed its retired rows are refunded and deleted like any other dropped spell, and its carried rows are re-applied at the new price. **A school delivery adds its key to the set and to `LIVE` in `test_spell_catalog.js` in the same commit**, and removes that school's retired options from its select (the rows are gone by then). Carried spells with a new price keep what an owner paid until their school is live; the new price applies to new picks only (the 2026-12-09 ruling), so the re-apply must keep the stored price for an existing row, which the school delivery has to build and test.
+- **Deferred to the school deliveries**: `damage2` for the four multi-damage spells (Lotus Bloom Strike's fumble backlash is a caster-side roll and probably not a `damage2`; Mountain Breaker Palm, Stormbreak and Summon Major Spirit are candidates), the Pressure Vault "Contested if hostile" line in the roll output (its Type is blank and falls back to the Targeted card), and Uncontested spells with damage.
+- **Notes** (`notes_key`) are written for new spells and for carried spells whose effect changed, as a Guide stat line (Type; Range; Duration). Nothing on the sheet displays them.
+- **The preset Range cell is a clipped preview plus a hover bubble (2026-12-13).** The 60px cell clipped "Self/Engaged" and "Short (Allies)" silently, and an `<input>` cannot show an ellipsis, so `attr_spellpreset_range_mdr` is now two spans (preview, bubble) in the gear tooltip pattern, scoped by `.spell-range` in the spell block CSS. The wrapper must not clip, and the bubble is right-anchored because the cell ends the row. Because the cell is a span, `spellPresetBase` writes a blank range as ONE space (Roll20 may not re-render a span set to `""`); `test_spell_range_cell.js` guards it. The manual Range cell is a typed input and was left alone. The Roll20 wiki confirms a span can show a saved attr but says nothing about spans inside repeating sections or hover tooltips, so both are sandbox-tested.
 
 ## Known Issues & Pending Work (summary of `Documentation/Todo list.md`)
 
@@ -1472,7 +1593,7 @@ disagree, the Todo file wins.
 ### Bugs
 
 - **Free skill slots, ruled 2026-10-15.** The duplicate `otherskill11` row was fixed: the Tradecraft row is now `otherskill13`, and the two `otherSkills` loops and `otherSlotCount` all cover 1–13, which also repaired `otherskill12`. The free slots are a temporary stopgap for adding a skill in the right section until that section is updated, and stay for now. Etiquette (Ancestries) has no free slot by design. `primary_career_skill_points` stays editable on the Ledger until the 3.0 rules redo, then behaves like `secondary_career_skill_points`. See *Free Skill Slots* under Sheet Workers and `Documentation/Todo list.md`.
-- **The Cash fields are still on the sheet** — `attr_spending_level`, `attr_cash`, `attr_assets`; see *The Money Ledger and Credits*.
+- ~~The Cash fields are still on the sheet~~ — **retired 2026-12-09** with the Possessions restructure; see *The Money Ledger and Credits*.
 - **The Stim Tracker meters are inert.** `attr_health_meter_1..5` and
   `attr_strain_meter_1..3` have no worker logic — no reads, no writes, no
   relationship to `attr_hp` or `attr_strain`. Their controllers
@@ -1482,7 +1603,7 @@ disagree, the Todo file wins.
   sheet. Unfinished feature or vestige — needs a ruling either way.
 
 ### Pending — Next Revision Pass
-1. **brawler, tactician careers** — waiting on docs.
+1. ~~brawler, tactician careers~~ — **removed 2026-12-08.** They were empty stubs (no talents, no skills) that no rules document had arrived for, so every layer was deleted rather than hidden. See `Documentation/Career Changes/brawler_tactician_removal.md`. If the rules author later adds either career, add it back as a new career from the framework template.
 2. **Full type/tag audit across all DataMaps** — waiting on docs. (Includes the legacy ancestry talent tag normalization: display-name tags → snake_case.)
 3. **Add Ancestry Traits to Summary Text** — waiting on docs.
 4. **Fix Ancestry CSS Themes** — includes the Lyranni high-contrast theme application blocks, which still contain stale light-theme values after the `:root` reorganization.
@@ -1498,8 +1619,8 @@ disagree, the Todo file wins.
 11. **Off-school Strain with no Primary Arcane Career selected** — ruled 2026-08-06 to stay unaligned (0). One ternary in `spellOffSchoolPenalty`.
 12. **`difftest_dice.js`** — no dice equivalence proof exists in the suite. Needs the pre-refactor revision, or a transcription. Note a `difftest_dice.js` of unknown provenance appeared in the container on 2026-08-06 and was deleted unread; do not adopt it without review.
 13. **Ammo effect tooltip on the on-sheet label** — effect strings run to 84 chars against a fixed 840px block, so this needs the preview + `sheet-tooltip-bubble` pattern and its own CSS commit.
-14. **Debt (Chapter 4, Step 11) is an unbuilt feature — deferred 2026-08-09.** The book defines exactly one Debt, a Tier (Minor +5,000cr / Moderate +15,000cr / Major +30,000cr), and a recorded holder/leverage, never clearable via XP (p.46). **Ruled 2026-08-18: the tier lives as a field on the Debt feature, with the credit grant written as a `debt` money ledger row** — see *The Money Ledger and Credits*. Do not repurpose the freeform `debt` money choice as the feature itself; it has no tier or holder fields.
-15. **Blood Debt / Debt mutual exclusivity is unenforced — deferred with Todo 14.** "Blood Debt cannot be taken alongside the Debt option in Step 11... do not stack" (p.42). The check belongs wherever the Debt tier is selected, gated on `flaw_blood_debt` being taken and vice versa.
+14. **Debt (Chapter 4, Step 11) — BUILT 2026-12-09.** Tier, holder, why incurred, leverage and a "settled another way" tick on the Lifestyle tab, above the Money Ledger; the tier writes one `debt` ledger row and repayments are `debt_repayment` rows. See *The Money Ledger and Credits* and `Documentation/Todo list.md`.
+15. **Blood Debt / Debt mutual exclusivity — BUILT 2026-12-09**, hard block in both directions, creation only.
 16. **Four Ledger XP destinations have no home UI.** XP→Credits, XP→Allies, XP→Reputation and XP→Factions are selectable in `repeating_ledger` and totalled in the XP Point Tracker. Credits now has an obvious fix (write a `transfer_in` money ledger row). Allies partly overlaps Backstory contacts. **Reputation and Factions exist nowhere else on the sheet.**
 17. **Gear prices exist in data and nowhere in the UI.** Every gear DataMap carries cost data; no Gear section renders it. Cybertech, Vehicles and Lifestyle all do.
 18. **Call of Cthulhu vestiges in Backstory** — Phobias & Manias, Tomes/Spells/Artifacts, Encounters with Strange Entities. No GoA mechanic corresponds to any of the three. Rename or retire.
@@ -1553,9 +1674,9 @@ bindings); the `trait_ap` chain removal (20 sites); AP as a `weaponDataMap`
 field with `W6`/`W7`/`W8`; `T7` traitLabelMap lockstep.
 
 ### Clean-up / Questions / Wishlist
-- **Doc corrections for the author**: Casting Quick Reference (printed p.240) omits the +1 Strain value and its Universal row says "use best Magic skill" where p.37 says the school you trained in; "Dravi" should be "Draevi"; Step 7's skill pool formula `(EDU × 3) + 80` is stale (the rule is `180 + (EDU × 2)`); Step 9's Ally cross-reference points at Step 11 instead of Step 10; TOC entry for Chapter 5.
+- **Doc corrections for the author — answered 2026-12-09**: the Casting Quick Reference gets the +1 Strain line, and its Universal row ("highest raw Magic school Skill before modifiers", player chooses among ties) is the author's rule, not p.37's "school you trained in"; "Dravi" becomes "Draevi"; the Ally cross-reference is corrected to Step 10; the TOC is regenerated after layout. **Step 7: the author keeps `(EDU × 3) + 80` (230 at EDU 50). Built 2026-12-09 for NEW characters only: `careerDataMap` keeps the legacy `180 + (EDU × 2)` and `skillPoolRulesV2` in the worker holds the author's formula, selected by the `attr_skill_pool_rules === "2"` stamp that `initNewCharacterSkills` writes. A missing stamp means legacy, so every existing character keeps its pool. `test_skill_pool_rules.js` guards it.** See `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md`.
 - **Two `translation.json` display strings were cleaned on 2026-08-06** — `"AP Rounds (+AP2, −1 die)"` → `"AP Rounds"` and `"Hollow Point (cond)"` → `"Hollow Point"`. Neither key is referenced from the HTML. Revert if the annotations were intended for a control not yet built.
-- **`cashandassets-u` reads "Cash and Assests"** — display-string typo with no attr behind it. Free fix, folded into the Possessions restructure.
+- ~~`cashandassets-u` reads "Cash and Assests"~~ — **gone 2026-12-09**: the key was removed with the Possessions restructure.
 
 ---
 
@@ -1679,6 +1800,66 @@ to the edit-mode shape, reaching (0,11,2):
 **Assert the relationship, not the existence.** `test_stat_minimums.js` computes the specificity of both rules and fails if the state rule does not outrank the edit-mode rule. A check that merely asserts a rule exists passes on a rule that never renders.
 
 - **Inputs do not honour `text-overflow: ellipsis` — they clip silently.** When several inputs in one block hold very different content, a shared width is wrong in both directions. Reallocate per cell rather than widening all. Past roughly 22 characters, switch to the preview + `sheet-tooltip-bubble` pattern. Per-cell overrides can key off `input[name=]` with no markup change.
+
+### Roll20 Action Buttons — Naming and Positioning
+
+Source: https://wiki.roll20.net/Button#Action_Button. Learned 2026-12-13 after a Delivery 5 build used
+`act_spell_cast_targeted`: the buttons rendered, covered their cell and did nothing, and the console stayed silent,
+because the click was never detected as a sheet worker event. The author read the wiki and gave the rule; it had been
+guessed at for three builds before that.
+
+- **No underscores in an action button's name after `act_`.** `act_reduce` works, `act_reduce_dex` does not trigger a
+  detectable event. Use hyphens: `act_spell-cast-targeted`, handled by
+  `clicked:repeating_spellsmdr:spell-cast-targeted`. Every working handler on the sheet already follows this
+  (`weapon-target-prone`, `weapon-mods-toggle`, `spelladvanced`, `weapon1-mode-ss`). The event name is the part after
+  `act_`. A name that must be generated from a table needs its hyphens in the table, and a test should assert that no
+  registered `clicked:` name contains an underscore after the section.
+- **No `position` on any container around an action button inside a repeating row.** The wiki says the button is then
+  not recognised. The old val-plus-roll overlay (a `position: relative` wrapper and an absolutely positioned button) is
+  right for `type="roll"` buttons and wrong for action buttons. Overlay an action button with a negative top margin
+  instead, and keep the wrapper unpositioned. The wiki gives no workaround and does not say how far up the ancestors the
+  bug reaches, so a dead action button in a repeating row is first checked for a positioned ancestor.
+- **A roll button cannot be intercepted by a sheet worker.** Only an action button raises a `clicked:` event. Anything
+  that must act on a roll (deduct Strain, read the result) is an action button that calls `startRoll` and `finishRoll`.
+  Needing this does not need an API script.
+- **A silent dead button is the symptom of both mistakes.** A click that logs nothing is a click that never became a
+  worker event. A handler that logs on entry rules out the worker in one round.
+
+### Roll20 Security Filtering — Forbidden Words
+
+Source: https://wiki.roll20.net/Building_Character_Sheets#Security_Filtering
+
+Roll20 scans the sheet's CSS and markup for forbidden words. One hit anywhere
+throws the **whole stylesheet** out ("Potential CSS security violation;
+character sheet template styling thrown out"), so a single class name can strip
+the styling from every tab. The sheet worker `<script>` is not filtered, which
+is why DataMap keys and attr names in the worker can contain the words; the
+classes, attr names and values that reach CSS or markup cannot.
+
+The ten words: `data:`, `eval`, `cookie`, `window`, `parent`, `this`,
+`behaviour`, `behavior`, `expression`, `moz-binding`.
+
+- **A hyphen is a word boundary to the filter, an underscore is a word
+  character.** `.sheet-icon-this-moment` fails; `.sheet-icon-th-is-moment` and
+  `ghost-win_dow` pass. `win_dow` is not a word `window`, and `ghost_window`
+  passes too, but the sheet's house spelling is `win_dow`.
+- **`eval` is forbidden anywhere inside a name**, so `retrieval` and `medieval`
+  fail even though they are not the function.
+- **Never use the class `.sheet-new-window`.**
+- **Respell the class and leave the key.** When a talent key contains a
+  forbidden word, only the markup and CSS spelling changes (`th-is`,
+  `win_dow`, `be_havioral_read`); the DataMap key, `translation.json` keys and
+  stored attrs stay, so no migration is needed. Where the key itself is the
+  problem (`behavioral_read`), the key is respelled once and the source data is
+  mapped onto it in the apply tooling.
+- **Enforcement.** `validate_presets.py` R3 searches the CSS and the markup
+  before the worker, comment-stripped, for all ten words. `careerlib.dash()`
+  respells them when generating tracker classes. Neither replaces a look at the
+  sandbox console, which should show no "Potential CSS security violation".
+- **Why a rule here.** On 2026-12-07 "correcting" the Icon tracker's `th-is`
+  class took the styling down, and a `ghost-window` class had the same effect.
+  Both were found only in Roll20. The rule had lived in a validator comment and
+  chat notes, which a fresh session does not read first.
 
 ### Roll20 API Scripts
 - **API scripts are server-side only.** Communication is only through attribute changes and chat messages.

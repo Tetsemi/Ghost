@@ -92,7 +92,7 @@ if (!/afterAllSets\s*=\s*\(\)\s*=>\s*\{[\s\S]{0,6000}?recalcMoneyLedger\s*\(\s*\
 /* ── 2. Declaration order (TDZ guard) ────────────────────────────────── */
 const declLine = (name) => {
   const i = js.indexOf("const " + name);
-  return i < 0 ? Infinity : js.slice(0, i).split("\r\n").length;
+  return i < 0 ? Infinity : js.slice(0, i).split(/\r?\n/).length;
 };
 [["getSectionIDsOrdered", "recalcMoneyLedger"],
  ["toNum", "recalcMoneyLedger"],

@@ -379,8 +379,6 @@ career_key: {
     },
     skill_points_primary_display: "base_skill_points + EDU x 2",
     skill_points_secondary: 20,
-    spell_xp_primary: 0,
-    spell_xp_secondary: 0,
     primary_skills: { ... },
     secondary_skills: { ... },
     exclusive_skill_sets: [],         // or [["key_a","key_b"]] for choose-one groups
@@ -394,7 +392,7 @@ career_key: {
 
 Same as core except:
 - `career_type: "arcane"`, `career_type_name: "Arcane"`
-- `spell_xp_primary: 30` (typically)
+- no spell XP field: `career_type: "arcane"` is what grants the 30 Spell XP, through `careerSpellXp` in the worker (2026-12-09)
 - `entry_requirements: { all: [{ type: "awakened" }] }` (Awakened required)
 
 ### Specialist careers
@@ -407,8 +405,6 @@ career_key: {
     career_cost: 0,                   // replaces base_skill_points + formula
     skill_points_primary_display: "—",
     skill_points_secondary: 0,
-    spell_xp_primary: 0,
-    spell_xp_secondary: 0,
     primary_skills: {},
     secondary_skills: {},
     entry_requirements: { all: [ ... ] },   // always has requirements

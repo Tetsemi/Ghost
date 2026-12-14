@@ -272,7 +272,7 @@ set("hp", "9"); eq("V14 and clears it", slots(), []);
 body(0, 10); eq("V15 a talent minimum still refuses at 0", spendV(nick, 3), ["0", "10", "0"]);
 DIE = 3;
 
-const rows = [...html.matchAll(/<input type="checkbox" name="attr_(used_(?:scene|session|long_rest)_\w+)" class="sheet-tracker-checkbox"[^>]*>\s*<span class="sheet-tracker-label" data-i18n="([^"]+)"/g)];
+const rows = [...html.matchAll(/<input type="checkbox" name="attr_(used_(?:scene|session)_\w+)" class="sheet-tracker-checkbox"[^>]*>\s*<span class="sheet-tracker-label" data-i18n="([^"]+)"/g)];
 check("N1 the Tracker rows were found", rows.length > 100, String(rows.length));
 const wrong = rows.map(([, attr, key]) => [attr, W.getTalentDisplayName(attr), TRANS[key]]).filter(([, got, want]) => got !== want);
 check("N2 each card name is the row's label", !wrong.length, `${wrong.length} of ${rows.length}: ${JSON.stringify(wrong.slice(0, 6))}`);

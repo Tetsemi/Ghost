@@ -1606,7 +1606,7 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 - `was: { tier, cost }` on a talent that moved tier or price lets the reconciler refund what was actually paid.
 - Skill pool stamp `skill_pool_rules` is `"3"` for new characters: the author's formula without the ancestry +20. `"2"` (formula with +20) and missing (legacy with +20) keep their pools.
 - A talent without `skills` clears its stored `_lockflag_skill` and `_mdr_checkbox` in `updateTalentEnables`, so a choice made under an older version cannot keep it locked (old Draevi Marks of the Road).
-- 3.0 has no long-rest talents; the empty Long Rest tracker block is to be removed before Feran (Todo 26).
+- There is no long-rest cadence: the Long Rest tracker and its handling were removed 2026-12-14. Tracker cadences are scene and session.
 - A tracker chat card takes its name from the entry's `name_key` (perks and flaws: `name`), so it reads as the Tracker row does; `test_ancestry_mechanics.js` compares every row. A `keep_strain` roll that fails posts the Cannot Activate card and unticks the box.
 - A tracker block can hold another ancestry's row (Feran Measured Chase sat in the Alteri session block). `apply_ancestry.py` moves such a row to its own block and aborts if any other feature's attr would be lost.
 - Checks: `Check Scripts/test_ancestry_reconcile.js`, `Check Scripts/test_ancestry_mechanics.js`, `Check Scripts/test_skill_picks.js`, `Apply Scripts/test_ancestry_trees.py`, mutants in `Apply Scripts/mut_ancestry_lyranni.py`, `mut_ancestry_alteri.py`, `mut_ancestry_draevi.py` and `mut_ancestry_human.py`.

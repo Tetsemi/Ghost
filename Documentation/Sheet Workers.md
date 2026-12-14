@@ -193,7 +193,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `getSkillFromMirrorSourceAttr` | 69500–69519 | Parses an event source attr into a skill key. | — | `mirrorSkillCheckboxes` |
 | `grantedSkillAttrs` | 78897–78898 | The pick attrs naming skills a skill pick made trained. | `skillPickAttrs`, `skillPickTalents` | `mirrorSkills`, `updateTrainedSkillsSummary` |
 | `getTalentDisplayName` | 74496–74574 | Display name for a tracker chat card: the translation of the entry's name key. | `lookupTalentData` | `handleTrackerStrainDeduction` |
-| `getUsageLimitedTalentNames` | 69748–69809 | Lists every used_scene_* / used_session_* tracker attr for a limit type. | `hasLimit` | W093, W107, W108, `allTrackerAttrs` |
+| `getUsageLimitedTalentNames` | 69748–69809 | Lists every used_scene_* / used_session_* tracker attr for a limit type. | `hasLimit` | W107, W108, `allTrackerAttrs` |
 | `grenadeConditionLabel` | 75155–75160 | Resolves a grenade condition key to display text. | — | `buildGrenadeConditionStr`, `buildGrenadeEffectStr`, `buildGrenadeSaveFailStr`, `buildGrenadeSavePassStr` |
 | `grenadeSkillRef` | 75212–75217 | Roll20 skill reference for a grenade delivery. | — | `applyGrenadePreset` |
 | `grenadeZoneDisplay` | 75092–75097 | Formats a grenade damage-zone display. | — | `applyGrenadePreset` |
@@ -482,7 +482,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W090 | 76639–76644 | top | `"change:dice_modifier_manual"` | Manual dice modifier change recomputes NPC dice modifiers. | `recalcMinionDiceModifier` |
 | W091 | 76646–76653 | top | `"clicked:unconcious"` | Unconscious toggle. | — |
 | W092 | 76655–76662 | top | `"clicked:dying"` | Dying toggle. | — |
-| W093 | 76664–76691 | top | `"clicked:strain_full_rest"` | Full rest: clears strain, tracker uses and statuses. | `getUsageLimitedTalentNames` |
+| W093 | 76664–76691 | top | `"clicked:strain_full_rest"` | Full Rest: refills Strain and resets the strain compound dose counters. | — |
 | W094 | 76694–76706 | top | `"change:repeating_medtechgear:medtech_other change:repeating_medtechmanual:medtech_other"` | Medtech 'other' toggle sets roll-toggle value. | — |
 | W095 | 76709–76721 | top | `"change:repeating_straingear:strain_other change:repeating_strainmanual:strain_other"` | Strain compound 'other' toggle sets roll-toggle value. | — |
 | W096 | 76723–76733 | top | `"clicked:strain_brief_catch"` | Brief catch rest. | — |

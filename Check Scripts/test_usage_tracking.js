@@ -130,7 +130,7 @@ const validateUsageData = (W) => {
   const owners = [];
   Object.entries(W.careerDataMap).forEach(([c, d]) => owners.push([c, d.talents]));
   Object.entries(W.ancestryDataMap).forEach(([r, d]) => { owners.push([r, d.talents]); owners.push([r, d.traits]); });
-  const tracked = (t) => ["long_rest", "scene", "session"].some((c) => (Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c));
+  const tracked = (t) => ["scene", "session"].some((c) => (Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c));
   owners.forEach(([owner, talents]) => {
     const groups = {};
     Object.entries(talents || {}).forEach(([k, t]) => {
@@ -155,7 +155,7 @@ check("D1 real data: usage_tracker / usage_group valid", realProblems.length ===
 const featureAttrs = [];
 const walkTalents = (owner, talents) => Object.entries(talents || {}).forEach(([k, t]) => {
   if (t.usage_tracker || t.usage_group) {
-    ["long_rest", "scene", "session"].forEach((c) => { if ((Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c)) featureAttrs.push({ attr: `used_${c}_${owner}_${k}`, rest: `${owner}_${k}`, counter: t.usage_tracker === "counter", strain: t.strain }); });
+    ["scene", "session"].forEach((c) => { if ((Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c)) featureAttrs.push({ attr: `used_${c}_${owner}_${k}`, rest: `${owner}_${k}`, counter: t.usage_tracker === "counter", strain: t.strain }); });
   }
 });
 Object.entries(RW.careerDataMap).forEach(([c, d]) => walkTalents(c, d.talents));
@@ -163,14 +163,14 @@ Object.entries(RW.ancestryDataMap).forEach(([r, d]) => { walkTalents(r, d.talent
 
 /* L. Lockstep */
 const careerKeys = Object.keys(RW.careerDataMap);
-const allTracked = ["long_rest", "scene", "session"].flatMap((c) => RW.getUsageLimitedTalentNames(c));
+const allTracked = ["scene", "session"].flatMap((c) => RW.getUsageLimitedTalentNames(c));
 const hasEl = (a) => html.includes(`name="attr_${a}"`);
 const hasShow = (rest) => html.includes(`name="attr_show_${rest}"`);
 const hasReveal = (rest) => css.includes(`name="attr_show_${rest}"][value="1"]`);
 /* An ancestry trait has no show_ input: its row is revealed by the selected ancestry */
 const traitReveal = (rest) => Object.entries(RW.ancestryDataMap).some(([r, d]) => Object.keys(d.traits || {}).some((k) => rest === `${r}_${k}`
   && css.includes(`input[name="attr_showracials"][value="${r}"] ~ .sheet-tracker-section .sheet-${r}-${k.replace(/_/g, "-")}`)));
-const restOf = (a) => a.replace(/^used_(scene|session|long_rest)_/, "");
+const restOf = (a) => a.replace(/^used_(scene|session)_/, "");
 const stillMissing = [];
 allTracked.forEach((a) => {
   if (!hasEl(a)) { if (L_EXCEPTIONS[a]) stillMissing.push(a); else check(`L1 tracked attr has an HTML element: ${a}`, false); }
@@ -212,7 +212,7 @@ const seed = (o) => { STORE = Object.assign({ name: "T", strain: "20", strain_ma
 const realRandom = Math.random;
 check("C0 the box is registered on the tracker event", HANDLERS.some((h) => h.events.includes(`change:${P}`)));
 check("C0u and so is the count", HANDLERS.some((h) => h.events.includes(`change:${U}`)));
-check("C0n but the count is not a tracked box", !["long_rest", "scene", "session"].some((c) => pilotLoad.W.getUsageLimitedTalentNames(c).includes(U)));
+check("C0n but the count is not a tracked box", !["scene", "session"].some((c) => pilotLoad.W.getUsageLimitedTalentNames(c).includes(U)));
 
 Math.random = () => 0; // every die rolls 1
 seed({ [P]: "1" }); fire(P, "0", "1");
@@ -363,5 +363,17 @@ check("W4 the handler passes the use count, restore value and the attr holding i
 check("W6 a silent career cleanup zeroes counted talents' counts", /usage_tracker\s*===\s*"counter"\s*\)\s*\{[\s\S]{0,300}?_uses`\]\s*=\s*"0"/.test(code.slice(code.indexOf("const cleanupInactiveCareers"))));
 check("W5 propagated group writes are silent", /setAttrs\(\s*updates\s*,\s*\{\s*silent:\s*true\s*\}/.test(code));
 
+/* Full Rest: still resets the strain compound dose counters; the Long Rest tracker is gone (removed 2026-12-14) */
+{
+  seed({});
+  const sections = globalThis.getSectionIDs;
+  globalThis.getSectionIDs = (sec, cb) => cb(sec === "repeating_straingear" ? ["-a", "-b"] : []);
+  const dose = (id) => `repeating_straingear_${id}_strain_used_mdr`;
+  STORE.strain = "3"; STORE.strain_max = "20"; STORE[dose("-a")] = "2"; STORE[dose("-b")] = "1";
+  HANDLERS.filter((h) => h.events.includes("clicked:strain_full_rest")).forEach((h) => h.fn({}));
+  globalThis.getSectionIDs = sections;
+  eq("R1 Full Rest refills Strain and zeroes each dose counter", [String(STORE.strain), STORE[dose("-a")], STORE[dose("-b")]].join(), "20,0,0");
+  check("R2 no Long Rest tracker is left in the sheet or its strings", !/long_rest|Long Rest Tracker/i.test(html) && !("long_rest_limited-u" in TRANS));
+}
 if (fails.length) { say(`FAIL — ${fails.length} check(s):`); fails.forEach((f) => say("  " + f)); process.exit(1); }
 say("PASS — usage counters and shared-use groups");

@@ -80064,32 +80064,6 @@ const spendStrain = (cur, hpValue, cost) => {
   return { updates, left: updates.strain, over, fromHp };
 };
 
-// Write Exhausted to first empty status slot unless a slot has it; return true if it is on the sheet, false if all full
-function applyExhaustedStatus(charName, cb) {
-  getAttrs(["status1", "status2", "status3", "status4"], (statusVals) => {
-    const updates = {};
-    const label = getConditionLabel("exhausted");
-    if ([1, 2, 3, 4].some((i) => (statusVals[`status${i}`] || "").trim() === label)) {
-      cb(true);
-      return;
-    }
-    let placed = false;
-    for (let i = 1; i <= 4; i++) {
-      const key = `status${i}`;
-      if (!statusVals[key] || statusVals[key].trim() === "") {
-        updates[key] = getConditionLabel("exhausted");
-        placed = true;
-        break;
-      }
-    }
-    if (placed) {
-      setAttrs(updates, {}, () => { cb(true); });
-    } else {
-      cb(false);
-    }
-  });
-}
-
 // Resolve a dice expression string to a numeric result using Math.random()
 // Handles: "1d6", "2d6", "1d4+1", "1d6+1d4", "1d4+1d6", "1d6+2" etc.
 function resolveDiceExpr(expr) {
@@ -80233,16 +80207,6 @@ function handleTrackerStrainDeduction(attrName, opts) {
           (r) => { finishRoll(r.rollId); }
         );
 
-        if (newStrain === 0) {
-          applyExhaustedStatus(charName, (placed) => {
-            if (!placed) {
-              const warnMsg = `&{template:coc-dice-roll} {{name=${tr("perk_roll_status_full-u")}}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${charName} is ${getConditionLabel("exhausted")} — ${tr("perk_roll_status_slot_full-u")}}}`;
-              startRoll(warnMsg, (r) => { finishRoll(r.rollId); });
-            }
-          });
-        }
-
-
       } else {
         // Dice expression — resolve with Math.random(), single clean message
         const rollExpr = parsed.diceExpr;
@@ -80272,15 +80236,6 @@ function handleTrackerStrainDeduction(attrName, opts) {
           `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}${useLabel}\n(${typeLabel})\n${tr("strain-u")}: (${exprLabel})${discountLine(saved)}${hpLine(spend)}}} {{modifier=[[0]]}} {{diceroll=[[${rolled}]]}} {{remaining_strain=[[${newStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}}`,
           (r) => { finishRoll(r.rollId); }
         );
-
-        if (newStrain === 0) {
-          applyExhaustedStatus(charName, (placed) => {
-            if (!placed) {
-              const warnMsg = `&{template:coc-dice-roll} {{name=${tr("perk_roll_status_full-u")}}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${charName} is ${getConditionLabel("exhausted")} — ${tr("perk_roll_status_slot_full-u")}}}`;
-              startRoll(warnMsg, (r) => { finishRoll(r.rollId); });
-            }
-          });
-        }
       }
     });
   });
@@ -82782,8 +82737,8 @@ on(trackerChangeEvent, (eventInfo) => {
   });
 });
 
-/* Watch HP and Strain for Bloodied, Exhausted and Tired. One watcher for all three: overspent Strain writes both
-   attrs at once, and two watchers would read the same empty slot and overwrite each other. Each run works from the
+/* The only writer of the character's status slots: Bloodied from HP, Exhausted and Tired from Strain. Spends change
+   only Strain and HP and leave the statuses to this. Both attrs can change together, so every run works from the
    whole current state; only the attr that changed reports a full status list. */
 on("change:strain change:hp change:pulphp_max", (eventInfo) => {
   getAttrs(["strain", "strain_max", "hp", "pulphp_max", "name", "status1", "status2", "status3", "status4"], (vals) => {
@@ -82794,8 +82749,8 @@ on("change:strain change:hp change:pulphp_max", (eventInfo) => {
     const fromStrain     = String(eventInfo?.sourceAttribute || "strain") === "strain";
     const isBloodied     = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp <= hpMax / 2;
     const bloodiedLabel  = getConditionLabel("bloodied");
-    const charName       = vals.name || "Character";
-    const hasStrain      = (vals.strain || "") !== "" || fromStrain;
+    const charName       = spellRollText(vals.name || "Character");
+    const hasStrain      = String(vals.strain ?? "") !== "" || fromStrain; // a written 0 comes back as a number
     const isExhausted    = hasStrain && maxStrain > 0 && curStrain === 0;
     const isTired        = hasStrain && maxStrain > 0 && curStrain <= maxStrain / 2;
     const exhaustedLabel = getConditionLabel("exhausted");
@@ -83503,15 +83458,6 @@ const buildSpellCastString = (scopeKey, kind, p, cost, opts) => {
 		+ `{{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} ${dmg} ${dmgMax} ${dmg2} ${dmg2Max} ${dmg2Label} {{strain=[[${cost.rollExpr}]]}}${note}${extras}`;
 };
 
-/* Exhausted goes in the first empty status slot; if all four are taken the player is told, as with a talent. */
-const spellExhaustedAtZero = (charName) => {
-	applyExhaustedStatus(charName, (placed) => {
-		if (placed) return;
-		const warnMsg = `&{template:coc-dice-roll} {{name=${tr("perk_roll_status_full-u")}}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{result=${charName} is ${getConditionLabel("exhausted")} — ${tr("perk_roll_status_slot_full-u")}}}`;
-		startRoll(warnMsg, (r) => { finishRoll(r.rollId); });
-	});
-};
-
 const castSpell = (scopeKey, kind, eventInfo) => {
 	const sc = SPELL_CAST_SCOPES[scopeKey];
 	const src = String((eventInfo && eventInfo.sourceAttribute) || "");
@@ -83547,7 +83493,6 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 			if (discount) computed.strain_paid = spent;
 			if (fromHp) computed.spellhp = spend.fromHp;
 			finishRoll(r.rollId, computed);
-			if (spent > 0 && left === 0) spellExhaustedAtZero(charName);
 		});
 	});
 };

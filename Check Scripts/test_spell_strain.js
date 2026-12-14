@@ -54,7 +54,10 @@ const fire = (token, info) => HANDLERS.filter((h) => h.events.includes(token)).f
 const setAttrs = (obj, opt, cb) => {
   const options = typeof opt === "function" ? {} : (opt || {});
   const done = typeof opt === "function" ? opt : cb;
+  /* as in Roll20, a write that changes a value fires its change event; statuses are placed by that watcher alone */
+  const changed = Object.keys(obj).filter((k) => STORE[k] !== String(obj[k]));
   Object.keys(obj).forEach((k) => { WRITES.push(k); STORE[k] = String(obj[k]); });
+  if (!options.silent) changed.forEach((k) => fire(`change:${k}`, { sourceAttribute: k }));
   if (typeof done === "function") done();
 };
 const evalInline = (expr) => {
@@ -217,14 +220,15 @@ SCOPES.forEach((s) => {
   seed(s, { strain: "2", [p + sc.strain]: "2" }); click(s, "uncontested");
   eq(label("a cost equal to what is left reaches 0 and applies Exhausted"), [STORE.strain, STORE.status1], ["0", W.getConditionLabel("exhausted")]);
   seed(s, { strain: "2", [p + sc.strain]: "1", status1: "A", status2: "B" }); click(s, "uncontested");
-  eq(label("a cast that leaves Strain above 0 applies no status"), [STORE.strain, STORE.status3 || ""], ["1", ""]);
+  eq(label("a cast that leaves Strain above 0 is Tired at most, not Exhausted"), [STORE.strain, STORE.status3], ["1", W.getConditionLabel("tired")]);
   seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C" }); click(s, "targeted");
   eq(label("Exhausted goes in the one empty slot"), STORE.status4, W.getConditionLabel("exhausted"));
   seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D" }); click(s, "targeted");
-  check(label("with all four status slots full the player is warned"), STARTED.length === 2 && STARTED[1].str.includes(TRANS["perk_roll_status_full-u"]) && STORE.strain === "0");
+  const warned = STARTED.filter((r) => r.str.includes(TRANS["perk_roll_status_full-u"]));
+  eq(label("with all four status slots full the player is warned for Exhausted and for Tired"), [STARTED.length, warned.length, STORE.strain], [3, 2, "0"]);
   finishedOnce(label("status full"));
   seed(s, { name: "Bad }} [[name", strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D" }); click(s, "targeted");
-  check(label("and a name with braces cannot break the warning card"), STARTED.length === 2 && !/Bad \}\}/.test(STARTED[1].str) && !/\[\[name/.test(STARTED[1].str));
+  check(label("and a name with braces cannot break a warning card"), STARTED.length === 3 && STARTED.every((r) => !/Bad \}\}/.test(r.str) && !/\[\[name/.test(r.str)));
   /* Strain that is not there comes out of HP */
   seed(s, { strain: "0", hp: "10", [p + sc.strain]: "2" }); click(s, "contested");
   eq(label("a cast at 0 Strain is paid from HP"), [STORE.strain, STORE.hp], ["0", "8"]);
@@ -269,4 +273,4 @@ SCOPES.forEach((s) => {
 }
 
 if (fails.length) { say(`FAIL (${fails.length})\n  ` + fails.join("\n  ")); process.exit(1); }
-say("PASS — a cast deducts the Strain its card rolled, refuses a cost with no Strain left, and a spell with no cost casts as before, in both scopes.");
+say("PASS — a cast deducts the Strain its card rolled, pays what Strain cannot cover from HP, and a spell with no cost casts as before, in both scopes.");

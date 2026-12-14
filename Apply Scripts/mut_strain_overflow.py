@@ -15,8 +15,11 @@ MUTANTS = [
 	("talent refused at 0 again", "const discount = isTalentCost(talentData) ? strainDiscountReady(vals) : null;", "if (curStrain <= 0) return;\n      const discount = isTalentCost(talentData) ? strainDiscountReady(vals) : null;"),
 	("no From HP line on the talent card", 'const hpLine = (spend) => spend.over > 0 ?', 'const hpLine = (spend) => false ?'),
 	("no From HP field on the spell card", "opts && opts.fromHp ? ` {{spellhp=[[0]]}}`", "false ? ` {{spellhp=[[0]]}}`"),
-	("Exhausted placed again", "(statusVals[`status${i}`] || \"\").trim() === label)", "false)"),
+	("a spend writes a status again", "if (saved > 0) useStrainDiscount(discount);\n        setAttrs(spend.updates);", "if (saved > 0) useStrainDiscount(discount);\n        setAttrs({ ...spend.updates, status4: \"Exhausted\" });"),
+	("Exhausted slot not marked", "slots[idx] = exhaustedLabel;", ""),
+	("status warning name not cleaned", 'spellRollText(vals.name || "Character")', 'vals.name || "Character"'),
 	("Bloodied gets its own watcher again", 'on("change:strain change:hp change:pulphp_max", (eventInfo) => {', 'on("change:strain", (eventInfo) => {'),
+	("a numeric 0 read as no Strain", 'String(vals.strain ?? "") !== ""', '(vals.strain || "") !== ""'),
 	("Tired slot not marked", "slots[idx] = tiredLabel;\n", "\n"),
 ]
 bad = 0

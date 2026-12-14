@@ -26,7 +26,8 @@ const TRANS = JSON.parse(fs.readFileSync(nodePath.join(nodePath.dirname(htmlPath
 const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
 const fails = [];
 const check = (n, ok, d) => { if (!ok) fails.push(`${n}${d ? ` — ${d}` : ""}`); };
-const eq = (n, g, w) => check(n, JSON.stringify(g) === JSON.stringify(w), `got ${JSON.stringify(g)} want ${JSON.stringify(w)}`);
+const text = (x) => JSON.stringify(x, (_, v) => typeof v === "number" ? String(v) : v); // the store keeps numbers
+const eq = (n, g, w) => check(n, text(g) === text(w), `got ${JSON.stringify(g)} want ${JSON.stringify(w)}`);
 
 let DIE = 3; const ROLLS = [], FINISHED = [];
 let STORE = {}, ROWSEQ = 0; const H = {}; const ERRORS = []; let QUEUE = [];
@@ -38,7 +39,8 @@ const setAttrs = (obj, opt, cb) => {
   const done = typeof opt === "function" ? opt : cb;
   QUEUE.push(() => {
     const changed = [];
-    Object.keys(obj).forEach((k) => { const nv = String(obj[k]); if (STORE[k] !== nv) changed.push([k, STORE[k], nv]); STORE[k] = nv; });
+    // Roll20 hands back what was written, so a number stays a number (0 is falsy)
+    Object.keys(obj).forEach((k) => { const nv = String(obj[k]); if (String(STORE[k]) !== nv) changed.push([k, STORE[k], nv]); STORE[k] = obj[k]; });
     changed.forEach(([k, pv, nv]) => {
       const info = { sourceAttribute: k, previousValue: pv, newValue: nv, sourceType: "sheetworker" };
       const m = k.match(ROW);
@@ -274,6 +276,15 @@ const rows = [...html.matchAll(/<input type="checkbox" name="attr_(used_(?:scene
 check("N1 the Tracker rows were found", rows.length > 100, String(rows.length));
 const wrong = rows.map(([, attr, key]) => [attr, W.getTalentDisplayName(attr), TRANS[key]]).filter(([, got, want]) => got !== want);
 check("N2 each card name is the row's label", !wrong.length, `${wrong.length} of ${rows.length}: ${JSON.stringify(wrong.slice(0, 6))}`);
+{
+	/* one writer for the character's status slots: nothing outside the status watcher may name them (minions have their own) */
+	const code = worker.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+	const a = code.indexOf('on("change:strain change:hp change:pulphp_max"');
+	const b = a < 0 ? -1 : code.indexOf("\n});\n", a);
+	check("W1 the status watcher was found", a >= 0 && b > a);
+	const outside = (code.slice(0, a) + code.slice(b)).match(/(?<![A-Za-z_])status(?:[1-4](?![0-9])|\$\{)/g) || [];
+	eq("W2 nothing but the status watcher names a status slot", outside, []);
+}
 check("Z no handler threw", !ERRORS.length, ERRORS.slice(0, 3).join(" | "));
 if (fails.length) { say("FAIL"); fails.forEach((f) => say("  " + f)); process.exit(1); }
 say("PASS — ancestry mechanics");

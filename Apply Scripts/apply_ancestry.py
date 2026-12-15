@@ -239,6 +239,50 @@ CONFIG = {
 		                "practical_ingenuity": {"count": 3, "trained": True},
 		                "quick_study": {"count": 2, "grant": True}},
 	},
+	"kitsu": {
+		"pin": "897e23f53eda8d7e",
+		"section": 6,
+		"talents": {
+			"soundweaver": ("", "scene", ["deception"], ["perform"], False),
+			"cultivated_bonds": ("", "", [], None, False),
+			"selective_disclosure": ("", "scene", ["deception", "disguise", "sleight_of_hand"], None, False),
+			"read_the_pattern": ("", "scene", ["insight", "investigation", "perception"], None, False),
+			"hands_of_experience": ("", "scene", [], None, False),
+			"layered_address": ("", "scene", ["listen"], ["perform"], False),
+			"a_favor_remembered": ("", "scene", [], None, False),
+			"look_elsewhere": ("2", "scene", ["deception", "sleight_of_hand", "stealth"], ["perform"], False),
+			"choose_your_moment": ("", "scene", [], None, False),
+			"make_do_make_well": ("2", "scene", [], None, False),
+			"borrowed_voice": ("2", "scene", ["deception"], ["perform"], False),
+			"an_introduction": ("", "", [], None, False),
+			"maintain_the_veneer": ("2", "scene", ["deception", "disguise", "sleight_of_hand"], None, False),
+			"a_plan_in_reserve": ("", "", [], None, False),
+			"the_artisans_touch": ("2", "scene", [], None, False),
+			"the_living_chorus": ("1d6", "session", ["charm", "deception", "persuade"], ["perform"], False),
+			"the_ties_that_bind": ("1d6", "session", [], None, False),
+			"nothing_out_of_place": ("1d6", "session", ["deception", "disguise", "sleight_of_hand"], None, False),
+			"three_moves_ahead": ("1d6", "session", [], None, False),
+			"master_of_the_living_craft": ("1d6", "session", [], None, False),
+		},
+		"traits": {
+			"a_different_approach": ("session", [], None),
+			"between_the_words":    ("session", ["insight"], ["etiquette"]),
+			"harmonic_undertone":   ("",        [], None),
+			"harmonic_voice":       ("scene",   ["charm", "persuade"], ["perform"]),
+		},
+		# A Different Approach is a counter of one, raised to two while A Plan in Reserve is owned (ruled 2026-12-15)
+		"counter_traits": ["a_different_approach"],
+		"fields": {
+			"a_different_approach":       ['usage_tracker: "counter"', 'usage_max: 1', 'strain: "2"'],
+			"a_plan_in_reserve":          ['raises_usage_max: { talent: "a_different_approach", max: 2, owned: true }'],
+			# ticking it in the Tracker readies ONE free Make Do, Make Well, which does not spend that talent's use (ruled 2026-12-15)
+			"master_of_the_living_craft": ['arms_free_use: "make_do_make_well"'],
+		},
+		# two trained Technical (not Slicing), Tradecraft or Performance Skills
+		"skill_picks": {"hands_of_experience": {"count": 2, "categories": ["knowledge", "perform", "techcyber"],
+		                                         "exclude_skills": ["slicing", "arcana", "architecture", "forbidden_lore", "history", "investigation", "law", "medicine", "natural_world", "occult_lore", "spirit_lore", "veil_lore"], "trained": True}},
+		"retired_trackers": ["used_session_kitsu_cyber_spirit_awareness", "used_session_kitsu_foxfire_reflex", "used_session_kitsu_sacred_misdirection"],
+	},
 	"lyranni": {
 		"pin": "740b6f8b9c54db76",
 		"section": 7,
@@ -624,7 +668,7 @@ def trait_markup(html, race, src, cfg, cats):
 
 def tracker_traits(cfg, cadence):
 	"""(key, is counter) for every trait row the Tracker needs at this cadence."""
-	rows = [(k, False) for k, v in cfg["traits"].items() if cadence == v[0] or (isinstance(v[0], list) and cadence in v[0])]
+	rows = [(k, k in cfg.get("counter_traits", [])) for k, v in cfg["traits"].items() if cadence == v[0] or (isinstance(v[0], list) and cadence in v[0])]
 	if cadence == "scene":
 		rows += [(k, True) for k in cfg.get("trackers", {})]
 	return sorted(rows)

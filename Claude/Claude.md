@@ -1586,7 +1586,7 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 
 ## Ancestry 3.0 Migration — In Progress (status 2026-12-14)
 
-`ancestryDataMap` is rewritten one ancestry at a time from `Source/GoA_Ancestries.json` with `Apply Scripts/apply_ancestry.py <ancestry> <repo>` (pin-checked). Order: Lyranni (sandbox-confirmed), Alteri (sandbox-confirmed), Draevi (sandbox-confirmed), Human (sandbox-confirmed 2026-12-14), Feran (sandbox-confirmed 2026-12-14), Khadra (built 2026-12-14, sandbox test pending), then Kitsu, Veyra. Retired talents are refunded and repicked; no old-to-new mapping.
+`ancestryDataMap` is rewritten one ancestry at a time from `Source/GoA_Ancestries.json` with `Apply Scripts/apply_ancestry.py <ancestry> <repo>` (pin-checked). Order: Lyranni (sandbox-confirmed), Alteri (sandbox-confirmed), Draevi (sandbox-confirmed), Human (sandbox-confirmed 2026-12-14), Feran (sandbox-confirmed 2026-12-14), Khadra (sandbox-confirmed 2026-12-15), Kitsu (built 2026-12-15, sandbox test pending), then Veyra. Retired talents are refunded and repicked; no old-to-new mapping.
 
 - A migrated ancestry has `retired_talents`: `{ key: { tier, cost, name_key, usage_limit } }`. Their `_rules` keys and markup are removed; names stay for the Change Log.
 - `updateTalentEnables` unticks retired talents and unmet prerequisites, clears their tracker state, logs them under Ancestry and, for the selected ancestry, rewrites `xp_spent_talent`. The in-flight set `ancestryReconcilePending` stops the several on-open calls logging twice.
@@ -1619,7 +1619,10 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 - `scene_when: { talent }` moves a trait's Tracker row from Session to Scene while that talent is held. The data lists both cadences, the markup carries both rows, CSS shows one, and the reconciler clears the Scene box when the talent goes. `strain_after_first` (Weather the Storm) makes only the first Scene use each Session free; `<race>_<trait>_first_use` is "current" (can be taken back), "spent" (Scene cleared) or "0".
 - `shares_use` pairs a talent's box with a trait's Scene box (Temper of the Soul's End Condition with Weather the Storm); `tracker_name_key` names that row and its chat card.
 - Khadra effects the player applies, pending discussion: Back in Service's extra HP, Weight of Stone's Build increase, and the penalties Beyond the Pain and Endure the Long Night ignore.
-- Checks: `Check Scripts/test_ancestry_reconcile.js`, `Check Scripts/test_ancestry_mechanics.js`, `Check Scripts/test_skill_picks.js`, `Apply Scripts/test_ancestry_trees.py`, mutants in `Apply Scripts/mut_ancestry_lyranni.py`, `mut_ancestry_alteri.py`, `mut_ancestry_draevi.py` `mut_ancestry_human.py`, `mut_ancestry_feran.py` and `mut_ancestry_khadra.py`.
+- `raises_usage_max: { talent, max, owned: true }` (Kitsu A Plan in Reserve) raises the counter while the raiser is merely owned: it has no box and needs no arming. A counter may belong to a trait (`counter_traits` in the generator; A Different Approach is a session counter of 1, 2 with the talent).
+- `arms_free_use: "<talent>"` (Kitsu Master of the Living Craft): ticking the box readies ONE free use of that talent, which costs nothing, leaves its box unticked so its own Usage is not spent, and is cleared by Clear Scene or when the box is unticked. Normal cost and ticking resume after it (ruled 2026-12-15).
+- Kitsu Hands of Experience is a two-skill picker limited to Technical (not Slicing), Tradecraft and Performance, trained skills only; the Bonus Die is the player's to apply. Master of the Living Craft's reroll and Three Moves Ahead's free uses for companions stay as rules text.
+- Checks: `Check Scripts/test_ancestry_reconcile.js`, `Check Scripts/test_ancestry_mechanics.js`, `Check Scripts/test_skill_picks.js`, `Apply Scripts/test_ancestry_trees.py`, mutants in `Apply Scripts/mut_ancestry_lyranni.py`, `mut_ancestry_alteri.py`, `mut_ancestry_draevi.py` `mut_ancestry_human.py`, `mut_ancestry_feran.py`, `mut_ancestry_khadra.py` and `mut_ancestry_kitsu.py`.
 
 ---
 

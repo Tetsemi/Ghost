@@ -9,7 +9,7 @@ MT = os.path.abspath("Check Scripts/test_ancestry_mechanics.js")
 PT = os.path.abspath("Check Scripts/test_skill_picks.js")
 TT = os.path.abspath("Apply Scripts/test_ancestry_trees.py")
 MUTANTS = [
-	("discount not readied", H, 'if (tickedTalent?.strain_discount || tickedTalent?.raises_usage_max) setAttrs', 'if (false) setAttrs'),
+	("discount not readied", H, 'if (tickedTalent?.strain_discount || tickedTalent?.raises_usage_max || tickedTalent?.arms_free_use) setAttrs', 'if (false) setAttrs'),
 	("discount never used up", H, 'const useStrainDiscount = (discount) => setAttrs({ [`${discount.base}_armed`]: "0" });', 'const useStrainDiscount = (discount) => {};'),
 	("discount ignores the minimum of 1", H, "Math.max(cost - discount.amount, 1)", "Math.max(cost - discount.amount, 0)"),
 	("discount applies to traits", H, "const discount = isTalentCost(talentData) ?", "const discount = talentData ?"),

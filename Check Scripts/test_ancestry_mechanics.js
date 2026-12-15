@@ -398,6 +398,56 @@ DIE = 3;
 	DIE = 3;
 }
 
+/* I: Kitsu */
+{
+	const KI = W.ancestryDataMap.kitsu;
+	const oldTalents = ["composure_under_watch", "cultural_pattern_sense", "measured_form", "layered_address", "foxfire_step", "strike_on_the_beat", "vanishing_act"];
+	const oldBoxes = ["used_scene_kitsu_composure_under_watch", "used_scene_kitsu_layered_address", "used_scene_kitsu_foxfire_step", "used_session_kitsu_strike_on_the_beat",
+		"used_session_kitsu_vanishing_act", "used_session_kitsu_cyber_spirit_awareness", "used_session_kitsu_foxfire_reflex", "used_session_kitsu_sacred_misdirection"];
+	STORE = {
+		showracials: "kitsu", new_character_flag: "0", changelog_during_creation: "1", xp_spent_talent: "130", strain: "20", strain_max: "20",
+		...Object.fromEntries(oldTalents.map((k) => [`kitsu_${k}`, "1"])), ...Object.fromEntries(oldBoxes.map((k) => [k, "on"])),
+	};
+	click("sheet:opened", {});
+	eq("I1 every 2.0 talent is unticked, Layered Address included", Object.keys(KI.talents).concat(Object.keys(KI.retired_talents)).filter((k) => STORE[`kitsu_${k}`] === "1"), []);
+	eq("I2 the XP is refunded to the free first pick", STORE.xp_spent_talent, "-10");
+	eq("I3 and every old tracker tick is cleared", oldBoxes.filter((k) => STORE[k] === "on"), []);
+
+	const own = (...keys) => keys.forEach((k) => { STORE[`kitsu_${k}`] = "1"; });
+	const scene = () => click("clicked:clear_scene_uses", {});
+	const session = () => click("clicked:clear_session_uses", {});
+	const use = (k, v = "on") => { ROLLS.length = 0; set(k, v); return String(strain()); };
+	const fill = (cur = "20") => { set("strain", cur); ROLLS.length = 0; };
+	DIE = 3;
+	const da = "used_session_kitsu_a_different_approach", dan = `${da}_uses`;
+	scene(); session(); fill();
+	eq("I4 A Different Approach costs 2 and is one use", [use(da), STORE[dan]], ["18", "1"]);
+	eq("I5 a second use is refused without A Plan in Reserve", [use(dan, "2"), STORE[dan]], ["18", "1"]);
+	own("choose_your_moment", "a_plan_in_reserve");
+	eq("I6 with A Plan in Reserve the second costs 2 more", [use(dan, "2"), STORE[dan]], ["16", "2"]);
+	eq("I7 and there is no third", [use(dan, "3"), STORE[dan]], ["16", "2"]);
+	session();
+	eq("I8 Clear Session empties the counter", [STORE[da], STORE[dan]], ["0", "0"]);
+	STORE.kitsu_a_plan_in_reserve = "0";
+	fill(); use(da);
+	eq("I9 without the talent it is back to one", [use(dan, "2"), STORE[dan]], ["18", "1"]);
+
+	own("hands_of_experience", "make_do_make_well", "the_artisans_touch", "master_of_the_living_craft");
+	const md = "used_scene_kitsu_make_do_make_well", mc = "used_session_kitsu_master_of_the_living_craft", armed = "kitsu_master_of_the_living_craft_armed";
+	scene(); session(); fill();
+	eq("I10 Make Do, Make Well costs 2 and ticks", [use(md), STORE[md]], ["18", "on"]);
+	scene(); fill();
+	eq("I11 Master of the Living Craft costs 1d6 and readies a free one", [use(mc), STORE[armed]], ["17", "1"]);
+	eq("I12 the first Make Do is free and leaves its box unticked", [use(md), STORE[md], STORE[armed]], ["17", "0", "0"]);
+	check("I13 with a card that shows 0 Strain", ROLLS.some((r) => r.includes(`${TRANS["strain-u"]}: (0)`)), JSON.stringify(ROLLS));
+	eq("I14 the next costs 2 and ticks", [use(md), STORE[md]], ["15", "on"]);
+	scene(); set(mc, "on"); STORE[armed] = "1"; scene();
+	eq("I15 Clear Scene ends an unused free Make Do", [STORE[armed], use(md)], ["0", "13"]);
+	session(); scene(); fill(); STORE[armed] = "1";
+	eq("I16 a free use is not granted once Master is no longer ticked", [use(md), STORE[md]], ["18", "on"]);
+	DIE = 3;
+}
+
 const rows = [...html.matchAll(/<input type="checkbox" name="attr_(used_(?:scene|session)_\w+)" class="sheet-tracker-checkbox"[^>]*>\s*<span class="sheet-tracker-label" data-i18n="([^"]+)"/g)];
 check("N1 the Tracker rows were found", rows.length > 100, String(rows.length));
 const wrong = rows.map(([, attr, key]) => [attr, W.getTalentDisplayName(attr), TRANS[key]]).filter(([, got, want]) => got !== want);

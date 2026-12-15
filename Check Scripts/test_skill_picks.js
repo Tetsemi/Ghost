@@ -56,7 +56,7 @@ catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1);
 const B = "alteri_living_memory";
 /* M */
 const talents = W.skillPickTalents();
-eq("M0 the talents with picks", talents.map((t) => t.base).sort(), [B, "draevi_knowledge_made_practice", "human_broad_aptitude", "human_practical_ingenuity", "human_quick_study"]);
+eq("M0 the talents with picks", talents.map((t) => t.base).sort(), [B, "draevi_knowledge_made_practice", "human_broad_aptitude", "human_practical_ingenuity", "human_quick_study", "kitsu_hands_of_experience"]);
 const eligible = Object.entries(W.skillDataMap).filter(([, d]) => { const g = [].concat(d.group || []); return g.length && !g.includes("combat") && !g.includes("magic"); }).map(([k]) => k).sort();
 for (let n = 1; n <= 2; n++) {
   const select = (name) => [...html.matchAll(new RegExp(`<select name="attr_${B}_pick${n}_${name}"[^>]*>([\\s\\S]*?)</select>`, "g"))];
@@ -149,6 +149,23 @@ eq("K9 a trained Technical skill replaces it", kp(), "slicing");
 /* Living Memory asks nothing about training */
 ROLLS.length = 0; STORE = { showracials: "alteri", changelog_log_creation: "1" }; set(B, "1"); pick(1, "social", "charm");
 eq("K10 a talent without the rule takes an untrained skill", [resolved()[0], ROLLS.length], ["charm", 0]);
+
+/* H: Kitsu Hands of Experience takes two trained Technical (not Slicing), Tradecraft or Performance Skills */
+{
+	const HX = "kitsu_hands_of_experience";
+	const sel = (n, name) => [...html.matchAll(new RegExp(`<select name="attr_${HX}_pick${n}_${name}"[^>]*>([\\s\\S]*?)</select>`, "g"))];
+	const vals = (x) => x.length ? [...x[0][1].matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]) : [];
+	eq("H1 two pickers, each offering Technical, Tradecraft or Performance", [vals(sel(1, "cat")), vals(sel(2, "cat")), sel(3, "cat").length], [["knowledge", "perform", "techcyber"], ["knowledge", "perform", "techcyber"], 0]);
+	eq("H2 the Knowledge list holds the Tradecraft skills only", vals(sel(1, "knowledge")), ["tradecraft_creative", "tradecraft_labor", "tradecraft_media"]);
+	check("H3 Slicing is not offered but the other Technical skills are", !vals(sel(1, "techcyber")).includes("slicing") && vals(sel(1, "techcyber")).includes("electronics"));
+	STORE = { showracials: "kitsu", changelog_log_creation: "1", electronics_mdr_checkbox: "1", perform_vocal_mdr_checkbox: "1" }; ROLLS.length = 0;
+	set(HX, "1");
+	set(`${HX}_pick1_cat`, "techcyber"); set(`${HX}_pick1_techcyber`, "electronics");
+	set(`${HX}_pick2_cat`, "perform"); set(`${HX}_pick2_perform`, "perform_vocal");
+	eq("H4 two trained skills are picked", [STORE[`${HX}_pick1`], STORE[`${HX}_pick2`]], ["electronics", "perform_vocal"]);
+	set(`${HX}_pick2_perform`, "perform_acting");
+	eq("H5 an untrained skill is refused and the earlier pick stays", STORE[`${HX}_pick2`], "perform_vocal");
+}
 
 /* R: the bootstrap the sheet itself runs has to register the picker; calling it from a test proves nothing about that */
 check("R1 the bootstrap registers the skill picks beside the Change Log watchers", /\n\s*registerChangeLogWatchers\(\);\n\s*registerSkillPickWatchers\(\);/.test(worker));

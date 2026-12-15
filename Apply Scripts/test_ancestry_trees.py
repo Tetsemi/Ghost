@@ -117,7 +117,7 @@ for src in doc["ancestries"]:
 		want = per.group(1).lower() if per else ("scene" if t["usage"] == "At-will" and strain else "")
 		check(n + " D5 cadence", val(b, "usage_limit") == want, "%r, usage %r" % (val(b, "usage_limit"), t["usage"]))
 		repeats = t["usage"] == "At-will" or "1/Round" in t["usage"]
-		raised = re.search(r'raises_usage_max: \{ talent: "%s", max: \d+ \}' % k, body)
+		raised = re.search(r'raises_usage_max: \{ talent: "%s", max: \d+(?:, owned: true)? \}' % k, body)
 		check(n + " D6 counter only for a repeatable talent with a Strain cost, or one another talent repeats", (val(b, "usage_tracker") == "counter") == (repeats and bool(strain) or bool(raised)))
 		if raised:
 			check(n + " D8 a raised counter has its normal ceiling", val(b, "usage_max") == "1")

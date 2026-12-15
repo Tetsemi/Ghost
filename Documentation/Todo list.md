@@ -125,3 +125,104 @@ NPC add place for skills/abilities and action economy
   4. Where does it live: Backstory tab, the Alteri ancestry tab, or the Tracker?
   5. **Author:** what is the base prepared Mask capacity?
 - **"Long rest" is Full Rest (ruled 2026-12-15).** The sheet has no Long Rest: the four rests are Brief Catch, Short Rest, Extended Rest and Full Rest. The author's JSON still says "qualifying long rest" in Gravesinger Persistent Servant, Sigilbound Guardian's Mark and the Delay Death spell; the sheet text now says Full Rest, and any "Long Rest" met in future rules text is written as Full Rest. The Source files were left as the author wrote them, so the author should correct the three entries.
+
+---
+
+# Archived from Claude.md on 2026-12-15
+
+## Known Issues & Pending Work (summary of `Documentation/Todo list.md`)
+
+`Documentation/Todo list.md` is the authoritative list and carries the full
+text, including the Core Rules review. This section is a digest; when the two
+disagree, the Todo file wins.
+
+### Bugs
+
+- **Free skill slots, ruled 2026-10-15.** The duplicate `otherskill11` row was fixed: the Tradecraft row is now `otherskill13`, and the two `otherSkills` loops and `otherSlotCount` all cover 1–13, which also repaired `otherskill12`. The free slots are a temporary stopgap for adding a skill in the right section until that section is updated, and stay for now. Etiquette (Ancestries) has no free slot by design. `primary_career_skill_points` stays editable on the Ledger until the 3.0 rules redo, then behaves like `secondary_career_skill_points`. See *Free Skill Slots* under Sheet Workers and `Documentation/Todo list.md`.
+- ~~The Cash fields are still on the sheet~~ — **retired 2026-12-09** with the Possessions restructure; see *The Money Ledger and Credits*.
+- **The Stim Tracker meters are inert.** `attr_health_meter_1..3` and
+  `attr_strain_meter_1..3` have no worker logic — no reads, no writes, no
+  relationship to `attr_hp` or `attr_strain`. Their controllers
+  `attr_show_health_meter` / `attr_show_strain_meter` are hardcoded `value="1"`
+  in HTML and never written, so the CSS rules at `ghost_of_arcadia.css`
+  ~9168–9169 always match. Their granularity (three boxes each) matches no formula on the
+  sheet. Unfinished feature or vestige — needs a ruling either way.
+
+### Pending — Next Revision Pass
+1. ~~brawler, tactician careers~~ — **removed 2026-12-08.** They were empty stubs (no talents, no skills) that no rules document had arrived for, so every layer was deleted rather than hidden. See `Documentation/Career Changes/brawler_tactician_removal.md`. If the rules author later adds either career, add it back as a new career from the framework template.
+2. **Full type/tag audit across all DataMaps** — waiting on docs. (Includes the legacy ancestry talent tag normalization: display-name tags → snake_case.)
+3. **Add Ancestry Traits to Summary Text** — waiting on docs.
+4. **Fix Ancestry CSS Themes** — includes the Lyranni high-contrast theme application blocks, which still contain stale light-theme values after the `:root` reorganization.
+5. **Weapon rework** — the Torchwall items are parked until it lands: renaming `ap_2_heavy_targets` to name the real condition (Physical Soak ≥ 4, not a target class), adding the missing "one die type higher against light vehicles, drones and walkers" trait, and ruling on the source contradiction. `T7` and `W6`/`W7`/`W8` exist to make the rename safe.
+6. **`weaponTagInputs` rename** — deferred with the weapon rework. The table now feeds `computeWeaponDice` as well as `buildTagsStr` and carries the dice-only `reduceEff`, so the "Tag" in the name no longer describes it. Renaming pollutes `git log -S 'weaponTagInputs'`, so it should be one deliberate commit rather than drift.
+7. **`setup` field is orphaned** — six weapons declare a value and no code reads it. Wiring it would mechanise the Torchwall's "firing without full setup imposes two penalty dice" across all six at once. Enforceable sheet-side: setup is the character's own state, not the target's. Needs a per-row deployed control.
+8. **Detonators are an unbuilt feature, not dead data.** `detonatorDataMap` has 5 entries with a full schema and **13 translation keys already written** — but zero HTML elements, zero CSS, zero code reads. `plastic_explosives`, `breaching_charge` and `arcshock_pulse_mine` all declare `requires_detonator: true`, and the sheet says a detonator is needed while giving nowhere to record which. **Do not delete it** — build the UI (a preset select in the explosives section) when the feature is wanted.
+9. **Grenade condition rulings.** `knockout_gas_grenade.condition_on_fail = "unconscious"` still renders lowercase; unconsciousness may be a state (HP 0) rather than a condition. `nullburst_disruption_grenade.condition_on_fail = "magic_suppressed"` is never displayed and is dead data pending a delete-or-define ruling. Separately, `condition_duration: "dissolves_3min"` on the Scatterfoam puck renders as `dissolves_3min rd`.
+10. **Orphan sweep DONE 2026-10-15** (two cleanup commits; Roll20 sandbox S1 and S2 passed). Removed: `bgLimiterRegistered`, `flaw5Keys`/`flaw10Keys`, the write-only `picked5`/`picked10`/`picked15`, the `talentSkills` chain in `calculateAndUpdateSkillValues`, `iage`/`iedu`/`iwound`, the unused `slots` in `initWeaponComputedAttrs`, `reflexRanges`, `lastRaceHandled`, and seven unreferenced functions (`applyAllSkillBonuses`, `getAllTalentSkills`, `handleRaceChange`, `removeExhaustedStatus`, `applyTiredStatus`, `removeTiredStatus`, `computeWeaponAPTotal`). `age`, `edu` and `major_wounds` stay in `registerStatHandler`'s watched array. Carry-overs:
+    - `reflexRanges` was dead, but its earlier rationale was wrong: nothing reads `weaponModDataMap.reflex_sight.hit_bonus_range_limit`. The reflex range is still a literal in `computeWeaponHit` and `buildTagsStr` — fold into the weapon rework (Todo 5).
+    - The Core Rules were not available during the sweep, so the absence of an age or wound modifier is unconfirmed. If the book defines one, it is a missing feature, not a reason to have kept `iage`.
+    - `detonatorDataMap` was the one remaining `const` finding and is kept deliberately (Todo 8).
+11. **Off-school Strain with no Primary Arcane Career selected** — ruled 2026-08-06 to stay unaligned (0). One ternary in `spellOffSchoolPenalty`.
+12. **`difftest_dice.js`** — no dice equivalence proof exists in the suite. Needs the pre-refactor revision, or a transcription. Note a `difftest_dice.js` of unknown provenance appeared in the container on 2026-08-06 and was deleted unread; do not adopt it without review.
+13. **Ammo effect tooltip on the on-sheet label** — effect strings run to 84 chars against a fixed 840px block, so this needs the preview + `sheet-tooltip-bubble` pattern and its own CSS commit.
+14. **Debt (Chapter 4, Step 11) — BUILT 2026-12-09.** Tier, holder, why incurred, leverage and a "settled another way" tick on the Lifestyle tab, above the Money Ledger; the tier writes one `debt` ledger row and repayments are `debt_repayment` rows. See *The Money Ledger and Credits* and `Documentation/Todo list.md`.
+15. **Blood Debt / Debt mutual exclusivity — BUILT 2026-12-09**, hard block in both directions, creation only.
+16. **Four Ledger XP destinations have no home UI.** XP→Credits, XP→Allies, XP→Reputation and XP→Factions are selectable in `repeating_ledger` and totalled in the XP Point Tracker. Credits now has an obvious fix (write a `transfer_in` money ledger row). Allies partly overlaps Backstory contacts. **Reputation and Factions exist nowhere else on the sheet.**
+17. **Gear prices exist in data and nowhere in the UI.** Every gear DataMap carries cost data; no Gear section renders it. Cybertech, Vehicles and Lifestyle all do.
+18. **Call of Cthulhu vestiges in Backstory** — Phobias & Manias, Tomes/Spells/Artifacts, Encounters with Strange Entities. No GoA mechanic corresponds to any of the three. Rename or retire.
+19. **Space indentation** — the pre-existing "tabs only" violation described under *Indentation*. A formatting-only commit.
+20. **Check Scripts upkeep** — `verify_tag_derivations.py` `KeyError` on `deriveWeaponTags`; `difftest_ammo.js` misreports `suppressed_bf_enabled`; `test_dead_code_removal.js` has no baseline; `find_orphans.js` needs `acorn`.
+21. **Reference documents have drifted** — `Documentation/DataMaps/`, `Documentation/Sheet Workers.md` and `Documentation/GoA_UI_Framework.md` are snapshots; the Core Rules PDFs are not in the repository.
+
+#### Shipped 2026-10-15 — gear quantity attrs
+The two static preset rows in each of twelve gear tables (clothing, omnidevice, disguise, bypass, comms, surveillance, arcane supplies, utility, survival, entertainment, bots, drones) both declared `attr_<x>_qty`, so a quantity typed in one row changed the other. Found by `D2`. Renamed to `<x>1_qty` and `<x>2_qty`; `migrateSharedGearQty` (called from `afterAllSets`) copies a stored shared value into both once and resets the old attr to `"1"`. The old value cannot say which row it belonged to, so both rows receive it. The old `<x>_qty` attrs remain in the Roll20 store for existing characters, unread. The repeating `…gear` and `…manual` rows were never affected.
+
+#### Shipped 2026-08-18 — money ledger on-open recalc
+`recalcMoneyLedger()` added to `afterAllSets`. It was registered only on
+`change:` for credit/debit, both reorder attrs and `remove:`, so stored rows
+rendered blank `money_running_total` cells until a row was edited — which became
+user-visible once the Cash field is removed. `test_money_ledger.js` added and
+negative-tested against a mutant with the call removed. Sandbox-validated: log
+and screenshot both confirmed on-open population, correct accumulation across
+ten rows, and screen order matching iteration order.
+
+#### Shipped 2026-08-07 — ammo labels and suppressed BF
+`short_name_key` added to `ammoDataMap` so the 80px AMMO LOADED field stops
+clipping, with full names retained in chat; the six ammo buttons i18n'd.
+`subsonic_rounds.suppressed_bf_enabled` implemented — Suppressor only, by author
+ruling — composed inside `applyBarrelModeRestriction` so all three writers of
+`modes_available` agree. `test_subsonic_bf.js` added.
+
+#### Shipped 2026-08-07 — careers
+Primary-career Skill→XP vestiges removed (watcher, fetch entry, local) on the
+rule that the conversion is secondary-or-later; Specialist secondary careers now
+show N/A via the `secondary_career_bundle` controller, with the stale
+conversion cleared so the Ledger stops debiting; duplicate `placeholder`
+attribute dropped; `test_career_bundle.js` added.
+
+#### Shipped 2026-08-06 — tag fetch list
+`weaponTagAttrKeys` wired into `initWeaponComputedAttrs`, fixing a silenced
+weapon losing its Silent tag on every sheet open; `test_tagfetch.js` added. The
+orphan sweep delivered alongside it was reverted the next day — see Todo 10.
+
+#### Shipped 2026-08-06 — grenades
+Grenade display layer routed through `tr()` (7 helpers, 44 keys, skill names via
+`skillDataMap`); the FAIL-cell branch bug fixed so failure and pass outcomes
+differ; save-row widths reallocated 56/132/100; `immunity_notes` converted to
+five `-u` keys; condition names resolved through `conditionsDataMap[key].name_key`;
+`immobilized` corrected to `entangled`; checks `C1`/`C2` added.
+
+#### Shipped 2026-08-06
+Off-school Strain surcharge in both spell sections; ammo key-space rename plus
+`reconcileAmmoTypes`; `ammoDataMap` wired through `ammoEffects`; the
+`{{ammonote}}` roll-output row; the `computeWeaponDice` orphan sweep (53
+bindings); the `trait_ap` chain removal (20 sites); AP as a `weaponDataMap`
+field with `W6`/`W7`/`W8`; `T7` traitLabelMap lockstep.
+
+### Clean-up / Questions / Wishlist
+- **Doc corrections for the author — answered 2026-12-09**: the Casting Quick Reference gets the +1 Strain line, and its Universal row ("highest raw Magic school Skill before modifiers", player chooses among ties) is the author's rule, not p.37's "school you trained in"; "Dravi" becomes "Draevi"; the Ally cross-reference is corrected to Step 10; the TOC is regenerated after layout. **Step 7: the author keeps `(EDU × 3) + 80` (230 at EDU 50). Built 2026-12-09 for NEW characters only: `careerDataMap` keeps the legacy `180 + (EDU × 2)` and `skillPoolRulesV2` in the worker holds the author's formula, selected by the `attr_skill_pool_rules === "2"` stamp that `initNewCharacterSkills` writes. A missing stamp means legacy, so every existing character keeps its pool. `test_skill_pool_rules.js` guards it.** See `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md`.
+- **Two `translation.json` display strings were cleaned on 2026-08-06** — `"AP Rounds (+AP2, −1 die)"` → `"AP Rounds"` and `"Hollow Point (cond)"` → `"Hollow Point"`. Neither key is referenced from the HTML. Revert if the annotations were intended for a control not yet built.
+- ~~`cashandassets-u` reads "Cash and Assests"~~ — **gone 2026-12-09**: the key was removed with the Possessions restructure.
+
+---
+

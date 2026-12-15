@@ -1,0 +1,354 @@
+### `ancestryDataMap` — attribute floors and ceilings
+
+```javascript
+stats: { siz: { base: 35 }, edu: { base: 40 }, ... }
+```
+
+**`base` IS the enforced minimum.** `applyRacialBaseStats` raises any attribute
+below it (`if (isNaN(current) || current < racialBase)`). No separate `min`
+field exists or is needed.
+
+Core Rules minimums: SIZ 35 default, **Veyra 25**, **Khadra 45**; EDU 40 and
+INT 40 for all.
+
+**Ceilings are universal (ruled 2026-12-13):** `attributeCeilings` holds 80 at
+creation and 90 by advancement, chosen by `char_creation_lock`, for every
+ancestry and with none selected. The per-ancestry `stats[x].max` values are
+gone; do not reintroduce them. The ceiling is compared with the natural score:
+STR has `ct_str_bonus_total` taken off first.
+
+Neither bound is clamped during play. `statLimitUpdates` follows the **skill
+pattern**: an emptied field is restored to `base`, while a value below `base` or
+above the ceiling is left alone and flagged red-on-white via
+`attr_<stat>_below_min_css` / `attr_<stat>_over_max_css`. Flagging beats
+clamping here because an illegal figure the player typed should be visible, not
+silently rewritten. The flags are stored, so `refreshStatLimits` rewrites them
+from `afterAllSets`.
+
+Caveat, unresolved: `applyRacialBaseStats` still clamps on sheet open, so a
+flagged below-minimum value is forced up on reload while an over-maximum value
+never is.
+
+### `careerDataMap` — bundles and career type
+
+```javascript
+career_type: "core",              // "core" | "arcane" | "specialist"
+skill_points_secondary: 20,       // the secondary-or-later skill bundle; 0 for specialist
+```
+
+Rules: a Core or Arcane career taken as a **secondary or later** career grants a
+20-point skill bundle allocatable only to that career's Primary Skills and one
+chosen Secondary Skill, no skill raised past 50%, and any unspent points convert
+to Talent XP at 1:1 locked to that career's Talent Tree. Specialist careers get
+no bundle. Primary careers have no conversion at all.
+
+`skill_points_secondary` drives the per-row `secondary_career_bundle` CSS
+controller: at `"0"` the Skill→XP input is replaced by the readonly `na-u`
+placeholder, the same spacer the primary career row uses. The row update also
+clears a stale `secondary_career_skill_to_xp`, because the Ledger sums it across
+rows regardless of what is visible.
+
+Two rules are **not** mechanised: the 50% ceiling on bundle-raised skills, and
+the conversion being locked to that career's Talent Tree. Both are
+GM-adjudicated.
+
+### DataMap Values That Reach the Player
+
+A DataMap value is not automatically safe to display. Three distinct failure
+modes, all found in `explosivesDataMap` on 2026-08-06:
+
+- **Prose where a key belongs.** `immunity_notes` held English sentences concatenated straight into the Condition panel, so the section could not be translated. Five entries, five strings, now `-u` keys. `C2` asserts the value ends in `-u` and that the key exists.
+- **A key rendered raw.** `condition_on_fail` / `condition_on_success` hold `conditionsDataMap` keys, printed verbatim — the player saw `Fail: disoriented`. They now resolve through `conditionsDataMap[key].name_key` via `grenadeConditionLabel()`, with the raw key as a visible fallback.
+- **A key that does not exist.** Three of fifteen condition references named nothing: `immobilized` (meant `entangled`), `unconscious` (not a condition at all), and `magic_suppressed` (not a condition either — and `suppressed` is a *different mechanic*, Full Auto suppressive fire, so mapping them together would be a rules error). `C1` catches these.
+
+**Declare unresolved values, do not silently tolerate them.** `C1_EXCEPTIONS` lists the two open cases with their rationale and **self-clears**: if an exception becomes a real condition, the check fails and tells you to remove it. Copy that pattern whenever a defect cannot be fixed without an author ruling — it keeps the gap visible and bounded instead of letting it multiply.
+
+### `weaponDataMap` — AP fields
+
+```javascript
+ap: 3,                                                    // unconditional AP
+traits: ["silent", "scoped", "ap_3"],                     // display only
+```
+
+Conditional AP declares the magnitude without claiming it unconditionally:
+
+```javascript
+ap: 0,
+ap_conditional: { value: 2, condition_key: "ap_2_heavy_targets" },
+traits: ["tripod_required", "suppression", "ap_2_heavy_targets"],
+```
+
+All four `ap_total` derivations read `entry.ap`. Zero `/^ap_` regex derivations
+remain. `W6`/`W7`/`W8` enforce: an `ap_*` trait requires a matching `ap` field
+and the two must agree; an `ap` field requires a trait to display it; a trait
+not of the form `ap_<n>` must declare `ap_conditional` with `ap: 0`.
+
+### `ammoDataMap`
+
+`ammoDataMap` was **entirely orphaned** until 2026-08-06 — the identifier appeared exactly once, its own declaration. Every ammo rule was hardcoded: the AP magnitude at ten sites, the die shift in a `reducingAmmo` array, the display name derived by stripping underscores from the key.
+
+It is now wired through a single consumer, `ammoEffects(ammoType, ammoActive)`, returning `{ ap, dieShift, label, note }`. It returns zeroed effects for inactive ammo, `"standard"`, and unknown keys — **unknown must not throw**, since a stored value can outlive a map entry and every caller feeds either a dice expression or a display attr.
+
+**Stored `ammo_type` values ARE `ammoDataMap` keys** as of 2026-08-06. They previously were not (`subsonic` vs `subsonic_rounds`), which made `ammoDataMap[stored]` undefined for four of six types. That fails **open**, not loud: an `ap_modifier` lookup returns 0 and looks correct, while subsonic would have silently lost its die step-down. `retiredAmmoKeyMap` + `reconcileAmmoTypes` repair stored rows; the map is append-only and permanent.
+
+**`damage_die_shift` is constrained to `{0, -1}`.** `stepDownDie` applies exactly one step, so a `-2` would be silently under-applied. `difftest_ammo.js` rejects it as unrepresentable.
+
+**Validate display strings before wiring them to output.** Two `name_key` values carried authoring annotations — `"AP Rounds (+AP2, −1 die)"` and `"Hollow Point (cond)"` — which would have rendered as `AP Rounds (+AP2, −1 die) · AP (2)`. Neither key was referenced from the HTML. A DataMap string being present does not mean it was written for the surface you are about to put it on.
+
+#### Deferred vs enforceable ammo rules
+
+Eight declared fields have no implementation. Six are **correctly** text-only — they depend on the target, which Roll20 cannot supply — and are surfaced in the roll output via `effect_summary_key` → `{{ammonote}}`, the same treatment as the tranq note: `veil_charged_rounds.damage_type_override`, `.on_fumble`, `shock_rounds.bonus_damage_condition`, `hollow_point.soak_modifier`, `breacher_slugs.structural_damage_multiplier`, `.forces_single_target`.
+
+`subsonic_rounds.suppressed_bf_enabled` was **implemented** on 2026-08-07 (Suppressor only), leaving seven unimplemented fields rather than eight.
+
+Two more are **enforceable sheet-side** but **deferred by author ruling
+(2026-08-06)**. Unlike the six above, the sheet has the state it would need —
+these are scoping decisions, not limitations, and the data stays authoritative:
+
+| field | enforceable because | status |
+|---|---|---|
+| `subsonic_rounds.requires_suppressor` | the barrel state is in the same row; subsonic is currently selectable with no suppressor fitted | deferred — GM-adjudicated |
+| `breacher_slugs.removes_trait: ["scatter_spray"]` / `forces_single_target` | the weapon's traits are known to the sheet | deferred — GM-adjudicated |
+
+Do not "fix" these by deleting the fields. If `difftest_ammo.js` gains a DEFER
+section, they belong in it with this rationale, the way `weaponModDataMap`'s
+three deferrals are recorded.
+
+### Lifestyle DataMap Schemas
+
+**`districtDataMap`** — one entry per district. Keys are snake_case district names.
+
+```javascript
+district_key: {
+	label:    "district_key-u",           // display name translation key
+	zone:     "zone_id",                  // zone group: "arcology" | "ashfall" | "bay" | "core" | "fringe" | "midline" | "periphery" | "prestige"
+	tiers:    [0, 1, 2, 0, 0, 0],        // [squatter, low, middle, high, luxury, enclave] — 0=unavailable, 1=available, 2=restricted
+	cost_mod: -15,                        // integer %; 0=Base, 25=+25%, -30=-30%
+	dt_mod:   -5,                         // integer DT modifier
+	note_key: "district_key_note-u",      // restriction note — "" if none
+	source: { doc: "lifestyles-u", version: "1.260416", date: "2026-04-16", section: "lifestyles-u" },
+},
+```
+
+`tiers` index map: `[0]`=squatter, `[1]`=low, `[2]`=middle, `[3]`=high, `[4]`=luxury, `[5]`=enclave. Value `2` = restricted (note shown, player can still select, GM adjudicates). `cost_mod` applies as `floor(base_cost × (1 + cost_mod / 100))`. Entries with no note use `note_key: ""`.
+
+**`lifestyleTierDataMap`** — one entry per tier. Keys: `high`, `low`, `luxury`, `middle`, `protected_enclave`, `squatter`, `streets`.
+
+```javascript
+tier_key: {
+	label:       "lifestyle_tier_key-u",
+	dt_modifier: 5,                       // base DT modifier for this tier
+	slots: { apartment: 3, compound: 5, residence: 4, studio: null },  // null = size unavailable at this tier
+	cost:  { apartment: 20000, compound: 50000, residence: 35000, studio: null },
+	source: { doc: "lifestyles-u", version: "1.260416", date: "2026-04-16", section: "lifestyles-u" },
+},
+```
+
+`null` in `slots` or `cost` means that size option does not exist at that tier (e.g. studio is `null` at High+). Sheet workers must guard against null combos and default size to `apartment` when tier changes to one with no studio.
+
+**`lifestyleFeatureDataMap`** — covers both Features and Amenities. Keys are snake_case feature names.
+
+```javascript
+feature_key: {
+	label:    "lifestyle_feature_key-u",
+	desc_key: "lifestyle_feature_key_desc-u",
+	type:     "feature",                  // "feature" | "amenity"
+	slots:    1,                          // feature slot cost (2 for Medical Bay, Panic Room, Advanced Training)
+	cost:     6000,                       // outright purchase cost in Cr
+	upkeep:   0,                          // monthly upkeep in Cr; 0 = no upkeep
+	source: { doc: "lifestyles-u", version: "1.260416", date: "2026-04-16", section: "lifestyles-u" },
+},
+```
+
+`upkeep: 0` means no monthly cost — do not display an upkeep field for those entries. `creature_quarters` upkeep is stored as 275 (midpoint of 150–400 Cr range); the range is documented in `_desc-u`. `automated_kitchen` upkeep (400 Cr/mo) applies at Middle tier and below only; the waiver rule is in `_desc-u` — the DataMap always stores 400.
+
+---
+
+## The Money Ledger and Credits
+
+`repeating_moneyledger` is the **sole record of credits**. There is no second
+balance field and no reconciliation to perform — the free-form `cash`,
+`spending_level` and `assets`-as-currency reading were **ruled retired** on
+2026-08-18 on the ruling that the running total already reports available
+credits.
+
+**Status: SHIPPED 2026-12-09 with the Possessions restructure.** The markup no
+longer carries `attr_spending_level` or `attr_cash`, and the keys `cash-u`,
+`spendinglevel-u`, `cashandassets-u` (with its "Assests" typo) and
+`gearandpossessions-u` are gone. `attr_assets` stays, now as a plain
+description textarea in its own Assets section: it was never a currency field
+after the ruling, and removing it would have discarded whatever players wrote.
+The first two attrs remain in the Roll20 store for existing characters,
+unread; a later export showing them is not a defect. A player can no longer
+keep a second, hand-typed balance. `test_possessions.js` guards all of it.
+
+### Choice semantics
+
+`money_choice` values carry meanings the sheet does not enforce. They are
+convention, and the convention matters because two queued features write rows:
+
+| choice | meaning | side |
+|---|---|---|
+| `transfer_in` | money arriving free and clear — the 20,000 starting grant | credit |
+| `debt` | money arriving that is **owed** — taking on a loan or a Debt tier. The Debt feature writes exactly one of these (the grant) and edits it in place | credit |
+| `debt_repayment` | money leaving to pay down the Debt feature; the only choice that reduces its Outstanding figure | debit |
+| `income` | earned money | credit |
+| `sale` | proceeds of selling a possession | credit |
+| `expense` | money leaving, including repaying a loan the sheet does not track; a Debt-feature repayment is tagged `debt_repayment` instead | debit |
+| `purchase` | money leaving for an item | debit |
+| `transfer_out` | money leaving free and clear | debit |
+
+**Debt is the credit side, taking it on; repayment is a debit.** Ruled
+2026-08-18 after an initial reading had it backwards. This means the balance is
+**cash on hand, not net worth** — it reads the same whether the character owes
+nothing or owes 30,000. The obligation is recorded on the **Debt feature** (Ledger
+tab, built 2026-12-09), not in the ledger. Repaying the Debt feature is a
+`debt_repayment` row (still a debit; the 2026-12-09 refinement of "an Expense").
+
+### Consequences for queued features
+
+- **Todo 14 (Debt, Core Rules Ch. 4 Step 11) — BUILT 2026-12-09.** The **tier
+  lives as a field on the Debt feature** (Ledger tab: `debt_tier`, holder, why
+  incurred, leverage, "settled another way"), and the credit grant (+5,000 /
+  +15,000 / +30,000) is ONE `debt` ledger row whose id is stored in
+  `debt_grant_row`; changing the tier edits that row in place, clearing it
+  removes it. `debt_tier_applied` is the tier in force and is what the ledger
+  row and the Blood Debt lock follow; `debt_tier` is what the select shows. The
+  Granted / Repaid / Outstanding / Status readouts are derived by `recalcDebt`
+  from the tier and the `debt_repayment` rows. Status is stateless: Paid when
+  nothing is outstanding or "settled another way" is ticked. A grant row the
+  player deletes is not resurrected on open. The tier freezes at the creation
+  lock (refused by write-back, dimmed in CSS). Do not invent a separate credits
+  field for it, and do not repurpose the freeform `debt` choice as the feature
+  itself. The block is collapsible (`attr_debt_collapse`, the Lifestyle tab's `.sheet-lifestyle-collapsible` pattern) so a character with no Debt, or a paid one, can fold it away. The Lifestyle tab opens with Debt, then the Money Ledger it feeds, then Primary Residence (ruled 2026-12-09; both moved there from Ledger and Possessions).
+- **Todo 15 (Blood Debt exclusion) — BUILT 2026-12-09, hard block, creation
+  only.** A Debt tier in force locks the Blood Debt checkbox (`flaw_blood_debt_lockflag`,
+  written by `recalcFlawSummary`); Blood Debt taken hides the tier select
+  (`debt_blocked_css`) and `applyDebtTier` refuses the change as a backstop.
+  After the creation lock neither applies, because a Flaw acquired in play is a
+  consequence and not a selection.
+- **XP→Credits** — the `xp_credits` option in `repeating_ledger` totals into
+  `xpledger_credits_cost` and the credits it buys currently land nowhere. It
+  should feed or generate a `transfer_in` money ledger row.
+- Nothing gates Credit against Debit per choice. Income filling Credit and
+  Expense filling Debit is player discipline, not enforcement. Do not assume the
+  pairing if anything downstream starts reading `money_choice`.
+
+### Recalc behaviour
+
+`recalcMoneyLedger` writes every row's `money_running_total` and the
+sheet-level `money_balance`, and is registered on `change:` for credit and
+debit, both reorder attrs, and `remove:`. It is **also called from
+`afterAllSets`** as of 2026-08-18 — without that, a character whose rows had not
+been edited since the handler shipped rendered blank Total cells. With `cash`
+removed, the Total column is the only balance.
+
+`money_balance` has no markup element. That is deliberate for now: the last
+row's running total is the balance, and a summary readout is planned for the
+Ledger tab when the section relocates. The attr is available for a Lifestyle
+affordability readout without further work.
+
+Row order comes from `getSectionIDsOrdered`, which honours
+`_reporder_repeating_moneyledger` and appends any unlisted IDs. Verified against
+a rendered screenshot 2026-08-18: iteration order matches screen order, and the
+bottom row's total equals `money_balance`.
+
+---
+
+## The Three Tiers of Item Entry
+
+Ruled 2026-08-18. The boundary between Gear and Possessions is decidable, and
+stating it is most of what stops it feeling arbitrary:
+
+1. **Preset** — the item is in a DataMap. Use the `…gear` table in the matching
+   Gear section.
+2. **Manual** — the category exists but the item does not. Use the `…manual`
+   table in that same Gear section.
+3. **Possessions** — no category fits at all. Use the Possessions tab.
+
+A strange piece of surveillance kit is tier 2 (`surveillancemanual`). A family
+heirloom is tier 3.
+
+The Possessions tab carries **two row shapes mirroring Gear's two shapes**:
+"Items" is the escape hatch for the plain 5-column gear row, and "Items
+w/Applications" is the escape hatch for the use-tracking shape that Medtech,
+Strain Compounds and Pharmaceuticals use. That is consistent design, not a
+redundant tracking idiom.
+
+The two free-form textareas (`gear_and_posessions`, `gear_and_posessions1`)
+exist for **roleplay description** — flavor text and detail that will not fit a
+table row. Items covers the mechanical case. Recorded because two
+identically-styled adjacent textareas with near-identical attr names otherwise
+read as an accident.
+
+**Do not correct the `posessions` misspelling.** It is baked into the attr name;
+renaming discards whatever players have written unless a migration ships with
+it. The `-u` keys can be spelled correctly regardless — only the attrs are
+stuck.
+
+**Do not correct the other deliberate spellings either** (see *Roll20 Security
+Filtering*). `be_havioral_read` is the Pathfinder talent key, and its tracker
+class is `.sheet-pathfinder-be-havioral-read`. The word `behavioral` trips
+Roll20's CSS filter, so the key stays misspelled and the tree file's
+`behavioral_read` is mapped onto it. Every `th-is` class (Human, Icon and
+others) and `win_dow` (Marksman's `.sheet-marksman-ghost-win_dow`) are the
+same defence. **Before renaming or "fixing" any odd spelling, find out why it
+is spelled that way** (`git log -S`, `validate_presets.py` R3, this file). A
+misspelling that survives several careers is more likely protecting something
+than overlooked.
+
+---
+
+## Game System Reference
+
+### Core Mechanic
+Percentile (d100) skill rolls. Success = roll ≤ skill value.
+- **Critical**: roll of 01 (always)
+- **Extreme**: roll ≤ skill / 5
+- **Hard**: roll ≤ skill / 2
+- **Success**: roll ≤ skill
+- **Fail**: roll > skill
+- **Fumble**: roll of 100 (skill ≥ 50) or roll of 96–100 (skill < 50)
+
+### Bonus/Penalty Dice
+Roll 2d10, keep the tens die that is most favorable (bonus) or least favorable (penalty).
+
+### Key Attributes
+`STR, DEX, INT, CON, APP, POW, SIZ, EDU` — each 3–18 × 5 = 15–90 range.
+
+### Derived Stats
+- HP = (CON + SIZ) / 10 (rounded down) × 2
+- Luck = POW × 5
+- Movement (MOV) = derived from STR/DEX/SIZ
+- Arcane Capacity (AC) = Vitality = POW − Cyberware Load, for Awakened characters only (Mundane get 0). Computed in `registerStatHandler` as `update.ac = ((iawakened === 1) ? ivit : 0)`. `attr_vitality` is written by `recalcCtVitalityTotal` as `Math.max(0, ipow - total)`; both `vitality` and `awakened` are in the handler's watched array, so installing cyberware retriggers the AC write. `attr_ac` is `readonly` because it is computed. Ghost Guide to the Arcane p.37.
+
+**There is no Sanity system.** Zero occurrences of `sanity` in any of the three files. An earlier version of this file listed `Sanity (MP) = POW × 5`, inherited from the Call of Cthulhu base sheet; it was never true of GoA.
+
+### Magic — School Alignment and Off-School Strain
+Each Awakened character has one Primary Arcane Career, chosen on the Careers tab (`attr_primary_arcane_career`), which stores an `@{magic_X_mdr}` reference — **the career IS the school alignment**. Nine arcane careers map to nine schools; Universal has no career.
+
+Casting outside the primary school costs a **flat +1 Strain** on top of the spell's listed cost. It is not graded by "distance" between schools — no such metric exists anywhere. Universal spells are exempt. Ghost Guide to the Arcane, PDF p.43 / printed p.37. Learning off-school also costs +2 XP (Common) or +5 XP (Rare), same page.
+
+Doc defects to raise with the author: the Casting Quick Reference (printed p.240) states "additional Strain cost on cast" without the +1, and its Universal row says "use best Magic skill" where the p.37 body says Universal is cast using the school you trained in. Those diverge whenever a secondary school is rated above the primary. The sheet follows p.37.
+
+### Background XP Start — retired 2026-12-09
+`attr_background_xp` ("Background XP Start", 30) was the version 1 pool that paid for background talents, which backgrounds no longer grant. The field is gone from the Ledger tab and the open handler no longer forces it to 30. A character that holds it keeps its pool: `migrateBackgroundXp` (called from `afterAllSets`) writes ONE `xp_gained` row to `repeating_ledger` and zeroes the attr, so the player sees it as XP Gained. New characters have no stored value and start with no pool beyond the free Ancestry (-10) and Career (-5) pick credits. The pool formula still reads `background_xp` (0 after the move) so a character whose migration has not run is never short. The old attr and the dead `xp_pool_total_talent` / `xp_remaining_talent` stay in the Roll20 store for existing characters; a later export showing them is not a defect. The Spell XP pool is separate and untouched by that change; since 2026-12-09 it is granted by one worker rule, `careerSpellXp`: a PRIMARY career of type `arcane` grants 30, nothing else does, and the figure is derived on every call (never read back from the stored attr) with `syncPrimarySpellXp` correcting a stale stored value on open. There is no `spell_xp_*` field in `careerDataMap`. Ruled 2026-12-09: only a PRIMARY Arcane career grants the 30; a secondary Arcane career grants none, and Awakened is not consulted. The code already matches, so the ruling needed no change.
+
+### Currencies
+Credits (Cr) — primary economy unit. Tracked exclusively in the Money Ledger;
+see *The Money Ledger and Credits* for the choice semantics and the ruling that
+retirement of the free-form Cash field (shipped 2026-12-09).
+
+---
+
+### Lifestyle DataMaps
+- **`districtDataMap` `tiers` array is index-ordered `[squatter, low, middle, high, luxury, enclave]`.** Never reorder it. `2` = restricted (GM adjudicates — do not block selection, show note text).
+- **`cost_mod` is an integer percentage point offset, not a multiplier.** Apply as `Math.floor(base_cost * (1 + cost_mod / 100))`.
+- **`lifestyleTierDataMap` `slots` and `cost` use `null` for unavailable size/tier combos.** Guard and reset size to `apartment`.
+- **`lifestyleFeatureDataMap` covers both `"feature"` and `"amenity"` types.** Only `"feature"` entries contribute to the mechanical slots-used count for the DT modifier summary; both consume a slot from the residence total.
+- **The zone → district cascading select pattern mirrors the weapon skill-class → preset pattern.** A hidden controller input plus eight `input[value="ZONE"] ~ .district-zone-ZONE` rules. Inside `repeating_safehouses`, scope with `.repcontainer[data-groupname="repeating_safehouses"]`.
+- **Safehouse split ÷ N:** guard divide-by-zero — treat split ≤ 0 as 1.
+- **`districtDataMap` `note_key: ""` means no note** — guard and write `" "` to clear.
+- **`applyDistrictPreset` must call `applyLifestyleTierPreset` (not `recalcLifestyleTotals`) for the primary residence.** `recalcLifestyleTotals` reads the already-computed final cost; only `applyLifestyleTierPreset` applies the district `cost_mod`.
+- **Zone change must clear all district attrs before recomputing cost** — all eight zone-specific selects, `lifestyle_district_mdr`, the note display and the DT modifier, in a single `setAttrs`, with `applyLifestyleTierPreset` in its callback.
+

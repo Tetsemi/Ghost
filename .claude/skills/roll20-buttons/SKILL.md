@@ -1,0 +1,22 @@
+---
+name: roll20-buttons
+description: Use before adding or debugging a roll button or action button on a Roll20 character sheet, especially a button that renders but does nothing.
+---
+# Roll20 buttons
+
+Read https://wiki.roll20.net/Button before the first build, not after a failed test. Do the same for any other Roll20 mechanism (startRoll, repeating sections, worker events) and cite the page when it decides a design choice.
+
+## Action buttons
+- **No underscores in the name after `act_`.** Use `act_spell-cast`, handled by `clicked:repeating_spells:spell-cast`. With underscores the click never reaches the worker and nothing is logged.
+- **No `position` on any container around an action button in a repeating row.** The button is not recognised. To overlay one, use a negative top margin and leave the wrapper unpositioned.
+- Names generated from a table need hyphens in the table. Assert that in a test.
+
+## Roll buttons
+- A worker cannot intercept a `type="roll"` button. If something must act on the roll (spend a resource, read the result), use an action button with `startRoll` and `finishRoll`. No API script is needed.
+- `@{attr}` in a roll string inside a repeating row needs an `attr_` input in that row, declared once.
+- Roll names should reference a display attr. A select's attr holds the option key, not its label.
+
+## Debugging a dead button
+1. Check the name for underscores.
+2. Check ancestors for `position`.
+3. Log on entry to the handler. No log means the click never became an event; a log means the bug is in the worker.

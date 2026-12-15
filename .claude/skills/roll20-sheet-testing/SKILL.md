@@ -1,0 +1,27 @@
+---
+name: roll20-sheet-testing
+description: Use before delivering any change to a Roll20 character sheet, or when writing its tests, harnesses, validators, or the manual sandbox test steps.
+---
+# Testing a Roll20 sheet
+
+## Execute, don't parse
+- `node --check` does not resolve identifiers or catch temporal-dead-zone errors. Load the whole worker in node with stubbed `on`, `getAttrs`, `setAttrs`, `getSectionIDs`, `getTranslationByKey`, `generateRowID`, then run the changed paths.
+- A stub `setAttrs` must dispatch `change:` events, and the stub `on` must keep every handler per event, or watcher bugs and duplicate registrations are invisible.
+- Calling a function in a test does not prove the sheet calls it. Assert the call site too.
+
+## Trustworthy checks
+- Run the suite on the unmodified files first. Save differential baselines before editing.
+- Negative-test each new check against the bug it exists for. Confirm the mutant was written and that the failure names the expected check; a non-zero exit alone proves nothing.
+- Extract fixture data from the file under test. Copied fixtures go stale.
+- Strip comments before any "this pattern must not appear" or "this is called" scan.
+- Before claiming something is absent, make sure the search covers every syntax it could take.
+- Confirm static scope analysis against the actual line.
+
+## Sandbox test with every delivery
+Only Roll20 shows what the player sees, so each delivery names one or two manual actions with an expected result.
+- Specific: "Pick X and confirm the damage die reads 2d8", not "check the weapons tab".
+- Aim at what automation cannot see: on-open state, clipping and visibility, roll template output, values the sheet rewrites.
+- Include the reverse: switch away and confirm the total returns.
+- Check the steps are possible in the UI (prerequisite locks, hidden tabs).
+- Get the result before stacking the next change.
+- For layout or ordering questions, ask for a screenshot before theorising.

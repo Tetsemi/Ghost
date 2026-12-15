@@ -1,0 +1,46 @@
+### Sandbox Tests
+
+- **Every delivery names an explicit sandbox test**, in the same response as the
+  files, alongside the commit message. The validation gate proves the code does
+  what the code says; only Roll20 proves the sheet does what the *player* needs.
+  Several defects this project has shipped passed the full gate — a missing
+  `Silent` tag on open, a FAIL cell duplicating the PASS cell, an input clipping
+  its own text — because no automated check looks at the rendered sheet.
+- **Name the specific thing to look at, not "check it works."** The test should
+  be one or two concrete actions with a stated expected result, chosen to
+  exercise *the change*, not the feature around it. "Fit AP rounds to the
+  Linecutter and confirm `AP (5)` and a 2d8 damage die" is a test. "Check the
+  weapons tab" is not.
+- **Target the failure mode the gate cannot see.** Prefer a test that would fail
+  if the change were subtly wrong over one that merely shows the feature exists:
+  on-open state (which no `change:` handler has recomputed), CSS visibility and
+  clipping, roll-template output, and any value the player types that the sheet
+  then rewrites.
+- **Include the negative half where state can go stale.** Switching *away* from
+  a state is where hidden attrs keep contributing — "switch the row to a
+  Specialist and confirm the Ledger total returns to its previous value", not
+  just "confirm N/A appears".
+- **Wait for the result before stacking the next change.** Four commits went
+  onto one file unvalidated on 2026-08-06; when a rebuild became necessary, none
+  of them could be individually cleared.
+- **Ask for a screenshot before theorising about render order or layout.** On
+  2026-08-18 an ordering question about the Money Ledger produced two
+  speculative mechanisms (a `.toLowerCase()` mismatch in
+  `getSectionIDsOrdered`, a possibly-wrong `change:_reporder:` event name)
+  before anyone looked at the rendered table. The screenshot settled it in one
+  round and both theories were wrong. A console log proves what the worker
+  computed; only a screenshot proves what the player sees, and the two questions
+  are routinely confused.
+- **Never ask the player to untick a talent that a ticked higher-tier talent
+  locks.** The lock is the sheet working as designed: a lower-tier talent that
+  a ticked higher-tier talent depends on cannot be unticked from the UI, so a
+  step that needs it is impossible rather than a test. Ruled 2026-12-08 after
+  the request recurred ("Stop asking for that behavior"). A negative half that
+  needs a state change must reach it another way: build the pre-migration
+  character so the state already exists, or use a Clear button, or test the
+  other direction (tick upward and confirm the sheet accepts it).
+- **The Tracker lists only the talents the character owns.** Never predict a
+  Scene or Session count from the career's data; count the talents the test
+  character has ticked that carry that cadence. Pathfinder's test was written
+  with 12 Scene talents where the correct figure for that character was 9.
+

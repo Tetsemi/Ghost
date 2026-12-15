@@ -16,6 +16,8 @@
  *   F  feran     migration refunds and clears old trait ticks; Reflexive Recovery's two boxes share one use and refuse while
  *                Exhausted; a paired box the sheet ticked never pays; World of Echoes raises Sensory Discrimination to 4
  *                uses until Clear Scene
+ *   R  veyra     migration refunds; the Overlooked Possibility counter (one, two with Function Before Form, once a Scene);
+ *                Tier 4 upgrades spend their base box; Purpose Rewritten spends a use; Many Voices readies a free, ticking use
  *   N  names     every Tracker row's chat card carries the same name as the row
  *
  * Usage: node test_ancestry_mechanics.js ghost_of_arcadia.html
@@ -448,6 +450,82 @@ DIE = 3;
 	DIE = 3;
 }
 
+/* R: Veyra */
+{
+	const VE = W.ancestryDataMap.veyra;
+	const oldTalents = ["pressure_map", "still_as_the_shaft", "compression_instinct", "acoustic_shadow", "the_narrow_path", "dead_air", "perfect_fit", "gone_before_the_echo"];
+	const oldBoxes = ["used_scene_veyra_pressure_map", "used_scene_veyra_acoustic_shadow", "used_scene_veyra_perfect_fit", "used_session_veyra_dead_air",
+		"used_session_veyra_gone_before_the_echo", "used_scene_veyra_mechanical_intuition"];
+	STORE = {
+		showracials: "veyra", new_character_flag: "0", changelog_during_creation: "1", xp_spent_talent: "160", strain: "20", strain_max: "20",
+		...Object.fromEntries(oldTalents.map((k) => [`veyra_${k}`, "1"])), ...Object.fromEntries(oldBoxes.map((k) => [k, "on"])),
+	};
+	click("sheet:opened", {});
+	eq("R1 every 2.0 talent is unticked", Object.keys(VE.talents).concat(Object.keys(VE.retired_talents)).filter((k) => STORE[`veyra_${k}`] === "1"), []);
+	eq("R2 the XP is refunded to the free first pick", STORE.xp_spent_talent, "-10");
+	eq("R3 every old tracker tick, Mechanical Intuition's included, is cleared", oldBoxes.filter((k) => STORE[k] === "on"), []);
+
+	const own = (...keys) => keys.forEach((k) => { STORE[`veyra_${k}`] = "1"; });
+	const disown = (...keys) => keys.forEach((k) => { STORE[`veyra_${k}`] = "0"; });
+	const scene = () => click("clicked:clear_scene_uses", {});
+	const session = () => click("clicked:clear_session_uses", {});
+	const use = (k, v = "on") => { ROLLS.length = 0; set(k, v); return String(strain()); };
+	const fill = (cur = "20") => { set("strain", cur); ROLLS.length = 0; };
+	DIE = 3;
+	const oo = "used_session_veyra_an_overlooked_possibility", oon = `${oo}_uses`, ooScene = `${oo}_scene_uses`;
+	scene(); session(); fill();
+	eq("R4 An Overlooked Possibility is a counter of one that costs nothing", [use(oo), STORE[oon]], ["20", "1"]);
+	eq("R5 a second use is refused, count restored", [use(oon, "2"), STORE[oon]], ["20", "1"]);
+	own("second_purpose", "borrowed_function", "function_before_form");
+	scene();
+	eq("R6 owning Function Before Form raises it to two, once a Scene", [use(oon, "2"), STORE[oon]], ["20", "2"]);
+	eq("R7 and there is no third", [use(oon, "3"), STORE[oon]], ["20", "2"]);
+	session(); fill(); scene();
+	eq("R8 Clear Session empties the counter and the Scene count", [STORE[oo], STORE[oon], STORE[ooScene]], ["0", "0", "0"]);
+	eq("R9 a first use counts toward the Scene", [use(oo), STORE[oon], STORE[ooScene]], ["20", "1", "1"]);
+	eq("R10 a second use in the same Scene is refused", [use(oon, "2"), STORE[oon]], ["20", "1"]);
+	check("R11 and the card says why, with no roll", ROLLS.some((r) => r.includes(TRANS["tracker_scene_cap-u"]) && r.includes("{{norolled=1}}")), JSON.stringify(ROLLS));
+	set(oo, "0");
+	eq("R11b ticking it again in the same Scene is refused too", [use(oo), STORE[oo], STORE[oon]], ["20", "0", "0"]);
+	STORE[oon] = "1"; STORE[oo] = "on";
+	scene();
+	eq("R12 Clear Scene allows the next use", [STORE[ooScene], use(oon, "2"), STORE[oon]], ["0", "20", "2"]);
+	disown("function_before_form"); session(); scene(); fill();
+	eq("R13 without Function Before Form the ceiling is one again", [use(oo), use(oon, "2"), STORE[oon]], ["20", "20", "1"]);
+
+	// Tier 4 upgrades spend the base box and are refused while it is ticked
+	own("echo_signature", "resonant_survey", "acoustic_horizon", "the_shape_of_silence");
+	const rs = "used_scene_veyra_resonant_survey", ss = "used_session_veyra_the_shape_of_silence";
+	scene(); session(); fill();
+	eq("R14 Resonant Survey costs 1 and ticks", [use(rs), STORE[rs]], ["19", "on"]);
+	eq("R15 The Shape of Silence is refused while Resonant Survey is ticked", [use(ss), STORE[ss]], ["19", "0"]);
+	scene(); fill();
+	eq("R16 otherwise it costs its own 1d6 and marks Resonant Survey used", [use(ss), STORE[ss], STORE[rs]], ["17", "on", "on"]);
+	disown("the_shape_of_silence");
+
+	// Purpose Rewritten expends a use of An Overlooked Possibility
+	own("function_before_form", "purpose_rewritten");
+	session(); scene(); fill();
+	const pr = "used_session_veyra_purpose_rewritten";
+	use(oo); scene(); use(oon, "2");
+	eq("R17 Purpose Rewritten is refused when no use is left to expend", [use(pr), STORE[pr], STORE[oon]], ["20", "0", "2"]);
+	use(pr, "0"); session(); scene(); fill(); use(oo); // the Scene's use is taken
+	eq("R17b and when the Scene's use is gone", [use(pr), STORE[oon]], ["20", "1"]);
+	session(); scene(); fill();
+	eq("R18 with a use left it costs 1d6 and adds one", [use(pr), STORE[oon]], ["17", "1"]);
+	disown("function_before_form", "purpose_rewritten");
+
+	// Many Voices spends Distributed Expertise and readies a free Missing Perspective that still ticks
+	own("shared_vocabulary", "distributed_expertise", "the_missing_perspective", "many_voices_one_purpose");
+	const de = "used_scene_veyra_distributed_expertise", mp = "used_scene_veyra_the_missing_perspective", mv = "used_session_veyra_many_voices_one_purpose", armed = "veyra_many_voices_one_purpose_armed";
+	session(); scene(); fill();
+	eq("R19 Many Voices costs 1d6, marks Distributed Expertise used and readies a free use", [use(mv), STORE[de], STORE[armed]], ["17", "on", "1"]);
+	eq("R20 the free Missing Perspective costs 0 and ticks its box", [use(mp), STORE[mp], STORE[armed]], ["17", "on", "0"]);
+	set(mp, "0"); scene(); fill(); STORE[armed] = "1"; scene();
+	eq("R21 Clear Scene ends an unused free use", [STORE[armed], use(mp)], ["0", "18"]);
+	DIE = 3;
+}
+
 const rows = [...html.matchAll(/<input type="checkbox" name="attr_(used_(?:scene|session)_\w+)" class="sheet-tracker-checkbox"[^>]*>\s*<span class="sheet-tracker-label" data-i18n="([^"]+)"/g)];
 check("N1 the Tracker rows were found", rows.length > 100, String(rows.length));
 const wrong = rows.map(([, attr, key]) => [attr, W.getTalentDisplayName(attr), TRANS[key]]).filter(([, got, want]) => got !== want);
@@ -468,7 +546,7 @@ check("N2 each card name is the row's label", !wrong.length, `${wrong.length} of
 	const bad = html.match(/\{\{(?:#|\/)\^(?![A-Za-z]+\(\))[^}]*\}\}/g) || [];
 	eq("P1b no template writes a plain property in the helper-function form", bad, []);
 	const refusals = worker.split("\n").filter((l) => l.includes("startRoll(") && l.includes('tr("perk_roll_cannot_activate-u")') && !l.includes("diceroll=[[${"));
-	check("P2 every refusal made before a roll sends norolled", refusals.length === 3 && refusals.every((l) => l.includes("{{norolled=1}}")), `${refusals.length} found`);
+	check("P2 every refusal made before a roll sends norolled", refusals.length === 4 && refusals.every((l) => l.includes("{{norolled=1}}")), `${refusals.length} found`);
 }
 check("Z no handler threw", !ERRORS.length, ERRORS.slice(0, 3).join(" | "));
 if (fails.length) { say("FAIL"); fails.forEach((f) => say("  " + f)); process.exit(1); }

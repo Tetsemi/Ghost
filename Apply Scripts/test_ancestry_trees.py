@@ -15,7 +15,8 @@ tr, doc = json.loads(tr), json.loads(doc)
 TYPES = {"Action": "action", "Maneuver": "maneuver", "Free Action": "free_action", "Passive": "passive", "Downtime": "downtime_activity", "Reaction": "reaction"}
 fails, seen = [], []
 # Figures the author ruled where the chapter's cost line is not the amount one tracker box charges
-RULED_STRAIN = {("human", "ive_run_worse_odds"): "4", ("khadra", "temper_of_the_soul"): "2"}   # 2 of its own and the 2 a Push costs, ruled 2026-12-14
+RULED_STRAIN = {("human", "ive_run_worse_odds"): "4", ("khadra", "temper_of_the_soul"): "2",   # 2 of its own and the 2 a Push costs, ruled 2026-12-14
+	("veyra", "a_third_anchor"): "2", ("veyra", "function_before_form"): "2"}   # "None / 2 Strain": the 2 is the Scene use's cost
 
 def economy(t):
 	parts = [TYPES[x.strip()] for x in t.split("/")]

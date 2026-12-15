@@ -283,6 +283,54 @@ CONFIG = {
 		                                         "exclude_skills": ["slicing", "arcana", "architecture", "forbidden_lore", "history", "investigation", "law", "medicine", "natural_world", "occult_lore", "spirit_lore", "veil_lore"], "trained": True}},
 		"retired_trackers": ["used_session_kitsu_cyber_spirit_awareness", "used_session_kitsu_foxfire_reflex", "used_session_kitsu_sacred_misdirection"],
 	},
+	"veyra": {
+		"pin": "9eb547052b89b9ac",
+		"section": 8,
+		"talents": {
+			"echo_signature": ("", "scene", ["listen"], None, False),
+			"through_the_gaps": ("", "scene", ["athletics", "coordination"], None, False),
+			"trace_the_connections": ("", "scene", ["bureaucracy", "investigation"], None, False),
+			"second_purpose": ("", "scene", [], None, False),
+			"shared_vocabulary": ("", "scene", [], None, False),
+			"resonant_survey": ("1", "scene", ["perception"], None, False),
+			"a_third_anchor": ("2", "scene", ["coordination"], None, False),
+			"cross_disciplinary_thinking": ("2", "scene", [], None, False),
+			"borrowed_function": ("", "scene", [], None, False),
+			"distributed_expertise": ("1", "scene", [], None, False),
+			"acoustic_horizon": ("", "scene", ["listen", "perception"], None, False),
+			"between_the_footsteps": ("2", "scene", ["stealth"], None, False),
+			"critical_dependency": ("2", "scene", [], None, False),
+			"function_before_form": ("2", "scene", [], None, False),
+			"the_missing_perspective": ("2", "scene", [], None, False),
+			"the_shape_of_silence": ("1d6", "session", ["listen", "perception"], None, False),
+			"neither_door_nor_road": ("1d6", "session", ["athletics", "coordination", "stealth"], None, False),
+			"nothing_works_alone": ("1d6", "session", [], None, False),
+			"purpose_rewritten": ("1d6", "session", [], None, False),
+			"many_voices_one_purpose": ("1d6", "session", [], None, False),
+		},
+		"traits": {
+			"an_overlooked_possibility": ("session", [], None),
+			"light_sensitivity":         ("",        ["perception"], None),
+			"prehensile_tail":           ("scene",   ["athletics", "coordination"], None),
+			"ultrasonic_awareness":      ("",        [], None),
+		},
+		# An Overlooked Possibility is a counter of one, raised to two while Function Before Form is owned, and it can be
+		# used once per Scene (ruled 2026-12-15)
+		"counter_traits": ["an_overlooked_possibility"],
+		"fields": {
+			"an_overlooked_possibility": ['usage_tracker: "counter"', "usage_max: 1", "scene_cap: 1"],
+			"function_before_form":      ['raises_usage_max: { talent: "an_overlooked_possibility", max: 2, owned: true }'],
+			# a Tier 4 talent is the stronger form of its base ability: it spends that use and pays its own dice (ruled 2026-12-15)
+			"the_shape_of_silence":      ['spends_use: "resonant_survey"'],
+			"neither_door_nor_road":     ['spends_use: "between_the_footsteps"'],
+			"nothing_works_alone":       ['spends_use: "critical_dependency"'],
+			# Purpose Rewritten expends one use of the counter: refused with none left or the Scene's use gone
+			"purpose_rewritten":         ['spends_use: "an_overlooked_possibility"'],
+			# Many Voices spends Distributed Expertise and readies one Missing Perspective that costs no Strain but spends its use
+			"many_voices_one_purpose":   ['spends_use: "distributed_expertise"', 'arms_free_use: "the_missing_perspective"', "free_use_spends: true"],
+		},
+		"retired_trackers": ["used_scene_veyra_mechanical_intuition"],
+	},
 	"lyranni": {
 		"pin": "740b6f8b9c54db76",
 		"section": 7,
@@ -709,7 +757,11 @@ def trait_tracker(html, race, src, cfg, cadence):
 		return html[:mine[0]] + text + html[end.start():]
 	after = [at for at, r in blocks if r > race.upper()]
 	if not after:
-		die("no place for the %s trait tracker block" % cadence)
+		# the last ancestry alphabetically (Veyra): its block goes after the last block, before the group closes
+		if not blocks:
+			die("no place for the %s trait tracker block" % cadence)
+		close = re.compile(r"^\t{6}</div>\n", re.M).search(html, html.index("\n", blocks[-1][0]) + 1)
+		return html[:close.start()] + text + html[close.start():]
 	return html[:after[0]] + text + html[after[0]:]
 
 def trait_css(css, race, src, cfg):
@@ -851,7 +903,8 @@ def main():
 	m = re.search(r'^\t\t\t<div class="sheet-racials%d">\n\n(?=\t\t\t\t<div class="sheet-talent-tier[^\n]*\n\t+<input[^\n]*id="ancestry_%s_tier1)' % (n, race), html, re.M)
 	if not m:
 		die("talent container not found")
-	end = html.index('\n\t\t\t</div>\n\t\t\t<!-- ', m.end())
+	# the next ancestry's comment follows its container, except after the last one (Veyra), which the tab's own closing tags follow
+	end = re.compile(r"\n\t\t\t</div>\n(?:\t\t\t<!-- |\t\t</div>\n)").search(html, m.end()).start()
 	html = html[:m.end()] + talent_markup(race, src, cfg, skill_categories(html, tr)) + html[end + 1:]
 	html = trait_markup(html, race, src, cfg, skill_categories(html, tr))
 	for cadence in ("scene", "session"):
@@ -861,7 +914,8 @@ def main():
 		start = re.search(r"^\t+<!-- =+ TRACKER %s TALENTS: INDEX \(%s\)[^\n]*\n" % (race.upper(), cadence), html, re.M)
 		if not start:
 			die("tracker block not found: " + cadence)
-		nxt = re.compile(r"^\t+<!-- =+ TRACKER [A-Z]+ TALENTS: INDEX \(%s\)" % cadence, re.M).search(html, start.end())
+		# the last ancestry (Veyra) has no block after it: its rows end where the group body closes
+		nxt = re.compile(r"^\t+<!-- =+ TRACKER [A-Z]+ TALENTS: INDEX \(%s\)|^\t{6}</div>\n" % cadence, re.M).search(html, start.end())
 		foreign = [m for m in TRACKER_ROW.finditer(html[start.start():nxt.start()]) if m.group("race") != race]
 		html = html[:start.start()] + tracker_markup(race, src, cfg, cadence) + html[nxt.start():]
 		for m in foreign:

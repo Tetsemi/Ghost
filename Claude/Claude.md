@@ -1586,7 +1586,7 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 
 ## Ancestry 3.0 Migration — In Progress (status 2026-12-14)
 
-`ancestryDataMap` is rewritten one ancestry at a time from `Source/GoA_Ancestries.json` with `Apply Scripts/apply_ancestry.py <ancestry> <repo>` (pin-checked). Order: Lyranni (sandbox-confirmed), Alteri (sandbox-confirmed), Draevi (sandbox-confirmed), Human (sandbox-confirmed 2026-12-14), Feran (sandbox-confirmed 2026-12-14), Khadra (sandbox-confirmed 2026-12-15), Kitsu (sandbox-confirmed 2026-12-15), Veyra (built 2026-12-15, sandbox test pending), the last. Retired talents are refunded and repicked; no old-to-new mapping.
+`ancestryDataMap` is rewritten one ancestry at a time from `Source/GoA_Ancestries.json` with `Apply Scripts/apply_ancestry.py <ancestry> <repo>` (pin-checked). Order: Lyranni (sandbox-confirmed), Alteri (sandbox-confirmed), Draevi (sandbox-confirmed), Human (sandbox-confirmed 2026-12-14), Feran (sandbox-confirmed 2026-12-14), Khadra (sandbox-confirmed 2026-12-15), Kitsu (sandbox-confirmed 2026-12-15), Veyra (sandbox-confirmed 2026-12-15), the last. **All eight ancestries are migrated.** Retired talents are refunded and repicked; no old-to-new mapping.
 
 - A migrated ancestry has `retired_talents`: `{ key: { tier, cost, name_key, usage_limit } }`. Their `_rules` keys and markup are removed; names stay for the Change Log.
 - `updateTalentEnables` unticks retired talents and unmet prerequisites, clears their tracker state, logs them under Ancestry and, for the selected ancestry, rewrites `xp_spent_talent`. The in-flight set `ancestryReconcilePending` stops the several on-open calls logging twice.

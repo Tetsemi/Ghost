@@ -325,6 +325,79 @@ set(woe, "0"); set(woe, "on"); set(woe, "0"); set(sdn, "2");
 eq("F17 unticking World of Echoes also ends it", STORE[sdn], "1");
 DIE = 3;
 
+/* K: Khadra */
+{
+	const KH = W.ancestryDataMap.khadra;
+	const oldTalents = ["burden_accepted", "endure_to_completion", "cost_before_collapse", "endure_the_long_night", "stone_set_focus", "consult_the_old_spirits", "borrowed_hands"];
+	const oldBoxes = ["used_scene_khadra_stone_set_discipline", "used_session_khadra_oathbound_bearing", "used_session_khadra_unyielding_frame",
+		"used_scene_khadra_burden_accepted", "used_session_khadra_cost_before_collapse", "used_session_khadra_endure_the_long_night"];
+	STORE = {
+		showracials: "khadra", new_character_flag: "0", changelog_during_creation: "1", xp_spent_talent: "150", strain: "20", strain_max: "20",
+		...Object.fromEntries(oldTalents.map((k) => [`khadra_${k}`, "1"])), ...Object.fromEntries(oldBoxes.map((k) => [k, "on"])),
+	};
+	click("sheet:opened", {});
+	eq("K1 every 2.0 talent is unticked, a reused key included", Object.keys(KH.talents).concat(Object.keys(KH.retired_talents)).filter((k) => STORE[`khadra_${k}`] === "1"), []);
+	eq("K2 and refunded, leaving the free first pick", STORE.xp_spent_talent, "-10");
+	eq("K3 the old tracker ticks are cleared", oldBoxes.filter((k) => STORE[k] === "on"), []);
+
+	const own = (...keys) => keys.forEach((k) => { STORE[`khadra_${k}`] = "1"; });
+	const scene = () => click("clicked:clear_scene_uses", {});
+	const session = () => click("clicked:clear_session_uses", {});
+	const use = (k, v = "on") => { ROLLS.length = 0; set(k, v); return strain(); };
+	const fill = (cur = "20") => { set("strain", cur); ROLLS.length = 0; };
+	DIE = 3;
+	const ws = "used_session_khadra_weather_the_storm", w = "used_scene_khadra_weather_the_storm";
+	const t = "used_scene_khadra_temper_of_the_soul", marker = "khadra_weather_the_storm_first_use";
+	fill();
+	eq("K4 Weather the Storm alone costs nothing", [String(use(ws)), STORE[t] || "0"], ["20", "0"]);
+	use(ws, "0");
+	eq("K5 taking it back gives the free use back", STORE[marker], "0");
+
+	own("steady_resolve", "beyond_the_pain", "temper_of_the_soul");
+	fill(); session();
+	eq("K6 the first prevention of a Session is free and takes the shared box", [String(use(w)), STORE[t]], ["20", "on"]);
+	use(w, "0");
+	eq("K7 unticking clears both and returns the free use", [STORE[t], STORE[marker]], ["0", "0"]);
+	use(w); scene();
+	eq("K8 after that Scene the next prevention costs 2", String(use(w)), "18");
+	scene();
+	eq("K9 End Condition costs 2 and takes the same use", [String(use(t)), STORE[w]], ["16", "on"]);
+	check("K10 its card names the Tracker row", ROLLS[0].includes(TRANS["talent_khadra_temper_of_the_soul_end_condition-u"]), ROLLS[0]);
+	session(); scene(); fill();
+	eq("K11 End Condition does not use up the free prevention", [String(use(t)), (scene(), String(use(w)))], ["18", "18"]);
+	STORE.khadra_temper_of_the_soul = "0";
+	click("sheet:opened", {});
+	eq("K12 without the talent the upgraded row's tick is cleared", STORE[w], "0");
+
+	own("weight_of_stone", "hold_fast", "resilient_structure", "the_mountain_stands");
+	const rs = "used_scene_khadra_resilient_structure", ms = "used_session_khadra_the_mountain_stands";
+	fill();
+	eq("K13 The Mountain Stands charges 1d6 only and takes Resilient Structure's use", [String(use(ms)), STORE[rs]], ["17", "on"]);
+	session(); fill();
+	eq("K14 it is refused when that use is spent", [String(use(ms)), STORE[ms]], ["20", "0"]);
+	check("K15 with a card that says why", ROLLS[0].includes(`${TRANS["talent_khadra_resilient_structure-u"]}: ${TRANS["tracker_use_spent-u"]}`) && ROLLS[0].includes("{{norolled=1}}"), ROLLS[0]);
+
+	own("sheltering_presence", "interpose", "carry_the_fallen", "the_line_is_here");
+	const ip = "used_scene_khadra_interpose", ipn = `${ip}_uses`, lh = "used_session_khadra_the_line_is_here";
+	scene(); fill();
+	eq("K16 The Line Is Here pays the first Interpose", [String(use(lh)), STORE[ip], STORE[ipn]], ["17", "on", "1"]);
+	eq("K17 the second and third cost 2 each", [String(use(ipn, "2")), String(use(ipn, "3"))], ["15", "13"]);
+	eq("K18 and there is no fourth", [String(use(ipn, "4")), STORE[ipn]], ["13", "3"]);
+	scene(); session(); fill();
+	eq("K19 alone, Interpose is one use", [String(use(ip)), String(use(ipn, "2")), STORE[ipn]], ["18", "18", "1"]);
+
+	own("structural_eye", "salvage_the_pieces", "back_in_service", "nothing_beyond_saving");
+	const wr = "used_scene_khadra_the_work_remains", nb = "used_session_khadra_nothing_beyond_saving";
+	scene(); session(); fill();
+	eq("K20 Nothing Beyond Saving takes The Work Remains only", [String(use(nb)), STORE[wr], STORE.used_scene_khadra_back_in_service || "0"], ["17", "on", "0"]);
+
+	own("speak_plainly", "terms_of_understanding", "i_will_answer_for_them", "the_weight_of_my_words", "endure_the_long_night", "temper_of_the_soul");
+	scene(); session(); fill();
+	eq("K21 the other two upgrades take their base use", [String(use("used_session_khadra_the_weight_of_my_words")), STORE.used_scene_khadra_terms_of_understanding,
+		String(use("used_session_khadra_endure_the_long_night")), STORE.used_scene_khadra_beyond_the_pain], ["17", "on", "14", "on"]);
+	DIE = 3;
+}
+
 const rows = [...html.matchAll(/<input type="checkbox" name="attr_(used_(?:scene|session)_\w+)" class="sheet-tracker-checkbox"[^>]*>\s*<span class="sheet-tracker-label" data-i18n="([^"]+)"/g)];
 check("N1 the Tracker rows were found", rows.length > 100, String(rows.length));
 const wrong = rows.map(([, attr, key]) => [attr, W.getTalentDisplayName(attr), TRANS[key]]).filter(([, got, want]) => got !== want);
@@ -345,7 +418,7 @@ check("N2 each card name is the row's label", !wrong.length, `${wrong.length} of
 	const bad = html.match(/\{\{(?:#|\/)\^(?![A-Za-z]+\(\))[^}]*\}\}/g) || [];
 	eq("P1b no template writes a plain property in the helper-function form", bad, []);
 	const refusals = worker.split("\n").filter((l) => l.includes("startRoll(") && l.includes('tr("perk_roll_cannot_activate-u")') && !l.includes("diceroll=[[${"));
-	check("P2 every refusal made before a roll sends norolled", refusals.length === 2 && refusals.every((l) => l.includes("{{norolled=1}}")), `${refusals.length} found`);
+	check("P2 every refusal made before a roll sends norolled", refusals.length === 3 && refusals.every((l) => l.includes("{{norolled=1}}")), `${refusals.length} found`);
 }
 check("Z no handler threw", !ERRORS.length, ERRORS.slice(0, 3).join(" | "));
 if (fails.length) { say("FAIL"); fails.forEach((f) => say("  " + f)); process.exit(1); }

@@ -105,7 +105,6 @@ Repository path: `Documentation/Todo list.md` (LF line endings). Line numbers be
 
 ### Clean-up
 
-- **Still Standing** - Exists as both Human and Khadra Tier 1 Talents - Waiting on docs
 
 NPC add place for skills/abilities and action economy
 

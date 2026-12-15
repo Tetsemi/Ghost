@@ -142,6 +142,57 @@ CONFIG = {
 		# boxes of 2.0 traits that are gone or changed cadence, cleared from the character
 		"retired_trackers": ["used_scene_feran_spatial_grace", "used_session_feran_pack_intuition", "used_session_feran_reactive_momentum"],
 	},
+	"khadra": {
+		"pin": "942359e750a43e5a",
+		"section": 5,
+		"talents": {
+			"weight_of_stone": ("", "", [], None, False),
+			"steady_resolve": ("", "scene", [], None, False),
+			"sheltering_presence": ("", "scene", [], None, False),
+			"structural_eye": ("", "scene", ["investigation", "perception"], None, False),
+			"speak_plainly": ("", "scene", ["insight", "law", "persuade"], ["etiquette"], False),
+			"hold_fast": ("2", "scene", [], None, False),
+			"beyond_the_pain": ("1", "scene", [], None, False),
+			"interpose": ("2", "scene", [], None, True),
+			"salvage_the_pieces": ("", "", [], None, False),
+			"terms_of_understanding": ("2", "scene", ["persuade"], ["etiquette"], False),
+			"resilient_structure": ("2", "scene", [], None, False),
+			"temper_of_the_soul": ("2", "scene", [], None, False),
+			"carry_the_fallen": ("2", "scene", ["athletics"], None, False),
+			"back_in_service": ("", "scene", [], None, False),
+			"i_will_answer_for_them": ("1", "scene", ["persuade"], ["etiquette"], False),
+			"the_mountain_stands": ("1d6", "session", [], None, False),
+			"endure_the_long_night": ("1d6", "session", [], None, False),
+			"the_line_is_here": ("1d6", "session", [], None, False),
+			"nothing_beyond_saving": ("1d6", "session", [], None, False),
+			"the_weight_of_my_words": ("1d6", "session", ["persuade"], ["etiquette"], False),
+		},
+		"traits": {
+			"dense_physiology": ("",                   [], None),
+			"the_work_remains": (["scene", "session"], [], None),
+			"unyielding_frame": ("scene",              ["athletics"], None),
+			"weather_the_storm": (["scene", "session"], [], None),
+		},
+		# trait: the talent that moves its Tracker row from Session to Scene
+		"upgrades": {"the_work_remains": "back_in_service", "weather_the_storm": "temper_of_the_soul"},
+		# talent: (suffix, label) for a Tracker row named after the ability it uses
+		"tracker_labels": {"temper_of_the_soul": ("end_condition", "Temper of the Soul (End Condition)")},
+		"fields": {
+			# a Tier 4 upgrade spends the base ability's use, and is refused when that is already spent (ruled 2026-12-14)
+			"the_mountain_stands":    ['spends_use: "resilient_structure"'],
+			"endure_the_long_night":  ['spends_use: "beyond_the_pain"'],
+			"the_line_is_here":       ['spends_use: "interpose"', 'raises_usage_max: { talent: "interpose", max: 3 }'],
+			"nothing_beyond_saving":  ['spends_use: "the_work_remains"'],
+			"the_weight_of_my_words": ['spends_use: "terms_of_understanding"'],
+			"interpose":              ["usage_max: 1"],
+			# End Condition and Weather the Storm share the one Scene use (ruled 2026-12-14)
+			"temper_of_the_soul":     ['shares_use: "weather_the_storm"', 'tracker_name_key: "talent_khadra_temper_of_the_soul_end_condition-u"'],
+			"the_work_remains":       ['scene_when: { talent: "back_in_service" }'],
+			"weather_the_storm":      ['scene_when: { talent: "temper_of_the_soul", strain_after_first: "2" }'],
+		},
+		# boxes of 2.0 traits that are gone or changed cadence, cleared from the character
+		"retired_trackers": ["used_scene_khadra_stone_set_discipline", "used_session_khadra_oathbound_bearing", "used_session_khadra_unyielding_frame"],
+	},
 	"human": {
 		"pin": "237bef9845a860b4",
 		"section": 4,
@@ -223,7 +274,8 @@ CONFIG = {
 		},
 	},
 }
-NEW_I18N = {"changelog_detail_net_ancestry_xp-u": "Ancestry talent XP", "changelog_detail_skill_pick-u": "Skill pick", "skill_pick_untrained-u": "is not trained, so it cannot be picked. Tick its T box first.",
+NEW_I18N = {
+	"tracker_use_spent-u": "use already spent","changelog_detail_net_ancestry_xp-u": "Ancestry talent XP", "changelog_detail_skill_pick-u": "Skill pick", "skill_pick_untrained-u": "is not trained, so it cannot be picked. Tick its T box first.",
             "perk_roll_needs_strain-u": "Strain needed", "strain_discount_note-u": "Cost reduced by 2 (minimum 1)", "strain_recovered-u": "Strain recovered",
             "science-u": "Science",
             "skill_pick_category-u": "Skill Category", "skill_pick_trained-u": "is already trained, so it cannot be picked.", "skill_pick_language_native-u": "Language (Native)", "skill_pick_skill-u": "Skill"}
@@ -380,7 +432,7 @@ def datamap(race, src, cfg, head, retired, moved):
 			L.append("\t\t\t\taffected_skill: %s," % jslist(skills))
 		if groups:
 			L.append("\t\t\t\taffected_skill_group: %s," % jslist(groups))
-		L.append('\t\t\t\tusage_limit: "%s"' % limit)
+		L.append('\t\t\t\tusage_limit: %s' % (jslist(limit) if isinstance(limit, list) else '"%s"' % limit))
 		L.append("\t\t\t}" + ("," if i < len(keys) - 1 else ""))
 	L.append("\t\t},")
 	L.append("\t\ttalents: {")
@@ -502,7 +554,8 @@ def tracker_markup(race, src, cfg, cadence):
 		L.append(T + '<input type="hidden" name="attr_show_%s_%s"/>' % (race, key))
 		L.append(T + '<div class="sheet-tracker-item sheet-tracker-%s sheet-%s-%s">' % (cadence, race, key.replace("_", "-")))
 		L.append(T + '\t<input type="checkbox" name="%s" class="sheet-tracker-checkbox"/>' % used)
-		L.append(T + '\t<span class="sheet-tracker-label" data-i18n="talent_%s_%s-u"></span>' % (race, key))
+		label = cfg.get("tracker_labels", {}).get(key)
+		L.append(T + '\t<span class="sheet-tracker-label" data-i18n="talent_%s_%s-u"></span>' % (race, key + ("_" + label[0] if label else "")))
 		if counter:
 			L.append(T + '\t<input type="number" name="%s_uses" class="sheet-tracker-counter" value="0" min="0" step="1"/>' % used)
 		L.append(T + "</div>")
@@ -571,7 +624,7 @@ def trait_markup(html, race, src, cfg, cats):
 
 def tracker_traits(cfg, cadence):
 	"""(key, is counter) for every trait row the Tracker needs at this cadence."""
-	rows = [(k, False) for k, v in cfg["traits"].items() if v[0] == cadence]
+	rows = [(k, False) for k, v in cfg["traits"].items() if cadence == v[0] or (isinstance(v[0], list) and cadence in v[0])]
 	if cadence == "scene":
 		rows += [(k, True) for k in cfg.get("trackers", {})]
 	return sorted(rows)
@@ -594,7 +647,12 @@ def trait_tracker(html, race, src, cfg, cadence):
 		used = "attr_used_%s_%s_%s" % (cadence, race, key)
 		L.append(T + "<!-- Tracker Ancestry Trait: %s | key: %s | cost: 0 XP | cadence: %s%s | attrs: %s | i18n: racial_%s_%s-u -->"
 		         % (names[key], key, cadence, " | tracker: counter" if counter else "", used, race, key))
-		L.append(T + '<div class="sheet-tracker-item sheet-tracker-%s sheet-%s-%s">' % (cadence, race, key.replace("_", "-")))
+		upgrade = cfg.get("upgrades", {}).get(key)
+		if upgrade:
+			# The upgrading talent's controller: it hides the Session row and reveals the Scene row
+			L.append(T + '<input type="hidden" name="attr_show_%s_%s"/>' % (race, upgrade))
+		row = key.replace("_", "-") + ("-upgraded" if upgrade and cadence == "scene" else "")
+		L.append(T + '<div class="sheet-tracker-item sheet-tracker-%s sheet-%s-%s">' % (cadence, race, row))
 		L.append(T + '\t<input type="checkbox" name="%s" class="sheet-tracker-checkbox"/>' % used)
 		L.append(T + '\t<span class="sheet-tracker-label" data-i18n="racial_%s_%s-u">%s</span>' % (race, key, names[key]))
 		if counter:
@@ -618,10 +676,18 @@ def trait_css(css, race, src, cfg):
 		end = css.find("\n/*", at)
 		section = css[at:end]
 		rule = re.compile(r'(?:^\.ui-dialog [^\n]*input\[name="attr_showracials"\]\[value="%s"\][^\n]*,\n)*^\.ui-dialog [^\n]*input\[name="attr_showracials"\]\[value="%s"\][^\n]*\{\n\tdisplay: flex;\n\}\n\n?' % (race, race), re.M)
-		rows = tracker_traits(cfg, cadence)
+		upgrades = cfg.get("upgrades", {})
+		rows = [(k, c) for k, c in tracker_traits(cfg, cadence) if not (cadence == "scene" and k in upgrades)]
 		sel = ['.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-tracker input[name="attr_showracials"][value="%s"] ~ .sheet-tracker-section .sheet-%s-%s' % (race, race, k.replace("_", "-")) for k, _ in rows]
 		block = ",\n".join(sel) + " {\n\tdisplay: flex;\n}\n\n" if sel else ""
 		section = rule.sub("", section)
+		for k, _ in tracker_traits(cfg, cadence):
+			if k not in upgrades:
+				continue
+			# An upgraded trait moves to the Scene block once its talent is held
+			row = k.replace("_", "-") + ("-upgraded" if cadence == "scene" else "")
+			block += ('.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-tracker input[name="attr_showracials"][value="%s"] ~ .sheet-tracker-section'
+			          ' input[name="attr_show_%s_%s"][value="1"] ~ .sheet-%s-%s {\n\tdisplay: %s;\n}\n\n' % (race, race, upgrades[k], race, row, "flex" if cadence == "scene" else "none"))
 		css = css[:at] + block + section + css[end:]
 	stub = ".ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-racials .sheet-%s-" % race
 	old = re.compile(r"(?:^%s[a-z0-9-]+ \{ \}\n)+" % re.escape(stub), re.M)
@@ -681,6 +747,8 @@ def translations(text, race, src, cfg, retired, old_traits):
 		new["talent_%s_%s_rules-u" % (race, t["key"])] = rules_text(t)
 	for k, v in cfg.get("trackers", {}).items():
 		new["racial_%s_%s-u" % (race, k)] = v[2]
+	for k, (suffix, label) in cfg.get("tracker_labels", {}).items():
+		new["talent_%s_%s_%s-u" % (race, k, suffix)] = label
 	for k, label in cfg.get("extra_uses", {}).items():
 		suffix = re.search(r'key: "(\w+)"', next(f for f in cfg["fields"][k] if f.startswith("extra_use"))).group(1)
 		new["talent_%s_%s_%s-u" % (race, k, suffix)] = label

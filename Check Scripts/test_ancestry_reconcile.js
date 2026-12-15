@@ -41,7 +41,7 @@ const setAttrs = (obj, opt, cb) => {
     const changed = [];
     Object.keys(obj).forEach((k) => { const nv = String(obj[k]); if (STORE[k] !== nv) changed.push([k, STORE[k], nv]); STORE[k] = nv; });
     changed.forEach(([k, pv, nv]) => {
-      const info = { sourceAttribute: k, previousValue: pv, newValue: nv, sourceType: "sheetworker" };
+      const info = { sourceAttribute: k, previousValue: pv, newValue: nv, sourceType: opt && opt.player ? "player" : "sheetworker" };
       const m = k.match(ROW);
       if (m) fire(`change:${m[1]}:${m[3]}`, info);
       fire(`change:${k}`, info);
@@ -166,7 +166,7 @@ eq("A4 and nothing else is logged", rows().length, 4);
 eq("A5 no Strain is charged", STORE.strain, "20");
 
 /* T: Shifting Form has one counter per Strain cost */
-const use = (k, v) => { setAttrs({ [k]: v }); drain(); };
+const use = (k, v) => { setAttrs({ [k]: v }, { player: true }); drain(); };
 use("used_scene_alteri_minor_shift", "on");
 eq("T1 a Minor Shift costs 1", [STORE.strain, STORE.used_scene_alteri_minor_shift_uses], ["19", "1"]);
 use("used_scene_alteri_minor_shift_uses", "3");

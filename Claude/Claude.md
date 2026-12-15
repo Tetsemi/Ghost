@@ -1586,7 +1586,7 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 
 ## Ancestry 3.0 Migration — In Progress (status 2026-12-14)
 
-`ancestryDataMap` is rewritten one ancestry at a time from `Source/GoA_Ancestries.json` with `Apply Scripts/apply_ancestry.py <ancestry> <repo>` (pin-checked). Order: Lyranni (sandbox-confirmed), Alteri (sandbox-confirmed), Draevi (sandbox-confirmed), Human (sandbox-confirmed 2026-12-14), Feran (built 2026-12-14, sandbox test pending), then Khadra, Kitsu, Veyra. Retired talents are refunded and repicked; no old-to-new mapping.
+`ancestryDataMap` is rewritten one ancestry at a time from `Source/GoA_Ancestries.json` with `Apply Scripts/apply_ancestry.py <ancestry> <repo>` (pin-checked). Order: Lyranni (sandbox-confirmed), Alteri (sandbox-confirmed), Draevi (sandbox-confirmed), Human (sandbox-confirmed 2026-12-14), Feran (sandbox-confirmed 2026-12-14), Khadra (built 2026-12-14, sandbox test pending), then Kitsu, Veyra. Retired talents are refunded and repicked; no old-to-new mapping.
 
 - A migrated ancestry has `retired_talents`: `{ key: { tier, cost, name_key, usage_limit } }`. Their `_rules` keys and markup are removed; names stay for the Change Log.
 - `updateTalentEnables` unticks retired talents and unmet prerequisites, clears their tracker state, logs them under Ancestry and, for the selected ancestry, rewrites `xp_spent_talent`. The in-flight set `ancestryReconcilePending` stops the several on-open calls logging twice.
@@ -1614,7 +1614,12 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 - `min_strain` is checked before the free-use branch, so a free box can be refused while Exhausted (ruled 2026-12-14 for Reflexive Recovery).
 - `raises_usage_max: { talent, max }` (Feran World of Echoes) lifts that counter's `usage_max` while the raiser is owned, ticked and `<talent>_armed` is "1". Clear Scene disarms it and leaves the Session box ticked.
 - `retired_trackers` lists tracker attrs of removed or moved traits; the reconciler sets any still ticked to "0".
-- Checks: `Check Scripts/test_ancestry_reconcile.js`, `Check Scripts/test_ancestry_mechanics.js`, `Check Scripts/test_skill_picks.js`, `Apply Scripts/test_ancestry_trees.py`, mutants in `Apply Scripts/mut_ancestry_lyranni.py`, `mut_ancestry_alteri.py`, `mut_ancestry_draevi.py` `mut_ancestry_human.py` and `mut_ancestry_feran.py`.
+- Only a box the player ticked is a use: the tracker handler returns on any tick with `sourceType` "sheetworker", for every box. Test harnesses must write a tick as the player.
+- `spends_use` (Khadra Tier 4): the upgrade charges its own dice and marks the base ability's box used; it is refused while that box is ticked. Nothing Beyond Saving takes The Work Remains only; the player marks Back in Service (ruled 2026-12-14).
+- `scene_when: { talent }` moves a trait's Tracker row from Session to Scene while that talent is held. The data lists both cadences, the markup carries both rows, CSS shows one, and the reconciler clears the Scene box when the talent goes. `strain_after_first` (Weather the Storm) makes only the first Scene use each Session free; `<race>_<trait>_first_use` is "current" (can be taken back), "spent" (Scene cleared) or "0".
+- `shares_use` pairs a talent's box with a trait's Scene box (Temper of the Soul's End Condition with Weather the Storm); `tracker_name_key` names that row and its chat card.
+- Khadra effects the player applies, pending discussion: Back in Service's extra HP, Weight of Stone's Build increase, and the penalties Beyond the Pain and Endure the Long Night ignore.
+- Checks: `Check Scripts/test_ancestry_reconcile.js`, `Check Scripts/test_ancestry_mechanics.js`, `Check Scripts/test_skill_picks.js`, `Apply Scripts/test_ancestry_trees.py`, mutants in `Apply Scripts/mut_ancestry_lyranni.py`, `mut_ancestry_alteri.py`, `mut_ancestry_draevi.py` `mut_ancestry_human.py`, `mut_ancestry_feran.py` and `mut_ancestry_khadra.py`.
 
 ---
 

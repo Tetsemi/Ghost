@@ -15,7 +15,7 @@ tr, doc = json.loads(tr), json.loads(doc)
 TYPES = {"Action": "action", "Maneuver": "maneuver", "Free Action": "free_action", "Passive": "passive", "Downtime": "downtime_activity", "Reaction": "reaction"}
 fails, seen = [], []
 # Figures the author ruled where the chapter's cost line is not the amount one tracker box charges
-RULED_STRAIN = {("human", "ive_run_worse_odds"): "4"}   # 2 of its own and the 2 a Push costs, ruled 2026-12-14
+RULED_STRAIN = {("human", "ive_run_worse_odds"): "4", ("khadra", "temper_of_the_soul"): "2"}   # 2 of its own and the 2 a Push costs, ruled 2026-12-14
 
 def economy(t):
 	parts = [TYPES[x.strip()] for x in t.split("/")]
@@ -84,11 +84,19 @@ for src in doc["ancestries"]:
 	limited = {k: val(b, "usage_limit") for k, b in talents.items() if val(b, "usage_limit")}
 	check(race + " H2 tracker rows match the usage limits", tracker == limited, "tracker %s data %s" % (tracker, limited))
 	check(race + " H3 reveal selectors match the tracker rows", shows == set(tracker), str(shows ^ set(tracker)))
-	trait_rows = dict((k, c) for c, k in re.findall(r'<input type="checkbox" name="attr_used_(scene|session)_%s_([a-z0-9_]+)"' % race, html) if k in traits)
-	trait_limited = {k: val(b, "usage_limit") for k, b in traits.items() if val(b, "usage_limit")}
+	trait_rows = {(k, c) for c, k in re.findall(r'<input type="checkbox" name="attr_used_(scene|session)_%s_([a-z0-9_]+)"' % race, html) if k in traits}
+	trait_limited = {(k, c) for k, b in traits.items() for c in re.findall(r"scene|session", val(b, "usage_limit") or "")}
 	check(race + " H6 trait tracker rows match the usage limits", trait_rows == trait_limited, "tracker %s data %s" % (trait_rows, trait_limited))
-	revealed = set(x.replace("-", "_") for x in re.findall(r'input\[name="attr_showracials"\]\[value="%s"\] ~ \.sheet-tracker-section \.sheet-%s-([a-z0-9-]+)' % (race, race), css))
-	check(race + " H7 trait reveal selectors match the trait rows", revealed == set(trait_rows), str(revealed ^ set(trait_rows)))
+	upgraded = {k: re.search(r'scene_when: \{ talent: "(\w+)"', b) for k, b in traits.items()}
+	upgraded = {k: m.group(1) for k, m in upgraded.items() if m}
+	gate = r'input\[name="attr_showracials"\]\[value="%s"\] ~ \.sheet-tracker-section ' % race
+	revealed = set(x.replace("-", "_") for x in re.findall(gate + r'\.sheet-%s-([a-z0-9-]+)' % race, css))
+	want = {k for k, c in trait_rows if not (k in upgraded and c == "scene")}
+	check(race + " H7 trait reveal selectors match the trait rows", revealed == want, str(revealed ^ want))
+	for k, talent in upgraded.items():
+		for row, shown in ((k, "none"), (k + "-upgraded", "flex")):
+			sel = r'input\[name="attr_show_%s_%s"\]\[value="1"\] ~ \.sheet-%s-%s \{\s*display: %s;' % (race, talent, race, row.replace("_", "-"), shown)
+			check("%s %s U1 %s holding %s sets the row to %s" % (race, k, row, talent, shown), bool(re.search(gate + sel, css)))
 	for k in counters:
 		b, parent = traits[k], val(traits[k], "tracker_of")
 		check(race + " " + k + " C1 a tracker counter belongs to a trait and charges Strain", parent in traits and parent not in counters and val(b, "usage_tracker") == "counter" and bool(val(b, "strain")))
@@ -102,7 +110,7 @@ for src in doc["ancestries"]:
 		pre = re.findall(r'"([a-z0-9_]+)"', val(b, "prerequisite") or "")
 		check(n + " D2 prerequisite", pre == ([t["prerequisite"]] if t["prerequisite"] else []), "%s != %s" % (pre, t["prerequisite"]))
 		check(n + " D3 type", ("type: { economy: %s }" % economy(t["type"])) in b)
-		strain = re.match(r"^(\d+d\d+|\d+) Strain(?:$| for |;)", t["cost"])
+		strain = re.match(r"^(\d+d\d+|\d+) Strain(?:$| for |;| \(replaces)", t["cost"])
 		want_strain = RULED_STRAIN.get((race, k), strain.group(1) if strain else "")
 		check(n + " D4 strain", (re.search(r'\bstrain: "([^"]*)",\n\t{4}usage_limit', b) or [None, None])[1] == want_strain, "%r vs %r" % (val(b, "strain"), t["cost"]))
 		per = re.search(r"1/(Scene|Session)", t["usage"])

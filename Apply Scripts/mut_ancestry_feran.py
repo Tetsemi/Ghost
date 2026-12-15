@@ -10,7 +10,7 @@ PT = os.path.abspath("Check Scripts/test_skill_picks.js")
 TT = os.path.abspath("Apply Scripts/test_ancestry_trees.py")
 ST = os.path.abspath("Check Scripts/test_skill_pool_rules.js")
 MUTANTS = [
-	("echoed sibling tick pays", H, 'if (siblings.length && ticked && eventInfo?.sourceType === "sheetworker") return;', ""),
+	("echoed sibling tick pays", H, 'if (ticked && eventInfo?.sourceType === "sheetworker") return;', ""),
 	("extra box not paired", H, "if (!t.extra_use?.shared) return;", "return;"),
 	("free stand allowed while Exhausted", H, "if (curStrain < needed) {", "if (curStrain < needed && !(parsed.isFixed && parsed.fixedVal === 0)) {"),
 	("World of Echoes raises nothing", H, "done(inForce ? raiser.max : own);", "done(own);"),

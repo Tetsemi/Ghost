@@ -502,6 +502,10 @@ file before and after each phase and compare it with the hash of what was tested
 - The eight ancestries are: alteri, draevi, feran, human, khadra, kitsu,
   lyranni, veyra.
 
+### Rest Terminology — Full Rest, not Long Rest
+
+- **The sheet has four rests: Brief Catch, Short Rest, Extended Rest and Full Rest.** There is no Long Rest. Ruled 2026-12-15: where the author's rules text says "long rest" (Gravesinger Persistent Servant, Sigilbound Guardian's Mark, the Delay Death spell), the sheet writes **Full Rest**, and the Source JSON is left as written. Flag any new "long rest" met in rules text to the author.
+
 ### Legacy Internal Names Behind Current Labels
 
 The sheet routinely carries a legacy identifier under a renamed label, and this

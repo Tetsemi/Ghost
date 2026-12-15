@@ -142,6 +142,7 @@ def unlit(s):
 # ---------------------------------------------------------------- compose
 def desc_text(e):
     text = "\n\n".join(p.strip() for p in e["rules_text"] if p.strip())
+    text = text.replace("qualifying long rests", "qualifying Full Rests")   # there is no Long Rest, ruled 2026-12-15: it is Full Rest
     parts, seen = [], set()
     for r in e["review"]:
         f = FLAG_FIELD.get(r.split(" ")[0])

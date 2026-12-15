@@ -268,7 +268,7 @@ HANDLERS.filter((h) => h.events.includes("clicked:clear_scene_uses")).forEach((h
 eq("C9 Clear Scene unticks the box", STORE[P], "0");
 eq("C9u and zeroes the count", STORE[U], "0");
 eq("C9s without charging Strain", String(STORE.strain), "20");
-eq("C9m or posting a line", MESSAGES.length, 0);
+check("C9m or posting a use line: its only card is the Clear Scene confirmation", MESSAGES.length === 1 && /norolled=1/.test(MESSAGES[0]) && !/diceroll=/.test(MESSAGES[0]), JSON.stringify(MESSAGES));
 eq("C9f and clearing_tracker is released", STORE.clearing_tracker, "0");
 seed({ [P]: "1" }); fire(P, "0", "1"); fire(U, "0", "1");
 eq("C11 the sandbox delivers the silent 0 to 1 count write to the count's handler (seen 2026-12-07): one tick is still charged once", String(STORE.strain), "19");
@@ -324,7 +324,7 @@ eq("G2 unticking one clears all", STORE[air] + STORE[earth] + STORE[fire_], "000
 seed({ [air]: "1", [earth]: "1", [fire_]: "1" });
 HANDLERS.filter((h) => h.events.includes("clicked:clear_scene_uses")).forEach((h) => h.fn({}));
 eq("G3 Clear Scene clears every member", STORE[air] + STORE[earth] + STORE[fire_], "000");
-eq("G3m with no chat line", MESSAGES.length, 0); eq("G3s and no Strain", String(STORE.strain), "20");
+check("G3m with only the Clear Scene confirmation card, which rolls nothing", MESSAGES.length === 1 && /norolled=1/.test(MESSAGES[0]) && !/diceroll=/.test(MESSAGES[0]), JSON.stringify(MESSAGES)); eq("G3s and no Strain", String(STORE.strain), "20");
 const pa = A("syn_paid_a"), pb = A("syn_paid_b");
 seed({}); STORE[pa] = "1"; fire(pa, "0", "1");
 eq("G4 a paid group charges the ticked talent once", String(STORE.strain), "18"); eq("G4m with one line", MESSAGES.length, 1);

@@ -136,7 +136,7 @@ def rules_text(x, tag_label_of):
     return f"Type: {x['activation']}{tag_part} \u2022 Cost: {cost} \u2022 Usage: {usage} \u2014 {x['description']}"
 
 # ---------------------------------------------------------------- terminology normalisation and affected_skill
-NORMALISE = [("Archanotech", "Arcanotech"), ("archanotech", "arcanotech")]   # career_patch_instructions.md "Normalization": the skill is Arcanotech
+NORMALISE = [("Archanotech", "Arcanotech"), ("archanotech", "arcanotech"), ("qualifying long rest", "qualifying Full Rest")]   # career_patch_instructions.md "Normalization": the skill is Arcanotech; there is no Long Rest, ruled 2026-12-15: it is Full Rest
 def normalise(text):
     for a, b in NORMALISE: text = text.replace(a, b)
     return text

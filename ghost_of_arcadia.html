@@ -80492,6 +80492,13 @@ const refuseUse = (source, reasonKey, v) => {
   startRoll(`&{template:coc-dice-roll} {{name=${tr("perk_roll_cannot_activate-u")}\n${v.name || "Character"}\n${getTalentDisplayName(source)}: ${tr(reasonKey)}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${getTalentDisplayName(source)} ${tr("perk_roll_not_activated-u")}}}`, (r) => { finishRoll(r.rollId); });
 };
 
+// Posts the card that confirms Clear Scene or Clear Session was pressed, naming the character
+const postClearCard = (titleKey, noteKey) => {
+  getAttrs(["name"], (v) => {
+    startRoll(`&{template:coc-dice-roll} {{name=${tr(titleKey)}\n${v.name || "Character"}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${tr(noteKey)}}}`, (r) => { finishRoll(r.rollId); });
+  });
+};
+
 /* A trait with scene_when.strain_after_first (Weather the Storm under Temper of the Soul) is free the first time each
    Session. `<race>_<trait>_first_use` is "current" while that free tick still stands, "spent" once its Scene is cleared. */
 const firstUseTraits = () => Object.entries(ancestryDataMap).flatMap(([race, d]) =>
@@ -80596,7 +80603,7 @@ function handleTrackerStrainDeduction(attrName, opts) {
       // Zero-cost or passive: just send message, no deduction
       if ((parsed.isFixed && parsed.fixedVal === 0) || freeUse) {
         startRoll(
-          `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}\n(${typeLabel})\n${tr("strain-u")}: (0)}} {{modifier=[[0]]}} {{diceroll=[[0]]}} {{remaining_strain=[[${curStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}}`,
+          `&{template:coc-dice-roll} {{name=${charName} ${tr("perk_roll_uses-u")} ${displayName}\n(${typeLabel})\n${tr("strain-u")}: (0)}} {{modifier=[[0]]}} {{norolled=1}} {{diceroll=[[0]]}} {{remaining_strain=[[${curStrain}]]}} {{remaining_strain_max=[[${maxStrain}]]}}`,
           (r) => { finishRoll(r.rollId); }
         );
         return;
@@ -83003,6 +83010,7 @@ on("clicked:clear_scene_uses", () => {
                 // Apply all updates then reset guard flag
                 setAttrs(updates, {}, () => {
                     setAttrs({ clearing_tracker: "0" });
+                    postClearCard("tracker_clear_scene_title-u", "tracker_clear_scene_note-u");
                 });
             });
         });
@@ -83040,6 +83048,7 @@ on("clicked:clear_session_uses", () => {
         // Apply all updates then reset guard flag
         setAttrs(updates, {}, () => {
           setAttrs({ clearing_tracker: "0" });
+          postClearCard("tracker_clear_session_title-u", "tracker_clear_session_note-u");
         });
       });
     });
@@ -83106,6 +83115,7 @@ on(trackerChangeEvent, (eventInfo) => {
       if (ceiling > 0 && next > ceiling) {
         if (debug_on) console.log("[trackerStrainWorker] Counter past its ceiling:", prev, "->", next, "ceiling", ceiling);
         setAttrs({ [source]: String(prev) }, { silent: true });
+        getAttrs(["name"], (cv) => refuseUse(box, "tracker_use_spent-u", cv));
         return;
       }
       const perUse = parseInt(counted.usage_pool, 10) || 0;

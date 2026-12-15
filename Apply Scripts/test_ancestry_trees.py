@@ -73,10 +73,12 @@ for src in doc["ancestries"]:
 	check(race + " H1 talent rows match the data", rows == set(talents), str(rows ^ set(talents)))
 	tracker = dict((k, c) for c, k in re.findall(r'<input type="checkbox" name="attr_used_(scene|session)_%s_([a-z0-9_]+)"' % race, html) if k not in traits)
 	# a talent with extra_use has a second tracker box, shown by the talent's own reveal selector
-	extras = {k: re.search(r'extra_use: \{ key: "(\w+)", strain: "([^"]*)" \}', b) for k, b in talents.items()}
+	extras = {k: re.search(r'extra_use: \{ key: "(\w+)", strain: "([^"]*)"(, shared: true)? \}', b) for k, b in talents.items()}
 	extras = {k: m.groups() for k, m in extras.items() if m}
-	for k, (suffix, strain) in extras.items():
-		check(race + " " + k + " E1 the second box charges the additional cost", ("additional %s Strain" % strain) in source[k]["cost"], source[k]["cost"])
+	for k, (suffix, strain, shared) in extras.items():
+		# a shared second box is the other way to spend the one use ("None or 2 Strain"); otherwise it is an added cost
+		word = "or" if shared else "additional"
+		check(race + " " + k + " E1 the second box charges the other cost", ("%s %s Strain" % (word, strain)) in source[k]["cost"], source[k]["cost"])
 		check(race + " " + k + " E2 and it is on the Tracker with a label", tracker.pop("%s_%s" % (k, suffix), None) == val(talents[k], "usage_limit") and bool(tr.get("talent_%s_%s_%s-u" % (race, k, suffix))))
 	shows = set(re.findall(r'input\[name="attr_show_%s_([a-z0-9_]+)"\]\[value="1"\]' % race, css))
 	limited = {k: val(b, "usage_limit") for k, b in talents.items() if val(b, "usage_limit")}
@@ -107,7 +109,10 @@ for src in doc["ancestries"]:
 		want = per.group(1).lower() if per else ("scene" if t["usage"] == "At-will" and strain else "")
 		check(n + " D5 cadence", val(b, "usage_limit") == want, "%r, usage %r" % (val(b, "usage_limit"), t["usage"]))
 		repeats = t["usage"] == "At-will" or "1/Round" in t["usage"]
-		check(n + " D6 counter only for a repeatable talent with a Strain cost", (val(b, "usage_tracker") == "counter") == (repeats and bool(strain)))
+		raised = re.search(r'raises_usage_max: \{ talent: "%s", max: \d+ \}' % k, body)
+		check(n + " D6 counter only for a repeatable talent with a Strain cost, or one another talent repeats", (val(b, "usage_tracker") == "counter") == (repeats and bool(strain) or bool(raised)))
+		if raised:
+			check(n + " D8 a raised counter has its normal ceiling", val(b, "usage_max") == "1")
 		key = "talent_%s_%s" % (race, k)
 		check(n + " I1 name", tr.get(key + "-u") == t["name"], repr(tr.get(key + "-u")))
 		check(n + " I2 rules text", tr.get(key + "_rules-u", "").endswith(t["description"]))

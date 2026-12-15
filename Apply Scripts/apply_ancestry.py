@@ -100,6 +100,48 @@ CONFIG = {
 		# attrs of the old Marks of the Road single-skill choice
 		"dropped_attrs": ["attr_marks_of_the_road_choices", "attr_show_marks_of_the_road_bonus"],
 	},
+	"feran": {
+		"pin": "f8d4eeadf8e4d431",
+		"section": 3,
+		"talents": {
+			"sensory_discrimination":  ("",    "scene",   ["listen", "perception", "track"], None, True),
+			"clean_footing":           ("",    "scene",   ["athletics", "coordination"], None, False),
+			"lightning_reflexes":      ("2",   "scene",   ["coordination", "dodge"], None, False),
+			"watchful_companion":      ("",    "scene",   [], None, False),
+			"own_counsel":             ("",    "scene",   ["insight", "investigation"], None, False),
+			"scent_memory":            ("",    "scene",   ["perception", "track"], None, False),
+			"controlled_descent":      ("2",   "scene",   [], None, False),
+			"reflexive_recovery":      ("",    "scene",   [], None, False),
+			"in_your_footsteps":       ("",    "scene",   [], None, False),
+			"self_directed_practice":  ("",    "",        [], None, False),
+			"beyond_sight":            ("",    "scene",   ["coordination", "listen", "navigate"], None, False),
+			"fluid_movement":          ("",    "scene",   [], None, False),
+			"evasive_instinct":        ("2",   "scene",   ["dodge"], None, False),
+			"never_leave_them_behind": ("2",   "scene",   [], None, False),
+			"break_free":              ("2",   "scene",   ["coordination"], None, False),
+			"world_of_echoes":         ("1d6", "session", ["listen", "perception", "track"], None, False),
+			"unbroken_grace":          ("1d6", "session", ["athletics", "coordination"], None, False),
+			"untouchable":             ("1d6", "session", ["dodge"], None, False),
+			"ive_got_you":             ("1d6", "session", [], None, False),
+			"my_life_my_choice":       ("1d6", "session", ["coordination"], None, False),
+		},
+		"traits": {
+			"feline_physiology": ("",        [], None),
+			"keen_senses":       ("scene",   ["listen", "perception"], None),
+			"reactive_instinct": ("session", ["dodge"], None),
+			"spatial_grace":     ("session", ["coordination"], None),
+		},
+		"fields": {
+			# one use, 1 normally and 4 while World of Echoes is in force (ruled 2026-12-14)
+			"sensory_discrimination": ["usage_max: 1"],
+			"world_of_echoes":        ['raises_usage_max: { talent: "sensory_discrimination", max: 4 }'],
+			# two boxes, one use: the free stand and the 2 Strain stay-standing; neither while Exhausted (ruled 2026-12-14)
+			"reflexive_recovery":     ["min_strain: 1", 'extra_use: { key: "stay_standing", strain: "2", shared: true }'],
+		},
+		"extra_uses": {"reflexive_recovery": "Reflexive Recovery (Stay Standing)"},
+		# boxes of 2.0 traits that are gone or changed cadence, cleared from the character
+		"retired_trackers": ["used_scene_feran_spatial_grace", "used_session_feran_pack_intuition", "used_session_feran_reactive_momentum"],
+	},
 	"human": {
 		"pin": "237bef9845a860b4",
 		"section": 4,
@@ -374,6 +416,9 @@ def datamap(race, src, cfg, head, retired, moved):
 		L.append('\t\t\t%s: { tier: %s, cost: %s, name_key: "talent_%s_%s-u", usage_limit: "%s" }%s'
 		         % (key, r["tier"], r["cost"], race, key, r["usage_limit"], "," if i < len(retired) - 1 else ""))
 	L.append("\t\t},")
+	if cfg.get("retired_trackers"):
+		L.append("\t\t// Tracker boxes the 3.0 chapter removed: cleared so no stored tick is left behind")
+		L.append("\t\tretired_trackers: %s," % jslist(cfg["retired_trackers"]))
 	L.append('\t\tsource: { doc: "%s-u", version: "3.261213", date: "2026-12-13", section: "ancestry-u" }' % race)
 	L.append("\t}")
 	return "\n".join(L)

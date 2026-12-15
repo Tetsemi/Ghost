@@ -1586,7 +1586,7 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 
 ## Ancestry 3.0 Migration — In Progress (status 2026-12-14)
 
-`ancestryDataMap` is rewritten one ancestry at a time from `Source/GoA_Ancestries.json` with `Apply Scripts/apply_ancestry.py <ancestry> <repo>` (pin-checked). Order: Lyranni (sandbox-confirmed), Alteri (sandbox-confirmed), Draevi (sandbox-confirmed), Human (sandbox-confirmed 2026-12-14), then Feran, Khadra, Kitsu, Veyra. Before Feran: remove the Long Rest tracker (Todo 26). Retired talents are refunded and repicked; no old-to-new mapping.
+`ancestryDataMap` is rewritten one ancestry at a time from `Source/GoA_Ancestries.json` with `Apply Scripts/apply_ancestry.py <ancestry> <repo>` (pin-checked). Order: Lyranni (sandbox-confirmed), Alteri (sandbox-confirmed), Draevi (sandbox-confirmed), Human (sandbox-confirmed 2026-12-14), Feran (built 2026-12-14, sandbox test pending), then Khadra, Kitsu, Veyra. Retired talents are refunded and repicked; no old-to-new mapping.
 
 - A migrated ancestry has `retired_talents`: `{ key: { tier, cost, name_key, usage_limit } }`. Their `_rules` keys and markup are removed; names stay for the Change Log.
 - `updateTalentEnables` unticks retired talents and unmet prerequisites, clears their tracker state, logs them under Ancestry and, for the selected ancestry, rewrites `xp_spent_talent`. The in-flight set `ancestryReconcilePending` stops the several on-open calls logging twice.
@@ -1610,7 +1610,11 @@ scroll during a chase), and renaming Possessions into a container for hardware.
 - There is no long-rest cadence: the Long Rest tracker and its handling were removed 2026-12-14. Tracker cadences are scene and session.
 - A tracker chat card takes its name from the entry's `name_key` (perks and flaws: `name`), so it reads as the Tracker row does; `test_ancestry_mechanics.js` compares every row. A `keep_strain` roll that fails posts the Cannot Activate card and unticks the box.
 - A tracker block can hold another ancestry's row (Feran Measured Chase sat in the Alteri session block). `apply_ancestry.py` moves such a row to its own block and aborts if any other feature's attr would be lost.
-- Checks: `Check Scripts/test_ancestry_reconcile.js`, `Check Scripts/test_ancestry_mechanics.js`, `Check Scripts/test_skill_picks.js`, `Apply Scripts/test_ancestry_trees.py`, mutants in `Apply Scripts/mut_ancestry_lyranni.py`, `mut_ancestry_alteri.py`, `mut_ancestry_draevi.py` and `mut_ancestry_human.py`.
+- `extra_use: { ..., shared: true }` (Feran Reflexive Recovery) makes the two boxes one use: ticking either ticks both and only the box the player ticked pays. A tick that arrives with `sourceType` "sheetworker" on a paired box is ignored, because the sandbox has delivered silent writes to handlers.
+- `min_strain` is checked before the free-use branch, so a free box can be refused while Exhausted (ruled 2026-12-14 for Reflexive Recovery).
+- `raises_usage_max: { talent, max }` (Feran World of Echoes) lifts that counter's `usage_max` while the raiser is owned, ticked and `<talent>_armed` is "1". Clear Scene disarms it and leaves the Session box ticked.
+- `retired_trackers` lists tracker attrs of removed or moved traits; the reconciler sets any still ticked to "0".
+- Checks: `Check Scripts/test_ancestry_reconcile.js`, `Check Scripts/test_ancestry_mechanics.js`, `Check Scripts/test_skill_picks.js`, `Apply Scripts/test_ancestry_trees.py`, mutants in `Apply Scripts/mut_ancestry_lyranni.py`, `mut_ancestry_alteri.py`, `mut_ancestry_draevi.py` `mut_ancestry_human.py` and `mut_ancestry_feran.py`.
 
 ---
 

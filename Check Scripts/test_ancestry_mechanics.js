@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* test_ancestry_mechanics.js — the Draevi and Human talents and traits the sheet acts on.
+/* test_ancestry_mechanics.js — the Draevi, Human and Feran talents and traits the sheet acts on.
  *
  * Executes the whole worker with queued reads and writes; change events are delivered even for silent writes. Every die
  * rolls DIE, both in Roll20 rolls (startRoll) and in Math.random.
@@ -13,6 +13,9 @@
  *   L  lock      a skill choice saved by the old Marks of the Road is cleared, so the talent is not left locked
  *   H  human     migration refunds; skill picks that grant the T box, take it back and refuse a trained Skill; Practical
  *                Ingenuity takes trained Skills only; Hold My Beer's second box; In the Nick of Time rolls first
+ *   F  feran     migration refunds and clears old trait ticks; Reflexive Recovery's two boxes share one use and refuse while
+ *                Exhausted; a paired box the sheet ticked never pays; World of Echoes raises Sensory Discrimination to 4
+ *                uses until Clear Scene
  *   N  names     every Tracker row's chat card carries the same name as the row
  *
  * Usage: node test_ancestry_mechanics.js ghost_of_arcadia.html
@@ -42,7 +45,7 @@ const setAttrs = (obj, opt, cb) => {
     // Roll20 hands back what was written, so a number stays a number (0 is falsy)
     Object.keys(obj).forEach((k) => { const nv = String(obj[k]); if (String(STORE[k]) !== nv) changed.push([k, STORE[k], nv]); STORE[k] = obj[k]; });
     changed.forEach(([k, pv, nv]) => {
-      const info = { sourceAttribute: k, previousValue: pv, newValue: nv, sourceType: "sheetworker" };
+      const info = { sourceAttribute: k, previousValue: pv, newValue: nv, sourceType: opt && opt.player ? "player" : "sheetworker" };
       const m = k.match(ROW);
       if (m) fire(`change:${m[1]}:${m[3]}`, info);
       fire(`change:${k}`, info);
@@ -87,7 +90,7 @@ const shown = (key) => {
     .replace(/\{\{computed::(\w+)\}\}/g, (_, k) => computed[k] === undefined ? "unset" : computed[k])
     .replace(/\{\{(\w+)\}\}/g, (_, k) => results[k] ? results[k].result : "");
 };
-const set = (k, v) => { setAttrs({ [k]: v }); drain(); };
+const set = (k, v) => { setAttrs({ [k]: v }, { player: true }); drain(); }; // a tick or entry the player makes
 const click = (ev, info) => { fire(ev, info); drain(); };
 const strain = () => STORE.strain;
 
@@ -272,6 +275,54 @@ body("", 10); set("hp", "9"); eq("V12 an HP edit with no Strain entered adds no 
 body(20, 10); set("hp", "5"); eq("V13 HP alone still sets Bloodied", slots(), [BLD]);
 set("hp", "9"); eq("V14 and clears it", slots(), []);
 body(0, 10); eq("V15 a talent minimum still refuses at 0", spendV(nick, 3), ["0", "10", "0"]);
+DIE = 3;
+
+/* F  Feran */
+const FE = W.ancestryDataMap.feran;
+const oldFeran = ["clean_footing", "unclaimed_ground", "the_second_route", "there_is_still_a_way", "lines_between_us", "break_their_aim", "shared_blind_instinct", "measured_chase"];
+STORE = {
+  showracials: "feran", new_character_flag: "0", changelog_during_creation: "1", xp_spent_talent: "160", strain: "20", strain_max: "20",
+  ...Object.fromEntries(oldFeran.map((k) => [`feran_${k}`, "1"])),
+  used_scene_feran_spatial_grace: "on", used_session_feran_pack_intuition: "on", used_session_feran_reactive_momentum: "on", used_scene_feran_clean_footing: "on",
+};
+click("sheet:opened", {});
+eq("F1 only Clean Footing stays ticked, its box too", [Object.keys(FE.talents).concat(Object.keys(FE.retired_talents)).filter((k) => STORE[`feran_${k}`] === "1"), STORE.used_scene_feran_clean_footing], [["clean_footing"], "on"]);
+eq("F2 and the XP follows", STORE.xp_spent_talent, "0");
+eq("F3 ticks on removed or moved trait boxes are cleared", ["used_scene_feran_spatial_grace", "used_session_feran_pack_intuition", "used_session_feran_reactive_momentum"].map((a) => STORE[a]), ["0", "0", "0"]);
+
+/* one use, two boxes */
+const stand = "used_scene_feran_reflexive_recovery", stay = `${stand}_stay_standing`;
+const pair = (attr, cur) => { set(stand, "0"); set(stay, "0"); set("strain", cur); ROLLS.length = 0; set(attr, "on"); return [strain(), STORE[stand], STORE[stay], ROLLS.length]; };
+set("feran_lightning_reflexes", "1"); set("feran_reflexive_recovery", "1");
+eq("F4 standing is free and uses both boxes", pair(stand, "10"), ["10", "on", "on", 1]);
+eq("F5 staying up costs 2 once and uses both boxes", pair(stay, "10"), ["8", "on", "on", 1]);
+set(stay, "0");
+eq("F6 unticking either frees both and charges nothing", [STORE[stand], STORE[stay], strain()], ["0", "0", "8"]);
+eq("F7 the free stand is refused while Exhausted", pair(stand, "0"), ["0", "0", "0", 1]);
+check("F7b with the reason", (ROLLS[0] || "").includes(`${TRANS["perk_roll_needs_strain-u"]}: (1)`), ROLLS[0]);
+eq("F8 and so is staying up", pair(stay, "0"), ["0", "0", "0", 1]);
+pair(stay, "10"); click("clicked:clear_scene_uses", {});
+eq("F9 Clear Scene empties both", [STORE[stand], STORE[stay]], ["0", "0"]);
+/* the sandbox has delivered silent writes to handlers: the sibling's echo must not pay */
+set("strain", "10"); ROLLS.length = 0; STORE[stand] = "on";
+click(`change:${stand}`, { sourceAttribute: stand, newValue: "on", previousValue: "0", sourceType: "sheetworker" });
+eq("F10 a tick the sheet wrote to a paired box charges nothing", [strain(), ROLLS.length], ["10", 0]);
+
+/* Sensory Discrimination and World of Echoes */
+const sd = "used_scene_feran_sensory_discrimination", sdn = `${sd}_uses`, woe = "used_session_feran_world_of_echoes";
+set("feran_sensory_discrimination", "1"); set("feran_scent_memory", "1"); set("feran_beyond_sight", "1"); set("feran_world_of_echoes", "1");
+set(woe, "0"); set(sd, "0"); set(sdn, "0"); set("strain", "20");
+set(sd, "on"); set(sdn, "2");
+eq("F11 one use a Scene normally", [STORE[sdn], strain()], ["1", "20"]);
+DIE = 3; set(woe, "on");
+eq("F12 World of Echoes rolls 1d6 and is in force", [strain(), STORE.feran_world_of_echoes_armed], ["17", "1"]);
+set(sdn, "4"); eq("F13 four uses while it is in force", [STORE[sdn], strain()], ["4", "17"]);
+set(sdn, "5"); eq("F14 but not five", STORE[sdn], "4");
+click("clicked:clear_scene_uses", {});
+eq("F15 Clear Scene ends it and leaves it used for the Session", [STORE[woe], STORE.feran_world_of_echoes_armed, STORE[sd]], ["on", "0", "0"]);
+set(sd, "on"); set(sdn, "2"); eq("F16 and the count is back to one", STORE[sdn], "1");
+set(woe, "0"); set(woe, "on"); set(woe, "0"); set(sdn, "2");
+eq("F17 unticking World of Echoes also ends it", STORE[sdn], "1");
 DIE = 3;
 
 const rows = [...html.matchAll(/<input type="checkbox" name="attr_(used_(?:scene|session)_\w+)" class="sheet-tracker-checkbox"[^>]*>\s*<span class="sheet-tracker-label" data-i18n="([^"]+)"/g)];

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* Ancestry tab colors. Two checks on the stylesheet:
  *   C1  every comment closer has an opener. A comment that lost its "/" swallowed the whole Alteri header rule from 2026-03-17 to 2026-12-15.
- *   C2  every Ancestry tab rule that sets both a text color and a background from the --as_* palette has 4.5:1 contrast,
- *       against both stops when the background is a gradient. The bare `~ .sheet-section` rule is skipped: its text color
- *       is overridden on everything rendered inside it.
+ *   C2  for each ancestry, the palette colors assigned to the Ancestry tab roles (--at_*) give 4.5:1 for header text on
+ *       both gradient stops, row text and the prereq toggle. The section and tier body text roles are not checked: no text
+ *       renders directly on those backgrounds, since every trait and talent row paints its own.
  *   C3  each ancestry's theme variable block also applies to the Ancestry tab, so fields, buttons and borders there keep
  *       the ancestry colors whatever the sheet theme is.
  *   C4  the Tracker's Health and Strain meter labels carry their own background, with 4.5:1 text on it. As red and blue
@@ -24,22 +24,16 @@ for (const m of css.matchAll(/--(as_\w+):\s*(#[0-9a-fA-F]{6})/g)) vars[m[1]] = m
 const lum = (h) => { const f = (i) => { const c = parseInt(h.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5); };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => m - n); return (y + 0.05) / (x + 0.05); };
 let checked = 0;
-for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-	const sel = m[1].trim(), body = m[2];
-	if (!/attr_showracials"\]\[value="\w+"\] ~ \.sheet-(section|racial)/.test(sel) || /~ \.sheet-section$/.test(sel)) continue;
-	const fg = body.match(/(?:^|[;\s])color:\s*var\(--(as_\w+)\)/);
-	if (!fg) continue;
-	const grad = body.match(/linear-gradient\(([^;]*)\)\s*;/);
-	const bgs = grad ? [...grad[1].matchAll(/--(as_\w+)/g)].map((x) => x[1]) : [...body.matchAll(/background-color:\s*var\(--(as_\w+)\)/g)].map((x) => x[1]).slice(-1);
-	for (const bg of bgs) {
-		/* a later rule with the same last selector replaces this background */
-		const last = sel.split(",").pop().trim();
-		if ([...last.matchAll(/\.(sheet-[\w-]+)/g)].some((c) => !html.includes(c[1]))) continue; /* rule for markup that no longer exists */
-		const later = [...css.slice(m.index + m[0].length).matchAll(/([^{}]+)\{([^{}]*)\}/g)].some((n) => n[1].split(",").map((s) => s.trim()).includes(last) && /background-color:/.test(n[2]));
-		if (later) continue;
+const PAIRS = [["head_text", "head_start"], ["head_text", "head_end"], ["row_text", "row_bg"], ["body_text", "toggle_bg"]];
+for (const r of "alteri draevi feran human khadra kitsu lyranni veyra".split(" ")) {
+	const block = css.match(new RegExp(`input\\[name="attr_showracials"\\]\\[value="${r}"\\] ~ \\* \\{([^{}]*--at_[^{}]*)\\}`));
+	if (!block) { fails.push(`C2 ${r} has no Ancestry tab color roles`); continue; }
+	const role = Object.fromEntries([...block[1].matchAll(/--at_(\w+):\s*var\(--(as_\w+)\)/g)].map((x) => [x[1], x[2]]));
+	for (const [fg, bg] of PAIRS) {
+		if (!vars[role[fg]] || !vars[role[bg]]) { fails.push(`C2 ${r}: --at_${fg} or --at_${bg} does not resolve to a palette color`); continue; }
 		checked++;
-		const r = ratio(vars[fg[1]], vars[bg]);
-		if (r < 4.5) fails.push(`C2 ${r.toFixed(2)}:1  --${fg[1]} on --${bg}  ${last}`);
+		const c = ratio(vars[role[fg]], vars[role[bg]]);
+		if (c < 4.5) fails.push(`C2 ${c.toFixed(2)}:1  ${r} --at_${fg} (--${role[fg]}) on --at_${bg} (--${role[bg]})`);
 	}
 }
 for (const r of "alteri draevi feran human khadra kitsu lyranni veyra".split(" ")) {
@@ -55,6 +49,6 @@ for (const [meter, v] of [["health", "cs_health_danger_color"], ["strain", "cs_s
 }
 for (const k of ["death_save", "rest"]) if (!html.includes(`<h4 class="sheet-tracker-stim-header" data-i18n="${k}-u">`)) fails.push(`C5 the ${k} heading does not use the Tracker header class`);
 for (const r of ["khadra", "kitsu"]) { const x = ratio(vars[`as_${r}_txt_color_light`], vars[`as_${r}_bg_color`]); if (x < 4.5) fails.push(`C5 ${r} light text on its theme background is ${x.toFixed(2)}:1`); }
-if (checked < 30) fails.push(`C2 only ${checked} pairs found; the selectors this test reads have changed`);
+if (checked !== 32) fails.push(`C2 checked ${checked} pairs, expected 32`);
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log(`PASS — ${checked} Ancestry tab color pairs at 4.5:1 or better, no unopened comment closers`);

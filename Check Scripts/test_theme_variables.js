@@ -9,6 +9,8 @@
  *       whole declaration with no error.
  *   T4  every variable defined is read somewhere; a theme block does not restate a value every theme shares; and the
  *       declarations in each theme block are alphabetical.
+ *   T5  the Ancestry tab is painted through the --at_* roles: all eight ancestries assign the same set of roles, every role
+ *       the rules read is assigned, and the painting rules skip the "cr" placeholder so no ancestry means sheet theme.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -58,6 +60,16 @@ for (const [t, d] of Object.entries(themes)) {
 	const i = keys.findIndex((k, n) => k !== want[n]);
 	if (i >= 0) fails.push(`T4 the ${t} block is not alphabetical at ${keys[i]}`);
 }
+/* T5 */
+const roleSets = {};
+for (const r of rules) {
+	const m = r.sel.match(/input\[name="attr_showracials"\]\[value="(\w+)"\] ~ \*$/);
+	if (m && r.body.includes("--at_")) roleSets[m[1]] = Object.keys(decls(r.body)).sort();
+}
+const read = [...new Set([...css.matchAll(/var\((--at_\w+)\)/g)].map((m) => m[1]))].sort();
+if (read.length !== 11) fails.push(`T5 the rules read ${read.length} roles, expected 11`);
+for (const a of "alteri draevi feran human khadra kitsu lyranni veyra".split(" ")) if (String(roleSets[a]) !== String(read)) fails.push(`T5 ${a} does not assign exactly the roles the rules read`);
+for (const r of rules) if (/var\(--at_/.test(r.body) && !r.sel.split(",").every((q) => q.includes('[value]:not([value=""]):not([value="cr"])'))) fails.push("T5 a rule reads --at_ roles without excluding the placeholder: " + r.sel.slice(0, 120));
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log("PASS — theme variables");

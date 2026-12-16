@@ -8,6 +8,8 @@
  *       the ancestry colors whatever the sheet theme is.
  *   C4  the Tracker's Health and Strain meter labels carry their own background, with 4.5:1 text on it. As red and blue
  *       text on the theme background they failed in all eleven looks.
+ *   C5  the Death Save and Rest headings use the Tracker header class, and the Khadra and Kitsu theme backgrounds give
+ *       their light text 4.5:1.
  * Usage: node test_ancestry_contrast.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -51,6 +53,8 @@ for (const [meter, v] of [["health", "cs_health_danger_color"], ["strain", "cs_s
 	const r = ratio(rootVar("cs_meter_label_text"), rootVar(v));
 	if (!(r >= 4.5)) fails.push(`C4 ${meter} meter label text is ${r.toFixed(2)}:1`);
 }
+for (const k of ["death_save", "rest"]) if (!html.includes(`<h4 class="sheet-tracker-stim-header" data-i18n="${k}-u">`)) fails.push(`C5 the ${k} heading does not use the Tracker header class`);
+for (const r of ["khadra", "kitsu"]) { const x = ratio(vars[`as_${r}_txt_color_light`], vars[`as_${r}_bg_color`]); if (x < 4.5) fails.push(`C5 ${r} light text on its theme background is ${x.toFixed(2)}:1`); }
 if (checked < 30) fails.push(`C2 only ${checked} pairs found; the selectors this test reads have changed`);
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log(`PASS — ${checked} Ancestry tab color pairs at 4.5:1 or better, no unopened comment closers`);

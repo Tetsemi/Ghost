@@ -121,6 +121,13 @@ acts.forEach(x => eq(`handler for ${x}`, Object.keys(handlers).some(h => h.start
 const p0 = html.indexOf('<div class="sheet-amask-panel">'), markup = html.slice(p0, html.indexOf('<!-- Draevi', p0));
 eq("no filter words in panel markup", (markup.match(/data:|eval|cookie|window|parent|\bthis\b|behaviou?r|expression|moz-binding/i) || ["none"])[0], "none");
 const rules = css.slice(css.indexOf("/* === Alteri Prepared Masks === */")).split("\n").filter(l => l.includes("sheet-amask"));
+const sec = html.slice(html.indexOf('<div class="sheet-racial-traits sheet-amask-section">'), p0);
+eq("Masks section has the standard collapsible header", /class="sheet-top-collapse" id="sheet-ancestry-alteri-masks"[\s\S]*<h4 class="sheet-section-head">[\s\S]*for="sheet-ancestry-alteri-masks"[\s\S]*<div class="sheet-section-body">/.test(sec), true);
+eq("rules toggle has a closed indicator", css.includes('.sheet-amask-rules summary::after { content: "+";'), true);
+eq("rules toggle has an open indicator", css.includes('.sheet-amask-rules[open] summary::after'), true);
+const headAt = markup.indexOf('<div class="sheet-amask-head">'), timesAt = markup.indexOf('<div class="sheet-amask-times">');
+eq("prep times sit inside the head row", headAt >= 0 && timesAt > headAt && !markup.slice(headAt, timesAt).includes("</div>"), true);
+for (let t = 0; t < 5; t++) eq(`prep-time selector for tier ${t} follows the markup`, css.includes(`sheet-amask-tier-flag[value="${t}"] ~ .sheet-amask-head .sheet-amask-times span.sheet-amask-t${t}`), true);
 const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
 eq("Mask CSS is live, not inside a comment", bare.includes('.sheet-amask-panel input.sheet-amask-picking-flag[value="1"]') && bare.includes(".sheet-amask-panel { display: flex"), true);
 eq("no position in Mask CSS", rules.some(l => /[{;]\s*position\s*:/.test(l)), false);

@@ -110,7 +110,6 @@
 		--cs_health_danger_color:   #cc2200;   /* red -- health meter label background */
 		--cs_meter_label_text:      #ffffff;   /* text on the health and strain meter labels */
 		--cs_strain_color:          #1a6abf;   /* blue -- strain meter label background */
-		--cs_tooltip_bg:            var(--cs_txt_accent);    /* tooltip bubble interior fill */
 		--cs_tooltip_border:        var(--cs_dc_color);      /* tooltip border and arrow outer edge */
 		--cs_tooltip_label_text:    var(--cs_bg_color);      /* tooltip label text -- light on accent bg */
 
@@ -572,6 +571,20 @@
 	--cs_state_bloodied_text:   #e1e8ed;
 	--cs_state_strained_bg:     #2255aa;
 	--cs_state_strained_text:   #e1e8ed;
+}
+
+/* Variables built from theme variables. var() resolves on the element that declares it, so a copy on :root alone is
+   fixed at the default theme's colors. These are declared again wherever a theme block or an ancestry block applies. */
+.ui-dialog .tab-content .charsheet .sheet-theme-controller ~ .sheet-layout,
+.ui-dialog .tab-content .charsheet .sheet-theme-controller ~ *,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"] ~ * {
+	--cs_btn_disabled_bg:       var(--cs_disabled_bg);
+	--cs_btn_roll_bg:           var(--cs_ui_element_bg);
+	--cs_btn_roll_hover_bg:     var(--cs_txt_primary);
+	--cs_btn_roll_hover_text:   var(--cs_ui_element_bg);
+	--cs_btn_roll_text:         var(--cs_txt_primary);
+	--cs_overlay_bg:            color-mix(in srgb, var(--cs_bg_color) 60%, transparent);
+	--cs_tooltip_border:        var(--cs_dc_color);
 }
 
 /* ------------------------------- */
@@ -3187,7 +3200,7 @@ select[name="attr_damage_bonus"] {
 	left: 11px;
 	border: 4px solid transparent;
 	border-top: none;
-	border-bottom-color: var(--cs_tooltip_bg);
+	border-bottom-color: var(--cs_bg_color);
 }
 
 /* Show on hover ONLY when has-notes is present */
@@ -4514,7 +4527,7 @@ select[name="attr_damage_bonus"] {
 	left: 0;
 	right: 0;
 	background-color: var(--cs_overlay_bg);
-	color: var(--cs_txt_accent);
+	color: var(--cs_txt_primary);
 	font-weight: bold;
 	padding: 10px;
 	text-align: center;

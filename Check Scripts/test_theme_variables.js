@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+/* Theme variables and the :root / Theme Switcher sections of the stylesheet.
+ *   T1  a :root variable built from a variable the themes change is declared again in the theme-scope block. var() resolves
+ *       where it is declared, so without that the roll hover, tooltip border, disabled button and Background overlay kept
+ *       the default theme's colors in all eleven looks. Also: the overlay's text is the color meant for the theme background.
+ * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
+ */
+const fs = require("fs");
+const p = process.argv[2] || "ghost_of_arcadia.html";
+const css = fs.readFileSync(process.argv[3] || p.replace(/\.html$/, ".css"), "utf8").replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+const fails = [];
+const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
+const decls = (b) => Object.fromEntries([...b.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+const root = decls(rules.find((r) => r.sel === ":root").body);
+const themes = {};
+for (const r of rules) {
+	const m = r.sel.match(/theme-controller\[value="(\w+)"\] ~ \*/);
+	if (m && r.body.includes("--cs_input_bg")) themes[m[1]] = decls(r.body);
+}
+if (Object.keys(themes).length !== 11) fails.push(`found ${Object.keys(themes).length} theme blocks, expected 11`);
+/* T1 */
+const scopeRule = rules.find((r) => /\.sheet-theme-controller ~ \*/.test(r.sel));
+const scope = scopeRule ? decls(scopeRule.body) : {};
+const themed = new Set(Object.values(themes).flatMap(Object.keys));
+let derived = 0;
+for (const [k, v] of Object.entries(root)) {
+	if (![...v.matchAll(/var\((--[\w-]+)/g)].some((x) => themed.has(x[1]))) continue;
+	if (!css.includes(`var(${k})`)) continue; /* nothing reads it */
+	derived++;
+	if (scope[k] === v) continue;
+	if (Object.values(themes).every((t) => k in t)) continue;
+	fails.push(`T1 ${k} is built from a theme variable but only resolves on :root`);
+}
+if (derived < 6) fails.push(`T1 only ${derived} derived variables found; the parser or :root has changed`);
+if (!scopeRule || !scopeRule.sel.includes('.sheet-tab-content.sheet-ancestry input[name="attr_showracials"] ~ *')) fails.push("T1 the theme-scope block does not reach the Ancestry tab");
+const overlay = rules.find((r) => /\.sheet-bg-locked-overlay$/.test(r.sel) && r.body.includes("--cs_overlay_bg"));
+if (!overlay || !/(^|[;\s])color:\s*var\(--cs_txt_primary\)/.test(overlay.body)) fails.push("T1 the Background overlay text is not --cs_txt_primary");
+/* END */
+if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
+console.log("PASS — theme variables");

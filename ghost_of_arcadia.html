@@ -84375,7 +84375,6 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 	getAttrs([p + sc.name, p + sc.strain, p + sc.penalty, ...cardAttrs, "name", "strain", "strain_max", "hp", ...strainDiscountAttrs()], (v) => {
 		const cost = spellStrainCost(v[p + sc.strain], v[p + sc.penalty]);
 		const discount = cost.hasCost ? strainDiscountReady(v) : null;
-		const charName = spellRollText(v.name || "Character");
 		const cur = parseInt(v.strain, 10) || 0;
 		const max = parseInt(v.strain_max, 10) || 0;
 		const note = discount ? `${tr(discount.name)}: ${tr("strain_discount_note-u")}` : "";

@@ -43827,6 +43827,7 @@ const flawDataMap = {
 		description: "flaw_soul_flare_description-u",
 		cost: 10,
 		usage_limit: "scene", //once per scene surge check
+		requires_awakened: true,
 		source: { doc: "perks_and_flaws-u", version: "2.261216", date: "2026-12-16", section: "perks_and_flaws-u" }
 	},
 	veil_touched: {
@@ -73097,14 +73098,22 @@ const registerFlawSummaryWatcher = () => {
   const flawAttrs  = flawKeys.map((k) => `flaw_${k}`);
   /* char_creation_lock is in the event list so the flags recompute the moment
      creation is locked, rather than staying stale until the next click. */
-  const flawEvents = ["clicked:flaws", "change:char_creation_lock", "change:debt_tier_applied", ...flawAttrs.map((a) => `change:${a}`)].join(" ");
+  const flawEvents = ["clicked:flaws", "change:char_creation_lock", "change:debt_tier_applied", "change:awakened", ...flawAttrs.map((a) => `change:${a}`)].join(" ");
 
   /* Named so afterAllSets can call it. Lockflags are stored attrs and nothing
      else recomputes them, so a character saved under different rules kept
      stale flags until an entry was checked and unchecked. */
   recalcFlawSummary = () => {
-    getAttrs([...flawAttrs, "perk_selected_count", "char_creation_lock", "xpledger_flaws_gain", "debt_tier_applied"], (v) => {
+    getAttrs([...flawAttrs, "perk_selected_count", "char_creation_lock", "xpledger_flaws_gain", "debt_tier_applied", "awakened"], (v) => {
       const u = {};
+      /* A Flaw marked requires_awakened is closed to Mundane characters, before and after the creation lock. During creation a pick
+         is cleared if the character is switched to Mundane; after it, a Flaw already held is left for the player to resolve. */
+      const ineligible = (k) => v.awakened !== "1" && !!flawDataMap[k].requires_awakened;
+      if (v.char_creation_lock !== "1") {
+        flawKeys.forEach((k) => {
+          if (ineligible(k) && v[`flaw_${k}`] === "1") { v[`flaw_${k}`] = "0"; u[`flaw_${k}`] = "0"; }
+        });
+      }
       let xpGain   = 0;
       let lines    = [];
 
@@ -73165,7 +73174,9 @@ const registerFlawSummaryWatcher = () => {
          Blood Debt hides the Debt tier select through debt_blocked_css. applyDebtTier refuses the change as a backstop. */
       const debtTaken  = !!debtTierKey(v.debt_tier_applied);
       flawKeys.forEach((k) => {
-        if (creationLocked || v[`flaw_${k}`] === "1") { u[`flaw_${k}_lockflag`] = "0"; return; }
+        if (v[`flaw_${k}`] === "1") { u[`flaw_${k}_lockflag`] = "0"; return; }
+        if (ineligible(k)) { u[`flaw_${k}_lockflag`] = "1"; return; }
+        if (creationLocked) { u[`flaw_${k}_lockflag`] = "0"; return; }
         const cost = Number((flawDataMap[k] || {}).cost) || 0;
         u[`flaw_${k}_lockflag`] = (selFull || (xpGain + cost) > 10 || (k === "blood_debt" && debtTaken)) ? "1" : "0";
       });

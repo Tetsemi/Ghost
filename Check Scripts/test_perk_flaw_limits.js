@@ -18,8 +18,10 @@ const F=mod.flawDataMap,P=mod.perkDataMap;
 const five=Object.keys(F).filter(k=>F[k].cost===5), ten=Object.keys(F).filter(k=>F[k].cost===10);
 const flawEv=Object.keys(H).find(k=>/^change:flaw_/.test(k));
 if(!flawEv) bad("no flaw watcher registered");
-const fire=(ev,store)=>{STORE={...store};WRITES={};(H[ev]||[]).forEach(f=>f({}));return WRITES;};
+const fire=(ev,store)=>{STORE={awakened:"1",...store};WRITES={};(H[ev]||[]).forEach(f=>f({}));return WRITES;};
 
+/* Sections 1 to 5 test the caps, so they run as an Awakened character; section 7 covers the Awakened-only rule. */
+const fireAs=(awakened,ev,store)=>{STORE={awakened,...store};WRITES={};(H[ev]||[]).forEach(f=>f({}));return WRITES;};
 /* 1. flaw XP caps at 10 */
 {
   let w=fire(flawEv,{[`flaw_${ten[0]}`]:"1"});
@@ -102,7 +104,7 @@ if(!/change:char_creation_lock/.test(js)) bad("watchers do not fire on char_crea
   /* prove it by executing: a stale flag must clear on an on-open recompute */
   {
     const t=Object.keys(F).filter(k=>F[k].cost===10);
-    STORE={char_creation_lock:"1",[`flaw_${t[0]}`]:"1",[`flaw_${t[1]}_lockflag`]:"1",xpledger_flaws_gain:"10"};
+    STORE={awakened:"1",char_creation_lock:"1",[`flaw_${t[0]}`]:"1",[`flaw_${t[1]}_lockflag`]:"1",xpledger_flaws_gain:"10"};
     WRITES={};
     try{ mod.recalcFlawSummary(); }catch(e){ bad("recalcFlawSummary threw when called directly: "+e.message); }
     if(STORE[`flaw_${t[1]}_lockflag`]!=="0") bad("a stale lockflag did not heal on an on-open recompute");
@@ -123,6 +125,25 @@ if(!/change:char_creation_lock/.test(js)) bad("watchers do not fire on char_crea
   const upTo=lockRule.slice(0,lockRule.indexOf("}"));
   if(!/act_perks/.test(upTo)) bad("the creation lock no longer hides the Perks tab");
   if(/act_flaws/.test(upTo)) bad("the creation lock still hides the Flaws tab — Flaws are acquirable in play");
+}
+/* 7. Awakened-only flaws */
+{
+  const k="soul_flare", a=`flaw_${k}`, L=`${a}_lockflag`;
+  if(!F[k].requires_awakened) bad("soul_flare is not marked requires_awakened");
+  if(!(H["change:awakened"]||[]).includes(mod.recalcFlawSummary)) bad("the flaw recalc does not fire on change:awakened");
+  let w=fireAs("0",flawEv,{});
+  if(w[L]!=="1") bad("Soul Flare must be locked for a Mundane character");
+  w=fireAs("1",flawEv,{});
+  if(w[L]!=="0") bad("Soul Flare must be open for an Awakened character");
+  w=fireAs("1",flawEv,{[a]:"1"});
+  if(w[a]!==undefined||w.xpledger_flaws_gain!=="10") bad("an Awakened character must keep Soul Flare and its 10 XP");
+  w=fireAs("0",flawEv,{[a]:"1"});
+  if(w[a]!=="0") bad("switching to Mundane during creation must clear Soul Flare");
+  if(w.xpledger_flaws_gain!=="0"||w.flaw_selected_count!=="0"||w[`show_${a}`]!=="0") bad("a cleared Soul Flare must give up its XP, its slot and its Tracker box");
+  w=fireAs("0",flawEv,{char_creation_lock:"1"});
+  if(w[L]!=="1") bad("Soul Flare must stay locked for a Mundane character after the creation lock");
+  w=fireAs("0",flawEv,{[a]:"1",char_creation_lock:"1"});
+  if(w[a]!==undefined||w[L]!=="0") bad("a Soul Flare held after the creation lock must not be removed or locked in");
 }
 if(fails.length){console.log(`FAIL — ${fails.length}:`);fails.forEach(f=>console.log("   "+f));process.exit(1);}
 console.log(`flaws: ${Object.keys(F).length}   perks: ${Object.keys(P).length}   5XP: ${five.length}   10XP: ${ten.length}`);

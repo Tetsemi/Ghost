@@ -5,6 +5,8 @@
  *       the default theme's colors in all eleven looks. Also: the overlay's text is the color meant for the theme background.
  *   T2  each ancestry theme takes its separator color from its palette background. As a second copy of the hex, the Khadra
  *       and Kitsu separators kept the old color when those backgrounds were darkened.
+ *   T3  every var() without a fallback names a variable the stylesheet defines. A misspelled or missing one drops the
+ *       whole declaration with no error.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -42,6 +44,9 @@ for (const r of "alteri draevi feran human khadra kitsu lyranni veyra".split(" "
 	const v = (themes[r] || {})["--cs_separator_bg"];
 	if (v !== `var(--as_${r}_bg_color)`) fails.push(`T2 the ${r} separator is ${v}, expected var(--as_${r}_bg_color)`);
 }
+/* T3 */
+const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+for (const m of css.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) if (!defined.has(m[1])) fails.push(`T3 ${m[1]} is used but never defined`);
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log("PASS — theme variables");

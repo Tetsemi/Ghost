@@ -107,8 +107,9 @@
 		--cs_budget_ok_bg:          rgba(144, 238, 144, 0.60);   /* light green -- within budget */
 		--cs_budget_over_bg:        rgba(255, 182, 193, 0.70);   /* light red -- over budget */
 		--cs_budget_text:           #1a1a1a;   /* near-black -- readable on all three light pastel backgrounds */
-		--cs_health_danger_color:   #cc2200;   /* red -- health meter label */
-		--cs_strain_color:          #1a6abf;   /* blue -- strain meter label */
+		--cs_health_danger_color:   #cc2200;   /* red -- health meter label background */
+		--cs_meter_label_text:      #ffffff;   /* text on the health and strain meter labels */
+		--cs_strain_color:          #1a6abf;   /* blue -- strain meter label background */
 		--cs_tooltip_bg:            var(--cs_txt_accent);    /* tooltip bubble interior fill */
 		--cs_tooltip_border:        var(--cs_dc_color);      /* tooltip border and arrow outer edge */
 		--cs_tooltip_label_text:    var(--cs_bg_color);      /* tooltip label text -- light on accent bg */
@@ -9360,14 +9361,18 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	font-size: 110%;
 	width: 100px;
 	margin: 4px 10px 4px 4px;
+	padding: 3px 6px;
+	border-radius: 4px;
+	text-align: center;
+	color: var(--cs_meter_label_text);
 }
 
 .ui-dialog .tab-content .charsheet .sheet-health-meter .sheet-tracker-label {
-	color: var(--cs_health_danger_color);
+	background-color: var(--cs_health_danger_color);
 }
 
 .ui-dialog .tab-content .charsheet .sheet-strain-meter .sheet-tracker-label {
-	color: var(--cs_strain_color);
+	background-color: var(--cs_strain_color);
 }
 
 /* ===== Tracker: two-column group rows (label | content) ===== */

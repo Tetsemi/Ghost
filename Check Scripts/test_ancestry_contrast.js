@@ -6,6 +6,8 @@
  *       is overridden on everything rendered inside it.
  *   C3  each ancestry's theme variable block also applies to the Ancestry tab, so fields, buttons and borders there keep
  *       the ancestry colors whatever the sheet theme is.
+ *   C4  the Tracker's Health and Strain meter labels carry their own background, with 4.5:1 text on it. As red and blue
+ *       text on the theme background they failed in all eleven looks.
  * Usage: node test_ancestry_contrast.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -41,6 +43,13 @@ for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
 for (const r of "alteri draevi feran human khadra kitsu lyranni veyra".split(" ")) {
 	const block = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((b) => b[1].includes(`theme-controller[value="${r}"] ~ *`) && b[2].includes("--cs_input_bg"));
 	if (!block || !block[1].includes(`.sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="${r}"] ~ *`)) fails.push(`C3 the ${r} theme variables do not apply to the Ancestry tab`);
+}
+const rootVar = (n) => (css.match(new RegExp(`--${n}:\\s*(#[0-9a-fA-F]{6})`)) || [])[1];
+for (const [meter, v] of [["health", "cs_health_danger_color"], ["strain", "cs_strain_color"]]) {
+	const rule = new RegExp(`\\.sheet-${meter}-meter \\.sheet-tracker-label \\{\\s*background-color:\\s*var\\(--${v}\\);\\s*\\}`);
+	if (!rule.test(css)) { fails.push(`C4 the ${meter} meter label does not take --${v} as its background`); continue; }
+	const r = ratio(rootVar("cs_meter_label_text"), rootVar(v));
+	if (!(r >= 4.5)) fails.push(`C4 ${meter} meter label text is ${r.toFixed(2)}:1`);
 }
 if (checked < 30) fails.push(`C2 only ${checked} pairs found; the selectors this test reads have changed`);
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }

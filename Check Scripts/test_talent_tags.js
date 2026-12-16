@@ -14,6 +14,8 @@
  *   TG6  an injected ancestry talent with a single type.tag is unchanged in both displays
  *   TG7  wiring (comment-stripped source): both displays call workerTagLabels, and nothing else reads type.tag
  *   TG8  every careerTagMap entry resolves to a label that is not its key, and careerTagMap has the trees file's 19 tags plus the 3 spell-only tags
+ *   TG9  every tag stored on a career talent, ancestry talent or trait, or background feature has an entry in one of the
+ *        two tag maps and a translated label, so no tag reaches a player through the Title Case fallback
  * Usage: node test_talent_tags.js ghost_of_arcadia.html
  */
 "use strict";
@@ -45,7 +47,7 @@ Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs, getTranslatio
 let W;
 try {
   W = new Function(worker + `
-return { workerPrettyTag, workerTagLabels, buildTalentTypeSummary, handleTrackerStrainDeduction, careerDataMap, careerTagMap, talentTagMap, ancestryDataMap };`)();
+return { workerPrettyTag, workerTagLabels, buildTalentTypeSummary, handleTrackerStrainDeduction, careerDataMap, careerTagMap, talentTagMap, ancestryDataMap, backgroundDataMap };`)();
 } catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 say("module loaded and evaluated without error");
 
@@ -141,6 +143,20 @@ eq("TG8c the entries and labels as the file spells them", Object.fromEntries(Obj
   { active_element: "Active element", adaptation: "Adaptation", air: "Air", aoe: "AoE", brand: "Brand", close_cast: "Close-Cast", concentration: "Concentration", earth: "Earth", fire: "Fire", form: "Form", geometry: "Geometry", hardened: "Hardened", infuse: "Infuse", inherited_spell_tags: "Inherited spell tags", loud: "Loud", p: "P", ritual: "Ritual", spell: "Spell", subtle: "Subtle", targeted: "Targeted", v: "V", water: "Water" });
 const careerShape = Object.entries(W.careerDataMap).filter(([k]) => k !== "zz_tags").flatMap(([c, d]) => Object.entries(d.talents || {}).filter(([, t]) => t.type && (!Array.isArray(t.type.tags) || "tag" in t.type)).map(([k]) => `${c}.${k}`));
 eq("TG8d every career talent that has a type stores tags and no tag", careerShape, []);
+
+/* ── TG9 ─────────────────────────────────────────────────────────────── */
+const unmapped = new Set();
+let tagged = 0;
+const seeTags = (t) => [].concat(t?.type?.tag || [], t?.type?.tags || []).filter(Boolean).forEach((g) => {
+  tagged++;
+  const e = W.careerTagMap[g] || W.talentTagMap[g];
+  if (!e || !TRANS[e.label_key]) unmapped.add(g);
+});
+Object.entries(W.careerDataMap).filter(([k]) => k !== "zz_tags").forEach(([, c]) => Object.values(c.talents || {}).forEach(seeTags));
+Object.values(W.ancestryDataMap).forEach((a) => [a.talents, a.traits].forEach((m) => Object.values(m || {}).forEach(seeTags)));
+Object.values(W.backgroundDataMap).forEach((b) => seeTags(b.feature));
+check("TG9a the scan found tags to check", tagged > 100, String(tagged));
+eq("TG9b every stored tag has a map entry and a label", [...unmapped].sort(), []);
 
 if (fails.length) { say(`FAIL (${fails.length})`); fails.forEach(f => say("  - " + f.slice(0, 300))); process.exit(1); }
 say("PASS — talent tags: lists join in order, careerTagMap labels match the file, both displays read workerTagLabels, and single-tag entries are unchanged.");

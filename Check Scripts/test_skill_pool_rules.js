@@ -80,6 +80,21 @@ eq(run(core, undefined, { lock: 1 }), undefined, "locked character is never writ
 const spec = Object.entries(careerDataMap).find(([, c]) => !c.skill_points_primary_formula);
 if (spec) eq(run(spec[0], "2"), run(spec[0], undefined), `${spec[0]} (no formula) identical with and without stamp`);
 
+/* Read-only pool fields, 2026-12-15: clearing the career must take the pool with it before lock, and nothing else may zero it. */
+const clear = (lock, src) => {
+  STORE = { primary_career: "", char_creation_lock: String(lock), primary_career_skill_points: "275" };
+  WRITES = {}; (HANDLERS["change:primary_career"] || []).forEach((f) => f({ sourceAttribute: src }));
+  return WRITES.primary_career_skill_points;
+};
+eq(clear(0, "primary_career"), 0, "unlocked, primary career cleared -> pool 0");
+eq(clear(1, "primary_career"), undefined, "locked, primary career cleared -> pool untouched");
+eq(clear(0, "edu"), undefined, "unlocked, no career, unrelated trigger -> pool untouched");
+["primary", "secondary"].forEach((slot) => {
+  const tags = raw.match(new RegExp(`<input[^>]*name="attr_${slot}_career_skill_points"[^>]*>`, "g")) || [];
+  eq(tags.length, 2, `${slot}_career_skill_points inputs (Careers tab and Ledger)`);
+  tags.forEach((x, i) => { if (!/\sreadonly[\s/>]/.test(x)) fails.push(`${slot}_career_skill_points input ${i + 1} is editable: ${x}`); });
+});
+
 /* The stamp is written for new characters. */
 const init = mod.initNewCharacterSkills();
 console.log = _log;

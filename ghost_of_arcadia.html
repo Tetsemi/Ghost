@@ -8360,7 +8360,7 @@
 							<option value="street_ronin" data-i18n="career_street_ronin-u">Street Ronin</option>
 							<option value="vanguard" data-i18n="career_vanguard-u">Vanguard</option>
 						</select>
-						<input class="sheet-readonly" type="text" name="attr_primary_career_skill_points"/>
+						<input class="sheet-readonly" type="text" name="attr_primary_career_skill_points" readonly/>
 						<input class="sheet-readonly" type="text" name="placeholder" placeholder="N/A" data-i18n-placeholder="na-u"/>
 						<input class="sheet-readonly" type="text" name="attr_primary_career_xp_spent"/>
 						<input class="sheet-readonly" type="text" name="attr_primary_career_xp_total"/>
@@ -8415,7 +8415,7 @@
 							</select>
 							<!-- CSS controller: careerDataMap[career].skill_points_secondary. "0" = Specialist, which has no 20-point bundle, so Skill->XP shows N/A instead of an input. -->
 							<input type="hidden" name="attr_secondary_career_bundle" value=""/>
-							<input class="sheet-readonly" type="text" name="attr_secondary_career_skill_points"/>
+							<input class="sheet-readonly" type="text" name="attr_secondary_career_skill_points" readonly/>
 							<input type="text" name="attr_secondary_career_skill_to_xp"/>
 							<input class="sheet-readonly sheet-career-na" type="text" name="placeholder" placeholder="N/A" data-i18n-placeholder="na-u"/>
 							<input class="sheet-readonly" type="text" name="attr_secondary_career_xp_spent"/>
@@ -30864,11 +30864,11 @@
 				<div class="sheet-ledger-skill-points">
 					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="skill_points_primary-u">Primary Career Skill Points</div>
-						<input class="sheet-attr-input-small sheet-skill-base" type="text" name="attr_primary_career_skill_points"/>
+						<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_primary_career_skill_points" readonly/>
 					</div>
 					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="skill_points_secondary-u">Secondary Career(s) Skill Points</div>
-						<input class="sheet-attr-input-small sheet-skill-base" type="text" name="attr_secondary_career_skill_points"/>
+						<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_secondary_career_skill_points" readonly/>
 					</div>
 					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="sec_career_skill_to_xp-u">Sec. Career Skill -> XP</div>
@@ -73964,7 +73964,16 @@ const registerPrimaryCareerXPWatcher = () => {
             if (changedCareerKey && selectedCareer && changedCareerKey !== selectedCareer) return;
 
             const career = careerDataMap[selectedCareer];
-            if (!career) { syncPrimarySpellXp(); return; }	/* no primary career: the 30 must not outlive the career that granted it */
+            if (!career) {
+				syncPrimarySpellXp();	/* no primary career: the 30 must not outlive the career that granted it */
+				/* Nor may the pool, which is read-only and cannot be zeroed by hand. Only on the clear itself, and only before lock. */
+				if (!selectedCareer && src === "primary_career") {
+					getAttrs(["char_creation_lock"], (v) => {
+						if ((parseInt(v.char_creation_lock, 10) || 0) === 0) setAttrs({ primary_career_skill_points: 0 });
+					});
+				}
+				return;
+			}
 
             const talentKeys = Object.keys(career.talents || {});
             const statKeys = ["str", "dex", "pow", "con", "app", "edu", "siz", "int"];

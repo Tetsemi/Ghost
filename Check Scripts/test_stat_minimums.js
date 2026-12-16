@@ -14,7 +14,7 @@ Object.assign(globalThis,{on:(e,f)=>String(e).split(/\s+/).forEach(k=>(H[k]=H[k]
  getAttrs:(ks,cb)=>{const o={};ks.forEach(k=>o[k]=STORE[k]!==undefined?STORE[k]:"");cb(o);},
  setAttrs:(o,a,b)=>{Object.assign(STORE,o);Object.assign(WRITES,o);const d=typeof a==="function"?a:b;if(d)d();},
  getSectionIDs:(s,cb)=>cb([]),getTranslationByKey:k=>k,generateRowID:()=>"-n",removeRepeatingRow:()=>{}});
-let mod; try{ mod=new Function(js+"\nregisterStatHandler();\nreturn {ancestryDataMap,refreshStatLimits};")(); }
+let mod; try{ mod=new Function(js+"\nregisterStatHandler();\nreturn {ancestryDataMap,refreshStatLimits,applyRacialBaseStats};")(); }
 catch(e){ console.log("FAIL — worker threw:\n  "+e.message); process.exit(1); }
 
 const ev=Object.keys(H).find(k=>k==="change:con");
@@ -91,6 +91,21 @@ for(const [lock,cap] of [["",80],["0",80],["1",90]]){
   if(scores.length) bad("on-open refresh wrote scores: "+scores.join(","));
   const code=js.replace(/\/\*[\s\S]*?\*\//g,"").replace(/^\s*\/\/.*$/gm,"");
   if(!/const afterAllSets[\s\S]{0,4000}?\brefreshStatLimits\(\);/.test(code)) bad("afterAllSets does not call refreshStatLimits");
+}
+
+/* 3g. sheet open and ancestry change run applyRacialBaseStats: it fills empty scores only (ruled 2026-12-15) */
+for(const race of ["lyranni","khadra","veyra"]){
+  for(const s of STATS){
+    const base=mod.ancestryDataMap[race].stats[s].base;
+    for(const typed of ["0",String(base-10),String(base),"95"]){
+      STORE={}; STATS.forEach(k=>STORE[k]="50"); STORE[s]=typed; WRITES={};
+      mod.applyRacialBaseStats(race);
+      if(Object.keys(WRITES).length) bad(`${race}/${s}: typed ${typed} was rewritten on open: ${JSON.stringify(WRITES)}`);
+    }
+    STORE={}; STATS.forEach(k=>STORE[k]="50"); STORE[s]=""; WRITES={};
+    mod.applyRacialBaseStats(race);
+    if(JSON.stringify(WRITES)!==JSON.stringify({[s]:base})) bad(`${race}/${s}: empty score on open wrote ${JSON.stringify(WRITES)}, expected only base ${base}`);
+  }
 }
 
 /* 4. all eight stats participate */

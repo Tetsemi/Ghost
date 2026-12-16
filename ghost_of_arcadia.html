@@ -79766,12 +79766,11 @@ function applyRacialBaseStats(race, callback, options) {
   getAttrs(statKeys, values => {
     const updates = {};
     statKeys.forEach(stat => {
-      const current = parseInt(values[stat], 10) || 0;
       const racialBase = raceStats[stat]?.base;
 
-      if (isNaN(current) || current < racialBase) {
+      if (racialBase !== undefined && isNaN(parseInt(values[stat], 10))) {
         updates[stat] = racialBase;
-        if (debug_on) console.log(`[applyRacialBaseStats] ${stat.toUpperCase()} raised from ${current} to ${racialBase}`);
+        if (debug_on) console.log(`[applyRacialBaseStats] ${stat.toUpperCase()} empty, set to ${racialBase}`);
       }
     });
 
@@ -79844,8 +79843,8 @@ function calculateStrainMax(ipow, icon, update) {
     });
 }
 
-/* Attribute limits. The floor is the ancestry's stats[x].base; applyRacialBaseStats clamps to it on sheet open and on
-   ancestry change. The ceiling is attributeCeilings: creation until char_creation_lock is set, advancement after it,
+/* Attribute limits. The floor is the ancestry's stats[x].base; applyRacialBaseStats fills an empty score with it on sheet
+   open and on ancestry change, and never changes a stored one (ruled 2026-12-15: a typed value stays). The ceiling is attributeCeilings: creation until char_creation_lock is set, advancement after it,
    with or without an ancestry. The ceiling is compared with the NATURAL score, so cyberware STR does not count against it.
 
    This follows the SKILL pattern rather than the clamp: an emptied field is restored to base (as

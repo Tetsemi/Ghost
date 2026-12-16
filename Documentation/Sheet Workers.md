@@ -127,7 +127,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `applyOmnidevicePresetStatic` | 75355–75362 | Fills a static omni device slot (1/2) from its preset. | `tr` | W133, W134, `initOmnidevicePresets` |
 | `applyOpticsModPreset` | 72601–72618 | Fills a cyberoptics mod slot from its preset. | `cwRarityDisplay`, `recalcOpticsCapacityUsed`, `recalcSmartlinkInstalled`, `tr` | W062, `initCyberOpticsPresets` |
 | `applyPharmaPreset` | 75474–75485 | Fills a pharmaceutical row from its preset. | `tr` | W143, `initPharmaPresets` |
-| `applyRacialBaseStats` | 73803–73842 | Raises stats below the ancestry's base to base. | — | `initializeRaceState`, `registerBackgroundTalentWatchers` |
+| `applyRacialBaseStats` | 73803–73842 | Fills empty stats with the ancestry's base; stored values are never changed. | — | `initializeRaceState`, `registerBackgroundTalentWatchers` |
 | `applySpellPreset` | 75622–75706 | Fills a spell preset row, including off-school Strain. | `rebuildSpellReactions`, `spellOffSchoolPenalty`, `tr` | W073 |
 | `applyStrainDiscount` | 79347–79347 | A cost less the discount, never below 1. | — | `castSpell`, `handleTrackerStrainDeduction` |
 | `spendStrain` | 80055–80065 | Splits a Strain cost between Strain and HP; both stop at 0. | — | `castSpell`, `handleTrackerStrainDeduction` |

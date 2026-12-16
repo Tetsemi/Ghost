@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* SIZ/INT/EDU ancestry minimums must match the Core Rules, and stats[x].base
-   must remain the value applyRacialBaseStats clamps to. */
+   must remain the value applyRacialBaseStats fills an empty score with. */
 const fs=require("fs");
 const p=process.argv[2]||"ghost_of_arcadia.html";
 const js=fs.readFileSync(p,"utf8").match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
@@ -18,9 +18,9 @@ for(const [n,want] of Object.entries(SIZ)){
   const got=A[n]&&A[n].stats&&A[n].stats.siz&&A[n].stats.siz.base;
   if(got!==want) fails.push(`${n}: siz.base is ${got}, Core Rules minimum is ${want}`);
 }
-/* base is the enforced floor — applyRacialBaseStats raises anything below it. */
-if(!/current < racialBase/.test(js))
-  fails.push("applyRacialBaseStats no longer clamps to stats[x].base — `base` may have stopped meaning `minimum`");
+/* base is the floor an empty score is filled with; a stored score is never raised to it (ruled 2026-12-15). */
+if (!/racialBase !== undefined && isNaN\(parseInt\(values\[stat\], 10\)\)/.test(js))
+  fails.push("applyRacialBaseStats no longer fills an empty score from stats[x].base — `base` may have stopped meaning `minimum`");
 /* Core Rules Step 6 also states hard minimums of EDU 40 and INT 40. */
 for(const n of names){
   const i=A[n].stats&&A[n].stats.int&&A[n].stats.int.base;

@@ -1,5 +1,7 @@
 # Ghost of Arcadia — Character Sheet UI Framework
 
+> **Historical snapshot from 2026-08-17. Not maintained.** Kept for the analysis behind the UI restructure rulings (sections 4 to 7). The layout, line numbers, counts and listed defects have changed since. Read `ghost_of_arcadia.html` for the current layout and `Documentation/Todo list.md` for open work.
+
 **Derived from** `ghost_of_arcadia.html` (uploaded 2026-08-17, 4,466,716 bytes), `ghost_of_arcadia.css`, `translation.json`.
 All line numbers refer to that upload and to the **markup** portion of the file (lines 1–40,476); the sheet worker begins at byte 3,020,186.
 

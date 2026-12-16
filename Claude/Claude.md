@@ -32,13 +32,12 @@ Project sync is from GitHub only. **`ghost_of_arcadia.html` is the only file not
 | `Claude/ancestry_patch_instructions.md`, `Claude/career_patch_instructions.md` | Operational reference for the generic Ancestry Talent and Career updaters |
 | `Claude/career_migration_logging_spec.md`, `Claude/career_strain_clarifications.md`, `Claude/career_usage_tracking_spec.md` | Change Log design for migrations, the strain costs the sheet cannot store (for the rules author), and the usage-tracker design |
 | `Documentation/Todo list.md` | Active bugs, pending tasks and the Core Rules review. LF line endings |
-| `Documentation/GoA_UI_Framework.md` | Structural map of every UI region and tab, with the consolidation analysis the 2026-08-17 restructure rulings came out of. Line numbers refer to the 2026-08-17 upload and are stale |
+| `Documentation/GoA_UI_Framework.md` | Historical snapshot (2026-08-17) of the UI layout, with the consolidation analysis the restructure rulings came out of. Not maintained: read the sheet for current layout |
 | `Documentation/Sheet Workers.md` | AST and runtime analysis of every sheet worker (note the space in the name; a second copy spelled `SheetWorkers.md` was the live one until 2026-12-08 and has been merged into this path). Originally generated at commit `dd3dcc9`, regenerated 2026-10-15, and kept in step since. Sections 5 and 6 are mechanical; sections 1 to 4 and 7 are hand-written analysis. Line numbers go stale with every edit; `Check Scripts/test_sheet_workers_doc.js` checks names and counts only |
 | `Documentation/Career Changes/` | Per-delivery change notes written by the career migration (`<career>_changes.md`, `affected_skill_changes.md`, `career_trees_dry_run.md`, `doc_updates.md`, `tracker_counter_fix.md`, `xp_order_changes.md`). Historical record. Moved here 2026-12-08 |
 | `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md` | Open questions to the rules author, accumulated across the migration |
 | `Documentation/Templates/` | `GoA_Gear_Section_Template.md` (gear-tab patterns) and `lifestyle_tab_spec.md` |
 | `Documentation/frameworks/` | Fill-in templates for adding a background, career, flaw, perk, ancestry or talent entry |
-| `Documentation/DataMaps/` | **Reference copies, not the source of truth.** Six files (`conditionsDataMap`, `flawDataMap`, `perkDataMap`, `skillDataMap`, `talentTagMap`, `talentTypeMap`). Only `flawDataMap.js` is byte-identical to the declaration in the sheet; `perkDataMap.js` still carries `shadow_mark` at cost 10 where the sheet and `validate_presets.py` say 5. Read the sheet, not these |
 | `Documentation/Saved Code/` | Retired code kept for reference: `API Scripts Retired/` (`ExtremeDamageParser.js`, `refreshRace.js`), `Removed Features.html`, `new backgrounds.html`, `removed backgrounds.html`, `sanity.html`, `skillMapTable.js`. Not loaded by anything |
 | `Documentation/main color theme.css` | Master colour palette notes for the themes |
 | `GoA Core Rules 2026-07-01.pdf` | Core rulebook reference (world, skills, careers). **Not in the repository or the project** — upload it when rules text is needed |
@@ -259,8 +258,6 @@ lifestyleFeatureDataMap
 lifestyleTierDataMap
 debtTierDataMap        (declared beside the Money Ledger worker, after recalcMoneyLedger; Debt tiers, added 2026-12-09)
 ```
-
-`Documentation/DataMaps/` holds reference copies of six maps; they are stale snapshots (see *Files*), not a place to edit.
 
 ### DataMap Entry Structure
 

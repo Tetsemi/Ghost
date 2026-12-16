@@ -17,6 +17,7 @@
  *       and disabled field text has 4.5:1 on the disabled background in all eleven themes.
  *   T8  section header text has 4.5:1 on both ends of the header gradient in all eleven themes, both gradient rules use the
  *       header's own end color, and the Backstory labels do not override the header text color.
+ *   T9  each ancestry theme's section headers use the same start, end and text colors as that ancestry's Ancestry tab headers.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -107,6 +108,16 @@ for (const [t, d] of Object.entries(themes)) {
 }
 const bl = rules.find((r) => /\.sheet-backstory-label$/.test(r.sel));
 if (bl && /(^|[;\s])color:/.test(bl.body)) fails.push("T8 .sheet-backstory-label overrides the header text color");
+/* T9 */
+for (const r of ["alteri", "draevi", "feran", "human", "khadra", "kitsu", "lyranni", "veyra"]) {
+	const at = {}, m = css.match(new RegExp(`--at_head_end:\\s*([^;]+);\\s*--at_head_start:\\s*(var\\(--as_${r}_[^;]+);\\s*--at_head_text:\\s*([^;]+);`));
+	if (!m) { fails.push(`T9 ${r} has no Ancestry tab header roles`); continue; }
+	[at["--cs_section_head_end_color"], at["--cs_section_head_bg_color"], at["--cs_section_head_txt"]] = [m[1], m[2], m[3]].map((v) => v.trim());
+	for (const [k, v] of Object.entries(at)) {
+		const got = ((themes[r] || {})[k] || "").trim();
+		if (got !== v) fails.push(`T9 ${r}: ${k} is ${got}, the Ancestry tab uses ${v}`);
+	}
+}
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log("PASS — theme variables");

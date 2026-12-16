@@ -18,6 +18,7 @@
 		--cs_opacity_dim:      0.6;     /* available/unchosen talent state */
 		--cs_opacity_disabled: 0.3;     /* not-enabled talent state */
 		--cs_opacity_locked:   0.4;     /* prereq-locked talent state */
+		--cs_opacity_unavailable: 0.65;     /* option buttons the current weapon cannot use */
 		--cs_row_height:       24px;    /* standard flex row height */
 		--cs_row_height_sm:    20px;    /* small row height -- skill inputs */
 		--cs_row_height_xs:    23px;    /* extra-small row height -- contact/vehicle fields */
@@ -425,7 +426,7 @@
 	--cs_dc_color:              var(--as_khadra_dc_color);
 	--cs_disabled_bg:           #7a5440;
 	--cs_disabled_border:       #5c4030;
-	--cs_disabled_text:         #c4a898;
+	--cs_disabled_text:         #e6d2c6;
 	--cs_divider_color:         #6b4a38;
 	--cs_input_bg:              #8a5f46;
 	--cs_input_border:          #6b4a38;
@@ -451,7 +452,7 @@
 	--cs_dc_color:              var(--as_kitsu_dc_color);
 	--cs_disabled_bg:           #8e4828;
 	--cs_disabled_border:       #5a3018;
-	--cs_disabled_text:         #d4b8a8;
+	--cs_disabled_text:         #ead3c6;
 	--cs_divider_color:         #6e3820;
 	--cs_input_bg:              #a0512e;
 	--cs_input_border:          #6e3820;
@@ -6720,7 +6721,7 @@ width: 62px;
 	pointer-events: none;
 	font-size: 85%;
 	font-weight: bold;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	padding: 2px 0;
 	text-align: center;
 	width: 100%;
@@ -6795,7 +6796,7 @@ width: 62px;
 	cursor: not-allowed;
 	font-size: 78%;
 	font-weight: bold;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	padding: 2px 0;
 	pointer-events: none;
 	text-align: center;
@@ -6905,7 +6906,7 @@ width: 62px;
 	cursor: not-allowed;
 	font-size: 78%;
 	font-weight: bold;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	padding: 2px 0;
 	pointer-events: none;
 	text-align: center;
@@ -7012,7 +7013,7 @@ width: 62px;
 	pointer-events: none;
 	font-size: 78%;
 	font-weight: bold;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	padding: 2px 0;
 	text-align: center;
 	width: 100%;
@@ -7090,7 +7091,7 @@ width: 62px;
 	pointer-events: none;	
 	font-size: 78%;
 	font-weight: bold;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	padding: 2px 0;
 	text-align: center;
 	width: 100%;
@@ -7141,7 +7142,7 @@ width: 62px;
 .ui-dialog .tab-content .charsheet input[name="attr_weapon_subcategory_mdr"][value="tranq"]  ~ .sheet-weapon-ammo-grid .sheet-ammo-btn,
 .ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_subcategory"][value="tranq"] ~ .sheet-weapon-ammo-grid .sheet-ammo-btn {
 	cursor: not-allowed;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	pointer-events: none;
 }
 
@@ -7211,7 +7212,7 @@ width: 62px;
 	border-color: var(--cs_input_border);
 	color: var(--cs_txt_primary);
 	cursor: not-allowed;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	pointer-events: none;
 }
 
@@ -7320,14 +7321,14 @@ width: 62px;
 .ui-dialog .tab-content .charsheet input[name="attr_weapon_trait_drum_fed_mdr"][value="1"] ~ .sheet-weapon-loadout-grid .loadout-extmag,
 .ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_trait_drum_fed"][value="1"] ~ .sheet-weapon-loadout-grid .loadout-extmag {
 	cursor: not-allowed;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	pointer-events: none;
 }
 
 /* Drum dimmed unless drum_eligible = "1" (cap=6 AND drum_fed trait) */
 .ui-dialog .tab-content .charsheet .sheet-weapon-loadout-grid .loadout-drum {
 	cursor: not-allowed;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	pointer-events: none;
 }
 .ui-dialog .tab-content .charsheet input[name="attr_weapon_drum_eligible_mdr"][value="1"]  ~ .sheet-weapon-loadout-grid .loadout-drum,
@@ -8635,7 +8636,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* M-32 ineligible — dim the M-32 button */
 .ui-dialog .tab-content .charsheet .sheet-grenadeblock-advanced input[name="attr_grenade_m32_eligible_mdr"][value="0"] ~ .sheet-weapon-advanced-grid .delivery-m32 {
 	cursor: not-allowed;
-	opacity: 0.25;
+	opacity: var(--cs_opacity_unavailable);
 	pointer-events: none;
 }
 

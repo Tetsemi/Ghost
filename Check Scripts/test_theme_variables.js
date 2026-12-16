@@ -13,6 +13,8 @@
  *       the rules read is assigned, and the painting rules skip the "cr" placeholder so no ancestry means sheet theme.
  *   T6  disabled select options (the headings in preset dropdowns) take the input text color, and that color has 4.5:1
  *       on the input background in all eleven themes.
+ *   T7  unavailable option buttons take --cs_opacity_unavailable, at 0.65 or more (at 0.25 their labels were 1.5:1 to 2:1),
+ *       and disabled field text has 4.5:1 on the disabled background in all eleven themes.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -81,6 +83,14 @@ for (const [t, d] of Object.entries(themes)) {
 	const [a, b] = ["--cs_input_text", "--cs_input_bg"].map((k) => lum(res(d[k] || root[k]))).sort((m, n) => m - n);
 	const c = (b + 0.05) / (a + 0.05);
 	if (!(c >= 4.5)) fails.push(`T6 ${t}: dropdown heading text is ${c.toFixed(2)}:1 on the input background`);
+}
+/* T7 */
+if (!(parseFloat(root["--cs_opacity_unavailable"]) >= 0.65)) fails.push("T7 --cs_opacity_unavailable is missing or below 0.65");
+for (const r of rules) if (/not-allowed/.test(r.body) && /opacity:\s*0?\.25\b/.test(r.body)) fails.push("T7 an unavailable button rule hardcodes 0.25: " + r.sel.slice(0, 120));
+for (const [t, d] of Object.entries(themes)) {
+	const [a, b] = ["--cs_disabled_text", "--cs_disabled_bg"].map((k) => lum(d[k] || root[k])).sort((m, n) => m - n);
+	const c = (b + 0.05) / (a + 0.05);
+	if (!(c >= 4.5)) fails.push(`T7 ${t}: disabled field text is ${c.toFixed(2)}:1`);
 }
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }

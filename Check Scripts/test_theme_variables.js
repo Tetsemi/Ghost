@@ -7,6 +7,8 @@
  *       and Kitsu separators kept the old color when those backgrounds were darkened.
  *   T3  every var() without a fallback names a variable the stylesheet defines. A misspelled or missing one drops the
  *       whole declaration with no error.
+ *   T4  every variable defined is read somewhere; a theme block does not restate a value every theme shares; and the
+ *       declarations in each theme block are alphabetical.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -47,6 +49,15 @@ for (const r of "alteri draevi feran human khadra kitsu lyranni veyra".split(" "
 /* T3 */
 const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
 for (const m of css.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) if (!defined.has(m[1])) fails.push(`T3 ${m[1]} is used but never defined`);
+/* T4 */
+const html = fs.readFileSync(p, "utf8");
+for (const v of defined) if (!css.includes(`var(${v})`) && !css.includes(`var(${v},`) && !html.includes(`var(${v}`)) fails.push(`T4 ${v} is defined but never used`);
+for (const [t, d] of Object.entries(themes)) {
+	for (const k of ["--cs_btn_danger_bg", "--cs_btn_roll_bg", "--cs_btn_roll_text", "--cs_state_bloodied_bg", "--cs_state_strained_bg"]) if (k in d) fails.push(`T4 the ${t} block restates ${k}`);
+	const keys = Object.keys(d), want = [...keys].sort();
+	const i = keys.findIndex((k, n) => k !== want[n]);
+	if (i >= 0) fails.push(`T4 the ${t} block is not alphabetical at ${keys[i]}`);
+}
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log("PASS — theme variables");

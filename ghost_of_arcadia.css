@@ -13503,7 +13503,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .vehicle-modslots    { width: 35px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vehicle-condition   { width: 75px; text-align: center; font-size: x-small; }
 .ui-dialog .tab-content .charsheet .vehicle-skillval    { width: 50px; position: relative; }
-.ui-dialog .tab-content .charsheet .vehicle-gunneryval  { width: 50px; position: relative; }														
+.ui-dialog .tab-content .charsheet .vehicle-gunneryval  { width: 50px; position: relative; }
+.ui-dialog .tab-content .charsheet .vehicle-expand-cell { width: 22px; text-align: center; }														
 
 /* vehicle rows — standard fixed height */
 .ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-row,
@@ -13521,12 +13522,36 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	gap: 8px;
 	padding: 6px 8px;
 	background-color: var(--cs_disabled_bg);
+	color: var(--cs_disabled_text);
 	border-top: 1px solid var(--cs_disabled_border);
 	width: 100%;
 	box-sizing: border-box;
 }
-.ui-dialog .tab-content .charsheet .repeating_vehiclegear input[type="checkbox"].sheet-vehicle-expand:checked ~ .sheet-vehicle-statpanel {
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] input[type="checkbox"].sheet-vehicle-expand:checked ~ .sheet-vehicle-statpanel {
 	display: flex;
+}
+
+/* The toggle: an invisible checkbox laid over the arrow cell at the end of the row. Rendered rows live in the
+   repcontainer; the repeating_ class stays on the hidden fieldset and matches nothing on screen. */
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] .sheet-vehicle-row {
+	position: relative;
+}
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] input[type="checkbox"].sheet-vehicle-expand {
+	position: absolute;
+	left: 774px; /* sum of the column widths before the arrow cell */
+	top: 0;
+	width: 22px;
+	height: var(--cs_row_height);
+	margin: 0;
+	opacity: 0;
+	z-index: 2;
+	cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] .vehicle-expand-cell span::before {
+	content: "▼";
+}
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] input[type="checkbox"].sheet-vehicle-expand:checked ~ .flex-row .vehicle-expand-cell span::before {
+	content: "▲";
 }
 
 /* vehicle stat panel — individual stat group */
@@ -13548,6 +13573,9 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	flex: 1 1 100%;
 	align-items: flex-start;
 	padding-top: 2px;
+}
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-group.sheet-vehicle-notes-group {
+	height: auto;
 }
 .ui-dialog .tab-content .charsheet .sheet-vehicle-notes-input {
 	flex: 1;

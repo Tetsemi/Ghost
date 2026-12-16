@@ -4,6 +4,8 @@
  *   C2  every Ancestry tab rule that sets both a text color and a background from the --as_* palette has 4.5:1 contrast,
  *       against both stops when the background is a gradient. The bare `~ .sheet-section` rule is skipped: its text color
  *       is overridden on everything rendered inside it.
+ *   C3  each ancestry's theme variable block also applies to the Ancestry tab, so fields, buttons and borders there keep
+ *       the ancestry colors whatever the sheet theme is.
  * Usage: node test_ancestry_contrast.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -35,6 +37,10 @@ for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
 		const r = ratio(vars[fg[1]], vars[bg]);
 		if (r < 4.5) fails.push(`C2 ${r.toFixed(2)}:1  --${fg[1]} on --${bg}  ${last}`);
 	}
+}
+for (const r of "alteri draevi feran human khadra kitsu lyranni veyra".split(" ")) {
+	const block = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((b) => b[1].includes(`theme-controller[value="${r}"] ~ *`) && b[2].includes("--cs_input_bg"));
+	if (!block || !block[1].includes(`.sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="${r}"] ~ *`)) fails.push(`C3 the ${r} theme variables do not apply to the Ancestry tab`);
 }
 if (checked < 30) fails.push(`C2 only ${checked} pairs found; the selectors this test reads have changed`);
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }

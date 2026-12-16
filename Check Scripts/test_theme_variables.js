@@ -15,6 +15,8 @@
  *       on the input background in all eleven themes.
  *   T7  unavailable option buttons take --cs_opacity_unavailable, at 0.65 or more (at 0.25 their labels were 1.5:1 to 2:1),
  *       and disabled field text has 4.5:1 on the disabled background in all eleven themes.
+ *   T8  section header text has 4.5:1 on both ends of the header gradient in all eleven themes, both gradient rules use the
+ *       header's own end color, and the Backstory labels do not override the header text color.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -92,6 +94,19 @@ for (const [t, d] of Object.entries(themes)) {
 	const c = (b + 0.05) / (a + 0.05);
 	if (!(c >= 4.5)) fails.push(`T7 ${t}: disabled field text is ${c.toFixed(2)}:1`);
 }
+/* T8 */
+if ((css.match(/linear-gradient\(var\(--cs_section_head_bg_color\), var\(--cs_section_head_end_color\)\)/g) || []).length !== 2) fails.push("T8 the two header gradients do not end on --cs_section_head_end_color");
+for (const [t, d] of Object.entries(themes)) {
+	const res = (k) => { let v = d[k] || root[k]; while (v && v.startsWith("var(")) { const n = v.match(/var\((--[\w-]+)/)[1]; v = d[n] || root[n]; } return v; };
+	const tx = res("--cs_section_head_txt");
+	for (const k of ["--cs_section_head_bg_color", "--cs_section_head_end_color"]) {
+		if (!res(k)) { fails.push(`T8 ${t} has no ${k}`); continue; }
+		const [a, b] = [lum(tx), lum(res(k))].sort((m, n) => m - n), c = (b + 0.05) / (a + 0.05);
+		if (!(c >= 4.5)) fails.push(`T8 ${t}: header text is ${c.toFixed(2)}:1 on ${k}`);
+	}
+}
+const bl = rules.find((r) => /\.sheet-backstory-label$/.test(r.sel));
+if (bl && /(^|[;\s])color:/.test(bl.body)) fails.push("T8 .sheet-backstory-label overrides the header text color");
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log("PASS — theme variables");

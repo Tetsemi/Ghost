@@ -18,6 +18,7 @@
  *   T8  section header text has 4.5:1 on both ends of the header gradient in all eleven themes, both gradient rules use the
  *       header's own end color, and the Backstory labels do not override the header text color.
  *   T9  each ancestry theme's section headers and its Ancestry tab headers both take their colors from that ancestry's --as_<race>_head_* variables.
+ *   T10 no rule outside the roll templates uses a direct color (hex, rgb, hsl); colors are defined as variables.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -116,6 +117,15 @@ for (const r of ["alteri", "draevi", "feran", "human", "khadra", "kitsu", "lyran
 	for (const [k, n] of [["--cs_section_head_bg_color", "start"], ["--cs_section_head_end_color", "end"], ["--cs_section_head_txt", "text"]]) {
 		const got = ((themes[r] || {})[k] || "").trim();
 		if (got !== v(n)) fails.push(`T9 ${r}: ${k} is ${got}, expected ${v(n)}`);
+	}
+}
+/* T10 */
+for (const m of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+	if (/rolltemplate/.test(m[1])) continue;
+	for (const d of m[2].matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)/g)) {
+		if (d[1].startsWith("--")) continue;
+		const hit = d[2].replace(/url\([^)]*\)/g, "").match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/);
+		if (hit) fails.push(`T10 direct color in "${d[1]}: ${d[2].trim()}" on ${m[1].trim().split("\n").pop().trim()}`);
 	}
 }
 /* END */

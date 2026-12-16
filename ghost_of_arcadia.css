@@ -12,6 +12,11 @@
 	/* ============================================================ */
 		--cs_border_radius_md: 6px;     /* tier containers, perk/flaw groups, backstory sections */
 		--cs_border_radius_sm: 4px;     /* talent rows, skill option pills, tab buttons */
+		--cs_cap_pcell_label_color: #c080ff;
+		--cs_cap_pcell_spent_bg: #7a3ab0;
+		--cs_cap_pcell_spent_border: #a060e0;
+		--cs_cap_sa_tick_bg: #1a3a5a;
+		--cs_cap_sa_tick_border: #3a6a9a;
 		--cs_font_family:      "Arial", sans-serif;
 		--cs_font_size_xs:     10px;    /* vehicle stat labels, vehicle condition labels */
 		--cs_opacity_dim:      0.6;     /* available/unchosen talent state */
@@ -21,6 +26,8 @@
 		--cs_row_height:       24px;    /* standard flex row height */
 		--cs_row_height_sm:    20px;    /* small row height -- skill inputs */
 		--cs_row_height_xs:    23px;    /* extra-small row height -- contact/vehicle fields */
+		--cs_shadow_color: rgba(0, 0, 0, 0.5);
+		--cs_shadow_color_soft: rgba(0, 0, 0, 0.35);
 		--cs_sheet_width:      840px;
 		--cs_talent_list_gap:  0.6rem;  /* spacing between rows within a talent list container */
 		--cs_talent_padding:   0.5rem;  /* internal padding on talent row cards */
@@ -3167,7 +3174,7 @@ select[name="attr_damage_bonus"] {
 	line-height: 1.5;
 	color: var(--cs_txt_primary);
 	white-space: normal;
-	box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+	box-shadow: 2px 2px 6px var(--cs_shadow_color);
 	transition: opacity 0.12s ease;
 }
 
@@ -5338,7 +5345,7 @@ select[name="attr_damage_bonus"] {
 	font-weight: bold;
 	line-height: 16px;
 	text-align: center;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 1px 3px var(--cs_shadow_color_soft);
 	cursor: pointer;
 	transition: filter 0.15s ease;
 }
@@ -7411,13 +7418,13 @@ width: 62px;
 }
 
 .ui-dialog .tab-content .charsheet .cap-box.cap-sa-tick {
-	background: #1a3a5a;
-	border-color: #3a6a9a;
+	background: var(--cs_cap_sa_tick_bg);
+	border-color: var(--cs_cap_sa_tick_border);
 }
 
 .ui-dialog .tab-content .charsheet .weapon-cap-cell.cap-pcell .cap-box.cap-spent {
-	background: #7a3ab0;
-	border-color: #a060e0;
+	background: var(--cs_cap_pcell_spent_bg);
+	border-color: var(--cs_cap_pcell_spent_border);
 }
 
 .ui-dialog .tab-content .charsheet .cap-type-label {
@@ -7429,7 +7436,7 @@ width: 62px;
 }
 
 .ui-dialog .tab-content .charsheet .cap-type-label.cap-pcell-label {
-	color: #c080ff;
+	color: var(--cs_cap_pcell_label_color);
 }
 
 .ui-dialog .tab-content .charsheet .cap-reload-btn {

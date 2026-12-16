@@ -80067,7 +80067,7 @@ function registerStatHandler() {
 		"mundane_mode_checkbox", "awakened_mode_checkbox",
 		"primary_career",                         // Watch primary career changes
 		"repeating_secondarycareer:secondary_career", // Watch for changes to career name
-		"perk_resilient_frame", "perk_blood_born_survivor", "perk_blood_born_survivor_hp_bonus",
+		"perk_resilient_frame", "perk_blood_born_survivor",
 		"ct_hp_bonus_total",                      // HP bonus from internal cyberware
 		"ct_str_bonus_total",                     // STR bonus from internal cyberware
 		"showracials",                            // ancestry, for the per-stat minimums
@@ -83370,27 +83370,6 @@ on("change:total_spellcost change:ac", function () {
   });
 });
 
-on("change:used_session_perk_blood_born_survivor", (eventInfo) => {
-  getAttrs([
-    "used_session_perk_blood_born_survivor",
-    "perk_blood_born_survivor",
-    "vitality",
-    "bbs_session_applied" // hidden guard flag
-  ], (v) => {
-    const picked   = v.perk_blood_born_survivor === "1"; // only if the perk is actually owned
-    const usedNow  = v.used_session_perk_blood_born_survivor === "1";
-    const applied  = v.bbs_session_applied === "1";
-
-    if (picked && usedNow && !applied) {
-      const cur = parseInt(v.vitality, 10) || 0;
-      setAttrs({
-        vitality: cur + 2,           // no cap; purely adds to current
-        bbs_session_applied: "1"     // block further adds this session
-      });
-    }
-  });
-});
-
 on("clicked:toggle_career_skills", () => {
   if (debug_on_trace) console.log ("[clicked:toggle_career_skills] Start");
   getAttrs(["show_career_skills"], values => {
@@ -83449,23 +83428,10 @@ on("clicked:clear_session_uses", () => {
         updates[attrName] = "0";
       });
 
-      // If Blood-Born Survivor was applied this session, remove the +2 now
-      getAttrs(["bbs_session_applied", "vitality"], vals => {
-        const applied = vals.bbs_session_applied === "1";
-        const curVit  = parseInt(vals.vitality, 10) || 0;
-
-        if (applied) {
-          updates.vitality = Math.max(curVit - 2, 0); // clamp at 0 just in case
-        }
-
-        // Allow next session's +2 to be granted again
-        updates.bbs_session_applied = "0";
-
-        // Apply all updates then reset guard flag
-        setAttrs(updates, {}, () => {
-          setAttrs({ clearing_tracker: "0" });
-          postClearCard("tracker_clear_session_title-u", "tracker_clear_session_note-u");
-        });
+      // Apply all updates then reset guard flag
+      setAttrs(updates, {}, () => {
+        setAttrs({ clearing_tracker: "0" });
+        postClearCard("tracker_clear_session_title-u", "tracker_clear_session_note-u");
       });
     });
   });

@@ -129,6 +129,10 @@ const headAt = markup.indexOf('<div class="sheet-amask-head">'), timesAt = marku
 eq("prep times sit inside the head row", headAt >= 0 && timesAt > headAt && !markup.slice(headAt, timesAt).includes("</div>"), true);
 for (let t = 0; t < 5; t++) eq(`prep-time selector for tier ${t} follows the markup`, css.includes(`sheet-amask-tier-flag[value="${t}"] ~ .sheet-amask-head .sheet-amask-times span.sheet-amask-t${t}`), true);
 eq("Mask buttons pair the inactive background with the inactive text color", /button\.sheet-amask-btn \{[^}]*color: var\(--cs_btn_inactive_text\); background: var\(--cs_btn_inactive_bg\);/.test(css), true);
+/* The rules text follows the talents: one variant of each of paragraphs 1-3 per tier. */
+["a", "b", "b", "c", "c"].forEach((v, t) => eq(`rules variant for tier ${t}`, css.includes(`sheet-amask-tier-flag[value="${t}"] ~ .sheet-amask-rules p.sheet-amask-rv.sheet-amask-rv-${v}`), true));
+const says = { a: [/maintain two /, /through ten /, /spend ten minutes practicing/], b: [/maintain four /, /through five /, /spend five uninterrupted minutes practicing/], c: [/maintain eight /, /through one uninterrupted minute /, /observation also satisfies the practice/] };
+for (const [v, res] of Object.entries(says)) res.forEach((re, i) => eq(`rules paragraph ${i + 1}${v}`, re.test(tj[`alteri_mask_rules_${i + 1}${v}-u`]), true));
 const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
 eq("Mask CSS is live, not inside a comment", bare.includes('.sheet-amask-panel input.sheet-amask-picking-flag[value="1"]') && bare.includes(".sheet-amask-panel { display: flex"), true);
 eq("no position in Mask CSS", rules.some(l => /[{;]\s*position\s*:/.test(l)), false);

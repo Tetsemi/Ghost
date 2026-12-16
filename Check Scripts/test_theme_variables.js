@@ -11,6 +11,8 @@
  *       declarations in each theme block are alphabetical.
  *   T5  the Ancestry tab is painted through the --at_* roles: all eight ancestries assign the same set of roles, every role
  *       the rules read is assigned, and the painting rules skip the "cr" placeholder so no ancestry means sheet theme.
+ *   T6  disabled select options (the headings in preset dropdowns) take the input text color, and that color has 4.5:1
+ *       on the input background in all eleven themes.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -70,6 +72,16 @@ const read = [...new Set([...css.matchAll(/var\((--at_\w+)\)/g)].map((m) => m[1]
 if (read.length !== 11) fails.push(`T5 the rules read ${read.length} roles, expected 11`);
 for (const a of "alteri draevi feran human khadra kitsu lyranni veyra".split(" ")) if (String(roleSets[a]) !== String(read)) fails.push(`T5 ${a} does not assign exactly the roles the rules read`);
 for (const r of rules) if (/var\(--at_/.test(r.body) && !r.sel.split(",").every((q) => q.includes('[value]:not([value=""]):not([value="cr"])'))) fails.push("T5 a rule reads --at_ roles without excluding the placeholder: " + r.sel.slice(0, 120));
+/* T6 */
+const opt = rules.find((r) => /select option\[disabled\]$/.test(r.sel));
+if (!opt || !/(^|[;\s])color:\s*var\(--cs_input_text\)/.test(opt.body)) fails.push("T6 disabled select options do not take --cs_input_text");
+const lum = (h) => { h = h.slice(1); if (h.length === 3) h = [...h].map((c) => c + c).join(""); const f = (i) => { const c = parseInt(h.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(0) + 0.7152 * f(2) + 0.0722 * f(4); };
+for (const [t, d] of Object.entries(themes)) {
+	const res = (v) => { while (v && v.startsWith("var(")) { const k = v.match(/var\((--[\w-]+)/)[1]; v = d[k] || root[k]; } return v; };
+	const [a, b] = ["--cs_input_text", "--cs_input_bg"].map((k) => lum(res(d[k] || root[k]))).sort((m, n) => m - n);
+	const c = (b + 0.05) / (a + 0.05);
+	if (!(c >= 4.5)) fails.push(`T6 ${t}: dropdown heading text is ${c.toFixed(2)}:1 on the input background`);
+}
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log("PASS — theme variables");

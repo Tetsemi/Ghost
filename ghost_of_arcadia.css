@@ -164,6 +164,7 @@
 		--as_human_bg_color:            #32383e;    /* Background */            /* Corporate slate & urban shadow */
 		--as_human_ac_color:            #8e98a1;    /* Accent - Complimentary *//* Industrial silver & tech-baseline */
 		--as_human_dc_color:            #ff4d29;    /* Accent - Contrast */     /* Ambition's ember & disruptive fire */
+		--as_human_head_end_color:        #646d76;    /* Ancestry tab header gradient end; 4.5:1 with txt_color_light */
 		--as_human_txt_color_dark:      #121416;    /* Text - Dark */           /* Asphalt black & boardroom deeps */
 		--as_human_txt_color_light:     #f2f4f5;    /* Text - Light */          /* Pure grit & high-contrast drive */
 
@@ -171,6 +172,7 @@
 		--as_khadra_bg_color:           #a16e53;    /* Background */            /* Burnished copper & rust-red earth */
 		--as_khadra_ac_color:           #424b54;    /* Accent - Complimentary *//* Basalt black & flint-gray stone */
 		--as_khadra_dc_color:           #ffd700;    /* Accent - Contrast */     /* Glinting quartz & ancestral alloy */
+		--as_khadra_toggle_bg_color:      #b98669;    /* Ancestry tab prereq toggle; 4.5:1 with txt_color_dark */
 		--as_khadra_txt_color_dark:     #2a211b;    /* Text - Dark */           /* Burnt umber & deep-buried obsidian */
 		--as_khadra_txt_color_light:    #f7ece6;    /* Text - Light */          /* Polished granite & sun-burnished dust */
 
@@ -178,6 +180,7 @@
 		--as_kitsu_bg_color:            #b85c38;    /* Background */            /* Mystic russet & fox-born silhouette */
 		--as_kitsu_ac_color:            #2d2e32;    /* Accent - Complimentary *//* Slicer shadow & subterranean black */
 		--as_kitsu_dc_color:            #39ff14;    /* Accent - Contrast */     /* Neon subroutine & gemstone gaze */
+		--as_kitsu_row_bg_color:          #a85231;    /* Ancestry tab trait and talent rows; 4.5:1 with txt_color_light */
 		--as_kitsu_txt_color_dark:      #21110a;    /* Text - Dark */           /* Dark mahogany & hidden motive */
 		--as_kitsu_txt_color_light:     #f8efeb;    /* Text - Light */          /* Static silver & whispered mist */
 
@@ -185,6 +188,7 @@
 		--as_lyranni_bg_color:          #dce2e5;    /* Background */            /* Alabaster white & moon-silver */
 		--as_lyranni_ac_color:          #8ea8bd;    /* Accent - Complimentary *//* Ghost-blue & faded jade gemstone */
 		--as_lyranni_dc_color:          #a786bd;    /* Accent - Contrast */     /* Dusky amethyst & arcane flicker */
+		--as_lyranni_deep_color:          #597084;    /* Ancestry tab headers and tier bodies; 4.5:1 with txt_color_light */
 		--as_lyranni_txt_color_dark:    #4a4e69;    /* Text - Dark */           /* Deep sapphire & onyx depth */
 		--as_lyranni_txt_color_light:   #f8f9fa;    /* Text - Light */          /* Spectral sheen & silver-touch */
 
@@ -3867,8 +3871,8 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="human"] ~ .sheet-section .sheet-section-head,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="human"] ~ .sheet-section .sheet-talent-tier-header,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="human"] ~ .sheet-racials4 .sheet-talent-tier-header {
-	background-image: linear-gradient(var(--as_human_txt_color_dark), var(--as_human_ac_color));
-	background-color: var(--as_human_ac_color);
+	background-image: linear-gradient(var(--as_human_txt_color_dark), var(--as_human_head_end_color));
+	background-color: var(--as_human_head_end_color);
 	color: var(--as_human_txt_color_light);
 	border-color: var(--as_human_dc_color);
 }
@@ -3915,8 +3919,8 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="lyranni"] ~ .sheet-section .sheet-section-head,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="lyranni"] ~ .sheet-section .sheet-talent-tier-header,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="lyranni"] ~ .sheet-racials7 .sheet-talent-tier-header {
-	background-image: linear-gradient(var(--as_lyranni_txt_color_dark), var(--as_lyranni_ac_color));
-	background-color: var(--as_lyranni_ac_color);
+	background-image: linear-gradient(var(--as_lyranni_txt_color_dark), var(--as_lyranni_deep_color));
+	background-color: var(--as_lyranni_deep_color);
 	color: var(--as_lyranni_txt_color_light);
 	border-color: var(--as_lyranni_dc_color);
 }
@@ -4055,6 +4059,10 @@ select[name="attr_damage_bonus"] {
 	color: var(--as_khadra_txt_color_dark);
 }
 
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="khadra"] ~ .sheet-racials5 .sheet-prereq-toggle-label span {
+	background-color: var(--as_khadra_toggle_bg_color);
+}
+
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="khadra"] ~ .sheet-racial-benefits .sheet-racials5,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="khadra"] ~ .sheet-racial-benefits .sheet-racials5 .sheet-racial-trait-row,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="khadra"] ~ .sheet-racials5,
@@ -4068,7 +4076,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="kitsu"] ~ .sheet-racials6 .sheet-talent-row,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="kitsu"] ~ .sheet-racials6 .sheet-talent-label {
 	display: grid;
-	background-color: var(--as_kitsu_bg_color);
+	background-color: var(--as_kitsu_row_bg_color);
 	color: var(--as_kitsu_txt_color_light);
 }
 
@@ -4099,7 +4107,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="lyranni"] ~ .sheet-racial-benefits .sheet-racials7 .sheet-racial-trait-list,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="lyranni"] ~ .sheet-racials7 .sheet-talent-tier .sheet-section-body,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="lyranni"] ~ .sheet-racials7 .sheet-prereq-toggle-label span {
-	background-color: var(--as_lyranni_ac_color);
+	background-color: var(--as_lyranni_deep_color);
 	color: var(--as_lyranni_txt_color_light);
 }
 

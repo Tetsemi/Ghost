@@ -21,6 +21,8 @@ const fails = [];
 if (css.includes("*/")) css.split("*/").slice(0, -1).forEach((s) => fails.push("C1 comment closer with no opener after: " + s.trim().slice(-120)));
 const vars = {};
 for (const m of css.matchAll(/--(as_\w+):\s*(#[0-9a-fA-F]{6})/g)) vars[m[1]] = m[2];
+const alias = Object.fromEntries([...css.matchAll(/--(as_\w+):\s*var\(--(as_\w+)\)/g)].map((m) => [m[1], m[2]]));
+for (const k of Object.keys(alias)) { let t = alias[k]; while (alias[t]) t = alias[t]; if (vars[t]) vars[k] = vars[t]; }
 const lum = (h) => { const f = (i) => { const c = parseInt(h.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5); };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => m - n); return (y + 0.05) / (x + 0.05); };
 let checked = 0;

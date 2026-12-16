@@ -2403,6 +2403,73 @@
 
 								</div>
 
+								<!-- Alteri Prepared Masks. Two repeating sections: a Mask is Prepared (counts against capacity) or Remembered. syncAlteriMasks owns the hidden controllers. -->
+								<div class="sheet-amask-panel">
+									<input type="hidden" class="sheet-amask-over-flag" name="attr_alteri_mask_over" value="0"/>
+									<input type="hidden" class="sheet-amask-picking-flag" name="attr_alteri_mask_picking" value="0"/>
+									<input type="hidden" class="sheet-amask-tier-flag" name="attr_alteri_mask_tier" value="0"/>
+									<div class="sheet-amask-head">
+										<span class="sheet-amask-title" data-i18n="alteri_mask_title-u"></span>
+										<span class="sheet-amask-count"><span name="attr_alteri_mask_count">0</span> / <span name="attr_alteri_mask_cap">2</span></span>
+									</div>
+									<div class="sheet-amask-times">
+										<span class="sheet-amask-t0" data-i18n="alteri_mask_times_t0-u"></span>
+										<span class="sheet-amask-t1" data-i18n="alteri_mask_times_t1-u"></span>
+										<span class="sheet-amask-t2" data-i18n="alteri_mask_times_t2-u"></span>
+										<span class="sheet-amask-t3" data-i18n="alteri_mask_times_t3-u"></span>
+										<span class="sheet-amask-t4" data-i18n="alteri_mask_times_t4-u"></span>
+									</div>
+									<details class="sheet-amask-rules">
+										<summary data-i18n="alteri_mask_rules_title-u"></summary>
+										<p data-i18n="alteri_mask_rules_1-u"></p>
+										<p data-i18n="alteri_mask_rules_2-u"></p>
+										<p data-i18n="alteri_mask_rules_3-u"></p>
+										<p data-i18n="alteri_mask_rules_4-u"></p>
+									</details>
+									<label class="sheet-amask-tell">
+										<span data-i18n="racial_alteri_fixed_tell-u">Fixed Tell</span>
+										<input type="text" name="attr_alteri_mask_tell" data-i18n-placeholder="alteri_mask_tell_placeholder-u"/>
+									</label>
+									<div class="sheet-amask-over-note" data-i18n="alteri_mask_over_note-u"></div>
+									<div class="sheet-amask-picking-note">
+										<span data-i18n="alteri_mask_picking_note-u"></span>
+										<button type="action" name="act_alteri-mask-cancel" class="sheet-amask-btn sheet-amask-cancel" data-i18n="alteri_mask_cancel-u"></button>
+									</div>
+									<h5 class="sheet-amask-list-head" data-i18n="alteri_mask_prepared-u"></h5>
+									<fieldset class="repeating_alterimasks">
+										<input type="hidden" class="sheet-amask-worn-flag" name="attr_amask_worn" value="0"/>
+										<div class="sheet-amask-row">
+											<input class="sheet-amask-name" type="text" name="attr_amask_name" data-i18n-placeholder="alteri_mask_name-u"/>
+											<select class="sheet-amask-type" name="attr_amask_type">
+												<option value="generic" data-i18n="alteri_mask_generic-u">Generic</option>
+												<option value="specific" data-i18n="alteri_mask_specific-u">Specific</option>
+											</select>
+											<textarea class="sheet-amask-notes" name="attr_amask_notes" data-i18n-placeholder="alteri_mask_notes-u"></textarea>
+											<div class="sheet-amask-actions">
+												<span class="sheet-amask-wearing" data-i18n="alteri_mask_wearing-u"></span>
+												<button type="action" name="act_mask-wear" class="sheet-amask-btn sheet-amask-wear" data-i18n="alteri_mask_wear-u"></button>
+												<button type="action" name="act_mask-drop" class="sheet-amask-btn sheet-amask-drop" data-i18n="alteri_mask_drop-u"></button>
+												<button type="action" name="act_mask-unprepare" class="sheet-amask-btn sheet-amask-unprepare" data-i18n="alteri_mask_unprepare-u"></button>
+												<button type="action" name="act_mask-replace" class="sheet-amask-btn sheet-amask-replace" data-i18n="alteri_mask_replace-u"></button>
+											</div>
+										</div>
+									</fieldset>
+									<h5 class="sheet-amask-list-head" data-i18n="alteri_mask_remembered-u"></h5>
+									<fieldset class="repeating_alterimasksmem">
+										<div class="sheet-amask-row">
+											<input class="sheet-amask-name" type="text" name="attr_amask_name" data-i18n-placeholder="alteri_mask_name-u"/>
+											<select class="sheet-amask-type" name="attr_amask_type">
+												<option value="generic" data-i18n="alteri_mask_generic-u">Generic</option>
+												<option value="specific" data-i18n="alteri_mask_specific-u">Specific</option>
+											</select>
+											<textarea class="sheet-amask-notes" name="attr_amask_notes" data-i18n-placeholder="alteri_mask_notes-u"></textarea>
+											<div class="sheet-amask-actions">
+												<button type="action" name="act_mask-prepare" class="sheet-amask-btn sheet-amask-prepare" data-i18n="alteri_mask_prepare-u"></button>
+											</div>
+										</div>
+									</fieldset>
+								</div>
+
 							</div>
 						</div>
 					</div>
@@ -76347,6 +76414,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 										   change handlers, so a stored character would show blanks until a row or the tier was touched */
 		migrateBackgroundXp();				/* one-time attr migration: Background XP Start retired 2026-12-09 */
 		migrateTalentSkillRefund();			/* one-time attr migration: skill_points_talent_refund retired 2026-12-09 */
+		syncAlteriMasks();					/* on-open refresh: Mask capacity, count and prep times are derived and otherwise written only by talent, row and button events */
 		syncSkillPicks();					/* on-open refresh: the pick lock flag follows the talent and the creation lock and is written only by their change events */
 		syncPrimarySpellXp();				/* on-open refresh: the primary watcher runs only on edits, so a stale stored 30 survived a switch from Arcane to Core */
 		initArmorPresets();
@@ -81732,6 +81800,150 @@ const rebuildSpellReactions = () => {
 on("change:repeating_spellpreset:spellpreset_prepared_mdr remove:repeating_spellpreset", () => {
 	if (debug_on_trace) console.log("[change:spellpreset_prepared_mdr / remove:repeating_spellpreset] Start");
 	rebuildSpellReactions();
+});
+
+/* ===== Alteri Prepared Masks =====
+   Prepared Masks are rows of repeating_alterimasks, Remembered Masks rows of repeating_alterimasksmem. Moving a Mask between the two
+   writes it under a new row id and removes the old row. Capacity and the prep-time line follow the highest Mask talent. */
+const ALTERI_MASK_SECTIONS = { prepared: "alterimasks", remembered: "alterimasksmem" };
+const ALTERI_MASK_TALENTS = [
+	{ key: "second_skin", tier: 1, capacity: 4 },
+	{ key: "seamless_transition", tier: 2, capacity: 4 },
+	{ key: "fluid_identity", tier: 3, capacity: 8 },
+	{ key: "many_lives_one_self", tier: 4, capacity: 8 }
+];
+const ALTERI_MASK_BASE_CAPACITY = 2;
+/* getSectionIDs can lag both a row this worker has just written and one it has just removed. */
+const alteriMaskRows = { added: new Set(), removed: new Set() };
+
+const getAlteriMaskIds = (kind, cb) => {
+	const section = ALTERI_MASK_SECTIONS[kind];
+	getSectionIDs(`repeating_${section}`, (listed) => {
+		const ids = listed.filter(id => !alteriMaskRows.removed.has(id.toLowerCase()));
+		const seen = new Set(ids.map(id => id.toLowerCase()));
+		alteriMaskRows.added.forEach(tag => {
+			const [s, id] = tag.split(" ");
+			if (s !== section) return;
+			if (seen.has(id.toLowerCase()) || alteriMaskRows.removed.has(id.toLowerCase())) alteriMaskRows.added.delete(tag);
+			else ids.push(id);
+		});
+		cb(ids);
+	});
+};
+
+/* The one place every derived Mask attr is computed: open, talent changes, row deletes and every button end here. */
+const syncAlteriMasks = () => {
+	if (debug_on_trace) console.log("[syncAlteriMasks] Start");
+	getAlteriMaskIds("prepared", (prepared) => {
+		getAlteriMaskIds("remembered", (remembered) => {
+			getAttrs(["alteri_mask_pending", ...ALTERI_MASK_TALENTS.map(t => `alteri_${t.key}`)], (v) => {
+				let tier = 0, cap = ALTERI_MASK_BASE_CAPACITY;
+				ALTERI_MASK_TALENTS.forEach(t => {
+					if (v[`alteri_${t.key}`] === "1") { tier = t.tier; cap = t.capacity; }
+				});
+				const count = prepared.length;
+				const asked = (v.alteri_mask_pending || "").toLowerCase();
+				const pending = (count === cap && remembered.some(id => id.toLowerCase() === asked)) ? v.alteri_mask_pending : "";
+				setAttrs({
+					alteri_mask_cap: String(cap),
+					alteri_mask_count: String(count),
+					alteri_mask_over: count > cap ? "1" : "0",
+					alteri_mask_pending: pending,
+					alteri_mask_picking: pending ? "1" : "0",
+					alteri_mask_tier: String(tier)
+				});
+			});
+		});
+	});
+};
+
+/* The clicked row's id in the casing getSectionIDs uses, or nothing if the row is already gone (a double click). */
+const withAlteriMaskRow = (kind, eventInfo, cb) => {
+	const match = String(eventInfo.sourceAttribute || eventInfo.triggerName || "").match(new RegExp(`repeating_${ALTERI_MASK_SECTIONS[kind]}_([^_]+)_`, "i"));
+	if (!match) return;
+	getAlteriMaskIds(kind, (ids) => {
+		const id = ids.find(i => i.toLowerCase() === match[1].toLowerCase());
+		if (id) cb(id, ids);
+	});
+};
+
+/* moves: [{ from: kind, to: kind, id }]. All rows are written in one setAttrs, so a replace cannot half happen. */
+const moveAlteriMasks = (moves) => {
+	const fields = ["amask_name", "amask_type", "amask_notes"];
+	const src = (m, f) => `repeating_${ALTERI_MASK_SECTIONS[m.from]}_${m.id}_${f}`;
+	getAttrs(moves.flatMap(m => fields.map(f => src(m, f))), (v) => {
+		const writes = { alteri_mask_pending: "" };
+		moves.forEach(m => {
+			const id = uniqueRowId();
+			const p = `repeating_${ALTERI_MASK_SECTIONS[m.to]}_${id}_`;
+			writes[p + "amask_name"] = v[src(m, "amask_name")] || "";
+			writes[p + "amask_type"] = v[src(m, "amask_type")] || "generic";
+			writes[p + "amask_notes"] = v[src(m, "amask_notes")] || "";
+			if (m.to === "prepared") writes[p + "amask_worn"] = "0";
+			alteriMaskRows.added.add(`${ALTERI_MASK_SECTIONS[m.to]} ${id}`);
+			alteriMaskRows.removed.add(m.id.toLowerCase());
+		});
+		setAttrs(writes, {}, () => {
+			moves.forEach(m => removeRepeatingRow(`repeating_${ALTERI_MASK_SECTIONS[m.from]}_${m.id}`));
+			syncAlteriMasks();
+		});
+	});
+};
+
+on(ALTERI_MASK_TALENTS.map(t => `change:alteri_${t.key}`).join(" "), syncAlteriMasks);
+
+on("remove:repeating_alterimasks remove:repeating_alterimasksmem", (eventInfo) => {
+	const match = String(eventInfo.sourceAttribute || "").match(/repeating_alterimasks(?:mem)?_([^_]+)/i);
+	if (match) alteriMaskRows.removed.add(match[1].toLowerCase());
+	syncAlteriMasks();
+});
+
+on("clicked:repeating_alterimasks:mask-wear", (eventInfo) => {
+	withAlteriMaskRow("prepared", eventInfo, (id, ids) => {
+		setAttrs(Object.fromEntries(ids.map(i => [`repeating_alterimasks_${i}_amask_worn`, i === id ? "1" : "0"])));
+	});
+});
+
+on("clicked:repeating_alterimasks:mask-drop", (eventInfo) => {
+	withAlteriMaskRow("prepared", eventInfo, (id) => {
+		setAttrs({ [`repeating_alterimasks_${id}_amask_worn`]: "0" });
+	});
+});
+
+on("clicked:repeating_alterimasks:mask-unprepare", (eventInfo) => {
+	withAlteriMaskRow("prepared", eventInfo, (id) => {
+		moveAlteriMasks([{ from: "prepared", to: "remembered", id }]);
+	});
+});
+
+on("clicked:repeating_alterimasks:mask-replace", (eventInfo) => {
+	withAlteriMaskRow("prepared", eventInfo, (id) => {
+		getAttrs(["alteri_mask_pending"], (v) => {
+			const asked = (v.alteri_mask_pending || "").toLowerCase();
+			getAlteriMaskIds("remembered", (remembered) => {
+				const incoming = remembered.find(i => i.toLowerCase() === asked);
+				if (!incoming) { syncAlteriMasks(); return; }
+				moveAlteriMasks([{ from: "prepared", to: "remembered", id }, { from: "remembered", to: "prepared", id: incoming }]);
+			});
+		});
+	});
+});
+
+on("clicked:repeating_alterimasksmem:mask-prepare", (eventInfo) => {
+	withAlteriMaskRow("remembered", eventInfo, (id) => {
+		getAlteriMaskIds("prepared", (prepared) => {
+			getAttrs(ALTERI_MASK_TALENTS.map(t => `alteri_${t.key}`), (v) => {
+				const cap = ALTERI_MASK_TALENTS.reduce((c, t) => v[`alteri_${t.key}`] === "1" ? t.capacity : c, ALTERI_MASK_BASE_CAPACITY);
+				if (prepared.length < cap) moveAlteriMasks([{ from: "remembered", to: "prepared", id }]);
+				else if (prepared.length === cap) setAttrs({ alteri_mask_pending: id }, {}, syncAlteriMasks);
+				else syncAlteriMasks();
+			});
+		});
+	});
+});
+
+on("clicked:alteri-mask-cancel", () => {
+	setAttrs({ alteri_mask_pending: "" }, {}, syncAlteriMasks);
 });
 
 on("clicked:repeating_spellpreset:spellpresetadvanced", (eventInfo) => {

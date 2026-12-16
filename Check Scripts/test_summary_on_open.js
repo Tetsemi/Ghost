@@ -13,6 +13,8 @@
  *                         not left on the first character's summary
  *   S4  registration      opening again registers no handler twice
  *   S6  change path      ticking a talent after the open still updates both summaries (the handlers are still registered)
+ *   S7  trait summary     trait_summary lists every Ancestry Trait of the active ancestry with its rules, for all eight,
+ *                         follows an ancestry change, and blanks when no ancestry is selected
  *   S5  wiring            both recomputes are called from afterAllSets (comment-stripped source)
  *
  * Usage: node test_summary_on_open.js ghost_of_arcadia.html
@@ -75,6 +77,18 @@ check("S1 career summary replaces the stale text", cs !== "STALE" && cs.trim() !
 check("S1b Signal Sync is filed under Slicing and not Magic (Technomancy)", /Slicing\n\t+Signal Sync/.test(cs) && !/Technomancy/.test(cs), JSON.stringify(cs));
 check("S2 talent_summary replaces the stale text", STORE.talent_summary !== "STALE" && (STORE.talent_summary || "").trim() !== "", JSON.stringify(STORE.talent_summary));
 check("S2b racial_skill_summary replaces the stale text", STORE.racial_skill_summary !== "STALE" && (STORE.racial_skill_summary || "").trim() !== "", JSON.stringify(STORE.racial_skill_summary));
+for (const race of Object.keys(ADM)) {
+  open({ showracials: race, new_character_flag: "0", trait_summary: "STALE" });
+  const got = STORE.trait_summary || "";
+  const want = Object.values(ADM[race].traits).filter((t) => t.tracker_only !== true);
+  check(`S7 ${race} has traits to list`, want.length >= 4, String(want.length));
+  eq(`S7 ${race} trait summary`, got, want.map((t) => `${tName(t.name_key)} — ${tName(t.rule_text_key)}`).join("\n\n"));
+}
+setAttrs({ showracials: "kitsu" });
+check("S7b changing ancestry replaces the traits", (STORE.trait_summary || "").includes(tName(Object.values(ADM.kitsu.traits)[0].name_key)), JSON.stringify(STORE.trait_summary));
+setAttrs({ showracials: "" });
+eq("S7c no ancestry selected blanks the summary", STORE.trait_summary, " ");
+open(A());
 open(B());
 const cs2 = STORE.career_skill_summary || "";
 check("S3 the second character gets its own career summary", /Arcanotech\n\t+Resonant Patch/.test(cs2) && /Mechanics\n\t+Resonant Patch/.test(cs2) && !/Signal Sync/.test(cs2), JSON.stringify(cs2));

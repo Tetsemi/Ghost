@@ -31176,6 +31176,19 @@
 			</div>
 
 			<div class="sheet-section sheet-summary-collapsible">
+				<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-ancestry_traits" name="attr_summary_ancestry_traits_open" value="1"/>
+
+				<h4 class="sheet-summary-header sheet-section-head">
+					<span data-i18n="ancestry_traits_summary-u">Ancestry Traits Summary</span>
+					<label class="sheet-top-collapse-hit" for="sheet-summary-ancestry_traits" title="Toggle section"></label>
+				</h4>
+
+				<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
+					<span name="attr_trait_summary"></span>
+				</div>
+			</div>
+
+			<div class="sheet-section sheet-summary-collapsible">
 				<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-chosen_talents" name="attr_summary_chosen_talents_open" value="1"/>
 
 				<h4 class="sheet-summary-header sheet-section-head">
@@ -79651,6 +79664,7 @@ function registerTalentSummaryWatcher(race) {
       if (!raceTalents) {
         setAttrs({
           talent_summary: " ",
+          trait_summary: " ",
           racial_skill_summary: " ",
         });
         return;
@@ -79705,8 +79719,14 @@ function registerTalentSummaryWatcher(race) {
         });
         const racialSkillSummary = sections.length ? sections.join("\n\n") : " ";
 
+        // Ancestry Traits are always on, so every trait of the active ancestry is listed
+        const traitLines = Object.entries(ancestryDataMap[activeRace].traits || {})
+          .filter(([, t]) => t.tracker_only !== true)
+          .map(([traitKey, t]) => `${tr(t.name_key) || traitKey} — ${tr(t.rule_text_key) || ""}`);
+
         setAttrs({
           talent_summary: summaryText,
+          trait_summary: traitLines.length ? traitLines.join("\n\n") : " ",
           racial_skill_summary: racialSkillSummary,
         });
       });

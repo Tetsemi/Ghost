@@ -36983,7 +36983,7 @@
 		{{#damage}}
 		{{#^rollTotal() damage 0}}
 		<tr>
-			<td class="template_label" data-i18n="dam-u">Dam:</td>
+			<td class="template_label"><span data-i18n="dam-u">Dam:</span>{{#damagetype}} {{damagetype}}{{/damagetype}}</td>
 			<td class="template_value">{{damage}}</td>
 		</tr>
 		{{/^rollTotal() damage 0}}
@@ -36996,6 +36996,12 @@
 		</tr>
 		{{/^rollTotal() damage2 0}}
 		{{/damage2}}
+		{{#soakignore}}
+		<tr>
+			<td class="template_label" data-i18n="spell_soak_ignore-u">Soak Ignore</td>
+			<td class="template_value">{{soakignore}}</td>
+		</tr>
+		{{/soakignore}}
 		{{#remaining_strain}}
 		<tr>
 			<td class="template_label">Remaining Strain:</td>
@@ -42277,7 +42283,7 @@ Body Hit Location---------------------------------------------------------------
         <!-- Show only damage on normal hit -->
         {{#rollGreater() roll1 extreme}}
         <tr>
-			<td class="template_label" data-i18n="dam-u">Dam:</td>
+			<td class="template_label"><span data-i18n="dam-u">Dam:</span>{{#damagetype}} {{damagetype}}{{/damagetype}}</td>
 			<td class="template_value">{{damage}}</td>
 		</tr>
 		{{/rollGreater() roll1 extreme}}
@@ -42285,14 +42291,14 @@ Body Hit Location---------------------------------------------------------------
 		<!-- Show only extreme damage if crit/extreme -->
 		{{#rollTotal() roll1 1}}
 		<tr>
-			<td class="template_label" data-i18n="extreme-damage">Extreme Dam:</td>
+			<td class="template_label"><span data-i18n="extreme-damage">Extreme Dam:</span>{{#damagetype}} {{damagetype}}{{/damagetype}}</td>
 			<td class="template_value">{{extremedamage}}</td>
 		</tr>
 		{{/rollTotal() roll1 1}}
 
 		{{#rollBetween() roll1 2 extreme}}
 		<tr>
-			<td class="template_label" data-i18n="extreme-damage">Extreme Dam:</td>
+			<td class="template_label"><span data-i18n="extreme-damage">Extreme Dam:</span>{{#damagetype}} {{damagetype}}{{/damagetype}}</td>
 			<td class="template_value">{{extremedamage}}</td>
 		</tr>
 		{{/rollBetween() roll1 2 extreme}}
@@ -42322,6 +42328,13 @@ Body Hit Location---------------------------------------------------------------
 		{{/rollBetween() roll1 2 extreme}}
 		{{/^rollTotal() damage2 0}}
 		{{/damage2}}
+
+		{{#soakignore}}
+		<tr>
+			<td class="template_label" data-i18n="spell_soak_ignore-u">Soak Ignore</td>
+			<td class="template_value">{{soakignore}}</td>
+		</tr>
+		{{/soakignore}}
 
         {{#^rollTotal() strain 0}}
         <tr>
@@ -84284,7 +84297,8 @@ const SPELL_CAST_SCOPES = {
 		name: "spell_name_mdr", contested: "spell_contested_mdr", skill: "spell_skill_mdr",
 		damage: "spell_damage_mdr", numdice: "damage_numdice", dicesize: "damage_dicesize", bonus: "damage_bonus",
 		damage2: "spell_damage2_mdr", numdice2: "damage2_numdice", dicesize2: "damage2_dicesize", bonus2: "damage2_bonus",
-		label2: () => "^{spell_damage2-u}",
+		label2: (p, opts) => "^{spell_damage2-u}" + (opts && opts.type2 ? ` (${opts.type2})` : ""),
+		type: "spell_element_mdr", type2: "spell_element2_mdr", soak: "spell_soak_ignore_mdr",
 		strain: "spell_strain_mdr", penalty: "strain_penalty"
 	},
 	preset: {
@@ -84293,6 +84307,8 @@ const SPELL_CAST_SCOPES = {
 		damage: "spellpreset_damage_mdr", numdice: "spellpreset_damage_numdice_mdr", dicesize: "spellpreset_damage_dicesize_mdr", bonus: "spellpreset_damage_bonus_mdr",
 		damage2: "spellpreset_damage2_mdr", numdice2: "spellpreset_damage2_numdice_mdr", dicesize2: "spellpreset_damage2_dicesize_mdr", bonus2: "spellpreset_damage2_bonus_mdr",
 		label2: (p) => `@{${p}spellpreset_damage2_label_mdr}`,
+		/* no type2: a preset's second damage label already carries its type */
+		type: "spellpreset_element_mdr", soak: "spellpreset_soak_ignore_mdr",
 		note: "spellpreset_roll_note_mdr",
 		strain: "spellpreset_strain_mdr", penalty: "spellpreset_strain_penalty_mdr"
 	}
@@ -84331,8 +84347,10 @@ const buildSpellCastString = (scopeKey, kind, p, cost, opts) => {
 	const dmgMax = `{{extremedamage=[[(${ref(sc.numdice)}*${ref(sc.dicesize)})+${ref(sc.bonus)}]]}}`;
 	const dmg2 = `{{damage2=[[0 + ${ref(sc.damage2)}]]}}`;
 	const dmg2Max = `{{extremedamage2=[[(${ref(sc.numdice2)}*${ref(sc.dicesize2)})+${ref(sc.bonus2)}]]}}`;
-	const dmg2Label = `{{damage2label=${sc.label2(p)}}}`;
-	const note = sc.note ? ` {{spellnote=${ref(sc.note)}}}` : "";
+	const dmg2Label = `{{damage2label=${sc.label2(p, opts)}}}`;
+	/* Roll20 treats {{key=}} as present, so a blank damage type or Soak Ignore is left out of the string altogether. */
+	const note = (opts && opts.type ? ` {{damagetype=(${opts.type})}}` : "") + (opts && opts.soak ? ` {{soakignore=${opts.soak}}}` : "")
+		+ (sc.note ? ` {{spellnote=${ref(sc.note)}}}` : "");
 	const extras = (cost.hasCost ? ` {{spellstrain_left=[[0]]}} {{spellstrain_max=[[${(opts && opts.max) || 0}]]}}` : "")
 		+ (opts && opts.fromHp ? ` {{spellhp=[[0]]}}` : "")
 		+ (cost.valid ? (opts && opts.note ? ` {{strainnote=${opts.note}}} {{strain_paid=[[0]]}}` : "") : ` {{strainnote=${tr("spell_strain_unreadable-u")}}}`);
@@ -84353,7 +84371,8 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 	if (debug_on) console.log("[castSpell] click", scopeKey, kind, src, m ? m[1] : "NO ROW");
 	if (!m) return;
 	const p = m[1];
-	getAttrs([p + sc.name, p + sc.strain, p + sc.penalty, "name", "strain", "strain_max", "hp", ...strainDiscountAttrs()], (v) => {
+	const cardAttrs = [sc.type, sc.type2, sc.soak].filter(Boolean).map((a) => p + a);
+	getAttrs([p + sc.name, p + sc.strain, p + sc.penalty, ...cardAttrs, "name", "strain", "strain_max", "hp", ...strainDiscountAttrs()], (v) => {
 		const cost = spellStrainCost(v[p + sc.strain], v[p + sc.penalty]);
 		const discount = cost.hasCost ? strainDiscountReady(v) : null;
 		const charName = spellRollText(v.name || "Character");
@@ -84362,7 +84381,8 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 		const note = discount ? `${tr(discount.name)}: ${tr("strain_discount_note-u")}` : "";
 		// the From HP row is only asked for when this cast could cost more than the Strain left
 		const fromHp = cost.hasCost && applyStrainDiscount(discount, spellCostMax(cost.rollExpr)) > cur;
-		const castStr = buildSpellCastString(scopeKey, kind, p, cost, { max, note, fromHp });
+		const rowText = (a) => (a ? spellRollText(v[p + a]) : "");
+		const castStr = buildSpellCastString(scopeKey, kind, p, cost, { max, note, fromHp, type: rowText(sc.type), type2: rowText(sc.type2), soak: rowText(sc.soak) });
 		if (debug_on) console.log("[castSpell] roll", { cost, cur, max }, castStr);
 		startRoll(castStr, (r) => {
 			if (debug_on) console.log("[castSpell] rolled", r && r.results);

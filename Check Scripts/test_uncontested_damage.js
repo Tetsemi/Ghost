@@ -74,7 +74,7 @@ ok(rows(r0) === 1 && !/Dam/.test(r0), "R1 a caller that sends no damage renders 
 const rZero = render(dice, { ...base, damage: 0, damage2: 0, damage2label: "" });
 ok(rows(rZero) === 1 && !/Dam/.test(rZero), "R2 damage 0 and damage2 0 are both hidden");
 const r1 = render(dice, { ...base, damage: 5, damage2: 0, damage2label: "x" });
-ok(rows(r1) === 2 && /Dam:<\/td>\s*<td class="template_value">5</.test(r1), "R3 one damage shows one extra row");
+ok(rows(r1) === 2 && /Dam:<\/span><\/td>\s*<td class="template_value">5</.test(r1), "R3 one damage shows one extra row");
 const r2 = render(dice, { ...base, damage: 5, damage2: 9, damage2label: "Second damage" });
 ok(rows(r2) === 3 && /Dam:<\/span> Second damage<\/td>\s*<td class="template_value">9</.test(r2), "R4 two damages show two extra rows, the second labelled");
 const r3 = render(dice, { ...base, damage: 0, damage2: 9, damage2label: "Second damage" });

@@ -3,6 +3,8 @@
  *   T1  a :root variable built from a variable the themes change is declared again in the theme-scope block. var() resolves
  *       where it is declared, so without that the roll hover, tooltip border, disabled button and Background overlay kept
  *       the default theme's colors in all eleven looks. Also: the overlay's text is the color meant for the theme background.
+ *   T2  each ancestry theme takes its separator color from its palette background. As a second copy of the hex, the Khadra
+ *       and Kitsu separators kept the old color when those backgrounds were darkened.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -35,6 +37,11 @@ if (derived < 6) fails.push(`T1 only ${derived} derived variables found; the par
 if (!scopeRule || !scopeRule.sel.includes('.sheet-tab-content.sheet-ancestry input[name="attr_showracials"] ~ *')) fails.push("T1 the theme-scope block does not reach the Ancestry tab");
 const overlay = rules.find((r) => /\.sheet-bg-locked-overlay$/.test(r.sel) && r.body.includes("--cs_overlay_bg"));
 if (!overlay || !/(^|[;\s])color:\s*var\(--cs_txt_primary\)/.test(overlay.body)) fails.push("T1 the Background overlay text is not --cs_txt_primary");
+/* T2 */
+for (const r of "alteri draevi feran human khadra kitsu lyranni veyra".split(" ")) {
+	const v = (themes[r] || {})["--cs_separator_bg"];
+	if (v !== `var(--as_${r}_bg_color)`) fails.push(`T2 the ${r} separator is ${v}, expected var(--as_${r}_bg_color)`);
+}
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log("PASS — theme variables");

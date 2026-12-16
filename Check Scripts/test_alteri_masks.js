@@ -128,6 +128,7 @@ eq("rules toggle has an open indicator", css.includes('.sheet-amask-rules[open] 
 const headAt = markup.indexOf('<div class="sheet-amask-head">'), timesAt = markup.indexOf('<div class="sheet-amask-times">');
 eq("prep times sit inside the head row", headAt >= 0 && timesAt > headAt && !markup.slice(headAt, timesAt).includes("</div>"), true);
 for (let t = 0; t < 5; t++) eq(`prep-time selector for tier ${t} follows the markup`, css.includes(`sheet-amask-tier-flag[value="${t}"] ~ .sheet-amask-head .sheet-amask-times span.sheet-amask-t${t}`), true);
+eq("Mask buttons pair the inactive background with the inactive text color", /button\.sheet-amask-btn \{[^}]*color: var\(--cs_btn_inactive_text\); background: var\(--cs_btn_inactive_bg\);/.test(css), true);
 const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
 eq("Mask CSS is live, not inside a comment", bare.includes('.sheet-amask-panel input.sheet-amask-picking-flag[value="1"]') && bare.includes(".sheet-amask-panel { display: flex"), true);
 eq("no position in Mask CSS", rules.some(l => /[{;]\s*position\s*:/.test(l)), false);

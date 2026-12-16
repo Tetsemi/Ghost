@@ -5339,6 +5339,62 @@ select[name="attr_damage_bonus"] {
 	cursor: not-allowed;
 }
 
+/* === Preview: read an inactive career without being able to change it === */
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-preview-toggle,
+.ui-dialog .tab-content .charsheet .sheet-career-tab label.sheet-career-preview-btn {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ label.sheet-career-preview-btn {
+	display: block;
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	z-index: 11;
+	margin: 0;
+	padding: 3px 10px;
+	border: 1px solid var(--cs_btn_inactive_text);
+	border-radius: 4px;
+	background-color: var(--cs_btn_inactive_bg);
+	color: var(--cs_btn_inactive_text);
+	font-size: 12px;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-career-tab label.sheet-career-preview-btn .sheet-career-preview-exit,
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ label.sheet-career-preview-btn .sheet-career-preview-show {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ label.sheet-career-preview-btn .sheet-career-preview-exit {
+	display: inline;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ .sheet-career-locked-overlay {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ .sheet-career-interactive-block {
+	opacity: 1;
+	filter: none;
+	padding-top: 32px;
+}
+
+/* !important because descendants such as the career skill checkboxes set pointer-events: auto for themselves */
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ .sheet-career-interactive-block * {
+	pointer-events: none !important;
+}
+
+/* What stays clickable only changes what is shown: tier collapse, prerequisite text, the career skills list */
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ .sheet-career-interactive-block .sheet-top-collapse-hit,
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ .sheet-career-interactive-block input.sheet-career-prereq-toggle,
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ .sheet-career-interactive-block label:has(> input.sheet-career-prereq-toggle),
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ .sheet-career-interactive-block label:has(> input.sheet-career-prereq-toggle) *,
+.ui-dialog .tab-content .charsheet .sheet-career-tab input.sheet-career-ready-controller[value="0"] ~ input.sheet-career-preview-toggle:checked ~ .sheet-career-interactive-block button[name="act_toggle_career_skills"] {
+	pointer-events: auto !important;
+}
+
 /* === SHOW overlay when career is NOT active === */
 .ui-dialog .tab-content .charsheet .sheet-career-tab {
 	position: relative;

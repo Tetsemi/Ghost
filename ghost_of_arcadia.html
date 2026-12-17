@@ -95,13 +95,22 @@
 					<!-- Row 1: STR / DEX / POW / VITALITY -->
 					<div class="sheet-grid-characteristics">
 						<!-- STR -->
-						<input type="hidden" name="attr_str_base" value="0"/>
 						<div class="sheet-attr-label" data-i18n="STR-u">STR</div>
-						<div class="sheet-str-wrapper sheet-input-roll-wrapper">
-							<input type="hidden" name="attr_str_below_min_css" value="0"/>
-							<input type="hidden" name="attr_str_over_max_css" value="0"/>
-							<input class="sheet-attr-input sheet-edit-toggle-field sheet-str-input" name="attr_str" type="text"/>
-							<button class="sheet-str-roll" type="roll" name="roll_str_check" value="&{template:coc-1} {{name=@{str_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{str}+@{dice_modifier_checkbox}}kh1]]}} {{hard=[[{1, floor((@{str}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{str}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
+						<div class="sheet-str-cell">
+							<input type="hidden" name="attr_str_augmented_css" value="0"/>
+							<div class="sheet-str-wrapper sheet-input-roll-wrapper">
+								<input type="hidden" name="attr_str_below_min_css" value="0"/>
+								<input type="hidden" name="attr_str_over_max_css" value="0"/>
+								<input class="sheet-attr-input sheet-edit-toggle-field sheet-str-input" name="attr_str" type="text"/>
+								<span class="sheet-str-total" name="attr_str"></span>
+								<button class="sheet-str-roll" type="roll" name="roll_str_check" value="&{template:coc-1} {{name=@{str_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{str}+@{dice_modifier_checkbox}}kh1]]}} {{hard=[[{1, floor((@{str}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{str}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
+							</div>
+							<div class="sheet-str-natural">
+								<input type="hidden" name="attr_str_natural_below_min_css" value="0"/>
+								<input type="hidden" name="attr_str_natural_over_max_css" value="0"/>
+								<span class="sheet-str-natural-label" data-i18n="str_natural-u">Natural</span>
+								<input class="sheet-attr-input sheet-edit-toggle-field sheet-str-natural-input" name="attr_str_base" type="text"/>
+							</div>
 						</div>
 
 						<!-- DEX -->
@@ -43851,6 +43860,7 @@ const flawDataMap = {
 /* Attribute ceilings, ruled 2026-12-13: the same for every ancestry, on the natural score. They replace the per-ancestry
    stats[x].max values. ancestryDataMap stats hold only the minimum (base). */
 const attributeCeilings = { creation: 80, advancement: 90 };
+const attributeStep = 5;
 
 const ancestryDataMap = {
 	alteri: {
@@ -78707,6 +78717,7 @@ const recalcCyberwareBonuses = () => {
 	let unarmedDice    = "";
 	let armSlots       = 0;  // arm slots filled by full cyberarms (max 2; "both" = 2)
 	let armStrSum      = 0;  // sum of effective limb_str across filled slots
+	let enhancedSlots  = 0;  // arm slots with a Strength Enhancer installed
 	let pending        = 2;
 
 	const accumulateUnarmed = (raw) => {
@@ -78741,6 +78752,8 @@ const recalcCyberwareBonuses = () => {
 		setAttrs({
 			ct_hp_bonus_total:      hpTotal,
 			ct_str_bonus_total:     strTotal,
+			/* Shows the Natural STR box. Not the same as a non-zero bonus: a 60 arm on a natural 60 adds nothing and is still augmented. */
+			str_augmented_css:      (armSlots > 0 ? enhancedSlots > 0 : internalStrSum !== 0) ? "1" : "0",
 			ct_unarmed_bonus_total: unarmedFlat,
 			ct_unarmed_bonus_expr:  combined,
 		}, () => {
@@ -78798,6 +78811,7 @@ const recalcCyberwareBonuses = () => {
 							armSlots  += take;
 							/* limb_str 0 means no enhancer installed — slot contributes str_base */
 							armStrSum += (limbSt > 0 ? limbSt : strBase) * take;
+							if (limbSt > 0) enhancedSlots += take;
 						}
 					}
 				});
@@ -78862,20 +78876,40 @@ on("change:repeating_cyberlimbs:limb_side", recalcCyberwareBonuses);
    Called from afterAllSets in initializeSheetOnOpen. */
 const initStrBase = () => {
 	getAttrs(["str", "str_base", "ct_str_bonus_total"], (v) => {
+		const update = {};
 		if (!parseInt(v.str_base, 10)) {
 			const bonus = parseInt(v.ct_str_bonus_total, 10) || 0;
-			setAttrs({ str_base: Math.max(0, (parseInt(v.str, 10) || 0) - bonus) });
+			update.str_base = Math.max(0, (parseInt(v.str, 10) || 0) - bonus);
 		}
+		/* Recalculate once str_base is known: the bonus and the Natural box flag are stored, and a character saved before the
+		   Natural box existed has no flag and may hold a bonus computed from an older natural score. */
+		setAttrs(update, {}, recalcCyberwareBonuses);
 	});
 };
 
 /* When player manually edits STR, store the raw value as str_base.
    recalcCyberwareBonuses will then write str = str_base + cyberware bonus. */
-on("change:str", () => {
-	getAttrs(["str", "ct_str_bonus_total"], (v) => {
-		const bonus = parseInt(v.ct_str_bonus_total, 10) || 0;
-		const base  = (parseInt(v.str, 10) || 0) - bonus;
-		setAttrs({ str_base: Math.max(0, base) });
+on("change:str change:str_base", (eventInfo) => {
+	getAttrs(["str", "str_base", "ct_str_bonus_total"], (v) => {
+		const bonus   = parseInt(v.ct_str_bonus_total, 10) || 0;
+		/* The Natural box. Only a player edit is handled here; the worker's own str_base writes need nothing. An arm's bonus
+		   depends on the natural score, so the total is recalculated rather than offset. */
+		if (eventInfo && eventInfo.sourceAttribute === "str_base") {
+			if (eventInfo.sourceType !== "player") return;
+			const text = String(v.str_base).trim();
+			if (!/^\d+$/.test(text)) {
+				setAttrs({ str_base: Math.max(0, (parseInt(v.str, 10) || 0) - bonus) });
+				return;
+			}
+			const snappedBase = snapAttributeScore(text, 0, eventInfo);
+			setAttrs(snappedBase === null ? {} : { str_base: snappedBase }, {}, recalcCyberwareBonuses);
+			return;
+		}
+		const snapped = snapAttributeScore(v.str, bonus, eventInfo);
+		const str     = snapped === null ? (parseInt(v.str, 10) || 0) : snapped;
+		const update  = { str_base: Math.max(0, str - bonus) };
+		if (snapped !== null) update.str = snapped;
+		setAttrs(update);
 	});
 });
 
@@ -80053,10 +80087,28 @@ const statLimitUpdates = (values) => {
 			return;
 		}
 		const augment = stat === "str" ? (parseInt(values.ct_str_bonus_total, 10) || 0) : 0;
-		update[`${stat}_below_min_css`] = floorVal !== undefined && parsed < floorVal ? "1" : "0";
+		update[`${stat}_below_min_css`] = floorVal !== undefined && parsed - augment < floorVal ? "1" : "0";
 		update[`${stat}_over_max_css`]  = parsed - augment > ceiling ? "1" : "0";
+		if (stat === "str") {
+			/* the Natural STR box has its own flag inputs and shows the same result */
+			update.str_natural_below_min_css = update.str_below_min_css;
+			update.str_natural_over_max_css  = update.str_over_max_css;
+		}
 	});
 	return update;
+};
+
+/* Attribute scores are assigned in steps of attributeStep. Returns the score to store when a player has typed one off the step,
+   rounded to the nearest step, and null when there is nothing to correct. `augment` is cyberware STR: the natural score is what
+   steps, and the bonus stays on top. Worker writes and scores already stored are never touched. */
+const snapAttributeScore = (raw, augment, eventInfo) => {
+	if (!eventInfo || eventInfo.sourceType !== "player") return null;
+	const text = String(raw === undefined ? "" : raw).trim();
+	if (!/^\d+$/.test(text)) return null;
+	const natural = parseInt(text, 10) - augment;
+	if (natural < 0) return null;
+	const snapped = Math.round(natural / attributeStep) * attributeStep;
+	return snapped === natural ? null : snapped + augment;
 };
 
 /* On open: the flags are stored attrs written only by the stat handler's change events, so a character saved under
@@ -80096,9 +80148,19 @@ function registerStatHandler() {
 
     if (debug_on) console.log("[registerStatHandler Init] Watching:", watched);
 
-    on(watched.map(s => `change:${s}`).join(" "), () => {
+    on(watched.map(s => `change:${s}`).join(" "), (eventInfo) => {
 
         getAttrs(watched, values => {
+			/* A score typed off the step is corrected first; the corrected write re-fires this handler. STR is written by its own
+			   change:str handler, which also owns str_base. */
+			const typed = eventInfo && eventInfo.sourceAttribute;
+			if (STAT_LIMIT_KEYS.includes(typed)) {
+				const snapped = snapAttributeScore(values[typed], typed === "str" ? (parseInt(values.ct_str_bonus_total, 10) || 0) : 0, eventInfo);
+				if (snapped !== null) {
+					if (typed !== "str") setAttrs({ [typed]: snapped });
+					return;
+				}
+			}
 			/* attr_str already contains str_base + ct_str_bonus_total (written by recalcInternalBonuses).
 			   Use it directly for damage bonus threshold and all downstream calculations. */
 			const istr = parseInt(values.str, 10) || 0;

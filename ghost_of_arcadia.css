@@ -2569,6 +2569,54 @@ select[name="attr_damage_bonus"] {
 	color: var(--cs_state_bloodied_text);
 }
 
+/* STR with cyberware. str_augmented_css swaps the editable STR box for a read-only total; the Natural box appears beneath it in edit mode only.
+   The limits apply to the natural score, so both boxes carry the flag. */
+.ui-dialog .tab-content .charsheet .sheet-str-natural,
+.ui-dialog .tab-content .charsheet span.sheet-str-total,
+.ui-dialog .tab-content .charsheet input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-wrapper input.sheet-edit-toggle-field[name="attr_str"] {
+	display: none;
+}
+.ui-dialog .tab-content .charsheet input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-wrapper span.sheet-str-total {
+	align-items: center;
+	background-color: var(--cs_disabled_bg);
+	border: 1px solid var(--cs_disabled_border);
+	box-sizing: border-box;
+	color: var(--cs_disabled_text);
+	display: flex;
+	font-size: 2em;
+	justify-content: center;
+	min-height: 47px;
+	width: 100%;
+}
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-natural {
+	display: block;
+	margin-top: 2px;
+	text-align: center;
+}
+.ui-dialog .tab-content .charsheet .sheet-str-natural .sheet-str-natural-label {
+	color: var(--cs_txt_primary);
+	display: block;
+	font-size: 0.75em;
+	line-height: 1.2;
+}
+.ui-dialog .tab-content .charsheet .sheet-str-natural input.sheet-str-natural-input {
+	box-sizing: border-box;
+	display: block;
+	margin: 0;
+	min-width: 0;
+	text-align: center;
+	width: 100%;
+}
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-str-natural input[name="attr_str_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-str-natural input[name="attr_str_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-str-natural input[name="attr_str_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-str-natural input[name="attr_str_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
+.ui-dialog .tab-content .charsheet .sheet-str-wrapper input[name="attr_str_below_min_css"][value="1"] ~ span.sheet-str-total,
+.ui-dialog .tab-content .charsheet .sheet-str-wrapper input[name="attr_str_over_max_css"][value="1"] ~ span.sheet-str-total {
+	background-color: var(--cs_state_bloodied_bg);
+	color: var(--cs_state_bloodied_text);
+}
+
 /* Show roll button overlays */
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-luck-roll,
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-str-roll,

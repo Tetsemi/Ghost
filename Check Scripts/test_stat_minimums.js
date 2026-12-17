@@ -152,6 +152,34 @@ try{ const w=fire("human",{}); STORE.showracials="unknown"; WRITES={};
   (H["change:con"]||[]).forEach(f=>f({sourceAttribute:"con"}));
 }catch(e){ bad("threw on an unknown race: "+e.message); }
 
+/* 7. steps of 5: a score the player types is rounded to the nearest 5; worker writes are left alone; cyberware STR stays on top */
+function type(stat,value,over,sourceType){
+  STORE={showracials:"human"};
+  STATS.forEach(s=>STORE[s]="50");
+  Object.assign(STORE,over||{},{[stat]:value}); WRITES={};
+  (H[`change:${stat}`]||[]).forEach(f=>f({sourceAttribute:stat,sourceType:sourceType||"player"}));
+  return STORE;
+}
+for(const s of STATS){
+  for(const [typed,want] of [["61","60"],["62","60"],["63","65"],["64","65"],["65","65"]]){
+    const got=String(type(s,typed)[s]);
+    if(got!==want) bad(`${s}: typed ${typed} became ${got}, expected ${want}`);
+  }
+  if(String(type(s,"63",{},"sheetworker")[s])!=="63") bad(`${s}: a worker-written 63 must not be rounded`);
+}
+for(const s of STATS.filter(s=>s!=="str")){
+  type(s,"63");
+  if(WRITES.pulphp_max!==undefined) bad(`${s}: derived values were computed from the uncorrected score`);
+}
+{
+  let r=type("str","70",{ct_str_bonus_total:"7"});
+  if(String(r.str)!=="72"||String(r.str_base)!=="65") bad(`STR 70 with +7 cyberware: got str ${r.str} base ${r.str_base}, expected 72 / 65`);
+  r=type("str","67",{ct_str_bonus_total:"7"});
+  if(String(r.str)!=="67"||String(r.str_base)!=="60") bad(`STR 67 with +7 cyberware is natural 60 and must stay: got str ${r.str} base ${r.str_base}`);
+  r=type("str","63");
+  if(String(r.str)!=="65"||String(r.str_base)!=="65") bad(`STR 63: got str ${r.str} base ${r.str_base}, expected 65 / 65`);
+}
+
 if(fails.length){console.log(`FAIL — ${fails.length}:`);fails.forEach(f=>console.log("   "+f));process.exit(1);}
-console.log(`stats: ${STATS.length}   restore-on-empty, floors, 80/90 ceilings, on-open refresh, markup and CSS all verified`);
+console.log(`stats: ${STATS.length}   restore-on-empty, floors, steps of 5, 80/90 ceilings, on-open refresh, markup and CSS all verified`);
 console.log("\nPASS — attribute limits follow the skill pattern and flag in the display.");

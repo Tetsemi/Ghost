@@ -79,6 +79,22 @@ Open work and history: `Documentation/Todo list.md`.
 - **Keep `Documentation/Sheet Workers.md` in step with the worker.** Any change that adds, removes or renames a named top-level function, or adds or removes an `on()` call site, ships with the doc updated in the same delivery: a section 5 row per function, a W### row per watcher numbered 1..N, and the summary counts. Run `node "Check Scripts/test_sheet_workers_doc.js" ghost_of_arcadia.html` before delivery (needs `acorn`; `--rows` prints draft rows for missing functions). The doc carries no line numbers; do not add them. The commit body states whether the doc was updated, or that the gate failed on it and why. If the doc is already stale when the session starts, say so rather than silently carrying the failure.
 - **Every delivery names an explicit sandbox test.** Details in the `roll20-sheet-testing` and `goa-verification` skills.
 
+### Documentation and Skills Check
+
+- **Before packaging every delivery, search the docs and the `goa-*` skills for what the change made untrue.** Search
+  for the attrs, functions, DataMap fields, check scripts and rules touched, in `Claude/`, `Documentation/`, `README.md`
+  and the skill files. Where to look first:
+  - a rule, formula or ruling changed: `goa-game-data` (`references/data-schemas.md`) and `Documentation/Todo list.md`
+  - a DataMap field added or removed: this file and `Documentation/frameworks/`
+  - a check script added, or what it asserts changed: `goa-verification` (`references/scripts-and-practices.md`)
+  - a tab, feature or API script added or removed: `README.md`
+  - a function or watcher added or removed: `Documentation/Sheet Workers.md`
+- **Confirm against the code before rewriting a doc.** When a doc and the code disagree, the doc is not automatically
+  the stale one; if it may be a sheet bug, raise it instead of editing either.
+- **Every delivery reports the result in a `Docs and skills:` line**, either naming what was updated or saying that the
+  search found nothing. Repository docs ship with the delivery. Skills cannot be committed from here, so a skill that
+  is now wrong ships as an updated `.skill` file for Kameron to save.
+
 ### Confirm Roll20 Behaviour Against the Roll20 Wiki
 
 - **Before building anything on a Roll20 mechanism, read its page on https://wiki.roll20.net and confirm the naming,

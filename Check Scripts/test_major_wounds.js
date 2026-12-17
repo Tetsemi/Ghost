@@ -56,6 +56,12 @@ eq(r({ con: "34", siz: "35" }), [14, 7], "CON 34 + SIZ 35 = 69: 13.8 rounds up t
 eq(r({ con: "35", siz: "35" }), [14, 7], "CON 35 + SIZ 35 = 70: an exact 14 is not raised");
 eq(r({ con: "52", siz: "55", ct_hp_bonus_total: "2" }), [24, 12], "CON 52 + SIZ 55 = 107: 22 after rounding up, then the +2 bonus");
 
+/* Max Strain is (POW + CON) / 5 rounded UP, as the Core Rules state (ruled 2026-12-16; it used to round down). */
+const strain = (o) => { run(o); return +WRITES.strain_max; };
+eq(strain({ pow: "31", con: "35" }), 14, "POW 31 + CON 35 = 66: 13.2 Strain rounds up to 14");
+eq(strain({ pow: "34", con: "35" }), 14, "POW 34 + CON 35 = 69: 13.8 Strain rounds up to 14");
+eq(strain({ pow: "35", con: "35" }), 14, "POW 35 + CON 35 = 70: an exact 14 Strain is not raised");
+
 /* Markup. */
 const stripped = raw.replace(/<!--[\s\S]*?-->/g, "");
 const decl = (a) => (stripped.match(new RegExp(`name="attr_${a}"`, "g")) || []).length;

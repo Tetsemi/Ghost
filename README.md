@@ -70,7 +70,7 @@ Ghost of Arcadia uses a **percentile (d100)** skill system derived from Call of 
 
 **Key Attributes:** STR, DEX, INT, CON, APP, POW, SIZ, EDU — range 15–90.
 
-**Derived Stats:** HP = `⌊(CON + SIZ) / 10⌋ × 2` · MP = `POW × 5` · Luck = `POW × 5` · MOV = `min(14, ⌊(DEX + Athletics) / 10⌋)`
+**Derived Stats:** HP = `⌈(CON + SIZ) / 5⌉` plus bonuses · Luck is rolled by the player and entered · MOV = `min(14, ⌊(DEX + Athletics) / 10⌋)`
 
 ---
 

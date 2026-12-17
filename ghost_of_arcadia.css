@@ -2617,6 +2617,24 @@ select[name="attr_damage_bonus"] {
 	color: var(--cs_state_bloodied_text);
 }
 
+/* The Natural STR box makes the first characteristics row taller. Everything else in that row stays at the height of a
+   normal Attribute box instead of stretching or centring in the taller row. */
+.ui-dialog .tab-content .charsheet .sheet-grid-characteristics > .sheet-attr-label:first-of-type,
+.ui-dialog .tab-content .charsheet .sheet-str-cell ~ .sheet-attr-label {
+	align-self: start;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	min-height: 47px;
+}
+.ui-dialog .tab-content .charsheet .sheet-grid-characteristics .sheet-str-cell ~ input[name="attr_vitality"],
+.ui-dialog .tab-content .charsheet .sheet-grid-characteristics .sheet-str-cell ~ input[name="attr_vitality_max"],
+.ui-dialog .tab-content .charsheet .sheet-grid-characteristics .sheet-str-cell ~ .sheet-vitality-slash {
+	align-self: start;
+	box-sizing: border-box;
+	height: 47px;
+}
 /* Show roll button overlays */
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-luck-roll,
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-str-roll,

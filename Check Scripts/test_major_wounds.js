@@ -50,6 +50,12 @@ for (const [con, siz] of [["25", "35"], ["40", "40"], ["55", "60"], ["70", "70"]
   const x = run({ con, siz }); eq(x.thr, Math.ceil(x.max / 2), `threshold is ceil(max/2) at CON ${con} SIZ ${siz}`);
 }
 
+/* Max HP is (CON + SIZ) / 5 rounded UP, as the Core Rules state (ruled 2026-12-16; it used to round down). */
+eq(r({ con: "31", siz: "35" }), [14, 7], "CON 31 + SIZ 35 = 66: 13.2 rounds up to 14");
+eq(r({ con: "34", siz: "35" }), [14, 7], "CON 34 + SIZ 35 = 69: 13.8 rounds up to 14");
+eq(r({ con: "35", siz: "35" }), [14, 7], "CON 35 + SIZ 35 = 70: an exact 14 is not raised");
+eq(r({ con: "52", siz: "55", ct_hp_bonus_total: "2" }), [24, 12], "CON 52 + SIZ 55 = 107: 22 after rounding up, then the +2 bonus");
+
 /* Markup. */
 const stripped = raw.replace(/<!--[\s\S]*?-->/g, "");
 const decl = (a) => (stripped.match(new RegExp(`name="attr_${a}"`, "g")) || []).length;

@@ -80195,7 +80195,7 @@ function registerStatHandler() {
 				if (parseInt(values[`${career}_trail_hardened`] || 0, 10) === 1) talentHpBonus += 2;
 			});
 
-			update["pulphp_max"] = Math.floor((icon + isiz)/5) + talentHpBonus + (parseInt(values.ct_hp_bonus_total, 10) || 0);
+			update["pulphp_max"] = Math.ceil((icon + isiz)/5) + talentHpBonus + (parseInt(values.ct_hp_bonus_total, 10) || 0);
 			// Major Wound threshold, ruled 2026-12-09: half MAXIMUM HP (bonuses included), rounded up.
 			// It used to be floor(base / 2) with the bonuses added in full, which under-counted by up to 1.
 			update["major_wounds"]= Math.ceil(update["pulphp_max"] / 2);

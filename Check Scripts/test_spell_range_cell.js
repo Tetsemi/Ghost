@@ -48,9 +48,9 @@ const css = stripCss(rawCss);
   check("M0 the repeating_spellpreset fieldset is found", fsStart >= 0 && fsEnd > fsStart);
   const fsHtml = fsStart >= 0 ? markupOnly.slice(fsStart, fsEnd) : "";
 
-  const cells = [...fsHtml.matchAll(/<div class="sheet-spellblock-row spell-range">([\s\S]*?)\n\t{8}<\/div>/g)];
+  const cells = [...fsHtml.matchAll(/^(\t*)<div class="sheet-spellblock-row spell-range">([\s\S]*?)\n\1<\/div>/gm)];
   eq("M1 exactly one Range cell inside the preset fieldset", cells.length, 1);
-  const cell = cells.length ? cells[0][1] : "";
+  const cell = cells.length ? cells[0][2] : "";
   check("M2 the cell keeps its Range label", /<label data-i18n="spell_range-u">Range<\/label>/.test(cell));
   check("M3 a .sheet-skill-tooltip.has-notes wrapper holds the preview and the bubble",
     /<div class="sheet-skill-tooltip has-notes">\s*<div class="sheet-skill-tooltip-preview">[\s\S]*?<\/div>\s*<div class="sheet-tooltip-bubble">[\s\S]*?<\/div>\s*<\/div>/.test(cell));

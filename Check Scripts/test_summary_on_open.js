@@ -102,9 +102,9 @@ setAttrs({ codeweaver_clean_loop_feedback: "1" });
 check("S6a ticking a career talent still updates the career summary", /Slicing\n[\t ]*(?:[^\n]*\n[\t ]*)*Clean Loop Feedback/.test(STORE.career_skill_summary || ""), JSON.stringify(STORE.career_skill_summary));
 const [rA2] = Object.entries(ADM[raceA].talents).filter(([k, t]) => k !== rA && (t.affected_skill || []).length).map(([k]) => k);
 if (rA2) { const before = STORE.racial_skill_summary; setAttrs({ [`${raceA}_${rA2}`]: "1" }); check("S6b ticking a racial talent still updates the racial summary", STORE.racial_skill_summary !== before, JSON.stringify(STORE.racial_skill_summary)); }
-const aas = code.match(/const afterAllSets = \(\) => \{([\s\S]*?)\n\t\};/);
-check("S5a afterAllSets recomputes the career summary", !!aas && /careerTalentSummaryRecalc\s*\(\s*\)/.test(aas[1]), "no call");
-check("S5b afterAllSets recomputes the racial summary", !!aas && /talentSummaryRecalc\s*\(\s*\)/.test(aas[1]), "no call");
+const aas = code.match(/\n(\t*)const afterAllSets = \(\) => \{([\s\S]*?)\n\1\};/);	/* the body is aas[2]; the function's own indentation closes it, whatever its depth */
+check("S5a afterAllSets recomputes the career summary", !!aas && /careerTalentSummaryRecalc\s*\(\s*\)/.test(aas[2]), "no call");
+check("S5b afterAllSets recomputes the racial summary", !!aas && /talentSummaryRecalc\s*\(\s*\)/.test(aas[2]), "no call");
 const reg = (n) => (code.match(new RegExp("on\\(allChangeEvents\\.join\\(\" \"\"?\\), " + n + "\\)", "g")) || []).length;
 check("S4c each summary handler is registered exactly once (a second registration double-writes)", reg("careerTalentSummaryRecalc") === 1 && reg("talentSummaryRecalc") === 1, `career ${reg("careerTalentSummaryRecalc")}, racial ${reg("talentSummaryRecalc")}`);
 if (ERRORS.length) fails.push("handler errors: " + ERRORS.slice(0, 3).join("; "));

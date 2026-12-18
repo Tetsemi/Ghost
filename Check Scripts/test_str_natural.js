@@ -53,6 +53,8 @@ if (S.str_below_min_css !== "1") fails.push("natural STR 10 is not flagged below
 if (!/<span class="sheet-stat-total" name="attr_str"><\/span>/.test(html)) fails.push("the read-only STR total is missing");
 if (S.str_natural_below_min_css !== "1") fails.push("the Natural box does not carry the below-minimum flag");
 if (!/<input[^>]*name="attr_str_base" type="text"/.test(html)) fails.push("the Natural STR box is missing");
-if (!/\n\t\trecalcCyberwareBonuses\(\);/.test(js)) fails.push("recalcCyberwareBonuses is not called on open");
+const aasM = js.match(/\n(\t*)const afterAllSets = \(\) => \{([\s\S]*?)\n\1\};/);	/* the body of afterAllSets, found by the function's own indentation */
+if (!aasM) fails.push("afterAllSets was not found");
+else if (!/\n\t*recalcCyberwareBonuses\(\);/.test(aasM[2])) fails.push("recalcCyberwareBonuses is not called on open");
 if (fails.length) { say(`FAIL — ${fails.length}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
 say("PASS — natural STR drives the total: arms, injuries, weaker arms, removal and on-open healing");

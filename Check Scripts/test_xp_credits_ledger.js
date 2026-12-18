@@ -41,8 +41,13 @@ const edit = (id, attr, v) => { S[`repeating_ledger_${id}_${attr}`] = String(v);
 
 if (!translation["xp_credits_grant_description-u"]) fails.push("translation key xp_credits_grant_description-u is missing");
 eq(m.XP_CREDITS_PER_XP, 500, "credits per XP");
-if (!/\n\t\tsyncLedgerCreditLocks\(\);/.test(worker)) fails.push("syncLedgerCreditLocks is not called on open");
-if (!/\n\t\tadoptLegacyXpCreditRows\(\);/.test(worker)) fails.push("adoptLegacyXpCreditRows is not called on open");
+/* The on-open calls sit in afterAllSets. The ledger handler also calls syncLedgerCreditLocks, so a match anywhere in the worker would hide a removed on-open
+ * call; the body is found by the function's own indentation, so a re-indent of the worker cannot move it out of reach. */
+const aasM = worker.match(/\n(\t*)const afterAllSets = \(\) => \{([\s\S]*?)\n\1\};/);
+const aasBody = aasM ? aasM[2] : "";
+if (!aasM) fails.push("afterAllSets was not found");
+if (!/\n\t*syncLedgerCreditLocks\(\);/.test(aasBody)) fails.push("syncLedgerCreditLocks is not called on open");
+if (!/\n\t*adoptLegacyXpCreditRows\(\);/.test(aasBody)) fails.push("adoptLegacyXpCreditRows is not called on open");
 
 /* 1. a new XP -> Credits row writes one Transfer In row at 500 per XP, and an edit rewrites it */
 S = { xp_credits_sync_stamp: "1" };

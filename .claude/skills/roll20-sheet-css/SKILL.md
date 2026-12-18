@@ -32,6 +32,7 @@ One forbidden word in the CSS or sheet markup makes Roll20 discard the whole sty
 - Tooltip: a clipped preview element plus a hover bubble. The wrapper and cell must not have `overflow: hidden`; only the preview clips. Give the wrapper a min-height so empty previews stay hoverable.
 - Truncate with `text-overflow: ellipsis`, never in JS. Inputs do not show an ellipsis, so long text needs the preview and bubble.
 - Give every flex column in a repeating row an explicit `flex: 0 0 Npx` and check the total against the sheet width.
+- Add `min-width: 0` to every fixed flex column. Without it a column cannot shrink below its content, so a header label wider than the column (a translated "Neuralware Slots", a bold "Capacity") makes the header cell wider than the cells under it and shifts every column after it. Fix the label as well, with a shorter key or a smaller font, because `min-width: 0` alone clips it. Check header and row widths in headless Chrome with the real translations.
 
 ## Hygiene
 - Use CSS variables for colors so themes work.

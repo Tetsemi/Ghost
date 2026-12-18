@@ -103,7 +103,7 @@ All sheet worker logic (watchers, XP, enables/locks, tracker mirror) is generic 
 - All CSS variables are defined in `:root`.
 - Variables follow `--cs_category_description` naming.
 - Theme overrides go in their respective theme block (`:root.sheet-theme-dark`, etc.).
-- Tab indentation only.
+- Tab indentation only, and each line one tab deeper than the bracket, tag, `{{#block}}` or rule that contains it. `Check Scripts/test_indentation.js` (in the gate) fails on a space in the leading whitespace and on a wrong depth, in the markup, rolltemplates, worker and CSS alike; only the text inside comments, template literals and multi-line strings may hold spaces. Match the depth of the surrounding code when adding a line, and let `.editorconfig` set tabs in the editor.
 - Group variables by logical category with inline comments.
 - Never duplicate variable definitions.
 - Keep layout constants (border-radius, font sizes, row heights) as variables, not magic numbers.

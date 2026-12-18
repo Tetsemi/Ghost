@@ -1,7 +1,8 @@
 ---
-name: roll20-sheet-workers
-description: Use when writing or debugging Roll20 character sheet workers, including change events, getAttrs/setAttrs, repeating sections, sheet:opened init, or attribute renames.
+name: "roll20-sheet-workers"
+description: "Use when writing or debugging Roll20 character sheet workers, including change events, getAttrs/setAttrs, repeating sections, sheet:opened init, or attribute renames."
 ---
+
 # Roll20 sheet workers
 
 ## State and init

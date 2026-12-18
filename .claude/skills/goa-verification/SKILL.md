@@ -1,10 +1,12 @@
 ---
-name: goa-verification
+name: "goa-verification"
 description: Use when testing, validating or preparing a delivery for the Ghost of Arcadia Roll20 sheet (Tetsemi/Ghost), including gate.sh, Check Scripts and sandbox tests.
 ---
 # goa-verification
 
-Run `./gate.sh` on the unmodified checkout first, then again on the changed files. State in the commit message what ran and what did not.
+Run `bash gate.sh` (the file is committed without the execute bit) on the unmodified checkout first, then again on the changed files. State in the commit message what ran and what did not.
 
 - `references/scripts-and-practices.md`: every check script, when to run it, and the project's verification lessons. Search it for the area being changed.
+Before packaging, do the Documentation and Skills Check from the project's `Claude/Claude.md`: search the docs and the `goa-*` skills for what the change made untrue, and report it in a `Docs and skills:` line. A new or changed check script gets its row in `scripts-and-practices.md`.
+
 - `references/sandbox-tests.md`: GoA rules for writing the manual Roll20 test. Read before writing test steps.

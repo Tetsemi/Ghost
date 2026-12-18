@@ -1,7 +1,8 @@
 ---
-name: roll20-sheet-css
-description: Use when writing or debugging CSS or layout markup for a Roll20 character sheet, including sibling-selector toggles, repeating section styling, tooltips, themes, or a stylesheet Roll20 threw out.
+name: "roll20-sheet-css"
+description: "Use when writing or debugging CSS or layout markup for a Roll20 character sheet, including sibling-selector toggles, repeating section styling, tooltips, themes, or a stylesheet Roll20 threw out."
 ---
+
 # Roll20 sheet CSS
 
 ## Security filter: check first
@@ -15,6 +16,7 @@ One forbidden word in the CSS or sheet markup makes Roll20 discard the whole sty
 ## Selectors
 - Custom classes take the `sheet-` prefix.
 - `~` only reaches siblings with the same parent. Confirm the controller and target share a parent in the markup.
+- Moving or re-nesting markup can silently break existing `~` and `+` rules. Re-check every selector that reaches the moved element.
 - `<fieldset class="repeating_x">` renders as `.repcontainer[data-groupname="repeating_x"]`. `.repeating_x` matches nothing.
 - A controller that must reach several repeating sections sits as a sibling of all their wrappers.
 - Toggle buttons in repeating rows: one hidden input holding a combined value, buttons as immediate siblings, `[value="X"] + button.class`.
@@ -33,6 +35,8 @@ One forbidden word in the CSS or sheet markup makes Roll20 discard the whole sty
 
 ## Hygiene
 - Use CSS variables for colors so themes work.
+- Pair a background variable with the text variable defined for it (`--x_bg` with `--x_text`). A text color borrowed from another component can go dark on dark in one theme. Check at least one light and one dark theme.
 - Insert rules inside the correct feature section, and move a feature's CSS when the feature moves.
 - Count braces before and after each edit.
+- After a scripted insertion, confirm the new rules are live: strip `/* */` comments and check the selectors are still present. An anchor match inside a comment swallows the whole block and balanced braces will not show it.
 - When renaming a tab, change the translated label only. The stored tab value and its CSS hooks stay.

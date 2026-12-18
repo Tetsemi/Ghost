@@ -1,7 +1,8 @@
 ---
-name: roll20-sheet-testing
-description: Use before delivering any change to a Roll20 character sheet, or when writing its tests, harnesses, validators, or the manual sandbox test steps.
+name: "roll20-sheet-testing"
+description: "Use before delivering any change to a Roll20 character sheet, or when writing its tests, harnesses, validators, or the manual sandbox test steps."
 ---
+
 # Testing a Roll20 sheet
 
 ## Execute, don't parse
@@ -16,6 +17,10 @@ description: Use before delivering any change to a Roll20 character sheet, or wh
 - Strip comments before any "this pattern must not appear" or "this is called" scan.
 - Before claiming something is absent, make sure the search covers every syntax it could take.
 - Confirm static scope analysis against the actual line.
+
+## CSS show/hide is behavior
+- A string check that a selector exists does not prove it matches. After adding or moving anything shown or hidden by CSS, load the real markup and stylesheet in headless Chrome and assert `getComputedStyle(el).display` for each controller value.
+- A worker test suite and gate can pass with the feature invisible: markup moved out of a `~` selector's reach, or new rules inserted inside an existing comment.
 
 ## Sandbox test with every delivery
 Only Roll20 shows what the player sees, so each delivery names one or two manual actions with an expected result.

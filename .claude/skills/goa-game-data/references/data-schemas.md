@@ -4,9 +4,9 @@
 stats: { siz: { base: 35 }, edu: { base: 40 }, ... }
 ```
 
-**`base` IS the enforced minimum.** `applyRacialBaseStats` raises any attribute
-below it (`if (isNaN(current) || current < racialBase)`). No separate `min`
-field exists or is needed.
+**`base` IS the minimum**, and the value an empty score is filled with.
+`applyRacialBaseStats` fills only an empty score; it never raises a stored one
+(ruled 2026-12-15). No separate `min` field exists or is needed.
 
 Core Rules minimums: SIZ 35 default, **Veyra 25**, **Khadra 45**; EDU 40 and
 INT 40 for all.
@@ -15,7 +15,15 @@ INT 40 for all.
 creation and 90 by advancement, chosen by `char_creation_lock`, for every
 ancestry and with none selected. The per-ancestry `stats[x].max` values are
 gone; do not reintroduce them. The ceiling is compared with the natural score:
-STR has `ct_str_bonus_total` taken off first.
+`ct_<stat>_bonus_total` is taken off first.
+
+**Natural score and total (Todo 31, 2026-12-18).** Every Characteristic has `<stat>_base` (the
+natural score the player edits, in steps of 5), `<stat>` (the total that rolls and that derived values read) and
+`ct_<stat>_bonus_total` (the modifier). Total = natural + modifier. Only STR has a modifier source today
+(arms and Muscle Enhancement). `recalcCyberwareBonuses` is the one place that sums the modifier per stat
+(`mods`); it also seeds any unset natural score from the stored total. A stat with a modifier shows a read-only
+total and, in edit mode, the Natural box in the same cell (`<stat>_augmented_css`). One handler covers all eight
+stats. Adding a source for another stat is one line in `mods`.
 
 Neither bound is clamped during play. `statLimitUpdates` follows the **skill
 pattern**: an emptied field is restored to `base`, while a value below `base` or
@@ -25,9 +33,20 @@ clamping here because an illegal figure the player typed should be visible, not
 silently rewritten. The flags are stored, so `refreshStatLimits` rewrites them
 from `afterAllSets`.
 
-Caveat, unresolved: `applyRacialBaseStats` still clamps on sheet open, so a
-flagged below-minimum value is forced up on reload while an over-maximum value
-never is.
+Nothing clamps on sheet open either: a flagged value survives a reload in both
+directions. Do not "restore" a clamp to make the code match older notes.
+
+**Scores move in steps of 5 (2026-12-16).** `snapAttributeScore` rounds a score
+the player types to the nearest `attributeStep`. Worker writes and scores already
+stored are not touched.
+
+**STR has a natural score and a total (2026-12-16).** `str_base` is the natural
+score the player owns; `str` is the total, recalculated from it by cyberware. The
+step, the minimum and the ceiling apply to the natural score. A cyberarm's STR
+averages with the natural score even when that lowers it (ruled: a cheap arm is a
+penalty), so a total off the step of 5 is correct. In edit mode the Natural box
+takes the place of the total in the same cell. Never write a total back into
+`str_base`. Extending this to the other Characteristics is Todo 31.
 
 ### `careerDataMap` — bundles and career type
 
@@ -317,9 +336,10 @@ Roll 2d10, keep the tens die that is most favorable (bonus) or least favorable (
 `STR, DEX, INT, CON, APP, POW, SIZ, EDU` — each 3–18 × 5 = 15–90 range.
 
 ### Derived Stats
-- HP = (CON + SIZ) / 10 (rounded down) × 2
-- Luck = POW × 5
-- Movement (MOV) = derived from STR/DEX/SIZ
+- Max HP (`pulphp_max`) = (CON + SIZ) / 5 rounded up (ruled 2026-12-16), + 2 per career copy of Trail Hardened, + `ct_hp_bonus_total`. Perks add nothing. Major Wound threshold = half Max HP, rounded up.
+- Max Strain (`strain_max`) = (POW + CON) / 5 rounded up (ruled 2026-12-16), + each career's `<career>_strain_buffer`
+- Luck (`luck`) is entered by the player; the worker does not compute it
+- Movement (`mov`) = (DEX + `dice_modifier_checkbox` penalty, floored at 0, + `athletics_skill_mdr`) / 10 rounded down, capped at 14
 - Arcane Capacity (AC) = Vitality = POW − Cyberware Load, for Awakened characters only (Mundane get 0). Computed in `registerStatHandler` as `update.ac = ((iawakened === 1) ? ivit : 0)`. `attr_vitality` is written by `recalcCtVitalityTotal` as `Math.max(0, ipow - total)`; both `vitality` and `awakened` are in the handler's watched array, so installing cyberware retriggers the AC write. `attr_ac` is `readonly` because it is computed. Ghost Guide to the Arcane p.37.
 
 **There is no Sanity system.** Zero occurrences of `sanity` in any of the three files. An earlier version of this file listed `Sanity (MP) = POW × 5`, inherited from the Call of Cthulhu base sheet; it was never true of GoA.

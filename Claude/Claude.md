@@ -94,6 +94,10 @@ Open work and history: `Documentation/Todo list.md`.
 - **Every delivery reports the result in a `Docs and skills:` line**, either naming what was updated or saying that the
   search found nothing. Repository docs ship with the delivery. Skills cannot be committed from here, so a skill that
   is now wrong ships as an updated `.skill` file for Kameron to save.
+- **The repository mirror of the skills stays in step with the live skills (ruled 2026-12-18).** `.claude/skills/` holds
+  a copy of every skill the project loads. Whenever a skill is updated, the same delivery ships the changed files under
+  `.claude/skills/<skill>/` for Kameron to commit, beside the `.skill` file. The mirror is a copy: the live skill is
+  the source, and a difference between them is a defect in the mirror.
 
 ### Confirm Roll20 Behaviour Against the Roll20 Wiki
 

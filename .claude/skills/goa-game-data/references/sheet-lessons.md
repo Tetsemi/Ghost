@@ -181,3 +181,11 @@ The ten words: `data:`, `eval`, `cookie`, `window`, `parent`, `this`,
 - **The most reliable add-row proxy is a select that initialises to a non-empty value, OR a fully CSS-driven approach that requires no per-row JS write at all.** The CSS-driven approach cannot race with Roll20's row initialisation sequence and is always preferable for display state.
 - **`getSectionIDs` called from a `change:` watcher that fires on row add may not include the new row's ID.** Either write directly to the triggering row using its prefix from `eventInfo.sourceAttribute`, or eliminate the per-row write with a global CSS controller.
 
+### Ancestry Talent XP Spent goes to -10 on purpose
+- `ancestryTalentXpSpent` starts its sum at -10, the free ancestry talent pick, so a character with no ancestry talents shows **-10** on the Ledger and 10 extra in XP Pool Remaining. **This is a deliberate audit line. Do not floor it at 0 or otherwise "fix" it.** If the pool has been spent down and the -10 is still showing, a reviewer can see that the free 10 went on something other than an ancestry talent. The sheet reports misspent and overspent XP and does not block either. Ruled 2026-12-15, after a session proposed flooring it.
+
+### Every `.repitem` is a flex container
+- The sheet's global CSS sets `.repitem` to `display: flex`, so a repeating row's wrapper shrinks to its contents. A row meant to span its section needs `flex: 1 1 100%; width: 100%` on the wrapper. Found 2026-12-15, when the Alteri Mask rows stopped about 200px short of the section edge.
+
+### Rules text that states a talent-modified value follows the talent
+- If on-sheet rules text states a number, cost, time or capacity that a talent changes, show a version of that text per talent state, switched by the same controller as any derived summary. Static text beside a derived line contradicts it: a capstone Alteri read "two prepared Masks" and "ten minutes of practice" under a header saying 8 and no practice (2026-12-15). Reference: `alteri_mask_rules_1a-u` to `_3c-u` and `.sheet-amask-rv`. Merged wording changes the author's text, so it is shown for approval before it is built.

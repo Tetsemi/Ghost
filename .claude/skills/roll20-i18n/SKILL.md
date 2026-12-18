@@ -1,7 +1,8 @@
 ---
-name: roll20-i18n
-description: Use when adding or changing any user-visible text on a Roll20 character sheet, or editing its translation.json, data-i18n attributes, or getTranslationByKey calls.
+name: "roll20-i18n"
+description: "Use when adding or changing any user-visible text on a Roll20 character sheet, or editing its translation.json, data-i18n attributes, or getTranslationByKey calls."
 ---
+
 # Roll20 sheet i18n
 
 - Add the key to `translation.json` before writing the markup or worker code that uses it. A missing key shows as the raw key.

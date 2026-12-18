@@ -1,5 +1,5 @@
 ---
-name: goa-game-data
+name: "goa-game-data"
 description: Use when changing rules data or code in the Ghost of Arcadia Roll20 sheet, such as DataMaps, Money Ledger, weapons, ammo, lifestyle, careers, or GoA-specific HTML, CSS and worker code.
 ---
 # goa-game-data

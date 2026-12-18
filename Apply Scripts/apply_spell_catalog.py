@@ -15,6 +15,10 @@ DATA ONLY: nothing that a character already holds changes.
 
 Pin-checked and CRLF-safe: aborts without writing if a block hash, count or key differs from the file it was written
 against. `--pins` prints the pins for the current input instead.
+
+APPLIED 2026-12-13 (commit 69a0609). The pins describe the sheet before that commit, so on today's sheet the script stops with
+"already in the sheet". Run on the files of `69a0609^` it reproduces that commit's ghost_of_arcadia.html byte for byte; its
+translation.json differs from that commit only in the later Full Rest wording of Delay Death (2026-12-15).
 """
 import hashlib, json, re, sys, os
 
@@ -206,6 +210,9 @@ def main():
     if want_pins:
         print(json.dumps(cur, indent=1))
         return
+    if "retired: true" in old_block:
+        die("this import is already in the sheet (applied in commit 69a0609, 2026-12-13); the pins below describe the sheet "
+            "as it was before that commit. To check the script, run it on the files from `git show 69a0609^:<file>`.")
     for k in ("block_sha", "translation_spell_sha"):
         if PINS[k] != cur[k]:
             die(f"{k} differs: pinned {PINS[k]}, file has {cur[k]}")

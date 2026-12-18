@@ -7,6 +7,11 @@ Writes all four layers: the ancestryDataMap entry (traits, talents, retired_tale
 translation.json, and the tracker reveal selectors in the CSS. The chapter gives no skill list, Strain figure or
 tracker for a talent, so those are listed per ancestry in CONFIG below. The script is pinned to the DataMap entry it
 was written against and aborts, writing nothing, if that entry has changed.
+
+APPLIED 2026-12-15 for all eight ancestries (one "Migrate <Ancestry> to the 3.0 ancestry talents" commit each). Each pin describes
+the entry before its commit, so on today's sheet the script stops with "already migrated". To check the script, run it on the files of
+the commit before that ancestry's migration; it then reproduces the generated layers (Veyra: the stylesheet byte for byte, the DataMap and
+markup apart from the worker and translation lines the same commit added by hand for the Scene cap).
 """
 import hashlib, json, os, re, sys
 
@@ -883,6 +888,8 @@ def main():
 
 	s, e = entry_span(html, race)
 	body = html[s:e]
+	if "retired_talents" in body:
+		die("%s is already migrated to the 3.0 talents (it has retired_talents); the pin describes the entry before its migration commit" % race)
 	got = hashlib.sha256(body.encode()).hexdigest()[:16]
 	if got != cfg["pin"]:
 		die("%s DataMap entry hash is %s, pinned %s" % (race, got, cfg["pin"]))

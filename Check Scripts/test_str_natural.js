@@ -20,7 +20,7 @@ Object.assign(globalThis, {
 	removeRepeatingRow() {}, generateRowID: () => "-x", getTranslationByKey: (k) => k, getTranslationLanguage: () => "en",
 	setTranslation() {}, startRoll() {}, finishRoll() {},
 });
-const m = new Function(js + "\nregisterStatHandler();\nreturn { recalcCyberwareBonuses, initStrBase };")();
+const m = new Function(js + "\nregisterStatHandler();\nreturn { recalcCyberwareBonuses };")();
 const fails = [];
 const is = (name, str, base, aug) => {
 	const got = [S.str, S.str_base, S.str_augmented_css].join(" / "), want = [str, base, aug].join(" / ");
@@ -46,13 +46,13 @@ arms();                    is("arms removed", "55", "55", "0");
 arms(60);                  type("str_base", "70");  is("weaker arm lowers STR", "65", "70", "1");
 type("str_base", "60");    is("arm equal to natural is still augmented", "60", "60", "1");
 Object.assign(S, { str: "72", str_base: "70", ct_str_bonus_total: "2", str_augmented_css: "" });
-m.initStrBase();           is("stale bonus heals on open", "65", "70", "1");
+m.recalcCyberwareBonuses(); is("stale bonus heals on open", "65", "70", "1");
 Object.assign(S, { showracials: "human", str: "45", str_base: "10", ct_str_bonus_total: "35", con: "50" });
 fire("change:con", { sourceAttribute: "con", sourceType: "sheetworker" });
 if (S.str_below_min_css !== "1") fails.push("natural STR 10 is not flagged below the minimum when cyberware lifts the total over it");
-if (!/<span class="sheet-str-total" name="attr_str"><\/span>/.test(html)) fails.push("the read-only STR total is missing");
+if (!/<span class="sheet-stat-total" name="attr_str"><\/span>/.test(html)) fails.push("the read-only STR total is missing");
 if (S.str_natural_below_min_css !== "1") fails.push("the Natural box does not carry the below-minimum flag");
 if (!/<input[^>]*name="attr_str_base" type="text"/.test(html)) fails.push("the Natural STR box is missing");
-if (!/initStrBase\(\);/.test(js)) fails.push("initStrBase is not called on open");
+if (!/\n\t\trecalcCyberwareBonuses\(\);/.test(js)) fails.push("recalcCyberwareBonuses is not called on open");
 if (fails.length) { say(`FAIL — ${fails.length}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
 say("PASS — natural STR drives the total: arms, injuries, weaker arms, removal and on-open healing");

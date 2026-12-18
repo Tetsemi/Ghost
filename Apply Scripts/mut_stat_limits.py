@@ -10,7 +10,7 @@ MUTS = {
     "advancement_cap_wrong":  ("creation: 80, advancement: 90", "creation: 80, advancement: 80"),
     "lock_ignored":           ("? attributeCeilings.creation : attributeCeilings.advancement", "? attributeCeilings.creation : attributeCeilings.creation"),
     "augment_counted":        ('parsed - augment > ceiling', 'parsed > ceiling'),
-    "augment_on_every_stat":  ('stat === "str" ? (parseInt(values.ct_str_bonus_total', 'true ? (parseInt(values.ct_str_bonus_total'),
+    "augment_ignored":        ('const augment = parseInt(values[`ct_${stat}_bonus_total`], 10) || 0;', 'const augment = 0;'),
     "open_refresh_removed":   ("\t\trefreshStatLimits();\t", "\t\t\t"),
     "open_writes_scores":     ('.filter(k => k.endsWith("_css"))', '.filter(k => true)'),
     "per_ancestry_max_back":  ("str: { base: 15 }, dex", "str: { base: 15, max: 75 }, dex"),

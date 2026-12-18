@@ -167,9 +167,11 @@ for(const s of STATS){
   }
   if(String(type(s,"63",{},"sheetworker")[s])!=="63") bad(`${s}: a worker-written 63 must not be rounded`);
 }
-for(const s of STATS.filter(s=>s!=="str")){
-  type(s,"63");
-  if(WRITES.pulphp_max!==undefined) bad(`${s}: derived values were computed from the uncorrected score`);
+/* Every stat's own change handler writes the corrected score (and its natural score) before the derived values are computed from it */
+for(const [s,key,want] of [["con","pulphp_max",22],["siz","pulphp_max",22],["pow","vitality_max",60]]){
+  type(s,"62");
+  if(WRITES[key]!==undefined && WRITES[key]!==want) bad(`${s}: ${key} was computed from the uncorrected score (${WRITES[key]}, expected ${want})`);
+  if(String(STORE[s])!=="60"||String(STORE[s+"_base"])!=="60") bad(`${s}: typed 62 left total ${STORE[s]} and natural ${STORE[s+"_base"]}, expected 60 / 60`);
 }
 {
   let r=type("str","70",{ct_str_bonus_total:"7"});

@@ -2569,15 +2569,29 @@ select[name="attr_damage_bonus"] {
 	color: var(--cs_state_bloodied_text);
 }
 
-/* STR with cyberware. str_augmented_css swaps the editable STR box for a read-only total. In edit mode the Natural box takes the total's place,
-   in the same cell and at the same height, so the grid does not move.
+/* A Characteristic with a modifier (STR with cyberware today). <stat>_augmented_css swaps the editable box for a read-only total. In edit mode the Natural box
+   takes the total's place, in the same cell and at the same height, so the grid does not move.
    The limits apply to the natural score, so both boxes carry the flag. */
-.ui-dialog .tab-content .charsheet .sheet-str-natural,
-.ui-dialog .tab-content .charsheet span.sheet-str-total,
-.ui-dialog .tab-content .charsheet input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-wrapper input.sheet-edit-toggle-field[name="attr_str"] {
+.ui-dialog .tab-content .charsheet .sheet-stat-natural,
+.ui-dialog .tab-content .charsheet span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-wrapper input.sheet-edit-toggle-field[name="attr_str"],
+.ui-dialog .tab-content .charsheet input[name="attr_dex_augmented_css"][value="1"] ~ .sheet-dex-wrapper input.sheet-edit-toggle-field[name="attr_dex"],
+.ui-dialog .tab-content .charsheet input[name="attr_pow_augmented_css"][value="1"] ~ .sheet-pow-wrapper input.sheet-edit-toggle-field[name="attr_pow"],
+.ui-dialog .tab-content .charsheet input[name="attr_con_augmented_css"][value="1"] ~ .sheet-con-wrapper input.sheet-edit-toggle-field[name="attr_con"],
+.ui-dialog .tab-content .charsheet input[name="attr_app_augmented_css"][value="1"] ~ .sheet-app-wrapper input.sheet-edit-toggle-field[name="attr_app"],
+.ui-dialog .tab-content .charsheet input[name="attr_edu_augmented_css"][value="1"] ~ .sheet-edu-wrapper input.sheet-edit-toggle-field[name="attr_edu"],
+.ui-dialog .tab-content .charsheet input[name="attr_siz_augmented_css"][value="1"] ~ .sheet-siz-wrapper input.sheet-edit-toggle-field[name="attr_siz"],
+.ui-dialog .tab-content .charsheet input[name="attr_int_augmented_css"][value="1"] ~ .sheet-int-wrapper input.sheet-edit-toggle-field[name="attr_int"] {
 	display: none;
 }
-.ui-dialog .tab-content .charsheet input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-wrapper span.sheet-str-total {
+.ui-dialog .tab-content .charsheet input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-wrapper span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet input[name="attr_dex_augmented_css"][value="1"] ~ .sheet-dex-wrapper span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet input[name="attr_pow_augmented_css"][value="1"] ~ .sheet-pow-wrapper span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet input[name="attr_con_augmented_css"][value="1"] ~ .sheet-con-wrapper span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet input[name="attr_app_augmented_css"][value="1"] ~ .sheet-app-wrapper span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet input[name="attr_edu_augmented_css"][value="1"] ~ .sheet-edu-wrapper span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet input[name="attr_siz_augmented_css"][value="1"] ~ .sheet-siz-wrapper span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet input[name="attr_int_augmented_css"][value="1"] ~ .sheet-int-wrapper span.sheet-stat-total {
 	align-items: center;
 	background-color: var(--cs_disabled_bg);
 	border: 1px solid var(--cs_disabled_border);
@@ -2589,14 +2603,28 @@ select[name="attr_damage_bonus"] {
 	min-height: 47px;
 	width: 100%;
 }
-.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-wrapper {
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-wrapper,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_dex_augmented_css"][value="1"] ~ .sheet-dex-wrapper,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_pow_augmented_css"][value="1"] ~ .sheet-pow-wrapper,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_con_augmented_css"][value="1"] ~ .sheet-con-wrapper,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_app_augmented_css"][value="1"] ~ .sheet-app-wrapper,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_edu_augmented_css"][value="1"] ~ .sheet-edu-wrapper,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_siz_augmented_css"][value="1"] ~ .sheet-siz-wrapper,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_int_augmented_css"][value="1"] ~ .sheet-int-wrapper {
 	display: none;
 }
-.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_str_augmented_css"][value="1"] ~ .sheet-str-natural {
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_str_augmented_css"][value="1"] ~ .sheet-stat-natural,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_dex_augmented_css"][value="1"] ~ .sheet-stat-natural,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_pow_augmented_css"][value="1"] ~ .sheet-stat-natural,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_con_augmented_css"][value="1"] ~ .sheet-stat-natural,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_app_augmented_css"][value="1"] ~ .sheet-stat-natural,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_edu_augmented_css"][value="1"] ~ .sheet-stat-natural,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_siz_augmented_css"][value="1"] ~ .sheet-stat-natural,
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input[name="attr_int_augmented_css"][value="1"] ~ .sheet-stat-natural {
 	display: block;
 	position: relative;
 }
-.ui-dialog .tab-content .charsheet .sheet-str-natural .sheet-str-natural-label {
+.ui-dialog .tab-content .charsheet .sheet-stat-natural .sheet-stat-natural-label {
 	bottom: 2px;
 	color: var(--cs_input_text);
 	font-size: 9px;
@@ -2608,7 +2636,7 @@ select[name="attr_damage_bonus"] {
 	width: 100%;
 	z-index: 1;
 }
-.ui-dialog .tab-content .charsheet .sheet-str-natural input.sheet-str-natural-input {
+.ui-dialog .tab-content .charsheet .sheet-stat-natural input.sheet-stat-natural-input {
 	box-sizing: border-box;
 	display: block;
 	height: 47px;
@@ -2618,12 +2646,54 @@ select[name="attr_damage_bonus"] {
 	text-align: center;
 	width: 100%;
 }
-.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-str-natural input[name="attr_str_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
-.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-str-natural input[name="attr_str_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
-.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-str-natural input[name="attr_str_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
-.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-str-natural input[name="attr_str_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
-.ui-dialog .tab-content .charsheet .sheet-str-wrapper input[name="attr_str_below_min_css"][value="1"] ~ span.sheet-str-total,
-.ui-dialog .tab-content .charsheet .sheet-str-wrapper input[name="attr_str_over_max_css"][value="1"] ~ span.sheet-str-total {
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_str_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_str_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_str_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_str_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_str_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_dex_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_dex_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_dex_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_dex_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_dex_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_dex_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_dex_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_dex_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_pow_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_pow_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_pow_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_pow_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_pow_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_pow_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_pow_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_pow_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_con_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_con_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_con_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_con_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_con_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_con_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_con_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_con_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_app_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_app_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_app_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_app_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_app_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_app_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_app_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_app_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_edu_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_edu_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_edu_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_edu_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_edu_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_edu_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_edu_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_edu_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_siz_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_siz_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_siz_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_siz_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_siz_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_siz_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_siz_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_siz_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_int_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_int_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-stat-natural input[name="attr_int_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_int_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_int_natural_below_min_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_int_base"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-stat-natural input[name="attr_int_natural_over_max_css"][value="1"] ~ input.sheet-edit-toggle-field[name="attr_int_base"],
+.ui-dialog .tab-content .charsheet .sheet-str-wrapper input[name="attr_str_below_min_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-str-wrapper input[name="attr_str_over_max_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-dex-wrapper input[name="attr_dex_below_min_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-dex-wrapper input[name="attr_dex_over_max_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-pow-wrapper input[name="attr_pow_below_min_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-pow-wrapper input[name="attr_pow_over_max_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-con-wrapper input[name="attr_con_below_min_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-con-wrapper input[name="attr_con_over_max_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-app-wrapper input[name="attr_app_below_min_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-app-wrapper input[name="attr_app_over_max_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-edu-wrapper input[name="attr_edu_below_min_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-edu-wrapper input[name="attr_edu_over_max_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-siz-wrapper input[name="attr_siz_below_min_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-siz-wrapper input[name="attr_siz_over_max_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-int-wrapper input[name="attr_int_below_min_css"][value="1"] ~ span.sheet-stat-total,
+.ui-dialog .tab-content .charsheet .sheet-int-wrapper input[name="attr_int_over_max_css"][value="1"] ~ span.sheet-stat-total {
 	background-color: var(--cs_state_bloodied_bg);
 	color: var(--cs_state_bloodied_text);
 }

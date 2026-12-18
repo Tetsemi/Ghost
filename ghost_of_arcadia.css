@@ -10840,6 +10840,21 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	gap: 0;
 }
 
+/* XP -> Credits after the creation lock (ruled 2026-12-18): the option cannot be picked on a row, and a row that is already XP -> Credits stays but
+   cannot be edited (deleting it still works, the delete control is outside the row). The worker sets ledger_credits_lock to 1 on such a row. */
+.ui-dialog .tab-content .charsheet .sheet-char-creation-lock-controller[name="attr_char_creation_lock"][value="1"]:checked ~ .sheet-tab-content select[name="attr_ledger_choice"] option[value="xp_credits"] {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-char-creation-lock-controller[name="attr_char_creation_lock"][value="1"]:checked ~ .sheet-tab-content input[name="attr_ledger_credits_lock"][value="1"] + .sheet-repeating-ledger-row select[name="attr_ledger_choice"] option[value="xp_credits"] {
+	display: block;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_ledger_credits_lock"][value="1"] + .sheet-repeating-ledger-row {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
 /* Flex Widths */
 .ui-dialog .tab-content .charsheet .ledger-choice { flex: 1 1 18%; }
 .ui-dialog .tab-content .charsheet .ledger-value, .ui-dialog .tab-content .charsheet .ledger-value-header { flex: 1 1 8% }

@@ -3,7 +3,8 @@
  * Each XP Ledger row set to XP -> Credits with an XP amount owns one Money Ledger `transfer_in` row, found by its `money_xp_source`. The sync adds the
  * row, rewrites the credit when the XP changes, and removes it when the XP row is deleted, changed to another option or emptied. Rows the player adds
  * by hand are never touched, and XP -> Credits rows that predate the sync are marked legacy on open and never synced (their credits were entered by
- * hand). Executes the worker with a repeating-section store, change dispatch and the real ledger handler.
+ * hand). After the creation lock (ruled 2026-12-18) the option cannot be picked on a new row (refused and put back), and a row that is already XP -> Credits
+ * is flagged ledger_credits_lock for the CSS and stays; deleting it still removes its Money Ledger row. Executes the worker with a repeating-section store, change dispatch and the real ledger handler.
  * Usage: node test_xp_credits_ledger.js ghost_of_arcadia.html   (translation.json is read from the same folder) */
 const fs = require("fs");
 const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
@@ -33,13 +34,14 @@ Object.assign(globalThis, {
 	generateRowID: () => "-Row" + (++seq), getTranslationByKey: (k) => translation[k] || k, getTranslationLanguage: () => "en", setTranslation() {}, startRoll() {}, finishRoll() {},
 });
 let m;
-try { m = new Function(worker + "\nreturn { syncXpCreditRows, adoptLegacyXpCreditRows, XP_CREDITS_PER_XP };")(); }
+try { m = new Function(worker + "\nreturn { syncXpCreditRows, adoptLegacyXpCreditRows, syncLedgerCreditLocks, XP_CREDITS_PER_XP };")(); }
 catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 const ledger = (id, choice, xp) => { S[`repeating_ledger_${id}_ledger_choice`] = choice; S[`repeating_ledger_${id}_ledger_choice_value`] = String(xp); };
-const edit = (id, attr, v) => { S[`repeating_ledger_${id}_${attr}`] = String(v); fire(`change:repeating_ledger:${attr}`, { sourceAttribute: `repeating_ledger_${id}_${attr}` }); };
+const edit = (id, attr, v) => { S[`repeating_ledger_${id}_${attr}`] = String(v); fire(`change:repeating_ledger:${attr}`, { sourceAttribute: `repeating_ledger_${id}_${attr}`, newValue: String(v) }); };
 
 if (!translation["xp_credits_grant_description-u"]) fails.push("translation key xp_credits_grant_description-u is missing");
 eq(m.XP_CREDITS_PER_XP, 500, "credits per XP");
+if (!/\n\t\tsyncLedgerCreditLocks\(\);/.test(worker)) fails.push("syncLedgerCreditLocks is not called on open");
 if (!/\n\t\tadoptLegacyXpCreditRows\(\);/.test(worker)) fails.push("adoptLegacyXpCreditRows is not called on open");
 
 /* 1. a new XP -> Credits row writes one Transfer In row at 500 per XP, and an edit rewrites it */
@@ -91,5 +93,34 @@ ledger("-new", "xp_credits", 1); fire("change:repeating_ledger:ledger_choice");
 eq(money().filter((x) => x.src).map((x) => [x.src, x.credit]), [["-new", "500"]], "a row added after the update syncs as usual");
 S["repeating_ledger_-late_ledger_choice"] = "xp_credits"; m.adoptLegacyXpCreditRows();
 eq(S["repeating_ledger_-late_ledger_credit_legacy"], undefined, "a later open does not mark new rows legacy");
+/* 6. creation lock: XP -> Credits cannot be picked on a row, an existing row stays but is flagged locked, deleting still works */
+const flag = (id) => S[`repeating_ledger_${id}_ledger_credits_lock`];
+S = { xp_credits_sync_stamp: "1" };
+ledger("-c1", "xp_credits", 2); fire("change:repeating_ledger:ledger_choice");
+ledger("-s1", "xp_skill", 1); fire("change:repeating_ledger:ledger_choice");
+eq([flag("-c1"), flag("-s1")], [undefined, undefined], "unlocked sheet: no row is flagged");
+S.char_creation_lock = "1"; fire("change:char_creation_lock");
+eq([flag("-c1"), flag("-s1")], ["1", undefined], "lock set: the XP -> Credits row is flagged, other rows are not");
+eq(money().filter((x) => x.src).map((x) => x.credit), ["1000"], "lock set: the existing Money Ledger row is kept");
+ledger("-n1", "0", 0); S["repeating_ledger_-n1_ledger_choice_value"] = "3";
+edit("-n1", "ledger_choice", "xp_credits");
+eq(S["repeating_ledger_-n1_ledger_choice"], "0", "locked: picking XP -> Credits on a new row is refused and put back");
+eq(money().filter((x) => x.src === "-n1").length, 0, "locked: a refused pick writes no Money Ledger row");
+edit("-n1", "ledger_choice", "xp_spells");
+eq(S["repeating_ledger_-n1_ledger_choice"], "xp_spells", "locked: other choices are not refused");
+Object.keys(S).forEach((k) => { if (k.startsWith("repeating_ledger_-c1_")) delete S[k]; });
+fire("remove:repeating_ledger");
+eq(money().filter((x) => x.src).length, 0, "locked: deleting the row still removes its Money Ledger row");
+ledger("-c2", "xp_credits", 1); S.char_creation_lock = "0"; fire("change:char_creation_lock");
+S.char_creation_lock = "1"; delete S["repeating_ledger_-c2_ledger_credits_lock"]; m.syncLedgerCreditLocks();
+eq(flag("-c2"), "1", "on open: a row that was XP -> Credits at the lock is flagged");
+S.char_creation_lock = "0"; fire("change:char_creation_lock");
+eq(flag("-c2"), "0", "unlock: the flag is cleared");
+S.char_creation_lock = "1"; fire("change:char_creation_lock");
+edit("-c2", "ledger_choice", "xp_credits");
+eq(S["repeating_ledger_-c2_ledger_choice"], "xp_credits", "locked: a flagged row's own value is not refused");
+S.char_creation_lock = "0"; edit("-n1", "ledger_choice", "xp_credits");
+eq(S["repeating_ledger_-n1_ledger_choice"], "xp_credits", "unlocked: XP -> Credits can be picked");
+
 if (fails.length) { say(`FAIL — ${fails.length}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
 say("PASS — XP -> Credits writes, updates and removes its Transfer In row at 500 per XP; manual and legacy rows are left alone");

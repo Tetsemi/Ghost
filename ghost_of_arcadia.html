@@ -31195,6 +31195,7 @@
 					</div>
 				</div>
 				<fieldset class="repeating_ledger">
+					<input type="hidden" name="attr_ledger_credits_lock" value="0"/>
 					<div class="sheet-repeating-ledger-row">
 						<div class="flex-cell ledger-choice">
 							<select class="sheet-selection-full" name="attr_ledger_choice">
@@ -76395,6 +76396,27 @@ const syncXpCreditRows = () => {
 	});
 };
 
+/* XP -> Credits is a creation-time choice (ruled 2026-12-18). Once char_creation_lock is set the option cannot be picked on a new row, and a row that is
+   already XP -> Credits stays in the ledger but cannot be edited; deleting it is still allowed. `ledger_credits_lock` is the per-row flag the CSS reads
+   ("1" while locked and the row is XP -> Credits). It is derived from the lock and the choice only, so it is recomputed by the ledger handler, which
+   also listens for the lock, and once on open. */
+const syncLedgerCreditLocks = () => {
+	getAttrs(["char_creation_lock"], (g) => {
+		const locked = g.char_creation_lock === "1";
+		getSectionIDs("repeating_ledger", (ids) => {
+			const keys = ids.flatMap(id => [`repeating_ledger_${id}_ledger_choice`, `repeating_ledger_${id}_ledger_credits_lock`]);
+			getAttrs(keys, (v) => {
+				const updates = {};
+				ids.forEach(id => {
+					const want = locked && v[`repeating_ledger_${id}_ledger_choice`] === "xp_credits";
+					if ((v[`repeating_ledger_${id}_ledger_credits_lock`] === "1") !== want) updates[`repeating_ledger_${id}_ledger_credits_lock`] = want ? "1" : "0";
+				});
+				if (Object.keys(updates).length) setAttrs(updates, { silent: true });
+			});
+		});
+	});
+};
+
 /* On open, once per character: every XP -> Credits row already on the sheet was paired with a Money Ledger row (or none) by hand, so each is
    marked legacy and left alone. Without this, editing an old row would add the same credits a second time. */
 const adoptLegacyXpCreditRows = () => {
@@ -76786,6 +76808,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 		if (talentSummaryRecalc) talentSummaryRecalc();				/* same for talent_summary and racial_skill_summary */
 		recalcArmorTotals();
 		recalcCtVitalityTotal();
+		syncLedgerCreditLocks();			/* on-open: rows that were XP -> Credits when the sheet was locked carry no flag until something recomputes it */
 		adoptLegacyXpCreditRows();			/* on-open, once: marks XP -> Credits rows that predate the Money Ledger sync so an edit does not add their credits twice */
 		recalcMoneyLedger();				/* on-open refresh: money_running_total and money_balance are
 										   written only by the credit/debit change handler, so stored
@@ -85148,17 +85171,28 @@ on("change:background_xp change:xpledger_gained_xp change:xp_spent_talent change
     });
 });
 
-on("clicked:ledger change:repeating_ledger:ledger_choice change:repeating_ledger:ledger_choice_value change:repeating_ledger:ledger_choice_value_skill remove:repeating_ledger", function () {
+on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choice change:repeating_ledger:ledger_choice_value change:repeating_ledger:ledger_choice_value_skill remove:repeating_ledger", function (eventInfo) {
     if (debug_on_trace) console.log("[change:repeating_ledger:ledger_choice] Start");
+
+    /* After the creation lock XP -> Credits cannot be picked on a row. The CSS hides the option; this refuses it where CSS cannot (a stale tab, a browser that
+       ignores a hidden option). The refused value is put back, which fires this handler again for the totals. A row that was already XP -> Credits at the
+       lock carries ledger_credits_lock and is never refused: it changes no value. */
+    const src = (eventInfo && eventInfo.sourceAttribute) || "";
+    const picked = /^repeating_ledger_.+_ledger_choice$/.test(src) && eventInfo.newValue === "xp_credits";
 
     getSectionIDs("repeating_ledger", function (ids) {
         const fieldNames = ids.flatMap(id => [
             `repeating_ledger_${id}_ledger_choice`,
             `repeating_ledger_${id}_ledger_choice_value`,
             `repeating_ledger_${id}_ledger_choice_value_skill`
-        ]);
+        ]).concat(["char_creation_lock"], picked ? [src.replace(/ledger_choice$/, "ledger_credits_lock")] : []);
 
         getAttrs(fieldNames, function (values) {
+            if (picked && values.char_creation_lock === "1" && values[src.replace(/ledger_choice$/, "ledger_credits_lock")] !== "1") {
+                setAttrs({ [src]: "0" });
+                return;
+            }
+
             const aggregates = {
                 xp_gained: 0,
                 skill_xp: 0,
@@ -85206,6 +85240,7 @@ on("clicked:ledger change:repeating_ledger:ledger_choice change:repeating_ledger
             };
             setAttrs(updates);
             syncXpCreditRows();
+            syncLedgerCreditLocks();
         });
     });
 });

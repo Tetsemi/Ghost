@@ -257,7 +257,12 @@ tab, built 2026-12-09), not in the ledger. Repaying the Debt feature is a
   overwritten at the next sync. `adoptLegacyXpCreditRows` marks every
   `xp_credits` row present on first open `ledger_credit_legacy` (stamp
   `xp_credits_sync_stamp`) so old characters, who typed the credits in by hand,
-  are not paid twice.
+  are not paid twice. It is creation-only (ruled 2026-12-18): once
+  `char_creation_lock` is set the option is hidden on every row (CSS) and the
+  ledger handler refuses and reverts a new pick; a row that is already
+  `xp_credits` gets `ledger_credits_lock` = "1" (`syncLedgerCreditLocks`, on
+  the lock event, the ledger handler and open), which freezes the row in CSS.
+  Deleting it stays possible and removes its Money Ledger row.
 - Nothing gates Credit against Debit per choice. Income filling Credit and
   Expense filling Debit is player discipline, not enforcement. Do not assume the
   pairing if anything downstream starts reading `money_choice`.

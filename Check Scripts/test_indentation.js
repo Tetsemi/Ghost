@@ -7,7 +7,8 @@
  *        Markup:  depth from the tag stack and {{#x}} ... {{/x}} blocks, rolltemplates included.
  *        CSS:     depth from { }. Exempt: custom-property lines (--x), which the theme blocks nest one level under their section comment,
  *                 and a line that continues a selector list or a value that has not ended.
- * Comment-only lines and a line with a stray character in its indentation are not measured for nesting (the stray characters are a separate defect).
+ * 3. No control character (other than tab and CR) anywhere, and no backslash standing in the indentation: two such strays sat in the career markup until Todo 34.
+ * Comment-only lines are not measured for nesting.
  * The rendered sheet is unchanged by indentation: the markup is read with whitespace collapsed. This guards the layout of the SOURCE.
  * Usage: node test_indentation.js ghost_of_arcadia.html [ghost_of_arcadia.css]   (acorn must resolve) */
 const fs = require("fs");
@@ -17,12 +18,17 @@ const cssPath = process.argv[3] || htmlPath.replace(/[^\/\\]*$/, "ghost_of_arcad
 const html = fs.readFileSync(htmlPath, "utf8").replace(/\r/g, "");
 const css = fs.readFileSync(cssPath, "utf8").replace(/\r/g, "");
 const say = console.log.bind(console);
-const problems = { space: [], worker: [], markup: [], css: [] };
+const problems = { stray: [], space: [], worker: [], markup: [], css: [] };
 const add = (kind, line, text) => problems[kind].push(`${line}: ${text.replace(/\t/g, "→").slice(0, 80)}`);
 const lineIndex = (text) => { const st = []; let o = 0; for (const l of text.split("\n")) { st.push(o); o += l.length + 1; } return st; };
 const bsearch = (st, off) => { let lo = 0, hi = st.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (st[m] <= off) lo = m; else hi = m - 1; } return lo; };
 const tabs = (l) => l.match(/^\t*/)[0].length;
 const hasSpaceIndent = (l) => { const w = l.match(/^[\t ]*/)[0]; return w.includes(" ") && w.length < l.length; };
+
+/* ---------------- rule 3: no stray control character, and no backslash standing in the indentation (Todo 34) ---------------- */
+for (const [text, label] of [[html, "html"], [css, "css"]]) {
+	text.split("\n").forEach((l, i) => { if (/[\x00-\x08\x0b-\x1f\x7f]/.test(l) || /^\t*\\\t/.test(l)) add("stray", i + 1, label + " " + l.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "^")); });
+}
 
 /* ---------------- split the sheet: markup, worker, tail ---------------- */
 const wOpen = html.indexOf('<script type="text/worker">\n');
@@ -153,7 +159,7 @@ const workerFirstLine = html.slice(0, wStart).split("\n").length; // file line o
 	});
 }
 
-const names = { space: "space in the leading whitespace", worker: "worker code out of nesting", markup: "markup out of nesting", css: "CSS out of nesting" };
+const names = { stray: "stray control character or backslash in the source", space: "space in the leading whitespace", worker: "worker code out of nesting", markup: "markup out of nesting", css: "CSS out of nesting" };
 let bad = 0;
 for (const k of Object.keys(problems)) { if (!problems[k].length) continue; bad += problems[k].length; say(`FAIL — ${problems[k].length} × ${names[k]}`); problems[k].slice(0, 12).forEach((x) => say("   " + x)); if (problems[k].length > 12) say(`   … and ${problems[k].length - 12} more`); }
 if (bad) process.exit(1);

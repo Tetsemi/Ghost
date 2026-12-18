@@ -13,7 +13,7 @@ Source document for every sheet worker in `ghost_of_arcadia.html`. First generat
 
 ## 1. Summary and method
 
-- **316 named functions** (arrow `const`s and `function` declarations at top level), **198 other top-level statements**, **104 top-level `const`s** that are not functions. (Before the Todo 10 sweep: 248, 198 and 104. The count rose from 241 to 242 on 2026-10-15 with `migrateSharedGearQty`, and from 242 to 252 on 2026-11-25 with the Change Log: nine `changeLog*`/`logChange`/`pruneChangeLog` helpers plus `registerChangeLogWatchers`; and from 252 to 254 the same day when the Change Log began recording the Background tab: `changeLogSkillLabel` and `changeLogBackgroundItem`; and from 254 to 255 on 2026-12-06 with `refreshCareersOnOpen`, which moved the per-character career pass out of the once-only `initCareers`; and from 255 to 256 the same day with `perfMark`, the trace-gated open timer; and from 256 to 257 with `uniqueRowId`, which keeps Change Log row ids from repeating, and from 257 to 258 on 2026-12-07 with `workerTagLabels`, which joins a talent's tag list for the Summary Type and tracker displays; and from 258 to 269 with the spell migration's infrastructure: `getSpellPresetIds`, `spellPresetBase`, `spellSelectAttr`, `spellRowIdentity`, `resolveSpellTarget`, `spellStaleKeys`, `reconcileSpellPresets`, `recalcSpellXp`, `changeLogSchoolLabel`, `changeLogSpellLabel` and `logSpellPick`; from 282 to 284 on 2026-12-13 with `statLimitUpdates` and `refreshStatLimits`; and from 284 to 285 the same day with `ancestryTalentXpSpent`; and, after the skill picker, to 298 on 2026-12-14 with the Draevi migration: `skillPickRefused`, the five strain-discount helpers, `isTalentCost` and `rollStrainRecovery`; and to 300 the same day with the Human migration: `mirrorSkills` and `grantedSkillAttrs`.) On 2026-12-14 the two spend-side Exhausted helpers were removed (302 to 300): the status watcher is the only writer of the status slots. The same day the Khadra migration added `firstUseTraits` and `spendBaseUse` (302 to 304). The Kitsu migration added `freeUseArmers` (304 to 305). The Veyra migration added `sceneCapCounters` and `refuseUse` (305 to 307). The tracker cards delivery added `postClearCard` (307 to 308). The XP → Credits Money Ledger sync added `syncXpCreditRows` and `adoptLegacyXpCreditRows` (313 to 315), and one top-level `const`, `XP_CREDITS_PER_XP` (103 to 104); the creation-lock rule then added `syncLedgerCreditLocks` (315 to 316).
+- **317 named functions** (arrow `const`s and `function` declarations at top level), **198 other top-level statements**, **104 top-level `const`s** that are not functions. (Before the Todo 10 sweep: 248, 198 and 104. The count rose from 241 to 242 on 2026-10-15 with `migrateSharedGearQty`, and from 242 to 252 on 2026-11-25 with the Change Log: nine `changeLog*`/`logChange`/`pruneChangeLog` helpers plus `registerChangeLogWatchers`; and from 252 to 254 the same day when the Change Log began recording the Background tab: `changeLogSkillLabel` and `changeLogBackgroundItem`; and from 254 to 255 on 2026-12-06 with `refreshCareersOnOpen`, which moved the per-character career pass out of the once-only `initCareers`; and from 255 to 256 the same day with `perfMark`, the trace-gated open timer; and from 256 to 257 with `uniqueRowId`, which keeps Change Log row ids from repeating, and from 257 to 258 on 2026-12-07 with `workerTagLabels`, which joins a talent's tag list for the Summary Type and tracker displays; and from 258 to 269 with the spell migration's infrastructure: `getSpellPresetIds`, `spellPresetBase`, `spellSelectAttr`, `spellRowIdentity`, `resolveSpellTarget`, `spellStaleKeys`, `reconcileSpellPresets`, `recalcSpellXp`, `changeLogSchoolLabel`, `changeLogSpellLabel` and `logSpellPick`; from 282 to 284 on 2026-12-13 with `statLimitUpdates` and `refreshStatLimits`; and from 284 to 285 the same day with `ancestryTalentXpSpent`; and, after the skill picker, to 298 on 2026-12-14 with the Draevi migration: `skillPickRefused`, the five strain-discount helpers, `isTalentCost` and `rollStrainRecovery`; and to 300 the same day with the Human migration: `mirrorSkills` and `grantedSkillAttrs`.) On 2026-12-14 the two spend-side Exhausted helpers were removed (302 to 300): the status watcher is the only writer of the status slots. The same day the Khadra migration added `firstUseTraits` and `spendBaseUse` (302 to 304). The Kitsu migration added `freeUseArmers` (304 to 305). The Veyra migration added `sceneCapCounters` and `refuseUse` (305 to 307). The tracker cards delivery added `postClearCard` (307 to 308). The XP → Credits Money Ledger sync added `syncXpCreditRows` and `adoptLegacyXpCreditRows` (313 to 315), and one top-level `const`, `XP_CREDITS_PER_XP` (103 to 104); the creation-lock rule then added `syncLedgerCreditLocks` (315 to 316). The Gear Price column added `gearPriceText` (316 to 317).
 - **262 `on()` call sites** (W001–W262; W255–W262 are the Alteri Prepared Masks watchers, added 2026-12-15; W254 is the skill-pick registrar; W181 is the manual spell second-damage parse and W253 the spell cast registrar, both added with the spell migration; W246–W251 are the Change Log registrar's six sites, five added 2026-11-25 and the spell removal watcher with the spell migration; W192 and W193 are the Debt watchers, added 2026-12-09, which moved the later sites up by two). Executing the whole worker under stub Roll20 globals at `dd3dcc9` produced **431 `on()` registrations carrying 6264 event tokens**, because many sites register generated event lists (per career, per talent, per skill, per scope). That runtime count was not repeated for the regeneration; the sweep removed no `on()` call and every watcher's event expression is unchanged, so it is expected to hold.
 - A *worker* here means either a named function or an `on()` watcher. Functions are listed by name; watchers by an ID that follows source order, so `W077` is always the `sheet:opened` watcher.
 - **Called by** entries of the form `W121` are `on()` watchers that call the function inline. Names in backticks are other functions.
@@ -87,33 +87,33 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `ancestryTalentXpSpent` | XP spent on one ancestry's ticked talents, less the free Tier 1 pick. | — | `registerXPTrackerWatcher`, `updateTalentEnables` |
 | `adoptLegacyXpCreditRows` | Once per character on open: marks every XP Ledger row already set to XP → Credits as legacy (written silently), so the Money Ledger sync leaves rows whose credits were entered by hand alone. | — | `initializeSheetOnOpen` |
 | `applyAmenityPreset` | Fills a lifestyle amenity row. | `lsFmtCr`, `recalcLifestyleTotals` | W238, `initLifestylePresets` |
-| `applyArcanesupplyPreset` | Fills a repeating arcane supply row from its preset. | `tr` | W137, `initArcanesupplyPresets` |
-| `applyArcanesupplyPresetStatic` | Fills a static arcane supply slot (1/2) from its preset. | `tr` | W138, W139, `initArcanesupplyPresets` |
+| `applyArcanesupplyPreset` | Fills a repeating arcane supply row from its preset. | `gearPriceText`, `tr` | W137, `initArcanesupplyPresets` |
+| `applyArcanesupplyPresetStatic` | Fills a static arcane supply slot (1/2) from its preset. | `gearPriceText`, `tr` | W138, W139, `initArcanesupplyPresets` |
 | `applyArmorPreset` | Fills a repeating armor row from its preset. | `tr` | W116, `initArmorPresets` |
 | `applyArmorPresetStatic` | Fills a static armor slot (1/2) from its preset. | `tr` | W117, W118, `initArmorPresets` |
 | `applyAudioModPreset` | Fills a cyberaudio mod slot from its preset. | `cwRarityDisplay`, `recalcAudioCapacityUsed`, `tr` | W065, `initCyberAudioPresets` |
 | `applyAwakenedModeDisplay` | Toggles the Awakened display state. | — | `initializeSheetOnOpen`, `registerAwakenedModeDisplayWatcher` |
 | `applyBarrelModeRestriction` | Composes barrel and ammo restrictions on available fire modes. | — | `registerWeaponBarrelWatchers`, `updateCapCounter` |
-| `applyBotsPreset` | Fills a repeating bots row from its preset. | `tr` | W152, `initBotsPresets` |
-| `applyBotsPresetStatic` | Fills a static bots slot (1/2) from its preset. | `tr` | W153, W154, `initBotsPresets` |
-| `applyBypassPreset` | Fills a repeating bypass tool row from its preset. | `tr` | W125, `initBypassPresets` |
-| `applyBypassPresetStatic` | Fills a static bypass tool slot (1/2) from its preset. | `tr` | W126, W127, `initBypassPresets` |
-| `applyClothingPreset` | Fills a repeating clothing row from its preset. | `tr` | W119, `initClothingPresets` |
-| `applyClothingPresetStatic` | Fills a static clothing slot (1/2) from its preset. | `tr` | W120, W121, `initClothingPresets` |
-| `applyCommsPreset` | Fills a repeating comms row from its preset. | `tr` | W128, `initCommsPresets` |
-| `applyCommsPresetStatic` | Fills a static comms slot (1/2) from its preset. | `tr` | W129, W130, `initCommsPresets` |
+| `applyBotsPreset` | Fills a repeating bots row from its preset. | `gearPriceText`, `tr` | W152, `initBotsPresets` |
+| `applyBotsPresetStatic` | Fills a static bots slot (1/2) from its preset. | `gearPriceText`, `tr` | W153, W154, `initBotsPresets` |
+| `applyBypassPreset` | Fills a repeating bypass tool row from its preset. | `gearPriceText`, `tr` | W125, `initBypassPresets` |
+| `applyBypassPresetStatic` | Fills a static bypass tool slot (1/2) from its preset. | `gearPriceText`, `tr` | W126, W127, `initBypassPresets` |
+| `applyClothingPreset` | Fills a repeating clothing row from its preset. | `gearPriceText`, `tr` | W119, `initClothingPresets` |
+| `applyClothingPresetStatic` | Fills a static clothing slot (1/2) from its preset. | `gearPriceText`, `tr` | W120, W121, `initClothingPresets` |
+| `applyCommsPreset` | Fills a repeating comms row from its preset. | `gearPriceText`, `tr` | W128, `initCommsPresets` |
+| `applyCommsPresetStatic` | Fills a static comms slot (1/2) from its preset. | `gearPriceText`, `tr` | W129, W130, `initCommsPresets` |
 | `applyCosmeticwarePreset` | Fills a cosmeticware row from its preset. | `cwRarityDisplay`, `tr` | W049, `initCosmeticwarePresets` |
 | `applyCyberAudioPreset` | Fills the cyberaudio header from its preset. | `cwRarityDisplay`, `tr` | W063, `initCyberAudioPresets` |
 | `applyCyberOpticsPreset` | Fills the cyberoptics header from its preset. | `cwRarityDisplay`, `tr` | W060, `initCyberOpticsPresets` |
 | `applyCyberlimbPreset` | Fills a cyberlimb row from its preset. | `cwRarityDisplay`, `recalcCyberwareBonuses`, `tr` | W057, `initCyberlimbPresets` |
 | `applyDebtTier` | Applies a Debt tier change: writes or updates the one `debt` Money Ledger grant row, removes it when the tier is cleared, and refuses the change under the creation lock or when Blood Debt is taken. | `debtTierKey`, `recalcDebt`, `tr`, `uniqueRowId` | W192 |
-| `applyDisguisePreset` | Fills a repeating disguise row from its preset. | `tr` | W122, `initDisguisePresets` |
-| `applyDisguisePresetStatic` | Fills a static disguise slot (1/2) from its preset. | `tr` | W123, W124, `initDisguisePresets` |
+| `applyDisguisePreset` | Fills a repeating disguise row from its preset. | `gearPriceText`, `tr` | W122, `initDisguisePresets` |
+| `applyDisguisePresetStatic` | Fills a static disguise slot (1/2) from its preset. | `gearPriceText`, `tr` | W123, W124, `initDisguisePresets` |
 | `applyDistrictPreset` | Applies district cost / DT modifiers and note. | `applyLifestyleTierPreset`, `recalcLifestyleTotals`, `recalcSafehouseCost`, `tr` | W227, W232 |
-| `applyDronesPreset` | Fills a repeating drones row from its preset. | `tr` | W155, `initDronesPresets` |
-| `applyDronesPresetStatic` | Fills a static drones slot (1/2) from its preset. | `tr` | W156, W157, `initDronesPresets` |
-| `applyEntertainmentPreset` | Fills a repeating entertainment row from its preset. | `tr` | W149, `initEntertainmentPresets` |
-| `applyEntertainmentPresetStatic` | Fills a static entertainment slot (1/2) from its preset. | `tr` | W150, W151, `initEntertainmentPresets` |
+| `applyDronesPreset` | Fills a repeating drones row from its preset. | `gearPriceText`, `tr` | W155, `initDronesPresets` |
+| `applyDronesPresetStatic` | Fills a static drones slot (1/2) from its preset. | `gearPriceText`, `tr` | W156, W157, `initDronesPresets` |
+| `applyEntertainmentPreset` | Fills a repeating entertainment row from its preset. | `gearPriceText`, `tr` | W149, `initEntertainmentPresets` |
+| `applyEntertainmentPresetStatic` | Fills a static entertainment slot (1/2) from its preset. | `gearPriceText`, `tr` | W150, W151, `initEntertainmentPresets` |
 | `applyExclusiveToSkillList` | Restricts a career's skill checkboxes to its allowed skill list. | — | `registerCareerSkillLimiter` |
 | `applyFeaturePreset` | Fills a lifestyle feature row. | `lsFmtCr`, `recalcLifestyleTotals` | W234, `initLifestylePresets` |
 | `applyGrenadePreset` | Fills a grenade row. | `buildGrenadeConditionStr`, `buildGrenadeDeliveryNote`, `buildGrenadeEffectStr`, `buildGrenadeSaveFailStr`, `buildGrenadeSavePassStr`, `buildGrenadeTagsStr`, `grenadeSkillRef`, `grenadeZoneDisplay`, `parseGrenadeDamage`, `tr` | W221, W223, W224, `initGrenadeComputedAttrs` |
@@ -121,25 +121,25 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `applyLifestyleTierPreset` | Recomputes primary-residence cost, slots and DT from tier, size, district, split. | `lsFmtCr`, `recalcLifestyleTotals` | W226, W228, W229, `applyDistrictPreset`, `initLifestylePresets` |
 | `applyLimbModPreset` | Fills one cyberlimb mod slot from its preset. | `cwRarityDisplay`, `recalcCyberwareBonuses`, `recalcLimbCapacityUsed`, `tr` | W059, `initCyberlimbPresets` |
 | `applyLoadoutToCap` | Effective cap from base cap and loadout. | `parseCapRating` | W210, W211, W212, W213, `registerWeaponManualWatchers` |
-| `applyMedtechPreset` | Fills a medtech row from its preset. | `tr` | W140, `initMedtechPresets` |
+| `applyMedtechPreset` | Fills a medtech row from its preset. | `gearPriceText`, `tr` | W140, `initMedtechPresets` |
 | `applyNeuralwarePreset` | Fills a neuralware row from its preset. | `cwRarityDisplay`, `recalcSmartlinkInstalled`, `tr` | W050, `initNeuralwarePresets` |
 | `applyOmnideckPreset` | Fills an omnideck row from its preset. | `tr` | W182, `initOmnideckPresets` |
-| `applyOmnidevicePreset` | Fills a repeating omni device row from its preset. | `tr` | W131, `initOmnidevicePresets` |
-| `applyOmnidevicePresetStatic` | Fills a static omni device slot (1/2) from its preset. | `tr` | W132, W133, `initOmnidevicePresets` |
+| `applyOmnidevicePreset` | Fills a repeating omni device row from its preset. | `gearPriceText`, `tr` | W131, `initOmnidevicePresets` |
+| `applyOmnidevicePresetStatic` | Fills a static omni device slot (1/2) from its preset. | `gearPriceText`, `tr` | W132, W133, `initOmnidevicePresets` |
 | `applyOpticsModPreset` | Fills a cyberoptics mod slot from its preset. | `cwRarityDisplay`, `recalcOpticsCapacityUsed`, `recalcSmartlinkInstalled`, `tr` | W062, `initCyberOpticsPresets` |
-| `applyPharmaPreset` | Fills a pharmaceutical row from its preset. | `tr` | W142, `initPharmaPresets` |
+| `applyPharmaPreset` | Fills a pharmaceutical row from its preset. | `gearPriceText`, `tr` | W142, `initPharmaPresets` |
 | `applyRacialBaseStats` | Fills empty stats with the ancestry's base; stored values are never changed. | — | `initializeRaceState`, `registerBackgroundTalentWatchers` |
 | `applySpellPreset` | Fills a spell preset row, including off-school Strain. | `rebuildSpellReactions`, `spellOffSchoolPenalty`, `tr` | W073 |
 | `applyStrainDiscount` | A cost less the discount, never below 1. | — | `castSpell`, `handleTrackerStrainDeduction` |
 | `spendStrain` | Splits a Strain cost between Strain and HP; both stop at 0. | — | `castSpell`, `handleTrackerStrainDeduction` |
-| `applyStrainPreset` | Fills a strain compound row from its preset. | `tr` | W141, `initStrainPresets` |
-| `applySurveillancePreset` | Fills a repeating surveillance row from its preset. | `tr` | W134, `initSurveillancePresets` |
-| `applySurveillancePresetStatic` | Fills a static surveillance slot (1/2) from its preset. | `tr` | W135, W136, `initSurveillancePresets` |
-| `applySurvivalPreset` | Fills a repeating survival gear row from its preset. | `tr` | W146, `initSurvivalPresets` |
-| `applySurvivalPresetStatic` | Fills a static survival gear slot (1/2) from its preset. | `tr` | W147, W148, `initSurvivalPresets` |
+| `applyStrainPreset` | Fills a strain compound row from its preset. | `gearPriceText`, `tr` | W141, `initStrainPresets` |
+| `applySurveillancePreset` | Fills a repeating surveillance row from its preset. | `gearPriceText`, `tr` | W134, `initSurveillancePresets` |
+| `applySurveillancePresetStatic` | Fills a static surveillance slot (1/2) from its preset. | `gearPriceText`, `tr` | W135, W136, `initSurveillancePresets` |
+| `applySurvivalPreset` | Fills a repeating survival gear row from its preset. | `gearPriceText`, `tr` | W146, `initSurvivalPresets` |
+| `applySurvivalPresetStatic` | Fills a static survival gear slot (1/2) from its preset. | `gearPriceText`, `tr` | W147, W148, `initSurvivalPresets` |
 | `applyTranslationsOnOpen` | Applies translations to attrs on open, silently. | — | `initializeSheetOnOpen` |
-| `applyUtilityPreset` | Fills a repeating utility gear row from its preset. | `tr` | W143, `initUtilityPresets` |
-| `applyUtilityPresetStatic` | Fills a static utility gear slot (1/2) from its preset. | `tr` | W144, W145, `initUtilityPresets` |
+| `applyUtilityPreset` | Fills a repeating utility gear row from its preset. | `gearPriceText`, `tr` | W143, `initUtilityPresets` |
+| `applyUtilityPresetStatic` | Fills a static utility gear slot (1/2) from its preset. | `gearPriceText`, `tr` | W144, W145, `initUtilityPresets` |
 | `applyVehicleModPreset` | Fills a vehicle mod row. | `tr` | W164, `initVehicleModPresets` |
 | `applyVehiclePreset` | Fills a vehicle row; HP is preserved when preserveHp is true. | `tr` | W158, `initVehiclePresets` |
 | `applyVehicleWeaponPreset` | Fills a vehicle weapon row. | `tr` | W163, `initVehicleWeaponPresets` |
@@ -185,6 +185,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `ensureRaceWatchers` | Registers per-race watchers once per race. | `recalcRacialTraitsSkillSummary`, `registerSkillHandler`, `registerTalentSummaryWatcher` | W166, `initializeSheetOnOpen` |
 | `evalEntryRequirements` | Evaluates a career's entry-requirement tree against current values. | — | `updateCareerReadyState` |
 | `finalizeStrain` | Writes strain_max after career modifiers are summed. | — | `calculateStrainMax` |
+| `gearPriceText` | Formats a Gear DataMap entry's unit price for the Price column: `cost` with thousands separators, "min-max" for an entry with only `cost_min` and `cost_max`, and a blank for an empty entry so a cleared preset clears its price. Display only. | — | `applyArcanesupplyPreset`, `applyArcanesupplyPresetStatic`, `applyBotsPreset`, `applyBotsPresetStatic`, `applyBypassPreset`, `applyBypassPresetStatic`, `applyClothingPreset`, `applyClothingPresetStatic`, `applyCommsPreset`, `applyCommsPresetStatic`, `applyDisguisePreset`, `applyDisguisePresetStatic`, `applyDronesPreset`, `applyDronesPresetStatic`, `applyEntertainmentPreset`, `applyEntertainmentPresetStatic`, `applyMedtechPreset`, `applyOmnidevicePreset`, `applyOmnidevicePresetStatic`, `applyPharmaPreset`, `applyStrainPreset`, `applySurveillancePreset`, `applySurveillancePresetStatic`, `applySurvivalPreset`, `applySurvivalPresetStatic`, `applyUtilityPreset`, `applyUtilityPresetStatic` |
 | `getCareerKeyFromSourceAttr` | Resolves a career key from an event source attr (longest-prefix match). | — | W110, `changeLogDescribeToggle`, `registerPrimaryCareerXPWatcher`, `registerSecondaryCareerXPWatcher` |
 | `getConditionLabel` | Display name for a condition, from conditionsDataMap. | — | W089, W109, `handleTrackerStrainDeduction` |
 | `getHasAncestryCapstoneMap` | Callback getter: which ancestries have a capstone talent checked. | — | `updateCareerReadyState` |

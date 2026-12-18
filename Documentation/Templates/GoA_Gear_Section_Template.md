@@ -48,21 +48,23 @@ Replace `SECTION` throughout with your section's short identifier (e.g. `disguis
 
 Before writing any code, decide what columns your section needs. The standard layout is: Name (select), Rarity (24px), Equipped (24px), Effect (tooltip text). Other sections may add or remove columns as needed.
 
-Use fixed pixel widths for all columns — do **NOT** use flex percentages. The total of all column widths should stay within ~815px. The standard four-column layout totals 813px:
+Use fixed pixel widths for all columns — do **NOT** use flex percentages. The total of all column widths should stay within ~815px. The standard layout (Item, Rarity, Equipped, Qty, Price, Effect) totals 813px:
 
 | Column type | Width | Notes |
 |---|---|---|
 | Name / select | 190px | Main item picker |
 | Rarity | 24px | Single letter abbreviation — C/P/R/I. `text-align: center` |
 | Equipped checkbox | 24px | Always 24px, matches armor section |
-| Effect / description | 575px | Truncated with ellipsis + hover tooltip. `position: relative` |
+| Quantity | 40px | `flex: 0 0 40px`, `text-align: center`. A number input. |
+| Price | 64px | `flex: 0 0 64px`, `text-align: center`. Read-only on preset and static rows (`gearPriceText(entry)`), a typed number input on manual rows. Display only: not connected to the Money Ledger (Todo 33). |
+| Effect / description | 471px | Truncated with ellipsis + hover tooltip. `position: relative` |
 | Short numeric | 60–80px | If replacing Effect — cost, rating, charges, etc. |
 | Short text | 100–160px | If replacing Effect — category, skill ref, etc. |
 | Val+Roll column | 50px | Numeric value that is also a roll button. `position: relative`. Use `sheet-val-roll-static`. No separate button column. |
 
 > **RULE**
 >
-> Always adjust remaining column widths when adding or removing columns. The total must stay ~815px or content will overflow. When adding a 24px Rarity column, reduce the Effect column by 24px (e.g. 600px → 575px).
+> Always adjust remaining column widths when adding or removing columns. The total must stay ~815px or content will overflow. When adding a 24px Rarity column, reduce the Effect column by 24px. When the Price column was added (64px) Effect went from 535px to 471px; a section whose Effect column has no room to give, such as MedTech and Strain Compounds, gives the width up from Item instead (185px to 121px). `test_gear_prices.js` asserts every Gear tab section still totals 813px.
 
 ---
 
@@ -146,7 +148,9 @@ Add the CSS block inside the appropriate section area. Also add the new fieldset
 .ui-dialog .tab-content .charsheet .SECTION-name    { width: 190px; }
 .ui-dialog .tab-content .charsheet .SECTION-rarity  { width: 24px; text-align: center; }
 .ui-dialog .tab-content .charsheet .SECTION-equipped { width: 24px; }
-.ui-dialog .tab-content .charsheet .SECTION-effect  { width: 575px; position: relative; }
+.ui-dialog .tab-content .charsheet .SECTION-qty     { width: 40px; flex: 0 0 40px; text-align: center; }
+.ui-dialog .tab-content .charsheet .SECTION-price   { width: 64px; flex: 0 0 64px; text-align: center; }
+.ui-dialog .tab-content .charsheet .SECTION-effect  { width: 471px; position: relative; }
 
 /* SECTION rows — standard fixed height */
 .ui-dialog .tab-content .charsheet .sheet-SECTION-header .flex-row,
@@ -245,6 +249,8 @@ The button is `opacity: 0; position: absolute` covering the full cell — clicki
                     <div class="flex-cell SECTION-name"><span data-i18n="SECTION_preset-u">Item</span></div>
                     <div class="flex-cell SECTION-rarity"><span data-i18n="rarity-u">R</span></div>
                     <div class="flex-cell SECTION-equipped"><span data-i18n="SECTION_equipped-u">E</span></div>
+                    <div class="flex-cell SECTION-qty"><span data-i18n="quantity-u">Qty</span></div>
+                    <div class="flex-cell SECTION-price"><span data-i18n="gear_price-u">Price</span></div>
                     <div class="flex-cell SECTION-effect"><span data-i18n="SECTION_effect-u">Effect</span></div>
                 </div>
             </div>
@@ -264,6 +270,8 @@ The button is `opacity: 0; position: absolute` covering the full cell — clicki
                         <div class="flex-cell SECTION-equipped">
                             <input type="checkbox" name="attr_SECTION_equipped" value="1"/>
                         </div>
+                        <div class="flex-cell SECTION-qty"><input type="number" name="attr_SECTION_qty" value="1" min="0"/></div>
+                        <div class="flex-cell SECTION-price"><span name="attr_SECTION_price"></span></div>
                         <div class="flex-cell SECTION-effect">
                             <div class="sheet-skill-tooltip has-notes">
                                 <div class="sheet-skill-tooltip-preview"><span name="attr_SECTION_effect_preview_mdr"></span></div>
@@ -293,6 +301,7 @@ function applySECTIONPreset(p, presetKey) {
 		[p + "SECTION_effect_preview_mdr"]: effectFull,
 		[p + "SECTION_effect_mdr"]:         effectFull,
 		[p + "SECTION_rarity"]:             entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
+		[p + "SECTION_price"]:              gearPriceText(entry),
 	});
 }
 ```
@@ -402,7 +411,7 @@ registerSECTIONManualWatchers();
 |---|---|
 | Fields don't clear on deselect | Never use `if (!entry) return`. Always call `setAttrs`. Pass `" "` (not `""`) when clearing. |
 | `class=` on named spans ignored | Use a wrapper div for styling. The rarity span is the exception — single letter, no truncation needed. |
-| Column widths don't add up | When adding or removing a column, adjust the others. Standard 4-col total is ~813px: 190 + 24 + 24 + 575. |
+| Column widths don't add up | When adding or removing a column, adjust the others. Standard total is 813px: 190 + 24 + 24 + 40 + 64 + 471. |
 | Tooltip bubble never appears | Bubble class must be `sheet-tooltip-bubble` — NOT `sheet-skill-tooltip-bubble`. The wrong class has no hover rule. Both `sheet-skill-tooltip` and `has-notes` must be on the wrapper div. |
 | `overflow: hidden` clips tooltip bubble | Never set `overflow: hidden` on the effect cell or tooltip wrapper. Only the preview div and its inner span get it. |
 | Preview text truncates too early | The base `sheet-skill-tooltip` is `display: inline-flex` and sizes to content. Add scoped rules: `display: flex; width: 100%; min-width: 0` on tooltip, `flex: 1 1 0; min-width: 0` on preview div, `display: block; width: 100%` on inner span. |
@@ -444,7 +453,7 @@ registerSECTIONManualWatchers();
 - [ ] HTML val+roll columns — use `sheet-val-roll-static` wrapper; no separate button column
 - [ ] HTML rarity cells — plain named span, no wrapper div needed
 - [ ] CSS — column widths in pixels, not flex percentages
-- [ ] CSS — total column width ~813px (190 + 24 + 24 + 575)
+- [ ] CSS — total column width 813px (190 + 24 + 24 + 40 + 64 + 471)
 - [ ] CSS — fieldset reset block inside this section's CSS boundary (not Combat)
 - [ ] CSS — tooltip scoped rules added for preview width
 - [ ] CSS — val+roll columns have `position: relative`
@@ -453,6 +462,7 @@ registerSECTIONManualWatchers();
 - [ ] JS — no `substring()` or `"…"` truncation
 - [ ] JS — `applySECTIONPreset` and `applySECTIONPresetStatic` defined
 - [ ] JS — rarity written via `rarityAbbrevKey[entry.rarity]` in both apply functions
+- [ ] JS — price written via `gearPriceText(entry)` in both apply functions; the manual row has a typed `attr_SECTION_price_mdr` number input
 - [ ] JS — three change watchers registered (repeating + static 1 + static 2)
 - [ ] JS — `initSECTIONPresets` defined and called in `sheet:opened`
 - [ ] JS — init fetches existing stateful values before applying presets

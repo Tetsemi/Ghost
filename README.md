@@ -38,7 +38,7 @@ The sheet is organised into the following tabs:
 | **Skills** | All percentile skills, grouped by category. Includes ancestry-specific etiquette skills. |
 | **Combat** | Weapons, armor, grenades, explosives, and detonators. Smartlink/SATA conditional hit bonus. |
 | **Cybertech** | Cosmeticware, neuralware, cyber optics, cyber audio, internal cyberware, and cyberlimbs with mod slots. |
-| **Gear** | Ten gear categories: bypass tools, comms, omni-devices, omnidecks, surveillance, arcane supplies, MedTech, strain compounds, pharmaceuticals, utility gear, survival gear, drones, bots, and entertainment. |
+| **Gear** | Ten gear categories: bypass tools, comms, omni-devices, omnidecks, surveillance, arcane supplies, MedTech, strain compounds, pharmaceuticals, utility gear, survival gear, drones, bots, and entertainment. Preset items show their price. |
 | **Spells** | 281 spell entries across 10 magic schools with damage, damage type, and soak ignore fields. |
 | **Vehicles** | Vehicle gear and mounted weapons with preset system. |
 | **Lifestyle** | Primary residence, safehouses, features, and amenities. District/zone cascading selects, split-rent system, DT modifier summary. |

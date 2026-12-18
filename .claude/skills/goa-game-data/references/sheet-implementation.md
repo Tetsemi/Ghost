@@ -142,6 +142,8 @@ When a row needs to display a numeric value that is also clickable to roll, use 
 
 The CSS for `sheet-val-roll-static` already makes the button `position: absolute; opacity: 0` covering the full cell — the value is visible, the button is invisible but intercepts all clicks. The column cell needs `position: relative`. No separate button column is needed.
 
+**Gear tab Price column (Todo 17, 2026-12-18).** Every Gear tab section is Item, Rarity, Equipped, Qty, Price, Effect, totalling 813px; Price is 64px and came out of Effect (535px to 471px), or out of Item in MedTech and Strain Compounds (185px to 121px). Preset and static rows show `gearPriceText(entry)` in a read-only span (`attr_<sec>_price`, `attr_<sec>1_price`; `_price_mdr` in MedTech, Strain and Pharma, which suffix their preset attrs); manual rows have a typed number `attr_<sec>_price_mdr`. Display only: nothing reads it, and the Money Ledger is deliberately not connected (Todo 33, on hold).
+
 ### Tooltip Pattern
 
 The gear tooltip pattern uses two nested divs inside `sheet-skill-tooltip has-notes`:

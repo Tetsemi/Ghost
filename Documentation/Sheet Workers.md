@@ -414,7 +414,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W009 | `registerBackgroundTalentWatchers` | `backgroundTalentChangeEvents.join(" ")` | Re-applies racial base stats when a background-granted talent changes. | `applyRacialBaseStats` |
 | W010 | `registerBackgroundTalentWatcher` | `watchers.join(" ")` | Re-runs talent enables when background talent choices change. | `updateTalentEnables` |
 | W011 | `registerXPTrackerWatcher` | `xpWatcherEvents.join(" ")` | Recomputes ancestry-talent XP spent and the free-talent credit. | — |
-| W012 | `registerPrimaryCareerXPWatcher` | `allEvents.join(" ")` | Totals primary-career talent XP. | `getCareerKeyFromSourceAttr` |
+| W012 | `registerPrimaryCareerXPWatcher` | `allEvents.join(" ")` | Totals primary-career talent XP and, while unlocked, the primary skill pool. Stat triggers are only the stats a pool formula reads (EDU), and a stat edit on a locked character returns before any work. | `getCareerKeyFromSourceAttr` |
 | W013 | `registerSecondaryCareerXPWatcher` | `[...talentChangeEvents, ...baseEvents].join(" ")` | Totals secondary-career talent XP and skill-to-XP conversion per row. | `getCareerKeyFromSourceAttr` |
 | W014 | `registerCareerTalentSummaryWatcher` | `allChangeEvents.join(" ")` | Rebuilds career talent summary text from talent toggles. | `tr` |
 | W015 | `registerPrimaryExclusiveSkillWatchers` | `watchEvents.join(" ")` | Applies the primary career's skill restriction. | `registerCareerSkillLimiter` |

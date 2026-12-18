@@ -74212,11 +74212,18 @@ const registerPrimaryCareerXPWatcher = () => {
             Object.keys(careerData.talents || {}).map(talentKey => `change:${careerKey}_${talentKey}`)
         );
 
+    /* A stat can change the pool only if a skill pool formula reads it (EDU today), and the pool is written only while the character is
+       unlocked. The triggers follow the formulas, so one that later reads another stat gets its trigger with no other change. */
+    const poolStats = [...new Set([
+        ...skillPoolRulesV2.attributes,
+        ...Object.values(careerDataMap).flatMap(c => (c.skill_points_primary_formula || {}).attributes || []),
+    ].map(a => a.toLowerCase()))];
+
     const otherTriggers = [
         "change:primary_career",
         "change:primary_career_spell_xp_total",
-        "change:str", "change:dex", "change:pow", "change:con",
-        "change:app", "change:edu", "change:siz", "change:int", "change:mag",
+        ...poolStats.map(stat => `change:${stat}`),
+        "change:mag",
 		"change:char_creation_lock",
 		"change:showracials",
 		"change:xpledger_recalc_tick"
@@ -74224,7 +74231,7 @@ const registerPrimaryCareerXPWatcher = () => {
 
     const allEvents = [...talentChangeEvents, ...otherTriggers];
 
-    on(allEvents.join(" "), function (evt) {
+    const recalcPrimaryCareerXP = function (evt) {
 
        if (debug_on) console.log("=== Primary Career XP Calculation Triggered ===");
 
@@ -74318,6 +74325,17 @@ const registerPrimaryCareerXPWatcher = () => {
             });
         });
 
+    };
+
+    on(allEvents.join(" "), function (evt) {
+        /* A stat edit on a locked character changes nothing here: the talent XP does not read stats and the pool is not rewritten */
+        if (poolStats.includes((evt && evt.sourceAttribute) || "")) {
+            getAttrs(["char_creation_lock"], (v) => {
+                if ((parseInt(v.char_creation_lock, 10) || 0) === 0) recalcPrimaryCareerXP(evt);
+            });
+            return;
+        }
+        recalcPrimaryCareerXP(evt);
     });
 };
 

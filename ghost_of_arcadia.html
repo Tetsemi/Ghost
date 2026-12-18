@@ -83277,9 +83277,11 @@ on("clicked:strain_full_rest", () => {
       finishRoll(rollData.rollId);
     });
 
-    // Reset strain compound daily dose counters
-    getSectionIDs("repeating_straingear", (ids) => {
-      setAttrs(Object.fromEntries(ids.map(id => [`repeating_straingear_${id}_strain_used_mdr`, "0"])));
+    // Reset strain compound daily dose counters on preset and manual rows
+    ["repeating_straingear", "repeating_strainmanual"].forEach(section => {
+      getSectionIDs(section, (ids) => {
+        setAttrs(Object.fromEntries(ids.map(id => [`${section}_${id}_strain_used_mdr`, "0"])));
+      });
     });
   });
 });

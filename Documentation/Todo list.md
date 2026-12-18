@@ -52,7 +52,7 @@ Repository path: `Documentation/Todo list.md` (LF line endings). Line numbers be
     - `strainCompoundsDataMap` has 6 items with `strain_restore`, `dose_count` (Cryochill IV counts as 2) and `daily_limit`.
     - `pharmaceuticalsDataMap` has 13 items with cost, rarity and effect text only.
     - The Gear rows have Self / Other heal and restore roll buttons. They roll to chat and change nothing: HP, Strain, remaining uses and doses are all adjusted by hand.
-    - Strain compound rows have a hand-edited Used count (`strain_used_mdr`). Full Rest resets it for `repeating_straingear` only; `repeating_strainmanual` rows are not reset, which should be fixed with or before this work.
+    - Strain compound rows have a hand-edited Used count (`strain_used_mdr`). Full Rest resets it on both preset and manual rows (fixed 2026-12-18; `test_full_rest.js` guards it).
 
     **Rules to confirm from the final document**
     - What each of the three boxes on each meter represents, and what happens when the third is filled.

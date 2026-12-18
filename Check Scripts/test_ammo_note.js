@@ -12,10 +12,15 @@ const bad = (m) => fails.push(m);
 
 /* ── Static wiring: every layer present ──────────────────────────────── */
 const W1 = "weapon1_mdr_ammo_note", REP = "weapon_ammo_note_mdr";
-if ((raw.match(new RegExp(`name="attr_${W1}"`, "g")) || []).length !== 1)
-  bad(`${W1} must have exactly one named element`);
-if ((raw.match(new RegExp(`name="attr_${REP}"`, "g")) || []).length !== 2)
-  bad(`${REP} must have exactly one named element in each of the two weapon fieldsets`);
+/* The roll buttons read the attr through a hidden input (one per scope). The Ammo Loaded box tooltip (Todo 13) adds a display-only span bound to the same
+   attr, so count the two kinds of element separately: the input is what must not be duplicated. */
+const count = (tag, name) => (raw.match(new RegExp(`<${tag}\\b[^>]*name="attr_${name}"`, "g")) || []).length;
+if (count("input", W1) !== 1)
+  bad(`${W1} must have exactly one named input`);
+if (count("input", REP) !== 2)
+  bad(`${REP} must have exactly one named input in each of the two weapon fieldsets`);
+if (count("span", W1) !== 1 || count("span", REP) !== 2)
+  bad(`the Ammo Loaded tooltip must have one note span in weapon 1 and one in each of the two weapon fieldsets (${count("span", W1)}, ${count("span", REP)})`);
 const rolls = raw.match(/name="roll_[a-z0-9_]*"[^>]*value="[^"]*\{\{ammo=[^"]*"/g) || [];
 if (rolls.length !== 6) bad(`expected 6 roll buttons passing ammo, found ${rolls.length}`);
 rolls.forEach((b) => {

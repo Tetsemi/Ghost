@@ -167,6 +167,8 @@ For the preview to fill its container width, the tooltip and its container need:
 
 ---
 
+**Note-only variant (Ammo Loaded box, 2026-12-18).** When the box is narrow and only a hover note is wanted, the bubble is the attr span itself: `<div class="sheet-skill-tooltip sheet-ammo-tip"><input .../><span class="sheet-tooltip-bubble" name="attr_x_note"></span></div>`, with no `has-notes` class. Show it with `.sheet-ammo-tip:hover .sheet-tooltip-bubble:not(:empty)`, so an empty note (standard ammo) never shows a bubble. Anchor it with `right: 0` and mirror the two arrow pseudo-elements when the box sits at the right edge. The bubble has `pointer-events: none`, so `elementFromPoint` cannot test it; screenshot instead.
+
 ## Sheet Workers (JavaScript)
 
 ### Patterns

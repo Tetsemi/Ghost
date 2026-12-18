@@ -76345,6 +76345,71 @@ const recalcMoneyLedger = () => {
   });
 };
 
+/* XP -> Credits (rule: "Gain additional starting credits", 1 XP per 500 credits; ruled 2026-12-18). Each XP Ledger row set to XP -> Credits with an XP
+   amount owns one Money Ledger `transfer_in` row for XP x 500 credits. The Money Ledger row carries `money_xp_source`, the id of the XP Ledger row
+   that owns it, so the sync is stateless: it adds a missing row, rewrites the credit when the XP changes, and removes a row whose XP Ledger row was
+   deleted, changed to another option or emptied. Rows the player adds by hand carry no source and are never touched. An edit to the generated
+   row's credit is overwritten the next time the XP row changes. */
+const XP_CREDITS_PER_XP = 500;
+
+const syncXpCreditRows = () => {
+	getSectionIDs("repeating_ledger", (xpIds) => {
+		getSectionIDs(`repeating_${SECTION}`, (moneyIds) => {
+			const keys = [
+				...xpIds.flatMap(id => [`repeating_ledger_${id}_ledger_choice`, `repeating_ledger_${id}_ledger_choice_value`, `repeating_ledger_${id}_ledger_credit_legacy`]),
+				...moneyIds.flatMap(id => [`repeating_${SECTION}_${id}_money_xp_source`, `repeating_${SECTION}_${id}_money_credit`, `repeating_${SECTION}_${id}_money_choice`]),
+			];
+			getAttrs(keys, (v) => {
+				const wanted = {};
+				xpIds.forEach(id => {
+					const xp = parseInt(v[`repeating_ledger_${id}_ledger_choice_value`], 10) || 0;
+					/* a row that existed before this sync was added is the player's own bookkeeping: its credits were entered by hand */
+					if (v[`repeating_ledger_${id}_ledger_choice`] === "xp_credits" && xp > 0 && v[`repeating_ledger_${id}_ledger_credit_legacy`] !== "1") wanted[id] = xp * XP_CREDITS_PER_XP;
+				});
+				const have = {};
+				const updates = {};
+				moneyIds.forEach(mid => {
+					const src = String(v[`repeating_${SECTION}_${mid}_money_xp_source`] || "").toLowerCase();
+					if (!src) return;
+					if (wanted[src] === undefined || have[src]) {
+						removeRepeatingRow(`repeating_${SECTION}_${mid}`);	/* its XP row is gone, or a second row was made by two quick edits */
+						return;
+					}
+					have[src] = mid;
+					const credit = String(wanted[src]);
+					if (v[`repeating_${SECTION}_${mid}_money_credit`] !== credit) updates[`repeating_${SECTION}_${mid}_money_credit`] = credit;
+					if (v[`repeating_${SECTION}_${mid}_money_choice`] !== "transfer_in") updates[`repeating_${SECTION}_${mid}_money_choice`] = "transfer_in";
+				});
+				Object.keys(wanted).forEach(src => {
+					if (have[src]) return;
+					/* A mixed-case generated id, as the Debt grant row uses, so the row draws in creation order */
+					const id = uniqueRowId();
+					updates[`repeating_${SECTION}_${id}_money_choice`] = "transfer_in";
+					updates[`repeating_${SECTION}_${id}_money_credit`] = String(wanted[src]);
+					updates[`repeating_${SECTION}_${id}_money_description`] = tr("xp_credits_grant_description-u");
+					updates[`repeating_${SECTION}_${id}_money_xp_source`] = src;
+				});
+				if (Object.keys(updates).length) setAttrs(updates);
+			});
+		});
+	});
+};
+
+/* On open, once per character: every XP -> Credits row already on the sheet was paired with a Money Ledger row (or none) by hand, so each is
+   marked legacy and left alone. Without this, editing an old row would add the same credits a second time. */
+const adoptLegacyXpCreditRows = () => {
+	getAttrs(["xp_credits_sync_stamp"], (v) => {
+		if (v.xp_credits_sync_stamp === "1") return;
+		getSectionIDs("repeating_ledger", (ids) => {
+			getAttrs(ids.map(id => `repeating_ledger_${id}_ledger_choice`), (c) => {
+				const updates = { xp_credits_sync_stamp: "1" };
+				ids.forEach(id => { if (c[`repeating_ledger_${id}_ledger_choice`] === "xp_credits") updates[`repeating_ledger_${id}_ledger_credit_legacy`] = "1"; });
+				setAttrs(updates, { silent: true });
+			});
+		});
+	});
+};
+
 /* Debt (Core Rules Step 11, author ruling 2026-12-09). ONE optional Debt at character creation; the tier is the whole of its mechanics.
    Per the 2026-08-18 ruling the obligation lives here, on the feature, while the credit grant is written to the Money Ledger as a `debt`
    row, so the ledger stays a pure cash book (its balance is cash on hand, not net worth). Alphabetical by key. */
@@ -76721,6 +76786,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 		if (talentSummaryRecalc) talentSummaryRecalc();				/* same for talent_summary and racial_skill_summary */
 		recalcArmorTotals();
 		recalcCtVitalityTotal();
+		adoptLegacyXpCreditRows();			/* on-open, once: marks XP -> Credits rows that predate the Money Ledger sync so an edit does not add their credits twice */
 		recalcMoneyLedger();				/* on-open refresh: money_running_total and money_balance are
 										   written only by the credit/debit change handler, so stored
 										   rows show blank totals until a row is edited */
@@ -85139,6 +85205,7 @@ on("clicked:ledger change:repeating_ledger:ledger_choice change:repeating_ledger
                 xpledger_faction_cost: aggregates.xp_faction,
             };
             setAttrs(updates);
+            syncXpCreditRows();
         });
     });
 });

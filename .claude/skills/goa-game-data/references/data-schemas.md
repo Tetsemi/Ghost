@@ -247,8 +247,17 @@ tab, built 2026-12-09), not in the ledger. Repaying the Debt feature is a
   After the creation lock neither applies, because a Flaw acquired in play is a
   consequence and not a selection.
 - **XP→Credits** — the `xp_credits` option in `repeating_ledger` totals into
-  `xpledger_credits_cost` and the credits it buys currently land nowhere. It
-  should feed or generate a `transfer_in` money ledger row.
+  `xpledger_credits_cost` and, at 500 credits per XP (`XP_CREDITS_PER_XP`;
+  rules line "Gain additional starting credits", ruled 2026-12-18), owns one
+  `transfer_in` row in `repeating_moneyledger`, found by that row's
+  `money_xp_source` (the XP Ledger row id). `syncXpCreditRows` runs at the end
+  of the ledger handler: it adds the row, rewrites its credit, and removes it
+  when the XP row is deleted, changed or emptied. Rows entered by hand have no
+  source and are never touched; a hand edit to a generated row's credit is
+  overwritten at the next sync. `adoptLegacyXpCreditRows` marks every
+  `xp_credits` row present on first open `ledger_credit_legacy` (stamp
+  `xp_credits_sync_stamp`) so old characters, who typed the credits in by hand,
+  are not paid twice.
 - Nothing gates Credit against Debit per choice. Income filling Credit and
   Expense filling Debit is player discipline, not enforcement. Do not assume the
   pairing if anything downstream starts reading `money_choice`.

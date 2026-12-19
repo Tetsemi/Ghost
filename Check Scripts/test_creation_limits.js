@@ -37,7 +37,7 @@ Object.assign(globalThis, {
 	generateRowID: () => "-Row", getTranslationByKey: (k) => k, getTranslationLanguage: () => "en", setTranslation() {}, startRoll() {}, finishRoll() {},
 });
 let m;
-try { m = new Function(worker + "\nreturn { SKILL_CREATION_CAP, STARTING_CREDITS, XP_CREDITS_PER_XP, skillDataMap, calculateAndUpdateSkillValues };")(); }
+try { m = new Function(worker + "\nreturn { SKILL_CREATION_CAP, STARTING_CREDITS, XP_CREDITS_PER_XP, skillDataMap, calculateAndUpdateSkillValues, initNewCharacterSkills };")(); }
 catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 eq([m.SKILL_CREATION_CAP, m.STARTING_CREDITS], [75, 20000], "the two limits");
 
@@ -88,6 +88,21 @@ eq([S.language_caltheran_skill_mdr, S.total_skill_points_spent], ["30", "30"], "
 eq(langTotal(90, 60), "90", "second language row: 90 points + 60 EDU stops at 90");
 eq(S.language_caltheran_skill_mdr, "30", "second language row: 90 points become the 30 that fit under 90 with 60 EDU");
 eq(langTotal(5, 90), "80", "second language row: EDU alone stops at 75");
+/* Language (Own) begins at EDU for a NEW character (stamp language_own_rules "1"); an older character keeps the 75 start untouched */
+const ownTotal = (stamp, pts, edu) => { S = { language_own_skill_mdr: String(pts), edu: String(edu) }; if (stamp) S.language_own_rules = "1"; m.calculateAndUpdateSkillValues("human", S); return S.language_own_mdr; };
+eq(ownTotal(true, 0, 60), "60", "new character: Language (Own) with no points is EDU");
+eq(ownTotal(true, 20, 60), "80", "new character: EDU 60 + 20 points");
+eq([S.language_own_skill_mdr, S.total_skill_points_spent], ["20", "20"], "new character: the box holds the 20 points spent");
+eq(ownTotal(true, 0, 80), "80", "new character: EDU above 75 starts above 75");
+eq(ownTotal(true, 40, 60), "90", "new character: stops at 90");
+eq([S.language_own_skill_mdr, S.total_skill_points_spent], ["30", "30"], "new character: only the 30 points that fit under 90 are spent");
+eq(ownTotal(false, 75, 60), "75", "older character: the legacy 75 start is untouched by EDU");
+eq(S.total_skill_points_spent, "0", "older character: nothing is spent at the legacy start");
+eq(ownTotal(false, 85, 60), "85", "older character: points above the start still count as before");
+{	const init = m.initNewCharacterSkills();
+	eq([init.language_own_skill_mdr, init.language_own_mdr, init.language_own_rules], [0, 0, "1"], "initNewCharacterSkills stamps a new character and starts the Language (Own) box at 0");
+	eq(init.natural_world_skill_mdr, 10, "initNewCharacterSkills leaves other skills at their base");
+}
 /* every skill's displayed total stops at 90, bonuses included */
 const skillTotal = (k, pts, extra) => { S = Object.assign({ [`${k}_skill_mdr`]: String(pts) }, extra || {}); m.calculateAndUpdateSkillValues("human", S); return S[`${k}_mdr`]; };
 eq(skillTotal("dodge", 80, { dex: "40" }), "90", "Dodge: 80 points + 20 from DEX stops at 90");

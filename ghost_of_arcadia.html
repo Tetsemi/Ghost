@@ -9,6 +9,7 @@
 	<input type="hidden" name="attr_sheet_build" value="" />
 	<input type="hidden" name="attr_sheet_version_display" value="" />
 	<input type="hidden" name="attr_sheet_schema" value="0" />
+	<input type="hidden" name="attr_language_own_rules" value="" />
 
 	<!-- Theme Picker + Version Row -->
 	<div class="sheet-sheetmeta-row">
@@ -38046,7 +38047,7 @@ const skillDataMap = {
 		source: { doc: "welcome_to_new_arcadia-u", version: "2.251129", date: "2025-11-29", section: "skills-u" }
 	},
 /* Language */
-	language_own: {
+	language_own: {	// base 75 is the legacy start; a character stamped language_own_rules "1" begins at EDU instead (calculateAndUpdateSkillValues)
 		label:	"language_own-u",
 		base:	75,
 		skill:	"language_own_skill_mdr",
@@ -69053,7 +69054,11 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 	const bgSkill = values[`${racePrefix}_mdr_checkbox`] || null;
 	allSkills.forEach(skill => {
 		let base = parseInt(values[`${skill}_skill_mdr`], 10);
-		const defaultBase = baseSkillLookup[skill] || 0;
+		/* Language (Own) begins at EDU (author, Step 7). A character stamped language_own_rules "1" (written by initNewCharacterSkills for NEW characters only)
+		   holds only its points in the box, like the second language row, and EDU is added to the total. An older character has no stamp and keeps the
+		   legacy 75 start in the box, unchanged. */
+		const ownFromEdu = skill === "language_own" && values.language_own_rules === "1";
+		const defaultBase = ownFromEdu ? 0 : (baseSkillLookup[skill] || 0);
 		if (isNaN(base)) {
 			base = defaultBase;
 			update[`${skill}_skill_mdr`] = base;
@@ -69081,7 +69086,7 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 				return sum;
 			}, 0);
 
-		let total = base + bgBonus + talentBonus;
+		let total = base + bgBonus + talentBonus + (ownFromEdu ? (parseInt(values.edu, 10) || 0) : 0);
 
 		if (skill === "dodge") {
 			const idex = parseInt(values.dex, 10) || 0;
@@ -69618,8 +69623,10 @@ const initNewCharacterSkills = () => {
 		const baseAttr  = (row && row.skill) || `${skillKey}_skill_mdr`;
 		const totalAttr = (row && row.bonus) || `${skillKey}_mdr`;
 
-		updates[baseAttr]  = baseVal;
-		updates[totalAttr] = baseVal;
+		/* A new character's Language (Own) begins at EDU: the box holds points only (0) and calculateAndUpdateSkillValues adds EDU. */
+		const newOwn = skillKey === "language_own";
+		updates[baseAttr]  = newOwn ? 0 : baseVal;
+		updates[totalAttr] = newOwn ? 0 : baseVal;
 
 		// Notes stored as i18n key (or blank)
 		updates[`${skillKey}_note`] = (row && row.notes) || "";
@@ -69640,6 +69647,7 @@ const initNewCharacterSkills = () => {
 	}
 
 	updates.new_character_flag = "0";
+	updates.language_own_rules = "1";  // stamp: this character's Language (Own) begins at EDU; older characters have none and keep the 75 start
 	updates.skill_pool_rules = SKILL_POOL_RULES_CURRENT;  // stamp: this character takes the author's Step 7 pool formula
 	if (debug_on) console.log("[New Character Skill Init]", updates);
 	return updates;
@@ -75174,6 +75182,7 @@ function initializeRaceState(race) {
 					"dex",
 					"edu",
 					"language_caltheran_skill_mdr",
+					"language_own_rules",
 					`${race}_mdr_checkbox`,
 					...magicSchools
 				]);
@@ -75531,6 +75540,7 @@ function registerSkillHandler(racePrefix, triggerSkillsArg = [], talentSources =
 		"dex",
 		"edu",
 		"language_caltheran_skill_mdr",
+		"language_own_rules",
 		...magicSchools,
 		"recompute_nonce" // nudge to recompute on sheet:opened
 	]);
@@ -75581,6 +75591,7 @@ function registerSkillHandler(racePrefix, triggerSkillsArg = [], talentSources =
 		"dice_modifier_checkbox",
 		"edu",
 		"language_caltheran_skill_mdr",
+		"language_own_rules",
 		...magicSchools,
 		`${racePrefix}_mdr_checkbox`,
 		"showracials",

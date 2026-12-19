@@ -120,11 +120,26 @@ if(!/change:char_creation_lock/.test(js)) bad("watchers do not fire on char_crea
   if(pl!==Object.keys(P).length) bad(`perk lockflag elements ${pl} != ${Object.keys(P).length} perks`);
   if(!/\[name\$="_lockflag"\]\[value="1"\][^{]*sheet-talent-checkbox/.test(css))
     bad("the generic lockflag CSS rule is missing — locks would not render");
-  /* Flaws tab must survive the creation lock; Perks must not. */
-  const lockRule=css.slice(css.indexOf("attr_char_creation_lock"));
-  const upTo=lockRule.slice(0,lockRule.indexOf("}"));
-  if(!/act_perks/.test(upTo)) bad("the creation lock no longer hides the Perks tab");
-  if(/act_flaws/.test(upTo)) bad("the creation lock still hides the Flaws tab — Flaws are acquirable in play");
+  /* Neither tab is hidden by the creation lock (ruled 2026-12-19): Flaws are acquirable in play, and a held Perk must stay removable. */
+  const hidesTab=/char-creation-lock-controller\[name="attr_char_creation_lock"\]\[value="1"\]:checked\s*~\s*\.sheet-tab-buttons\s+button\[name="act_(perks|flaws)"\]/.test(css);
+  if(hidesTab) bad("the creation lock still hides the Perks or Flaws tab — a held Perk must stay removable and Flaws are acquirable in play");
+}
+/* 8. after the lock (ruled 2026-12-19): a held Perk stays removable, no other Perk can be bought, and removing one refunds nothing */
+{
+  const perkEv=Object.keys(H).find(k=>/^change:perk_/.test(k));
+  const pk=Object.keys(P);
+  const cheap=pk.find(k=>(Number(P[k].cost)||0)>0);
+  let w=fire(perkEv,{char_creation_lock:"1",[`perk_${cheap}`]:"1",xpledger_perks_cost:String(P[cheap].cost)});
+  if(w[`perk_${cheap}_lockflag`]!=="0") bad("after the lock a held Perk must stay removable (lockflag 0)");
+  const other=pk.find(k=>k!==cheap);
+  if(w[`perk_${other}_lockflag`]!=="1") bad("after the lock a Perk that is not held must be locked: Perks cannot be bought after creation");
+  if("xpledger_perks_cost" in w) bad("after the lock the Perk XP cost must not be rewritten, so removing a Perk refunds nothing");
+  w=fire(perkEv,{char_creation_lock:"1",xpledger_perks_cost:String(P[cheap].cost)});
+  if("xpledger_perks_cost" in w || STORE.xpledger_perks_cost!==String(P[cheap].cost)) bad("removing the only Perk after the lock must leave the frozen XP cost unchanged");
+  w=fire(perkEv,{[`perk_${cheap}`]:"1"});
+  if(w.xpledger_perks_cost!==String(P[cheap].cost)) bad("before the lock the Perk XP cost must still track the selection");
+  w=fire(perkEv,{});
+  if(w.xpledger_perks_cost!=="0") bad("before the lock, removing a Perk must still lower the cost");
 }
 /* 7. Awakened-only flaws */
 {

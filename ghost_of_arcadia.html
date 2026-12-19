@@ -68542,19 +68542,21 @@ const registerPerkSummaryWatcher = () => {
 			   already exist in the markup and the generic lockflag CSS renders them. */
 			const perkPicked  = perkKeys.filter((k) => v[`perk_${k}`] === "1").length;
 			const flawPicked  = parseInt(v.flaw_selected_count, 10) || 0;
-			/* Same creation-only rule as Flaws. The Perks tab is hidden after the lock,
-			   so this only matters when a GM grants one by narrative approval. */
+			/* Same creation-only rule as Flaws, with one difference (ruled 2026-12-19): Perks "cannot be purchased after character creation", so after
+			   the lock every Perk not already held is locked, while a held Perk stays untickable so it can be removed for game reasons. */
 			const creationLocked = v.char_creation_lock === "1";
 			const selFull     = !creationLocked && (perkPicked + flawPicked) >= 2;
 			perkKeys.forEach((k) => {
 				/* never lock something already chosen, or it cannot be un-chosen */
-				u[`perk_${k}_lockflag`] = (creationLocked || v[`perk_${k}`] === "1") ? "0" : (selFull ? "1" : "0");
+				u[`perk_${k}_lockflag`] = v[`perk_${k}`] === "1" ? "0" : ((creationLocked || selFull) ? "1" : "0");
 			});
 			u.perk_selected_count = String(perkPicked);
 			u.perk_slots_full     = selFull ? "1" : "0";
 
 			// Totals + perk summary
-			u.xpledger_perks_cost = String(xpSpent);
+			/* XP freezes at the character creation lock, as for Flaws (ruled 2026-12-19): removing a Perk after the lock refunds nothing. Not writing
+			   the attr is what preserves the frozen value. */
+			if (!creationLocked) u.xpledger_perks_cost = String(xpSpent);
 			u.perk_summary        = lines.length ? lines.join("\n\n") : " ";
 			u.perk_linguist_sp    = String(linguistSP);
 
@@ -71759,8 +71761,11 @@ const toNum = v => {
 	return Number.isFinite(n) ? n : 0;
 };
 
-const recalcMoneyLedger = () => {
+const recalcMoneyLedger = (eventInfo) => {
 	if (debug_on_trace) console.log("[Money Ledger] Recalc start");
+	/* The starting-credit cap (creation only) looks at the edited row first, so one handler serves every ledger event and a credit change is not handled
+	   twice. capStartingCredits is declared with the other creation limits and ignores a call that is not a credit or choice change, such as the on-open one. */
+	capStartingCredits(eventInfo);
 
 	getSectionIDsOrdered(SECTION, ids => {
 		const read = [UI_ORDER_ATTR, CODE_ORDER_ATTR];
@@ -82090,6 +82095,64 @@ const registerChangeLogWatchers = () => {
 		}]);
 	});
 };
+
+/* Creation limits (ruled 2026-12-19), enforced until char_creation_lock is set. After the lock nothing here runs, so a character in play is never cut back.
+   Skill cap: no skill reaches more than 75 from skill points and Foundational XP combined. The stored skill input holds the skill's base plus those points,
+   so a value typed above 75 is put back to 75. Language (Own) (language_caltheran) is exempt: it starts at EDU. Bonuses from
+   ancestry, background and talents are added after the input and are not capped. */
+const SKILL_CREATION_CAP = 75;
+const SKILL_CAP_KEYS = Object.keys(skillDataMap);
+for (let i = 1; i <= 13; i++) if (!SKILL_CAP_KEYS.includes("otherskill" + i)) SKILL_CAP_KEYS.push("otherskill" + i);
+const SKILL_CAP_ATTRS = SKILL_CAP_KEYS.filter(k => k !== "language_caltheran").map(k => `${k}_skill_mdr`);
+const capSkillAtCreation = (eventInfo) => {
+	const attr = (eventInfo && eventInfo.sourceAttribute) || "";
+	if (!SKILL_CAP_ATTRS.includes(attr)) return;
+	const typed = parseInt(eventInfo.newValue, 10);
+	if (!(typed > SKILL_CREATION_CAP)) return;
+	getAttrs(["char_creation_lock"], (g) => {
+		if (g.char_creation_lock === "1") return;
+		setAttrs({ [attr]: String(SKILL_CREATION_CAP) });
+	});
+};
+on(SKILL_CAP_ATTRS.map(a => `change:${a}`).join(" "), capSkillAtCreation);
+
+/* Creation limits, starting credits: every character begins with 20,000 credits; credits bought with Foundational XP (XP -> Credits) and gained through
+   Debt are added on top. So the cap is on the hand-entered starting grant only: the Transfer In rows that carry no money_xp_source. The Debt grant is a
+   `debt` row and the XP rows carry a source, so neither counts. An XP -> Credits row that predates the sync (ledger_credit_legacy) was typed in by hand
+   as a Transfer In, so its credits are added to the allowance. A value that would go over is cut back on the row being edited. */
+const STARTING_CREDITS = 20000;
+const capStartingCredits = (eventInfo) => {
+	const src = (eventInfo && eventInfo.sourceAttribute) || "";
+	const m = src.match(new RegExp(`^repeating_${SECTION}_(.+)_money_(credit|choice)$`));
+	if (!m) return;
+	const editedId = m[1].toLowerCase();
+	getAttrs(["char_creation_lock"], (g) => {
+		if (g.char_creation_lock === "1") return;
+		getSectionIDs(SECTION, (ids) => {
+			getSectionIDs("repeating_ledger", (xpIds) => {
+				const moneyKeys = ids.flatMap(id => [`repeating_${SECTION}_${id}_money_choice`, `repeating_${SECTION}_${id}_money_credit`, `repeating_${SECTION}_${id}_money_xp_source`]);
+				const xpKeys = xpIds.flatMap(id => [`repeating_ledger_${id}_ledger_choice`, `repeating_ledger_${id}_ledger_choice_value`, `repeating_ledger_${id}_ledger_credit_legacy`]);
+				getAttrs(moneyKeys.concat(xpKeys), (v) => {
+					let total = 0, edited = 0, editedKey = "";
+					ids.forEach(id => {
+						if (v[`repeating_${SECTION}_${id}_money_choice`] !== "transfer_in" || v[`repeating_${SECTION}_${id}_money_xp_source`]) return;
+						const credit = toNum(v[`repeating_${SECTION}_${id}_money_credit`]);
+						total += credit;
+						if (id.toLowerCase() === editedId) { edited = credit; editedKey = `repeating_${SECTION}_${id}_money_credit`; }
+					});
+					let legacy = 0;
+					xpIds.forEach(id => {
+						if (v[`repeating_ledger_${id}_ledger_choice`] === "xp_credits" && v[`repeating_ledger_${id}_ledger_credit_legacy`] === "1") legacy += toNum(v[`repeating_ledger_${id}_ledger_choice_value`]) * XP_CREDITS_PER_XP;
+					});
+					const over = total - (STARTING_CREDITS + legacy);
+					if (!editedKey || over <= 0) return;
+					setAttrs({ [editedKey]: String(Math.max(0, edited - over)) });
+				});
+			});
+		});
+	});
+};
+on(`change:repeating_${SECTION}:money_choice`, capStartingCredits);
 
 /*	Watchers Section - End */
 </script>

@@ -3261,18 +3261,11 @@ select[name="attr_damage_bonus"] {
 	display: none;
 }
 
-/* If Character Creation is locked, hide the Perks tab button.
-
-   Flaws stays visible on purpose. Core Rules Step 9: Perks "cannot be purchased
-   after character creation", while Flaws "can be acquired through play —
-   consequences of choices, trauma, or the city leaving its mark", and such a
-   Flaw "does not grant retroactive XP". The worker freezes xpledger_flaws_gain
+/* The Perks tab stays visible after Character Creation is locked (ruled 2026-12-19), so a held Perk can be removed for game reasons.
+   Core Rules Step 9: Perks "cannot be purchased after character creation", so the worker locks every Perk not already held after the lock and
+   freezes xpledger_perks_cost: removing a Perk refunds nothing. Flaws stay visible too: a Flaw "can be acquired through play, consequences of
+   choices, trauma, or the city leaving its mark", and such a Flaw "does not grant retroactive XP"; the worker freezes xpledger_flaws_gain
    at the lock, so a Flaw taken after creation carries its penalty and no XP. */
-.ui-dialog .tab-content .charsheet
-.sheet-char-creation-lock-controller[name="attr_char_creation_lock"][value="1"]:checked
-~ .sheet-tab-buttons button[name="act_perks"] {
-	display: none;
-}
 
 /* If not Awakened, hide Spells tab button */
 .ui-dialog .tab-content .charsheet input[name="attr_awakened_css"][value="0"] ~ .sheet-tab-buttons button[name="act_spells"] {

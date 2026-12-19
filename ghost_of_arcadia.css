@@ -13931,26 +13931,92 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 /* ------------------------------------------  Roll Templates --------------------------------------- */
 
+/* Roll template colors, in two layers like the rest of the sheet: a palette (--rt_pal_*, one variable per color) and roles (--rt_*, what a
+   color is used for) that point at it, so several roles share one color. Both are declared on each card's own root, not on :root:
+   a probe on 2026-12-18 showed that a variable declared on :root does not reach a chat card. Not themed: the cards look the same in
+   every sheet theme. Change a color in the palette; change what a role uses by pointing it at another palette color. */
+.sheet-rolltemplate-coc,
+.sheet-rolltemplate-coc-1,
+.sheet-rolltemplate-coc-attack,
+.sheet-rolltemplate-coc-attack-1,
+.sheet-rolltemplate-coc-attack-1-impale,
+.sheet-rolltemplate-coc-attack-1-noimpale,
+.sheet-rolltemplate-coc-body-hit-loc,
+.sheet-rolltemplate-coc-bomadness-da-rt,
+.sheet-rolltemplate-coc-bomadness-da-summ,
+.sheet-rolltemplate-coc-bomadness-rt,
+.sheet-rolltemplate-coc-bomadness-summ,
+.sheet-rolltemplate-coc-bonus,
+.sheet-rolltemplate-coc-bp-dice-roll,
+.sheet-rolltemplate-coc-defence,
+.sheet-rolltemplate-coc-defence-1,
+.sheet-rolltemplate-coc-defence-2,
+.sheet-rolltemplate-coc-dice-roll,
+.sheet-rolltemplate-coc-minionattack,
+.sheet-rolltemplate-coc-miniondef,
+.sheet-rolltemplate-coc-penalty,
+.sheet-rolltemplate-coc-pulp-bomadness-rt,
+.sheet-rolltemplate-coc-pulp-bomadness-summ,
+.sheet-rolltemplate-coc-vehicleattack {
+	/* palette */
+	--rt_pal_black: #000000;
+	--rt_pal_blush: #ffcccb;
+	--rt_pal_crimson: crimson;
+	--rt_pal_darkgreen: darkgreen;
+	--rt_pal_green: green;
+	--rt_pal_lightblue: lightblue;
+	--rt_pal_lightgreen: lightgreen;
+	--rt_pal_lime: lime;
+	--rt_pal_mist: #efefef;
+	--rt_pal_purple: #702c91;
+	--rt_pal_red: red;
+	--rt_pal_sand: #e3dedb;
+	--rt_pal_stone: #c3c9bd;
+	--rt_pal_white: #ffffff;
+
+	/* roles */
+	--rt_accent: var(--rt_pal_purple);	/* inline roll result and highlighted row */
+	--rt_bonus_link_border: var(--rt_pal_lightgreen);	/* bonus/penalty link border */
+	--rt_bonus_link_text: var(--rt_pal_lightblue);	/* bonus/penalty link text */
+	--rt_border: var(--rt_pal_black);	/* table, caption, cell and inline roll borders */
+	--rt_bp_caption_from: var(--rt_pal_green);	/* bonus/penalty dice caption gradient, start */
+	--rt_bp_caption_to: var(--rt_pal_red);	/* bonus/penalty dice caption gradient, end */
+	--rt_caption_bg: var(--rt_pal_black);	/* caption bar */
+	--rt_cell_bg: var(--rt_pal_mist);	/* Minion defence cell */
+	--rt_critical_bg: var(--rt_pal_lime);	/* Critical result */
+	--rt_extreme_bg: var(--rt_pal_lightgreen);	/* Extreme result */
+	--rt_fail_bg: var(--rt_pal_crimson);	/* Fail result */
+	--rt_fail_text: var(--rt_pal_blush);	/* Fail result text */
+	--rt_fumble_bg: var(--rt_pal_red);	/* Fumble result */
+	--rt_hard_bg: var(--rt_pal_green);	/* Hard result */
+	--rt_inline_alt_bg: var(--rt_pal_stone);	/* Minion inline roll */
+	--rt_success_bg: var(--rt_pal_darkgreen);	/* Success result */
+	--rt_surface: var(--rt_pal_white);	/* table background */
+	--rt_surface_alt: var(--rt_pal_sand);	/* alternate table background */
+	--rt_text: var(--rt_pal_black);	/* body text */
+	--rt_text_light: var(--rt_pal_white);	/* text on a dark or coloured background */
+}
+
 /* Body hit Location */
 .sheet-rolltemplate-coc-body-hit-loc table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: white;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 	text-align: center;
 }
 .sheet-rolltemplate-coc-body-hit-loc caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-body-hit-loc td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 	text-align: center;
 }
 .sheet-rolltemplate-coc-body-hit-loc td.sheet-template_label {
@@ -13964,34 +14030,34 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: solid 1px black;
-	background-color: #702c91;
+	border: solid 1px var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-body-hit-loc .inlinerollresult.importantroll {
-	border: solid 1px black;
-	background-color: #702c91;
+	border: solid 1px var(--rt_border);
+	background-color: var(--rt_accent);
 	text-align: center;
 }
 
 /* BD/PD defence rolltemplate */
 .sheet-rolltemplate-coc-defence table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: white;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 .sheet-rolltemplate-coc-defence caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-defence td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-defence td.sheet-template_label {
 	font-weight: bold;
@@ -14003,41 +14069,41 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-defence .inlinerollresult.fullcrit {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-defence .inlinerollresult.fullfail {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-defence .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* simple defence rolltemplate */
 .sheet-rolltemplate-coc-defence-1 table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: white;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 .sheet-rolltemplate-coc-defence-1 caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-defence-1 td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-defence-1 td.sheet-template_label {
 	font-weight: bold;
@@ -14049,45 +14115,45 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-defence-1 .inlinerollresult.fullcrit {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-defence-1 .inlinerollresult.fullfail {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-defence-1 .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* Vehicular Attack rolltemplate */
 .sheet-rolltemplate-coc-vehicleattack table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: #FFFFFF;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 .sheet-rolltemplate-coc-vehicleattack caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-vehicleattack tr.template_row_background {
-	background-color: #702c91;
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-vehicleattack caption,
 .sheet-rolltemplate-coc-vehicleattack td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-vehicleattack td.sheet-template_value,
 .sheet-rolltemplate-coc-vehicleattack td.sheet-template_value_critical,
@@ -14105,44 +14171,44 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	font-weight: bold;
 }
 .sheet-rolltemplate-coc-vehicleattack td.sheet-template_value_critical {
-	background-color: Lime;
+	background-color: var(--rt_critical_bg);
 }
 .sheet-rolltemplate-coc-vehicleattack td.sheet-template_value_success {
-	background-color: DarkGreen;
+	background-color: var(--rt_success_bg);
 }
 .sheet-rolltemplate-coc-vehicleattack td.sheet-template_value_hard {
-	background-color: Green;
+	background-color: var(--rt_hard_bg);
 }
 .sheet-rolltemplate-coc-vehicleattack td.sheet-template_value_extreme {
-	background-color: LightGreen;
+	background-color: var(--rt_extreme_bg);
 }
 .sheet-rolltemplate-coc-vehicleattack td.sheet-template_value_fail {
-	background-color: Crimson;
-	color: #FFCCCB;
+	background-color: var(--rt_fail_bg);
+	color: var(--rt_fail_text);
 }
 .sheet-rolltemplate-coc-vehicleattack td.sheet-template_value_fumble {
-	background-color: Red;
+	background-color: var(--rt_fumble_bg);
 }
 
 .sheet-rolltemplate-coc-vehicleattack .inlinerollresult  {
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
-	color: white;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
+	color: var(--rt_text_light);
 }
 .sheet-rolltemplate-coc-vehicleattack .inlinerollresult.fullcrit {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-vehicleattack .inlinerollresult.fullfail {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-vehicleattack .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* PD/BD rolltemplate */
@@ -14150,20 +14216,20 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .sheet-rolltemplate-coc-penalty table,
 .sheet-rolltemplate-coc-bonus table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: white;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 
 .sheet-rolltemplate-coc caption,
 .sheet-rolltemplate-coc-penalty caption,
 .sheet-rolltemplate-coc-bonus caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 
@@ -14171,7 +14237,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .sheet-rolltemplate-coc-penalty td,
 .sheet-rolltemplate-coc-bonus td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 
 .sheet-rolltemplate-coc td.sheet-template_label,
@@ -14227,37 +14293,37 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .sheet-rolltemplate-coc td.sheet-template_value_critical,
 .sheet-rolltemplate-coc-penalty td.sheet-template_value_critical,
 .sheet-rolltemplate-coc-bonus td.sheet-template_value_critical {
-	background-color: Lime;
+	background-color: var(--rt_critical_bg);
 }
 
 .sheet-rolltemplate-coc td.sheet-template_value_success,
 .sheet-rolltemplate-coc-penalty td.sheet-template_value_success,
 .sheet-rolltemplate-coc-bonus td.sheet-template_value_success {
-	background-color: DarkGreen;
+	background-color: var(--rt_success_bg);
 }
 
 .sheet-rolltemplate-coc td.sheet-template_value_hard,
 .sheet-rolltemplate-coc-penalty td.sheet-template_value_hard,
 .sheet-rolltemplate-coc-bonus td.sheet-template_value_hard {
-	background-color: Green;
+	background-color: var(--rt_hard_bg);
 }
 
 .sheet-rolltemplate-coc td.sheet-template_value_extreme,
 .sheet-rolltemplate-coc-penalty td.sheet-template_value_extreme,
 .sheet-rolltemplate-coc-bonus td.sheet-template_value_extreme {
-	background-color: LightGreen;
+	background-color: var(--rt_extreme_bg);
 }
 
 .sheet-rolltemplate-coc td.sheet-template_value_fail,
 .sheet-rolltemplate-coc-penalty td.sheet-template_value_fail,
 .sheet-rolltemplate-coc-bonus td.sheet-template_value_fail {
-	background-color: Crimson;
+	background-color: var(--rt_fail_bg);
 }
 
 .sheet-rolltemplate-coc td.sheet-template_value_fumble,
 .sheet-rolltemplate-coc-penalty td.sheet-template_value_fumble,
 .sheet-rolltemplate-coc-bonus td.sheet-template_value_fumble {
-	background-color: Red;
+	background-color: var(--rt_fumble_bg);
 }
 
 .sheet-rolltemplate-coc .inlinerollresult,
@@ -14266,30 +14332,30 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	color: white;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	color: var(--rt_text_light);
+	background-color: var(--rt_accent);
 }
 
 .sheet-rolltemplate-coc .inlinerollresult.fullcrit,
 .sheet-rolltemplate-coc-penalty .inlinerollresult.fullcrit,
 .sheet-rolltemplate-coc-bonus .inlinerollresult.fullcrit {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 .sheet-rolltemplate-coc .inlinerollresult.fullfail,
 .sheet-rolltemplate-coc-penalty .inlinerollresult.fullfail,
 .sheet-rolltemplate-coc-bonus .inlinerollresult.fullfail {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 .sheet-rolltemplate-coc .inlinerollresult.importantroll,
 .sheet-rolltemplate-coc-penalty .inlinerollresult.importantroll,
 .sheet-rolltemplate-coc-bonus .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14297,22 +14363,22 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /*  PD/BD Attack rolltemplate */
 .sheet-rolltemplate-coc-attack table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: white;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 .sheet-rolltemplate-coc-attack caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-attack td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-attack td.sheet-template_label {
 	font-weight: bold;
@@ -14324,21 +14390,21 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
-	color:white;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
+	color:var(--rt_text_light);
 }
 .sheet-rolltemplate-coc-attack .inlinerollresult.fullcrit {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-attack .inlinerollresult.fullfail {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-attack .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14346,24 +14412,24 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* simple (no PD/BD) rolltemplate */
 .sheet-rolltemplate-coc-1 table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: #FFFFFF;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 .sheet-rolltemplate-coc-1 caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-1 tr.template_row_background {
-	background-color: #702c91;
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-1 caption,
 .sheet-rolltemplate-coc-1 td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 
 .sheet-rolltemplate-coc-1 td.sheet-template_value,
@@ -14383,36 +14449,36 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 .sheet-rolltemplate-coc-1 td.sheet-template_value_critical {
-	background-color: Lime;
+	background-color: var(--rt_critical_bg);
 }
 .sheet-rolltemplate-coc-1 td.sheet-template_value_success {
-	background-color: DarkGreen;
+	background-color: var(--rt_success_bg);
 }
 .sheet-rolltemplate-coc-1 td.sheet-template_value_hard {
-	background-color: Green;
+	background-color: var(--rt_hard_bg);
 }
 .sheet-rolltemplate-coc-1 td.sheet-template_value_extreme {
-	background-color: LightGreen;
+	background-color: var(--rt_extreme_bg);
 }
 .sheet-rolltemplate-coc-1 td.sheet-template_value_fail {
-	background-color: Crimson;
-	color: #FFCCCB;
+	background-color: var(--rt_fail_bg);
+	color: var(--rt_fail_text);
 }
 .sheet-rolltemplate-coc-1 td.sheet-template_value_fumble {
-	background-color: Red;
+	background-color: var(--rt_fumble_bg);
 }
 .sheet-rolltemplate-coc-1 .inlinerollresult  {
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	color:white;
+	color:var(--rt_text_light);
 }
 .sheet-rolltemplate-coc-1 .inlinerollresult,
 .sheet-rolltemplate-coc-1 .inlinerollresult.fullcrit,
 .sheet-rolltemplate-coc-1 .inlinerollresult.fullfail,
 .sheet-rolltemplate-coc-1 .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14423,34 +14489,34 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .sheet-rolltemplate-coc-attack-1-impale table,
 .sheet-rolltemplate-coc-attack-1-noimpale table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: #FFFFFF;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 
 .sheet-rolltemplate-coc-attack-1 caption,
 .sheet-rolltemplate-coc-attack-1-impale caption,
 .sheet-rolltemplate-coc-attack-1-noimpale caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 
 .sheet-rolltemplate-coc-attack-1 tr.template_row_background,
 .sheet-rolltemplate-coc-attack-1-impale tr.template_row_background,
 .sheet-rolltemplate-coc-attack-1-noimpale tr.template_row_background {
-	background-color: #702c91;
+	background-color: var(--rt_accent);
 }
 
 .sheet-rolltemplate-coc-attack-1 td,
 .sheet-rolltemplate-coc-attack-1-impale td,
 .sheet-rolltemplate-coc-attack-1-noimpale td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 
 .sheet-rolltemplate-coc-attack-1 td.sheet-template_label,
@@ -14524,37 +14590,37 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .sheet-rolltemplate-coc-attack-1 td.sheet-template_value_critical,
 .sheet-rolltemplate-coc-attack-1-impale td.sheet-template_value_critical,
 .sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_value_critical {
-	background-color: Lime;
+	background-color: var(--rt_critical_bg);
 }
 
 .sheet-rolltemplate-coc-attack-1 td.sheet-template_value_success,
 .sheet-rolltemplate-coc-attack-1-impale td.sheet-template_value_success,
 .sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_value_success {
-	background-color: DarkGreen;
+	background-color: var(--rt_success_bg);
 }
 
 .sheet-rolltemplate-coc-attack-1 td.sheet-template_value_hard,
 .sheet-rolltemplate-coc-attack-1-impale td.sheet-template_value_hard,
 .sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_value_hard {
-	background-color: Green;
+	background-color: var(--rt_hard_bg);
 }
 
 .sheet-rolltemplate-coc-attack-1 td.sheet-template_value_extreme,
 .sheet-rolltemplate-coc-attack-1-impale td.sheet-template_value_extreme,
 .sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_value_extreme {
-	background-color: LightGreen;
+	background-color: var(--rt_extreme_bg);
 }
 
 .sheet-rolltemplate-coc-attack-1 td.sheet-template_value_fail,
 .sheet-rolltemplate-coc-attack-1-impale td.sheet-template_value_fail,
 .sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_value_fail {
-	background-color: Crimson;
+	background-color: var(--rt_fail_bg);
 }
 
 .sheet-rolltemplate-coc-attack-1 td.sheet-template_value_fumble,
 .sheet-rolltemplate-coc-attack-1-impale td.sheet-template_value_fumble,
 .sheet-rolltemplate-coc-attack-1-noimpale td.sheet-template_value_fumble {
-	background-color: Red;
+	background-color: var(--rt_fumble_bg);
 }
 
 .sheet-rolltemplate-coc-attack-1 .inlinerollresult,
@@ -14563,9 +14629,9 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	color: white;
-	border: 2px solid black;
-	background-color: #702c91;
+	color: var(--rt_text_light);
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 .sheet-rolltemplate-coc-attack-1 .inlinerollresult.fullcrit,
@@ -14577,8 +14643,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .sheet-rolltemplate-coc-attack-1 .inlinerollresult.importantroll,
 .sheet-rolltemplate-coc-attack-1-impale .inlinerollresult.importantroll,
 .sheet-rolltemplate-coc-attack-1-noimpale .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14587,36 +14653,36 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .sheet-rolltemplate-coc-bp-dice-roll table,
 .sheet-rolltemplate-coc-dice-roll table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: #ffffff;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 
 .sheet-rolltemplate-coc-bp-dice-roll caption {
 	text-align: center;
-	background-image: linear-gradient(Green, Red);
-	background-color: Green;
-	color: white;
+	background-image: linear-gradient(var(--rt_bp_caption_from), var(--rt_bp_caption_to));
+	background-color: var(--rt_bp_caption_from);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em
 }
 
 .sheet-rolltemplate-coc-dice-roll caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 
 .sheet-rolltemplate-coc-bp-dice-roll td,
 .sheet-rolltemplate-coc-dice-roll td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 
 .sheet-rolltemplate-coc-bp-dice-roll td.sheet-template_label,
@@ -14634,15 +14700,15 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
-	color:white;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
+	color:var(--rt_text_light);
 }
 
 .sheet-rolltemplate-coc-bp-dice-roll .inlinerollresult.importantroll,
 .sheet-rolltemplate-coc-dice-roll .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 .sheet-rolltemplate-coc-attack-1-impale td.sheet-template_bonus_button,
@@ -14659,8 +14725,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .sheet-rolltemplate-coc-attack-1-impale .sheet-template_bonus_button a,
 .sheet-rolltemplate-coc-attack-1-noimpale .sheet-template_bonus_button a,
 .sheet-rolltemplate-coc-1 .sheet-template_bonus_button a {
-	background-color: #702c91;
-	color: LightBlue;
+	background-color: var(--rt_accent);
+	color: var(--rt_bonus_link_text);
 	font-weight: bold;
 	font-size: 100%;
 	padding: 1px;
@@ -14670,7 +14736,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	margin-bottom: -3px;
 	margin-left: -2px;
 	margin-right: 2px;
-	border: 1px solid lightgreen;
+	border: 1px solid var(--rt_bonus_link_border);
 }
 
 .sheet-rolltemplate-coc-attack-1-impale .sheet-template_bonus_button a[href^="~"],
@@ -14683,22 +14749,22 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* Dark Ages Bout of Madness- Real Time */
 .sheet-rolltemplate-coc-bomadness-da-rt table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: white;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 .sheet-rolltemplate-coc-bomadness-da-rt caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-bomadness-da-rt td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-bomadness-da-rt td.sheet-template_label {
 	font-weight: bold;
@@ -14711,12 +14777,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-bomadness-da-rt .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14724,22 +14790,22 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* Bout of Madness- Real Time */
 .sheet-rolltemplate-coc-bomadness-rt table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
 	background-color: whitecs_txt_accent);
 }
 .sheet-rolltemplate-coc-bomadness-rt caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-bomadness-rt td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-bomadness-rt td.sheet-template_label {
 	font-weight: bold;
@@ -14752,12 +14818,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-bomadness-rt .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14765,22 +14831,22 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* Pulp Bout of Madness- Real Time */
 .sheet-rolltemplate-coc-pulp-bomadness-rt table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
 	background-color: whitecs_txt_accent);
 }
 .sheet-rolltemplate-coc-pulp-bomadness-rt caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-pulp-bomadness-rt td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-pulp-bomadness-rt td.sheet-template_label {
 	font-weight: bold;
@@ -14793,34 +14859,34 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-pulp-bomadness-rt .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
 /* Dark Ages Bout of Madness- Summary */
 .sheet-rolltemplate-coc-bomadness-da-summ table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
 	background-color: whitecs_txt_accent);
 }
 .sheet-rolltemplate-coc-bomadness-da-summ caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-bomadness-da-summ td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-bomadness-da-summ td.sheet-template_label {
 	font-weight: bold;
@@ -14833,12 +14899,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-bomadness-da-summ .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14846,22 +14912,22 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* Bout of Madness- Summary */
 .sheet-rolltemplate-coc-bomadness-summ table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
 	background-color: whitecs_txt_accent);
 }
 .sheet-rolltemplate-coc-bomadness-summ caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-bomadness-summ td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-bomadness-summ td.sheet-template_label {
 	font-weight: bold;
@@ -14874,12 +14940,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-bomadness-summ .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14887,22 +14953,22 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* Pulp Bout of Madness- Summary */
 .sheet-rolltemplate-coc-pulp-bomadness-summ table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
 	background-color: whitecs_txt_accent);
 }
 .sheet-rolltemplate-coc-pulp-bomadness-summ caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-pulp-bomadness-summ td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 .sheet-rolltemplate-coc-pulp-bomadness-summ td.sheet-template_label {
 	font-weight: bold;
@@ -14915,12 +14981,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 .sheet-rolltemplate-coc-pulp-bomadness-summ .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14928,38 +14994,38 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* simple defence rolltemplate */
 .sheet-rolltemplate-coc-defence-2 table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: #E3DEDB;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface_alt);
 }
 .sheet-rolltemplate-coc-defence-2 caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-defence-2 td {
 	padding: 2px;
-	border-bottom: 1px solid black;
-	background-color: #efefef;
+	border-bottom: 1px solid var(--rt_border);
+	background-color: var(--rt_cell_bg);
 }
 .sheet-rolltemplate-coc-defence-2 td.sheet-template_label {
 	font-weight: bold;
-	background-color: #efefef;
+	background-color: var(--rt_cell_bg);
 }
 .sheet-rolltemplate-coc-defence-2 td.sheet-template_value {
 	text-align: center;
-	background-color: #efefef;
+	background-color: var(--rt_cell_bg);
 }
 .sheet-rolltemplate-coc-defence-2 .inlinerollresult  {
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #c3c9bd;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_inline_alt_bg);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -14968,26 +15034,26 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 .sheet-rolltemplate-coc-minionattack table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: #FFFFFF;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface);
 }
 .sheet-rolltemplate-coc-minionattack caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-minionattack td {
 	padding: 2px;
-	border-bottom: 1px solid black;
+	border-bottom: 1px solid var(--rt_border);
 }
 
 .sheet-rolltemplate-coc-minionattack tr.template_row_background {
-	background-color: #702c91;
+	background-color: var(--rt_accent);
 }
 
 .sheet-rolltemplate-coc-minionattack td.sheet-template_value,
@@ -15008,54 +15074,54 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 .sheet-rolltemplate-coc-minionattack td.sheet-template_value_critical {
-	background-color: Lime;
+	background-color: var(--rt_critical_bg);
 }
 
 .sheet-rolltemplate-coc-minionattack td.sheet-template_value_success {
-	background-color: DarkGreen;
-	color: white;
+	background-color: var(--rt_success_bg);
+	color: var(--rt_text_light);
 }
 
 .sheet-rolltemplate-coc-minionattack td.sheet-template_value_hard {
-	background-color: Green;
-	color: white;
+	background-color: var(--rt_hard_bg);
+	color: var(--rt_text_light);
 }
 
 .sheet-rolltemplate-coc-minionattack td.sheet-template_value_extreme {
-	background-color: LightGreen;
+	background-color: var(--rt_extreme_bg);
 }
 
 .sheet-rolltemplate-coc-minionattack td.sheet-template_value_fail {
-	background-color: Crimson;
-	color: #FFCCCB;
+	background-color: var(--rt_fail_bg);
+	color: var(--rt_fail_text);
 }
 
 .sheet-rolltemplate-coc-minionattack td.sheet-template_value_fumble {
-	background-color: Red;
-	color: black;
+	background-color: var(--rt_fumble_bg);
+	color: var(--rt_text);
 }
 
 .sheet-rolltemplate-coc-minionattack .inlinerollresult  {
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #702c91;
-	color: white;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
+	color: var(--rt_text_light);
 }
 .sheet-rolltemplate-coc-minionattack .inlinerollresult.fullcrit {
-	border: 2px solid black;
-	background-color: #702c91;
-	color: #FFFFFF;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
+	color: var(--rt_text_light);
 }
 .sheet-rolltemplate-coc-minionattack .inlinerollresult.fullfail {
-	border: 2px solid black;
-	background-color: #702c91;
-	color: black;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
+	color: var(--rt_text);
 }
 .sheet-rolltemplate-coc-minionattack .inlinerollresult.importantroll {
-	border: 2px solid black;
-	background-color: #702c91;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_accent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -15063,37 +15129,37 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* minion defence rolltemplate */
 .sheet-rolltemplate-coc-miniondef table {
 	width: 100%;
-	border: solid 1px black;
-	color: black;
-	background-color: #E3DEDB;
+	border: solid 1px var(--rt_border);
+	color: var(--rt_text);
+	background-color: var(--rt_surface_alt);
 }
 .sheet-rolltemplate-coc-miniondef caption {
 	text-align: center;
-	background-color: black;
-	color: white;
+	background-color: var(--rt_caption_bg);
+	color: var(--rt_text_light);
 	font-weight: bold;
 	padding: 2px;
-	border: solid 1px black;
+	border: solid 1px var(--rt_border);
 	line-height: 1.6em;
 }
 .sheet-rolltemplate-coc-miniondef td {
 	padding: 2px;
-	border-bottom: 1px solid black;
-	background-color: #efefef;
+	border-bottom: 1px solid var(--rt_border);
+	background-color: var(--rt_cell_bg);
 }
 .sheet-rolltemplate-coc-miniondef td.sheet-template_label {
 	font-weight: bold;
-	background-color: #efefef;
+	background-color: var(--rt_cell_bg);
 }
 .sheet-rolltemplate-coc-miniondef td.sheet-template_value {
 	text-align: center;
-	background-color: #efefef;
-	color: white;
+	background-color: var(--rt_cell_bg);
+	color: var(--rt_text_light);
 }
 .sheet-rolltemplate-coc-miniondef .inlinerollresult  {
 	display: inline-block;
 	min-width: 1.5em;
 	text-align: center;
-	border: 2px solid black;
-	background-color: #c3c9bd;
+	border: 2px solid var(--rt_border);
+	background-color: var(--rt_inline_alt_bg);
 }

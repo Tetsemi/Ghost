@@ -18,7 +18,9 @@
  *   T8  section header text has 4.5:1 on both ends of the header gradient in all eleven themes, both gradient rules use the
  *       header's own end color, and the Backstory labels do not override the header text color.
  *   T9  each ancestry theme's section headers and its Ancestry tab headers both take their colors from that ancestry's --as_<race>_head_* variables.
- *   T10 no rule outside the roll templates uses a direct color (hex, rgb, hsl); colors are defined as variables.
+ *   T10 no rule, roll templates included, uses a direct color (hex, rgb, hsl; named colors too inside the roll templates); colors are variables.
+ *   T11 the roll template colors are declared once, on the root of every card that has rules (not on :root: a chat card is outside the sheet), in two layers:
+ *       a palette of literal colors (--rt_pal_*) and roles (--rt_*) that each point at one palette color; roles are what the rules read; all used, none undeclared, alphabetical.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -119,15 +121,45 @@ for (const r of ["alteri", "draevi", "feran", "human", "khadra", "kitsu", "lyran
 		if (got !== v(n)) fails.push(`T9 ${r}: ${k} is ${got}, expected ${v(n)}`);
 	}
 }
-/* T10 */
+/* T10, T11 */
+const NAMED = "aqua beige black blue brown crimson cyan darkblue darkgreen darkred gold gray green grey indigo lightblue lightgreen lightgrey lightgray lime magenta maroon navy olive orange pink purple red silver teal violet white yellow".split(" ");
+const namedRe = new RegExp(`\\b(?:${NAMED.join("|")})\\b`, "i");
+const cardRoots = new Set(), cardRules = new Set(), cardVars = new Set(), cardVarsUsed = new Set();
 for (const m of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-	if (/rolltemplate/.test(m[1])) continue;
+	const isCard = /rolltemplate/.test(m[1]);
+	const sels = m[1].split(",").map((x) => x.trim().split("\n").pop().trim());
+	if (isCard) for (const x of sels) { const n = (x.match(/^\.sheet-rolltemplate-([\w-]+)/) || [])[1]; if (n) { cardRules.add(n); if (x === `.sheet-rolltemplate-${n}`) cardRoots.add(n); } }
 	for (const d of m[2].matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)/g)) {
-		if (d[1].startsWith("--")) continue;
-		const hit = d[2].replace(/url\([^)]*\)/g, "").match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/);
-		if (hit) fails.push(`T10 direct color in "${d[1]}: ${d[2].trim()}" on ${m[1].trim().split("\n").pop().trim()}`);
+		if (d[1].startsWith("--")) { if (isCard && d[1].startsWith("--rt_")) cardVars.add(d[1]); continue; }
+		const val = d[2].replace(/url\([^)]*\)/g, "");
+		const hit = val.match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/) || (isCard ? val.match(namedRe) : null);
+		if (hit) fails.push(`T10 direct color in "${d[1]}: ${d[2].trim()}" on ${sels.join(", ")}`);
+		if (isCard) for (const v of val.matchAll(/var\((--rt_[\w-]+)/g)) cardVarsUsed.add(v[1]);
 	}
 }
+/* T11: a chat card is outside the character sheet (a probe on 2026-12-18 showed a :root variable does not reach it), so its colors are declared on the
+   card's own root, in two layers: a palette (--rt_pal_*, literal colors) and roles (--rt_*, each a var() of one palette color). A card with rules but
+   no root in the declaring list would lose every color silently. */
+const declared = rules.find((r) => r.body.includes("--rt_pal_black:"));
+const declaredRoots = new Set(declared ? declared.sel.split(",").map((x) => (x.trim().match(/^\.sheet-rolltemplate-([\w-]+)$/) || [])[1]).filter(Boolean) : []);
+if (!declared) fails.push("T11 no rule declares the --rt_pal_ roll template palette");
+for (const n of cardRules) if (!declaredRoots.has(n)) fails.push(`T11 .sheet-rolltemplate-${n} has rules but is not in the rule that declares the --rt_ colors`);
+for (const n of declaredRoots) if (!cardRules.has(n)) fails.push(`T11 .sheet-rolltemplate-${n} is in the --rt_ declaring rule but has no rules`);
+const rtDecls = declared ? [...declared.body.matchAll(/(--rt_[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]) : [];
+const pal = rtDecls.filter(([k]) => k.startsWith("--rt_pal_")), roles = rtDecls.filter(([k]) => !k.startsWith("--rt_pal_"));
+const palNames = new Set(pal.map(([k]) => k)), roleNames = new Set(roles.map(([k]) => k));
+const palRead = new Set();
+for (const [k, v] of pal) if (/var\(/.test(v)) fails.push(`T11 ${k} is a palette color and must be a literal color, not ${v}`);
+for (const [k, v] of roles) {
+	const ref = (v.match(/^var\((--rt_pal_[\w-]+)\)$/) || [])[1];
+	if (!ref) fails.push(`T11 ${k} is a role and must be exactly one var(--rt_pal_*), not ${v}`);
+	else if (!palNames.has(ref)) fails.push(`T11 ${k} points at ${ref}, which is not in the palette`);
+	else palRead.add(ref);
+}
+for (const k of palNames) if (!palRead.has(k)) fails.push(`T11 ${k} is in the palette but no role uses it`);
+for (const v of cardVarsUsed) { if (v.startsWith("--rt_pal_")) fails.push(`T11 a roll template rule reads the palette color ${v} directly; read a role`); else if (!roleNames.has(v)) fails.push(`T11 ${v} is used by a roll template rule but never declared`); }
+for (const v of roleNames) if (!cardVarsUsed.has(v)) fails.push(`T11 ${v} is declared but no roll template rule reads it`);
+for (const [label, list] of [["palette", pal], ["roles", roles]]) { const names = list.map(([k]) => k); if (JSON.stringify(names) !== JSON.stringify(names.slice().sort())) fails.push(`T11 the --rt_ ${label} are not alphabetical`); }
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log("PASS — theme variables");

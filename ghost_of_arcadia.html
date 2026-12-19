@@ -8408,7 +8408,7 @@
 						<div data-i18n="career_column_xp_spent-u">Career XP Spent</div>
 						<div data-i18n="career_column_xp_total-u">Career XP Total</div>
 						<div data-i18n="career_column_total_spell_xp-u">Total Spell XP</div>
-						<div data-i18n="primary_arcane_career-u">Primary Arcane Career</div>
+						<div data-i18n="primary_arcane_career-u">Primary Arcane School</div>
 					</div>
 
 					<!-- Static Primary Career Row -->
@@ -77594,16 +77594,15 @@ function applyDronesPresetStatic(index, presetKey) {
    `primary_arcane_career` stores an "@{magic_X_mdr}" reference rather than a
    bare school key, so both sides are compared as resolved attr names.
 
-   No primary arcane career selected is treated as unaligned (0), not as
-   "every school is off-school" (1). A part-built character should not be
-   silently surcharged; flip the `return 0` below if the ruling goes the
-   other way. */
+   The Primary Arcane School select is the player's declaration of their base
+   school. While it is unset every school except Universal is off-school (+1),
+   which makes the player declare one (ruled 2026-12-19, replacing the 2026-08-06
+   ruling that an unset school meant unaligned, 0). */
 const OFF_SCHOOL_STRAIN = 1;
 const spellOffSchoolPenalty = (skillAttrName, primaryCareerRaw) => {
 	if (!skillAttrName) return 0;
 	if (skillAttrName === "magic_universal_mdr") return 0;
 	const primaryAttr = (primaryCareerRaw || "").match(/@{([^}]+)}/)?.[1];
-	if (!primaryAttr || primaryAttr === "none") return 0;
 	return skillAttrName === primaryAttr ? 0 : OFF_SCHOOL_STRAIN;
 };
 

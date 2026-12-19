@@ -361,6 +361,8 @@ Roll 2d10, keep the tens die that is most favorable (bonus) or least favorable (
 ### Magic — School Alignment and Off-School Strain
 Each Awakened character has one Primary Arcane Career, chosen on the Careers tab (`attr_primary_arcane_career`), which stores an `@{magic_X_mdr}` reference — **the career IS the school alignment**. Nine arcane careers map to nine schools; Universal has no career.
 
+The Primary Arcane School select is the player's declaration of their base school, whether the first Arcane career is the Primary or a Secondary. While it is unset, every school except Universal is off-school (ruled 2026-12-19; the 2026-08-06 ruling had an unset select mean unaligned, 0). The select's label reads Primary Arcane School; the attr and the `-u` key keep their names.
+
 Casting outside the primary school costs a **flat +1 Strain** on top of the spell's listed cost. It is not graded by "distance" between schools — no such metric exists anywhere. Universal spells are exempt. Ghost Guide to the Arcane, PDF p.43 / printed p.37. Learning off-school also costs +2 XP (Common) or +5 XP (Rare), same page.
 
 Doc defects to raise with the author: the Casting Quick Reference (printed p.240) states "additional Strain cost on cast" without the +1, and its Universal row says "use best Magic skill" where the p.37 body says Universal is cast using the school you trained in. Those diverge whenever a secondary school is rated above the primary. The sheet follows p.37.

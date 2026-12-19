@@ -83,10 +83,10 @@ eq(spellOffSchoolPenalty("magic_necromancy_mdr", GRAVE), 0, "primary school = no
 eq(spellOffSchoolPenalty("magic_restoration_mdr", GRAVE), 1, "off-school = +1");
 eq(spellOffSchoolPenalty("magic_universal_mdr", GRAVE), 0, "Universal exempt (off-school career)");
 eq(spellOffSchoolPenalty("magic_universal_mdr", ""), 0, "Universal exempt (no career)");
-eq(spellOffSchoolPenalty("magic_restoration_mdr", ""), 0, "unset career = unaligned, no surcharge");
-eq(spellOffSchoolPenalty("magic_restoration_mdr", "@{none}"), 0, "header option = unaligned");
+eq(spellOffSchoolPenalty("magic_restoration_mdr", ""), 1, "unset school = every school except Universal is off-school");
+eq(spellOffSchoolPenalty("magic_restoration_mdr", "@{none}"), 1, "header option = off-school");
 eq(spellOffSchoolPenalty("", GRAVE), 0, "no school selected = no surcharge");
-eq(spellOffSchoolPenalty("magic_restoration_mdr", "garbage"), 0, "non-@{} career value tolerated");
+eq(spellOffSchoolPenalty("magic_restoration_mdr", "garbage"), 1, "non-@{} school value tolerated, treated as unset");
 
 /* every off-school pairing is exactly +1, never graded */
 const SCHOOLS = Object.keys(mod.skillDataMap).filter((k) => k.startsWith("magic_"));
@@ -123,7 +123,7 @@ eq(runPreset("@{magic_necromancy_mdr}", "magic_restoration", firstSpell("magic_r
 eq(runPreset("@{magic_necromancy_mdr}", "magic_universal", firstSpell("magic_universal")),
    "0", "preset: Universal row");
 eq(runPreset("", "magic_restoration", firstSpell("magic_restoration")),
-   "0", "preset: no career selected");
+   "1", "preset: no school selected is off-school");
 
 /* ── 4. Manual skill-select handler ──────────────────────────────────── */
 const manual = HANDLERS["change:repeating_spellsmdr:spell_skill_mdr"];
@@ -150,7 +150,7 @@ else {
      the skill display unwritten — so the row's Strain roll referenced an attr
      that was never committed. */
   w = runManual("", "@{magic_restoration_mdr}");
-  eq(w["repeating_spellsmdr_-m1_strain_penalty"], "0", "manual: unset career writes penalty");
+  eq(w["repeating_spellsmdr_-m1_strain_penalty"], "1", "manual: unset school writes the off-school penalty");
   eq(w["repeating_spellsmdr_-m1_spell_skill_mdr_display"], "45", "manual: unset career writes display");
 }
 

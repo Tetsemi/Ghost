@@ -69111,8 +69111,12 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 		update[`${skill}_improved_label`] = base > 0 ? "#" : base < 0 ? "*" : "";
 	});
 
+	/* The second language row is its points plus EDU. The points are not clamped here:
+	   the 75 limit is a creation rule enforced by capSkillAtCreation, and a clamp in this
+	   total made points added after the character lock change nothing. EDU keeps its 75
+	   ceiling. */
 	update.language_caltheran_mdr =
-		Math.min(75, parseInt(values.language_caltheran_skill_mdr, 10) || 0) +
+		(parseInt(values.language_caltheran_skill_mdr, 10) || 0) +
 		Math.min(75, parseInt(values.edu, 10) || 0);
 
 	update.total_skill_points_spent = totalSkillPointsSpent;

@@ -37,7 +37,7 @@ Object.assign(globalThis, {
 	generateRowID: () => "-Row", getTranslationByKey: (k) => k, getTranslationLanguage: () => "en", setTranslation() {}, startRoll() {}, finishRoll() {},
 });
 let m;
-try { m = new Function(worker + "\nreturn { SKILL_CREATION_CAP, STARTING_CREDITS, XP_CREDITS_PER_XP, skillDataMap };")(); }
+try { m = new Function(worker + "\nreturn { SKILL_CREATION_CAP, STARTING_CREDITS, XP_CREDITS_PER_XP, skillDataMap, calculateAndUpdateSkillValues };")(); }
 catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 eq([m.SKILL_CREATION_CAP, m.STARTING_CREDITS], [75, 20000], "the two limits");
 
@@ -63,6 +63,17 @@ eq(S.language_own_skill_mdr, "90", "Language (Own), the native language row (Hal
 S = {}; edit("language_caltheran_skill_mdr", 90);
 eq(S.language_caltheran_skill_mdr, "75", "the second language row (Caltheran, or Other for a Human) is capped like any other skill");
 eq(["language_own", "language_caltheran"].every((k) => k in m.skillDataMap), true, "both language rows are in skillDataMap, so the exemption is an explicit exclusion");
+
+/* the second language row total (Delivery 90): points plus EDU, with no clamp on the points, so points added after the lock move the total */
+const langTotal = (pts, edu) => {
+	S = { language_caltheran_skill_mdr: String(pts), edu: String(edu) };
+	m.calculateAndUpdateSkillValues("human", S);
+	return S.language_caltheran_mdr;
+};
+eq(langTotal(75, 60), "135", "second language row: 75 points + 60 EDU");
+eq(langTotal(90, 60), "150", "second language row: points above 75 (after the lock) raise the total");
+eq(langTotal(80, 60), "140", "second language row: lowering the points lowers the total");
+eq(langTotal(40, 90), "115", "second language row: EDU still stops at 75");
 
 /* starting credits */
 const mrow = (id, choice, credit, src) => { S[`repeating_moneyledger_${id}_money_choice`] = choice; S[`repeating_moneyledger_${id}_money_credit`] = String(credit); if (src) S[`repeating_moneyledger_${id}_money_xp_source`] = src; };

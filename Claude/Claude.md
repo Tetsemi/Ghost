@@ -110,6 +110,13 @@ Open work and history: `Documentation/Todo list.md`.
   sandbox test: the Delivery 5 action-button naming and positioning faults are both on the Button page and cost four
   builds. Cite the page in the commit body when it decided a design choice. Ruled 2026-12-13. **Roll template CSS needs a live check:** headless Chrome cannot show what Roll20 does to a chat card (the `coc-1` card lost its variables in chat on 2026-12-18 while every offline test passed; cause found by sandbox experiment: an asterisk inside a CSS comment makes Roll20 drop the selector after it, so write no `*` in CSS comments), so every roll template delivery names the `Check Scripts/roll_template_probe.js` console test, and the Restrictions list of https://wiki.roll20.net/Building_Character_Sheets/Roll_Templates is enforced by `test_roll20_css_restrictions.js`.
 
+### Delivery Format (ruled 2026-12-19)
+
+- **The zip holds only the files that change in the repository**, at their repository paths: sheet files, tests, docs, and the skill mirror files under `.claude/skills/`. Nothing else goes in it: no commit message file, no sandbox test file, no `.skill` file.
+- **Commit messages and the sandbox test go in the reply**, in code blocks, one message per logical change group. They are not downloadable files.
+- **A changed skill is sent in the chat as its own `.skill` file** (a separate file, so the save card appears), and its mirror files go in the zip. Never put a `.skill` file inside the zip.
+- **Leave unchanged files out of the zip.** Compare against the working tree before packaging.
+
 ### Commit Messages
 
 - **Every delivery includes a commit message, unprompted.** Any change to

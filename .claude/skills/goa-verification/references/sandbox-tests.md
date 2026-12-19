@@ -6,6 +6,9 @@
   Several defects this project has shipped passed the full gate — a missing
   `Silent` tag on open, a FAIL cell duplicating the PASS cell, an input clipping
   its own text — because no automated check looks at the rendered sheet.
+- **Every step must be doable by the player with the sheet's own controls.** Kameron cannot set an attribute of a repeating row from the Roll20 console, so
+  a step that needs one (forcing a refused value onto a row, say) cannot be run. Cover that case with a headless test that executes the worker, say in the
+  delivery that it is covered that way, and keep it out of the numbered sandbox steps. (Delivery 85, step 7, 2026-12-19.)
 - **Name the specific thing to look at, not "check it works."** The test should
   be one or two concrete actions with a stated expected result, chosen to
   exercise *the change*, not the feature around it. "Fit AP rounds to the

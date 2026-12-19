@@ -163,7 +163,7 @@ for (const v of roleNames) if (!cardVarsUsed.has(v)) fails.push(`T11 ${v} is dec
 for (const [label, list] of [["palette", pal], ["roles", roles]]) { const names = list.map(([k]) => k); if (JSON.stringify(names) !== JSON.stringify(names.slice().sort())) fails.push(`T11 the --rt_ ${label} are not alphabetical`); }
 /* T12: in the live chat (2026-12-18) the first selector of the rule that declares the --rt_ variables lost them: a Skill roll (coc-1, then first in the list)
    rendered with no table, no caption color and no border, while the other cards were fine. What stood in front of that selector was a four-line comment
-   (it had been a dead card that was first, so nobody saw it). Keep the declaring rule behind a closing brace or a one-line comment, with the explanation
+   (it had been a dead card that was first, so nobody saw it). The exact trigger is unknown (other first selectors behind multi-line comments work); this guards the one case that failed. Keep the declaring rule behind a closing brace or a one-line comment, with the explanation
    inside the block. */
 {
 	const raw = fs.readFileSync(process.argv[3] || p.replace(/\.html$/, ".css"), "utf8").replace(/\r/g, "");

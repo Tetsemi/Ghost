@@ -71,8 +71,10 @@ const cdm = W.careerDataMap;
 /* ── 1. The fifteen hold the ruled amount; the stamp follows ─────────── */
 let n = 0;
 Object.entries(RULED).forEach(([ck, ts]) => {
-  eq(cdm[ck]?.source?.version, "3.261209", `${ck}: source version`);
-  eq(cdm[ck]?.source?.date, "2026-12-09", `${ck}: source date`);
+  // Combat Engineer was re-stamped by the Deadzone Entry ruling of 2026-12-19; the others keep the 2026-12-09 stamp
+  const ruled = ck === "combat_engineer";
+  eq(cdm[ck]?.source?.version, ruled ? "3.261219" : "3.261209", `${ck}: source version`);
+  eq(cdm[ck]?.source?.date, ruled ? "2026-12-19" : "2026-12-09", `${ck}: source date`);
   Object.entries(ts).forEach(([tk, want]) => {
     n++;
     const t = cdm[ck]?.talents?.[tk];
@@ -118,4 +120,4 @@ HELD.forEach(([ck, tk]) => {
 
 console.log = REAL_LOG;
 if (fails.length) { console.log("FAIL — " + fails.length + " problem(s):\n  " + fails.join("\n  ")); process.exit(1); }
-console.log("PASS — composite Strain: 18 ruled costs stored and charged by the tracker box, 2 held blank on purpose, 11 career stamps at 3.261209");
+console.log("PASS — composite Strain: 18 ruled costs stored and charged by the tracker box, 2 held blank on purpose, 10 career stamps at 3.261209 and Combat Engineer at 3.261219");

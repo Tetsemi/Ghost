@@ -69112,7 +69112,7 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 	});
 
 	/* The second language row is its points plus EDU. The points are not clamped here:
-	   the 75 limit is a creation rule enforced by capSkillAtCreation, and a clamp in this
+	   the 75 limit is a creation rule enforced by capSkill, and a clamp in this
 	   total made points added after the character lock change nothing. EDU keeps its 75
 	   ceiling. */
 	update.language_caltheran_mdr =
@@ -82100,25 +82100,25 @@ const registerChangeLogWatchers = () => {
 	});
 };
 
-/* Creation limits (ruled 2026-12-19), enforced until char_creation_lock is set. After the lock nothing here runs, so a character in play is never cut back.
-   Skill cap: no skill reaches more than 75 from skill points and Foundational XP combined. The stored skill input holds the skill's base plus those points,
-   so a value typed above 75 is put back to 75. Language (Own) (`language_own`, the native language row: the ancestry's language, Caltheran for a Human) is exempt: it starts at EDU. The second language row (`language_caltheran`, Caltheran or Other for a Human) is capped like any other skill. Bonuses from
-   ancestry, background and talents are added after the input and are not capped. */
+/* Skill cap (ruled 2026-12-19): no skill reaches more than 75 from skill points and Foundational XP combined before the character lock, and none more
+   than 90 after it (the downtime improvement method cannot raise a skill above 90). The stored skill input holds the skill's base plus those points,
+   so a value typed above the limit is put back to it. Every skill is covered, Language (Own) and the second language row included. Ancestry, background
+   and talents are added after the input and are not capped. */
 const SKILL_CREATION_CAP = 75;
 const SKILL_CAP_KEYS = Object.keys(skillDataMap);
 for (let i = 1; i <= 13; i++) if (!SKILL_CAP_KEYS.includes("otherskill" + i)) SKILL_CAP_KEYS.push("otherskill" + i);
-const SKILL_CAP_ATTRS = SKILL_CAP_KEYS.filter(k => k !== "language_own").map(k => `${k}_skill_mdr`);
-const capSkillAtCreation = (eventInfo) => {
+const SKILL_CAP_ATTRS = SKILL_CAP_KEYS.map(k => `${k}_skill_mdr`);
+const capSkill = (eventInfo) => {
 	const attr = (eventInfo && eventInfo.sourceAttribute) || "";
 	if (!SKILL_CAP_ATTRS.includes(attr)) return;
 	const typed = parseInt(eventInfo.newValue, 10);
 	if (!(typed > SKILL_CREATION_CAP)) return;
 	getAttrs(["char_creation_lock"], (g) => {
-		if (g.char_creation_lock === "1") return;
-		setAttrs({ [attr]: String(SKILL_CREATION_CAP) });
+		const limit = g.char_creation_lock === "1" ? 90 : SKILL_CREATION_CAP;
+		if (typed > limit) setAttrs({ [attr]: String(limit) });
 	});
 };
-on(SKILL_CAP_ATTRS.map(a => `change:${a}`).join(" "), capSkillAtCreation);
+on(SKILL_CAP_ATTRS.map(a => `change:${a}`).join(" "), capSkill);
 
 /* Creation limits, starting credits: every character begins with 20,000 credits; credits bought with Foundational XP (XP -> Credits) and gained through
    Debt are added on top. So the cap is on the hand-entered starting grant only: the Transfer In rows that carry no money_xp_source. The Debt grant is a

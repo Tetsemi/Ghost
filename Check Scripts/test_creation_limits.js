@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* Creation limits (Todo 38, ruled 2026-12-19), enforced until char_creation_lock is set; after the lock nothing is cut back.
- *  - Skill cap: a skill input typed above 75 is put back to 75 (skill points and Foundational XP combined). Language (Own) is exempt: that is the language_own row,
- *    the ancestry's own language (Caltheran for a Human); the second row, language_caltheran, is capped.
+/* Creation limits (Todo 38 and 42, ruled 2026-12-19). The credit cap is enforced until char_creation_lock is set.
+ *  - Skill cap: a skill input typed above 75 is put back to 75 until the lock (skill points and Foundational XP combined), and above 90 back to 90 after it.
+ *    Every skill is covered, both language rows included (Todo 42 removed the Language (Own) exemption).
  *  - Starting credits: every character begins with 20,000 credits; XP -> Credits and the Debt grant are added on top. The cap is on hand-entered Transfer In
  *    rows (no money_xp_source) only. A value that would go over is cut back on the row being edited. An XP -> Credits row that predates the sync
  *    (ledger_credit_legacy) was typed in by hand, so its credits are added to the allowance.
@@ -55,14 +55,22 @@ eq(S[`${skill}_skill_mdr`], "75", "unlocked: exactly 75 is allowed");
 S = {}; edit(`${skill}_skill_mdr`, 40);
 eq(S[`${skill}_skill_mdr`], "40", "unlocked: a value under the cap is untouched");
 S = { char_creation_lock: "1" }; edit(`${skill}_skill_mdr`, 90);
-eq(S[`${skill}_skill_mdr`], "90", "locked: nothing is cut back");
+eq(S[`${skill}_skill_mdr`], "90", "locked: exactly 90 is allowed");
+S = { char_creation_lock: "1" }; edit(`${skill}_skill_mdr`, 91);
+eq(S[`${skill}_skill_mdr`], "90", "locked: 91 is put back to 90");
+S = { char_creation_lock: "1" }; edit(`${skill}_skill_mdr`, 80);
+eq(S[`${skill}_skill_mdr`], "80", "locked: 80 is untouched");
+["language_own", "language_caltheran", "otherskill13"].forEach((k) => {
+	S = { char_creation_lock: "1" }; edit(`${k}_skill_mdr`, 120);
+	eq(S[`${k}_skill_mdr`], "90", `locked: ${k} is capped at 90`);
+});
 S = {}; edit("otherskill13_skill_mdr", 80);
 eq(S.otherskill13_skill_mdr, "75", "unlocked: a free-text Other slot is capped too");
 S = {}; edit("language_own_skill_mdr", 90);
-eq(S.language_own_skill_mdr, "90", "Language (Own), the native language row (Halvrenn on a Feran, Caltheran on a Human), is exempt");
+eq(S.language_own_skill_mdr, "75", "Language (Own) is capped like any other skill (ruled 2026-12-19, reversing the earlier exemption)");
 S = {}; edit("language_caltheran_skill_mdr", 90);
 eq(S.language_caltheran_skill_mdr, "75", "the second language row (Caltheran, or Other for a Human) is capped like any other skill");
-eq(["language_own", "language_caltheran"].every((k) => k in m.skillDataMap), true, "both language rows are in skillDataMap, so the exemption is an explicit exclusion");
+eq(["language_own", "language_caltheran"].every((k) => k in m.skillDataMap), true, "both language rows are in skillDataMap");
 
 /* the second language row total (Delivery 90): points plus EDU, with no clamp on the points, so points added after the lock move the total */
 const langTotal = (pts, edu) => {
@@ -107,4 +115,4 @@ fire(`change:repeating_moneyledger:money_credit`, { sourceAttribute: "repeating_
 eq(bal(), "12000", "the balance is still recalculated by the same handler");
 
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
-say("PASS — creation limits: 75 skill cap (Language (Own) exempt) and 20,000 starting credits (Debt and XP -> Credits on top), both off after the lock");
+say("PASS — skill cap 75 before the lock and 90 after it (every skill, both language rows included); 20,000 starting credits (Debt and XP -> Credits on top), off after the lock");

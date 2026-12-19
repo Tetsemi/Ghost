@@ -72,6 +72,7 @@ Open work and history: `Documentation/Todo list.md`.
 
 ### File Handling
 - **GitHub is the file source.** Repository `Tetsemi/Ghost`, branch `Claude`. Get working files from a fresh clone or pull at the start of the session and note the commit hash. If a needed file cannot be read in this session, say so; never reconstruct it from search snippets.
+- **Always read project files from the repository, never from the Project's synced copy (ruled 2026-12-19).** For any question about the Todo list, docs, scripts, CSS or skills mirror, clone or pull `Tetsemi/Ghost` branch `Claude` and read the file there, noting the commit hash. `project_search` and `project_read` return fragments, skip the HTML, and can lag the branch by weeks (the synced Todo list was last reconciled in October while the branch was at December).
 - **The flow is one-way: from GitHub only.** Never commit, push or otherwise write to GitHub. Present changed files to Kameron for review; Kameron applies and commits them.
 - **If Kameron has not yet applied an earlier delivery**, build on that delivery rather than on the branch, or later files will undo it. Ask when it is unclear which is newer.
 - **Never re-fetch over working files mid-session.**

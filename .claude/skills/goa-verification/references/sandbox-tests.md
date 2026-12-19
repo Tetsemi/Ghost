@@ -44,3 +44,10 @@
   character has ticked that carry that cadence. Pathfinder's test was written
   with 12 Scene talents where the correct figure for that character was 9.
 
+
+## Roll template (chat card) changes
+Headless Chrome cannot show what Roll20 does to a card, so the gate and `compare_roll_templates.js` are necessary but not enough. A delivery that touches roll template CSS or markup names this test:
+1. Roll one card of each live kind in Roll20 chat: a skill check (`coc-1`), a weapon attack and a spell cast (the two attack cards), a Brief Catch (`coc-dice-roll`), and any vehicle, Minion defence, Body Hit Location or Bonus/Penalty card the change touched.
+2. Open the browser Console (not the Inspector), paste `Check Scripts/roll_template_probe.js` and send the output. Pass means every card shows surface `#ffffff`, a white `tableBg`, a black `captionBg`, and `nowrap` on the attack cards; a card with an empty surface or a transparent table has lost its `--rt_` variables.
+3. Look at the cards, on the dark chat, for contrast and weight.
+Reference: the 2026-12-18 `coc-1` incident (see the `roll20-sheet-css` skill) passed every offline check and was found only in chat. `test_roll20_css_restrictions.js` holds the wiki's documented restrictions.

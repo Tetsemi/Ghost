@@ -41,3 +41,10 @@ One forbidden word in the CSS or sheet markup makes Roll20 discard the whole sty
 - Count braces before and after each edit.
 - After a scripted insertion, confirm the new rules are live: strip `/* */` comments and check the selectors are still present. An anchor match inside a comment swallows the whole block and balanced braces will not show it.
 - When renaming a tab, change the translated label only. The stored tab value and its CSS hooks stay.
+
+## Roll template (chat card) CSS is not a normal browser
+Chat is outside the sheet and Roll20 processes the stylesheet before it reaches a card, so a card that passes a headless-browser comparison can still break in chat. Wiki: https://wiki.roll20.net/Building_Character_Sheets/Roll_Templates (Restrictions).
+- **Documented (wiki):** two asterisks in a row, a character above U+00FF (even as a CSS entity), `@charset` or `overscroll-behavior` anywhere in the sheet CSS removes roll template styling; `.webp` images are not supported; single-quoted attributes in a `<rolltemplate>` make Roll20 ignore it; card CSS keeps the `sheet-` prefix even in CSE sheets; layout classes get a `userscript-` prefix, so inspect the rendered card.
+- **Found by experiment (2026-12-18, GoA):** a variable declared on `:root` does not reach a card, so declare variables on each card's own root. The first selector of a rule that stands behind a multi-line comment lost its variables in chat (the `coc-1` card rendered with no table), so keep such a rule behind a closing brace or a one-line comment and put the explanation inside the block.
+- A card root also carries `sheet-rolltemplate-darkmode` when the player uses Roll20 dark chat.
+- Offline checks cannot see any of this. After every roll template change, have the player roll one card of each kind and paste the console probe (`Check Scripts/roll_template_probe.js` in the GoA repo) before calling the change done.

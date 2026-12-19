@@ -69098,7 +69098,7 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 			update.mov = Math.min(14, Math.floor((effDex + athletics) / 10));
 		}
 
-		update[`${skill}_mdr`] = total;
+		update[`${skill}_mdr`] = Math.min(90, total);	// no skill total passes 90 (ruled 2026-12-19), bonuses included
 	});
 
 	// Only count "Other" slots that are NOT already mapped in skillDataMap (prevents double-counting)
@@ -69107,17 +69107,17 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 
 		const base = parseInt(values[`${skill}_skill_mdr`], 10) || 0;
 		totalSkillPointsSpent += base;
-		update[`${skill}_mdr`] = base;
+		update[`${skill}_mdr`] = Math.min(90, base);
 		update[`${skill}_improved_label`] = base > 0 ? "#" : base < 0 ? "*" : "";
 	});
 
 	/* The second language row is its points plus EDU. The points are not clamped here:
 	   the 75 limit is a creation rule enforced by capSkill, and a clamp in this
 	   total made points added after the character lock change nothing. EDU keeps its 75
-	   ceiling. */
-	update.language_caltheran_mdr =
-		(parseInt(values.language_caltheran_skill_mdr, 10) || 0) +
-		Math.min(75, parseInt(values.edu, 10) || 0);
+	   ceiling, and the whole total stops at 90 like every skill. */
+	const langPoints = parseInt(values.language_caltheran_skill_mdr, 10) || 0;
+	const langEdu    = Math.min(75, parseInt(values.edu, 10) || 0);
+	update.language_caltheran_mdr = Math.min(90, langPoints + langEdu);
 
 	update.total_skill_points_spent = totalSkillPointsSpent;
 
@@ -82102,8 +82102,9 @@ const registerChangeLogWatchers = () => {
 
 /* Skill cap (ruled 2026-12-19): no skill reaches more than 75 from skill points and Foundational XP combined before the character lock, and none more
    than 90 after it (the downtime improvement method cannot raise a skill above 90). The stored skill input holds the skill's base plus those points,
-   so a value typed above the limit is put back to it. Every skill is covered, Language (Own) and the second language row included. Ancestry, background
-   and talents are added after the input and are not capped. */
+   so a value typed above the limit is put back to it. Language (Own) (`language_own`, the native language row) is the exception before the lock: it
+   begins at EDU, so it may pass 75, and it stops at 90. Separately, calculateAndUpdateSkillValues stops every skill's displayed total at 90,
+   ancestry, background and talent bonuses and the EDU of the second language row included. */
 const SKILL_CREATION_CAP = 75;
 const SKILL_CAP_KEYS = Object.keys(skillDataMap);
 for (let i = 1; i <= 13; i++) if (!SKILL_CAP_KEYS.includes("otherskill" + i)) SKILL_CAP_KEYS.push("otherskill" + i);
@@ -82114,7 +82115,7 @@ const capSkill = (eventInfo) => {
 	const typed = parseInt(eventInfo.newValue, 10);
 	if (!(typed > SKILL_CREATION_CAP)) return;
 	getAttrs(["char_creation_lock"], (g) => {
-		const limit = g.char_creation_lock === "1" ? 90 : SKILL_CREATION_CAP;
+		const limit = (g.char_creation_lock === "1" || attr === "language_own_skill_mdr") ? 90 : SKILL_CREATION_CAP;
 		if (typed > limit) setAttrs({ [attr]: String(limit) });
 	});
 };

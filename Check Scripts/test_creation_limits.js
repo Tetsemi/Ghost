@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Creation limits (Todo 38 and 42, ruled 2026-12-19). The credit cap is enforced until char_creation_lock is set.
  *  - Skill cap: a skill input typed above 75 is put back to 75 until the lock (skill points and Foundational XP combined), and above 90 back to 90 after it.
- *    Every skill is covered, both language rows included (Todo 42 removed the Language (Own) exemption).
+ *    Language (Own) is the exception before the lock (it begins at EDU) and also stops at 90. The displayed total of every skill stops at 90 (Todo 42).
  *  - Starting credits: every character begins with 20,000 credits; XP -> Credits and the Debt grant are added on top. The cap is on hand-entered Transfer In
  *    rows (no money_xp_source) only. A value that would go over is cut back on the row being edited. An XP -> Credits row that predates the sync
  *    (ledger_credit_legacy) was typed in by hand, so its credits are added to the allowance.
@@ -67,7 +67,9 @@ eq(S[`${skill}_skill_mdr`], "80", "locked: 80 is untouched");
 S = {}; edit("otherskill13_skill_mdr", 80);
 eq(S.otherskill13_skill_mdr, "75", "unlocked: a free-text Other slot is capped too");
 S = {}; edit("language_own_skill_mdr", 90);
-eq(S.language_own_skill_mdr, "75", "Language (Own) is capped like any other skill (ruled 2026-12-19, reversing the earlier exemption)");
+eq(S.language_own_skill_mdr, "90", "unlocked: Language (Own) begins at EDU and may pass 75");
+S = {}; edit("language_own_skill_mdr", 95);
+eq(S.language_own_skill_mdr, "90", "unlocked: Language (Own) still stops at 90");
 S = {}; edit("language_caltheran_skill_mdr", 90);
 eq(S.language_caltheran_skill_mdr, "75", "the second language row (Caltheran, or Other for a Human) is capped like any other skill");
 eq(["language_own", "language_caltheran"].every((k) => k in m.skillDataMap), true, "both language rows are in skillDataMap");
@@ -78,10 +80,18 @@ const langTotal = (pts, edu) => {
 	m.calculateAndUpdateSkillValues("human", S);
 	return S.language_caltheran_mdr;
 };
-eq(langTotal(75, 60), "135", "second language row: 75 points + 60 EDU");
-eq(langTotal(90, 60), "150", "second language row: points above 75 (after the lock) raise the total");
-eq(langTotal(80, 60), "140", "second language row: lowering the points lowers the total");
-eq(langTotal(40, 90), "115", "second language row: EDU still stops at 75");
+eq(langTotal(20, 60), "80", "second language row: 20 points + 60 EDU");
+eq(langTotal(25, 60), "85", "second language row: points added after the lock raise the total");
+eq(langTotal(10, 60), "70", "second language row: lowering the points lowers the total");
+eq(langTotal(75, 60), "90", "second language row: 75 points + 60 EDU stops at 90, not 135");
+eq(langTotal(90, 60), "90", "second language row: 90 points + 60 EDU stops at 90");
+eq(langTotal(5, 90), "80", "second language row: EDU alone stops at 75");
+/* every skill's displayed total stops at 90, bonuses included */
+const skillTotal = (k, pts, extra) => { S = Object.assign({ [`${k}_skill_mdr`]: String(pts) }, extra || {}); m.calculateAndUpdateSkillValues("human", S); return S[`${k}_mdr`]; };
+eq(skillTotal("dodge", 80, { dex: "40" }), "90", "Dodge: 80 points + 20 from DEX stops at 90");
+eq(skillTotal("dodge", 60, { dex: "40" }), "80", "Dodge: a total under 90 is untouched");
+eq(skillTotal("language_own", 120), "90", "Language (Own): a total over 90 stops at 90");
+eq(skillTotal("otherskill13", 120), "90", "an Other slot stops at 90");
 
 /* starting credits */
 const mrow = (id, choice, credit, src) => { S[`repeating_moneyledger_${id}_money_choice`] = choice; S[`repeating_moneyledger_${id}_money_credit`] = String(credit); if (src) S[`repeating_moneyledger_${id}_money_xp_source`] = src; };
@@ -115,4 +125,4 @@ fire(`change:repeating_moneyledger:money_credit`, { sourceAttribute: "repeating_
 eq(bal(), "12000", "the balance is still recalculated by the same handler");
 
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
-say("PASS — skill cap 75 before the lock and 90 after it (every skill, both language rows included); 20,000 starting credits (Debt and XP -> Credits on top), off after the lock");
+say("PASS — skill input cap 75 before the lock (Language (Own) exempt) and 90 after it; every skill total stops at 90; 20,000 starting credits (Debt and XP -> Credits on top), off after the lock");

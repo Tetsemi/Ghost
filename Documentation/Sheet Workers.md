@@ -161,7 +161,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `calculateAndUpdateSkillValues` | Core skill calculator: computes every skill's total from base, bonuses and talents, restoring empty fields to base. | — | `initializeRaceState`, `registerSkillHandler` |
 | `calculateStrainMax` | Computes max Strain from POW, CON and career buffers. | `finalizeStrain` | `registerStatHandler` |
 | `capDisplayCode` | Formats a cap rating for display. | — | W200, W201, W210, W211, W212, W213, `registerWeaponManualWatchers` |
-| `capSkill` | Skill cap (ruled 2026-12-19): a skill input typed above 75 is put back to 75 until `char_creation_lock` is set, and above 90 after it (skill points and Foundational XP combined). Every skill is covered, Language (Own) included. | — | W263 |
+| `capSkill` | Skill cap (ruled 2026-12-19): a skill input typed above 75 is put back to 75 until `char_creation_lock` is set, and above 90 after it (skill points and Foundational XP combined). Language (Own) is exempt from the 75 before the lock (it begins at EDU) and stops at 90. | — | W263 |
 | `capStartingCredits` | Creation limit (ruled 2026-12-19): until `char_creation_lock` is set, the hand-entered Transfer In rows (no `money_xp_source`) total at most 20,000; XP → Credits rows and the Debt grant are on top, and an XP → Credits row that predates the sync raises the allowance by its credits. A value over the cap is cut back on the edited row. | `toNum` | W264, `recalcMoneyLedger` |
 | `careerSpellXp` | The one Spell XP rule: a primary career of type `arcane` grants `SPELL_XP_ARCANE_PRIMARY` (30), nothing else does, a secondary career included. Derived on every call; replaces the `spell_xp_primary` / `spell_xp_secondary` career fields. | — | `registerPrimaryCareerXPWatcher`, `registerSecondaryCareerXPWatcher` |
 | `changeLogAncestryLabel` | Display name of an ancestry for a Change Log row. | `changeLogLabel` | `changeLogDescribeSelection`, `changeLogDescribeToggle`, `updateTalentEnables` |
@@ -672,7 +672,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W260 | top level | `clicked:repeating_alterimasks:mask-replace` | Swap this prepared Mask for the pending Remembered one. | `syncAlteriMasks` |
 | W261 | top level | `clicked:repeating_alterimasksmem:mask-prepare` | Prepare, or open the replace picker at capacity; blocked over capacity. | `syncAlteriMasks` |
 | W262 | top level | `clicked:alteri-mask-cancel` | Close the replace picker. | `syncAlteriMasks` |
-| W263 | top level | `change:<skill>_skill_mdr` for every skill and Other slot, built from `skillDataMap` | Puts a skill input typed above 75 back to 75 until the creation lock, and above 90 back to 90 after it. | `capSkill` |
+| W263 | top level | `change:<skill>_skill_mdr` for every skill and Other slot, built from `skillDataMap` | Puts a skill input typed above 75 back to 75 until the creation lock, and above 90 back to 90 after it; Language (Own) stops at 90 either way. | `capSkill` |
 | W264 | top level | `change:repeating_moneyledger:money_choice` | Cuts a row switched to Transfer In back to the starting-credit allowance until the creation lock. | `capStartingCredits` |
 
 ## 7. Indirect chains (not tabulated)

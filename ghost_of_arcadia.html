@@ -69098,7 +69098,17 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 			update.mov = Math.min(14, Math.floor((effDex + athletics) / 10));
 		}
 
-		update[`${skill}_mdr`] = Math.min(90, total);	// no skill total passes 90 (ruled 2026-12-19), bonuses included
+		/* No skill total passes 90 (ruled 2026-12-19), bonuses included. Points that would only push the total past 90 are not spent: the input is
+		   cut back by the excess, down to the skill's own base, and the points return to the pool. */
+		const excess = Math.min(Math.max(0, total - 90), Math.max(0, base - defaultBase));
+		if (excess > 0) {
+			base -= excess;
+			total -= excess;
+			totalSkillPointsSpent -= excess;
+			update[`${skill}_skill_mdr`] = base;
+			update[`${skill}_improved_label`] = base - defaultBase > 0 ? "#" : base - defaultBase < 0 ? "*" : "";
+		}
+		update[`${skill}_mdr`] = Math.min(90, total);
 	});
 
 	// Only count "Other" slots that are NOT already mapped in skillDataMap (prevents double-counting)
@@ -69114,9 +69124,16 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 	/* The second language row is its points plus EDU. The points are not clamped here:
 	   the 75 limit is a creation rule enforced by capSkill, and a clamp in this
 	   total made points added after the character lock change nothing. EDU keeps its 75
-	   ceiling, and the whole total stops at 90 like every skill. */
-	const langPoints = parseInt(values.language_caltheran_skill_mdr, 10) || 0;
+	   ceiling, and the whole total stops at 90 like every skill; points that EDU already covers are cut back and not spent. */
+	let langPoints = parseInt(update.language_caltheran_skill_mdr !== undefined ? update.language_caltheran_skill_mdr : values.language_caltheran_skill_mdr, 10) || 0;
 	const langEdu    = Math.min(75, parseInt(values.edu, 10) || 0);
+	const langExcess = Math.min(Math.max(0, langPoints + langEdu - 90), Math.max(0, langPoints));
+	if (langExcess > 0) {	// points that EDU already covers are not spent
+		langPoints -= langExcess;
+		totalSkillPointsSpent -= langExcess;
+		update.language_caltheran_skill_mdr = langPoints;
+		update.language_caltheran_improved_label = langPoints > 0 ? "#" : "";
+	}
 	update.language_caltheran_mdr = Math.min(90, langPoints + langEdu);
 
 	update.total_skill_points_spent = totalSkillPointsSpent;

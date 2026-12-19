@@ -84,12 +84,22 @@ eq(langTotal(20, 60), "80", "second language row: 20 points + 60 EDU");
 eq(langTotal(25, 60), "85", "second language row: points added after the lock raise the total");
 eq(langTotal(10, 60), "70", "second language row: lowering the points lowers the total");
 eq(langTotal(75, 60), "90", "second language row: 75 points + 60 EDU stops at 90, not 135");
+eq([S.language_caltheran_skill_mdr, S.total_skill_points_spent], ["30", "30"], "second language row: the 45 points EDU already covers are cut back and not spent");
 eq(langTotal(90, 60), "90", "second language row: 90 points + 60 EDU stops at 90");
+eq(S.language_caltheran_skill_mdr, "30", "second language row: 90 points become the 30 that fit under 90 with 60 EDU");
 eq(langTotal(5, 90), "80", "second language row: EDU alone stops at 75");
 /* every skill's displayed total stops at 90, bonuses included */
 const skillTotal = (k, pts, extra) => { S = Object.assign({ [`${k}_skill_mdr`]: String(pts) }, extra || {}); m.calculateAndUpdateSkillValues("human", S); return S[`${k}_mdr`]; };
 eq(skillTotal("dodge", 80, { dex: "40" }), "90", "Dodge: 80 points + 20 from DEX stops at 90");
+eq([S.dodge_skill_mdr], ["70"], "Dodge: the 10 points that would only pass 90 are cut back from the input");
 eq(skillTotal("dodge", 60, { dex: "40" }), "80", "Dodge: a total under 90 is untouched");
+eq(S.dodge_skill_mdr, "60", "Dodge: an input under the limit is untouched");
+{	// after the lock, an input of 95 on a base 10 skill (no bonus) is cut to 90, so 80 points are spent
+	const k = Object.keys(m.skillDataMap).find((x) => m.skillDataMap[x].base === 10 && x !== "dodge" && !/^otherskill/.test(x));
+	S = { char_creation_lock: "1", [`${k}_skill_mdr`]: "95" }; m.calculateAndUpdateSkillValues("human", S);
+	eq([S[`${k}_skill_mdr`], S[`${k}_mdr`]], ["90", "90"], `${k}: an input of 95 on a base 10 skill is cut back to 90`);
+	eq(S.total_skill_points_spent >= 80, true, `${k}: only the 80 points that fit are spent`);
+}
 eq(skillTotal("language_own", 120), "90", "Language (Own): a total over 90 stops at 90");
 eq(skillTotal("otherskill13", 120), "90", "an Other slot stops at 90");
 

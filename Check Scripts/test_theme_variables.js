@@ -19,6 +19,7 @@
  *       header's own end color, and the Backstory labels do not override the header text color.
  *   T9  each ancestry theme's section headers and its Ancestry tab headers both take their colors from that ancestry's --as_<race>_head_* variables.
  *   T10 no rule, roll templates included, uses a direct color (hex, rgb, hsl; named colors too inside the roll templates); colors are variables.
+ *   T12 the rule declaring the --rt_ variables is not directly behind a multi-line comment (Roll20 chat dropped its first selector)
  *   T11 the roll template colors are declared once, on the root of every card that has rules (not on :root: a chat card is outside the sheet), in two layers:
  *       a palette of literal colors (--rt_pal_*) and roles (--rt_*) that each point at one palette color; roles are what the rules read; all used, none undeclared, alphabetical.
  * Usage: node test_theme_variables.js ghost_of_arcadia.html [ghost_of_arcadia.css]
@@ -160,6 +161,17 @@ for (const k of palNames) if (!palRead.has(k)) fails.push(`T11 ${k} is in the pa
 for (const v of cardVarsUsed) { if (v.startsWith("--rt_pal_")) fails.push(`T11 a roll template rule reads the palette color ${v} directly; read a role`); else if (!roleNames.has(v)) fails.push(`T11 ${v} is used by a roll template rule but never declared`); }
 for (const v of roleNames) if (!cardVarsUsed.has(v)) fails.push(`T11 ${v} is declared but no roll template rule reads it`);
 for (const [label, list] of [["palette", pal], ["roles", roles]]) { const names = list.map(([k]) => k); if (JSON.stringify(names) !== JSON.stringify(names.slice().sort())) fails.push(`T11 the --rt_ ${label} are not alphabetical`); }
+/* T12: in the live chat (2026-12-18) the first selector of the rule that declares the --rt_ variables lost them: a Skill roll (coc-1, then first in the list)
+   rendered with no table, no caption color and no border, while the other cards were fine. What stood in front of that selector was a four-line comment
+   (it had been a dead card that was first, so nobody saw it). Keep the declaring rule behind a closing brace or a one-line comment, with the explanation
+   inside the block. */
+{
+	const raw = fs.readFileSync(process.argv[3] || p.replace(/\.html$/, ".css"), "utf8").replace(/\r/g, "");
+	const at = raw.indexOf("--rt_pal_black:"), open = raw.lastIndexOf("{", at);
+	const before = raw.slice(0, open), selStart = Math.max(before.lastIndexOf("}"), before.lastIndexOf("*/") + 1);
+	const lead = before.slice(0, selStart + 1).replace(/\s+$/, "");
+	if (lead.endsWith("*/")) { const c = lead.slice(lead.lastIndexOf("/*")); if (c.includes("\n")) fails.push("T12 the rule that declares the --rt_ variables follows a multi-line comment; its first selector is lost in Roll20 chat"); }
+}
 /* END */
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
 console.log("PASS — theme variables");

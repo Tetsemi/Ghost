@@ -31,5 +31,5 @@ const props=["color","backgroundColor","backgroundImage","borderTopColor","borde
    out[n]=await p.evaluate((props)=>[...document.querySelectorAll(".message, .message *")].map(e=>{const cs=getComputedStyle(e);return e.tagName+"."+e.className+"|"+props.map(k=>cs[k]).join("|");}),props);}
   return out;};
  const A=await snap(cssA),B=await snap(cssB);let diff=0,cmp=0;
- for(const n of names){ if(A[n].length!==B[n].length){console.log("LEN",n);diff++;continue;} A[n].forEach((x,i)=>{cmp++;if(x!==B[n][i]){diff++;if(diff<8)console.log("DIFF",n,x,"\n    ",B[n][i]);}});}
+ for(const n of names){ if(A[n].length!==B[n].length){console.log("LEN",n);diff++;continue;} A[n].forEach((x,i)=>{cmp++;if(x!==B[n][i]){diff++;if(process.env.ALLDIFF||diff<8)console.log("DIFF",n,x,"\n    ",B[n][i]);}});}
  console.log(names.length,"templates,",cmp,"elements compared,",diff,"differences");await br.close();process.exit(diff?1:0);})();

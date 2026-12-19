@@ -10,7 +10,11 @@
  * R6 is enforced in two parts. The stylesheet outside comments holds a known set of such characters (the sheet's own icons and dashes in content: strings,
  * 2026-12-18) and they have not broken the cards, so the count may not grow; and no card rule (a selector with rolltemplate) may hold one or a CSS entity.
  * Characters in comments are only counted and reported. If the cards ever lose their styling all at once, convert these first.
- * Also R7, found by experiment on 2026-12-18 (not on the wiki): see test_theme_variables.js T12.
+ * R7 was found by experiment on 2026-12-18 (not on the wiki): an asterisk inside a CSS comment makes Roll20 drop the selector that follows the comment.
+ *   Sandbox experiment, same variable block behind four comments: the original four-line comment (two asterisks, one in each of two parentheses) lost the variables of its
+ *   first selector; the same text without the asterisks kept them; the same text without the word :root still lost them; a one-line comment kept them. Length was not
+ *   the cause (the four-line comment without asterisks worked) and neither was :root.
+ *   R7 no asterisk anywhere inside a comment in the stylesheet.
  * Usage: node test_roll20_css_restrictions.js ghost_of_arcadia.html [ghost_of_arcadia.css] */
 const fs = require("fs");
 const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
@@ -31,6 +35,7 @@ for (const m of html.matchAll(/<rolltemplate\b[\s\S]*?<\/rolltemplate>/g)) {
 	if (/<[a-z][^>]*\s[\w:-]+='/i.test(body)) fails.push(`R5 single-quoted attribute in the template starting at line ${lineOf(html, m.index)}`);
 	if (/\.webp\b/i.test(body)) fails.push(`R4 a .webp image in the template starting at line ${lineOf(html, m.index)}`);
 }
+for (const m of css.matchAll(/\/\*([\s\S]*?)\*\//g)) if (m[1].includes("*")) fails.push(`R7 an asterisk inside the comment at line ${lineOf(css, m.index)}: ${m[1].trim().slice(0, 60).replace(/\n/g, " ")}`);
 const highOut = [...bare.matchAll(/[^\u0000-\u00ff]/g)];
 if (highOut.length > KNOWN_HIGH_OUTSIDE_COMMENTS) fails.push(`R6 ${highOut.length} characters above U+00FF outside comments (known: ${KNOWN_HIGH_OUTSIDE_COMMENTS}); the last is at line ${lineOf(bare, highOut[highOut.length - 1].index)}`);
 for (const m of bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {

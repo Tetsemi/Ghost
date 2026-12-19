@@ -39,7 +39,7 @@ Project sync is from GitHub only. **`ghost_of_arcadia.html` is the only file not
 | `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md` | Open questions to the rules author, accumulated across the migration |
 | `Documentation/Templates/` | `GoA_Gear_Section_Template.md` (gear-tab patterns) and `lifestyle_tab_spec.md` |
 | `Documentation/frameworks/` | Fill-in templates for adding a background, career, flaw, perk, ancestry or talent entry |
-| `Documentation/Saved Code/` | Retired code kept for reference: `API Scripts Retired/` (`ExtremeDamageParser.js`, `refreshRace.js`), `Removed Features.html`, `new backgrounds.html`, `removed backgrounds.html`, `sanity.html`, `skillMapTable.js`. Not loaded by anything |
+| `Documentation/Saved Code/` | Retired code kept for reference: `API Scripts Retired/` (`ExtremeDamageParser.js`, `refreshRace.js`), `Removed Features.html`, `new backgrounds.html`, `removed backgrounds.html`, `sanity.html`, `skillMapTable.js`, `Removed Roll Templates.html` and `Removed Roll Templates.css` (the nine dead roll templates and their CSS, removed 2026-12-18). Not loaded by anything |
 | `Documentation/main color theme.css` | Master colour palette notes for the themes |
 | `GoA Core Rules 2026-07-01.pdf` | Core rulebook reference (world, skills, careers). **Not in the repository or the project** — upload it when rules text is needed |
 | `Ghost Guide to the Arcane.pdf` | Spell reference (casting, schools, spells). **Not in the repository or the project** — upload it when rules text is needed |

@@ -1,0 +1,4641 @@
+<!-- Removed roll templates (Todo 35, 2026-12-18). Nine templates inherited from the Call of Cthulhu sheet that no roll button, worker or API script ever called, kept verbatim for reference with the HTML comment that preceded each. Not loaded by anything.
+     Their CSS is in "Removed Roll Templates.css". Live cards: coc-1, coc-dice-roll, coc-body-hit-loc, coc-attack-1-impale, coc-attack-1-noimpale, coc-vehicleattack, coc-miniondef, coc-bp-dice-roll.
+     The sheet before the removal is the parent of the commit that made it: `git show <commit>^:ghost_of_arcadia.html`. -->
+
+
+<!--
+&{template:coc-defence} {{name=Test}} {{success=[[50]]}} {{hard=[[floor(50/2)]]}} {{extreme=[[floor(50/5)]]}} {{roll1=[[1d100]]}} {{roll2=[[1d100]]}} {{roll3=[[1d100]]}}
+-->
+<rolltemplate class="sheet-rolltemplate-coc-defence">
+	<table>
+		{{#rollTotal() modifier 0}}
+			<caption>{{name}}</caption>
+		{{/rollTotal() modifier 0}}
+
+		{{#^rollTotal() modifier 0}}
+			<caption>{{name}} | {{modifier}}</caption>
+		{{/^rollTotal() modifier 0}}
+		<tr><td class="template_label">Value:</td><td class="template_value">{{success}}/{{hard}}/{{extreme}}</td></tr>
+		<tr><td class="template_label">Rolled:</td><td class="template_value">{{roll1}}, {{roll2}}, {{roll3}}</td></tr>
+		<tr style="background:#DFF0D8;">
+			<td class="template_label">+2:</td>
+			<!-- Is roll2 less than roll1 -->
+			{{#rollLess() roll2 roll1}}
+				<!-- Is roll3 less than roll2-->
+				{{#rollLess() roll3 roll2}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollLess() roll3 roll2}}
+				<!-- Is roll2 less than roll3 -->
+				{{#rollLess() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollLess() roll2 roll3}}
+				<!-- Are roll2 and roll3 equal-->
+				{{#rollTotal() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollTotal() roll2 roll3}}
+			{{/rollLess() roll2 roll1}}
+			<!-- Is roll1 less than roll2 -->
+			{{#rollLess() roll1 roll2}}
+				<!-- Is roll3 less than roll1-->
+				{{#rollLess() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollLess() roll3 roll1}}
+				<!-- Is roll1 less than roll3 -->
+				{{#rollLess() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollLess() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollLess() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- Is roll3 less than roll1-->
+				{{#rollLess() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollLess() roll3 roll1}}
+				<!-- Is roll1 less than roll3 -->
+				{{#rollLess() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollLess() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#D9EDF7;">
+			<td class="template_label">+1:</td>
+			<!-- Is roll2 lower than roll1 -->
+			{{#rollLess() roll2 roll1}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll2 1}}
+					<td class="template_value"><b>Critical</b></td>
+				{{/rollTotal() roll2 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll2 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll2 hard}}
+						<td class="template_value">Success</td>
+					{{/rollGreater() roll2 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll2 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll2 extreme}}
+							<td class="template_value">Hard</td>
+						{{/rollGreater() roll2 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll2 2 extreme}}
+							<td class="template_value"><b>Extreme</b></td>
+						{{/rollBetween() roll2 2 extreme}}
+					{{/rollBetween() roll2 2 hard}}
+				{{/rollBetween() roll2 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll2 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll2 100}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollTotal() roll2 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 100}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll2 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll2 95}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollGreater() roll2 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 96}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll2 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll2 success}}
+			{{/rollLess() roll2 roll1}}
+			<!-- Is roll1 lower than roll2 -->
+			{{#rollLess() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b>Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b>Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollLess() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b>Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b>Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#D3D3D3;">
+			<td class="template_label">&nbsp;&nbsp;0:</td>
+			<!-- 01 is always Critical -->
+			{{#rollTotal() roll1 1}}
+				<td class="template_value"><b>Critical</b></td>
+			{{/rollTotal() roll1 1}}
+			<!-- Is Success -->
+			{{#rollBetween() roll1 2 success}}
+				<!-- Is Standard -->
+				{{#rollGreater() roll1 hard}}
+					<td class="template_value">Success</td>
+				{{/rollGreater() roll1 hard}}
+				<!-- Is Hard or Extreme -->
+				{{#rollBetween() roll1 2 hard}}
+					<!-- Is Hard -->
+					{{#rollGreater() roll1 extreme}}
+						<td class="template_value">Hard</td>
+					{{/rollGreater() roll1 extreme}}
+					<!-- Is Extreme -->
+					{{#rollBetween() roll1 2 extreme}}
+						<td class="template_value"><b>Extreme</b></td>
+					{{/rollBetween() roll1 2 extreme}}
+				{{/rollBetween() roll1 2 hard}}
+			{{/rollBetween() roll1 2 success}}
+			<!-- Is Not Success -->
+			{{#rollGreater() roll1 success}}
+				<!-- Is skill >= 50 -->
+				{{#rollGreater() success 49}}
+					<!-- Is Fumble -->
+					{{#rollTotal() roll1 100}}
+						<td class="template_value"><b>Fumble</b></td>
+					{{/rollTotal() roll1 100}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 100}}
+						<td class="template_value">Fail</td>
+					{{/rollLess() roll1 100}}
+				{{/rollGreater() success 49}}
+				<!-- Is skill < 50 -->
+				{{#rollLess() success 50}}
+					<!-- Is Fumble -->
+					{{#rollGreater() roll1 95}}
+						<td class="template_value"><b>Fumble</b></td>
+					{{/rollGreater() roll1 95}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 96}}
+						<td class="template_value">Fail</td>
+					{{/rollLess() roll1 96}}
+				{{/rollLess() success 50}}
+			{{/rollGreater() roll1 success}}
+		</tr>
+		<tr style="background:#FCF8E3;">
+			<td class="template_label">-1:</td>
+			<!-- Is roll2 greater than roll1 -->
+			{{#rollGreater() roll2 roll1}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll2 1}}
+					<td class="template_value"><b>Critical</b></td>
+				{{/rollTotal() roll2 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll2 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll2 hard}}
+						<td class="template_value">Success</td>
+					{{/rollGreater() roll2 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll2 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll2 extreme}}
+							<td class="template_value">Hard</td>
+						{{/rollGreater() roll2 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll2 2 extreme}}
+							<td class="template_value"><b>Extreme</b></td>
+						{{/rollBetween() roll2 2 extreme}}
+					{{/rollBetween() roll2 2 hard}}
+				{{/rollBetween() roll2 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll2 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll2 100}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollTotal() roll2 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 100}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll2 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll2 95}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollGreater() roll2 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 96}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll2 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll2 success}}
+			{{/rollGreater() roll2 roll1}}
+			<!-- Is roll1 greater than roll2 -->
+			{{#rollGreater() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b>Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b>Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollGreater() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b>Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b>Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b>Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#F2DEDE;">
+			<td class="template_label">-2:</td>
+			<!-- Is roll2 greater than roll1 -->
+			{{#rollGreater() roll2 roll1}}
+				<!-- Is roll3 greater than roll2-->
+				{{#rollGreater() roll3 roll2}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollGreater() roll3 roll2}}
+				<!-- Is roll2 greater than roll3 -->
+				{{#rollGreater() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollGreater() roll2 roll3}}
+				<!-- Are roll2 and roll3 equal-->
+				{{#rollTotal() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollTotal() roll2 roll3}}
+			{{/rollGreater() roll2 roll1}}
+			<!-- Is roll1 greater than roll2 -->
+			{{#rollGreater() roll1 roll2}}
+				<!-- Is roll3 greater than roll1-->
+				{{#rollGreater() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollGreater() roll3 roll1}}
+				<!-- Is roll1 greater than roll3 -->
+				{{#rollGreater() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollGreater() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollGreater() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- Is roll3 greater than roll1-->
+				{{#rollGreater() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollGreater() roll3 roll1}}
+				<!-- Is roll1 greater than roll3 -->
+				{{#rollGreater() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollGreater() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b>Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b>Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b>Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr><td class="template_label">Def:</td><td class="template_value">{{defence}}</td></tr>
+	</table>
+</rolltemplate>
+
+<!--
+&{template:coc-defence-1} {{name=Test}} {{success=[[50]]}} {{hard=[[floor(50/2)]]}} {{extreme=[[floor(50/5)]]}} {{roll1=[[1d100]]}}
+-->
+<rolltemplate class="sheet-rolltemplate-coc-defence-1">
+	<table>
+		{{#rollTotal() modifier 0}}
+			<caption>{{name}}</caption>
+		{{/rollTotal() modifier 0}}
+
+		{{#^rollTotal() modifier 0}}
+			<caption>{{name}} | {{modifier}}</caption>
+		{{/^rollTotal() modifier 0}}
+		<tr><td class="template_label">Value:</td><td class="template_value">{{success}}/{{hard}}/{{extreme}}</td></tr>
+		<tr><td class="template_label">Rolled:</td><td class="template_value">{{roll1}}</td></tr>
+		<tr style="background:#BEBEBE;">
+			<td class="template_label">Result:</td>
+			<!-- 01 is always Critical -->
+			{{#rollTotal() roll1 1}}
+				<td style="background:Lime;" class="template_value"><b>Critical</b></td>
+			{{/rollTotal() roll1 1}}
+			<!-- Is Success -->
+			{{#rollBetween() roll1 2 success}}
+				<!-- Is Standard -->
+				{{#rollGreater() roll1 hard}}
+					<td style="background:DarkGreen;" class="template_value">Success</td>
+				{{/rollGreater() roll1 hard}}
+				<!-- Is Hard or Extreme -->
+				{{#rollBetween() roll1 2 hard}}
+					<!-- Is Hard -->
+					{{#rollGreater() roll1 extreme}}
+						<td style="background:Green;" class="template_value">Hard</td>
+					{{/rollGreater() roll1 extreme}}
+					<!-- Is Extreme -->
+					{{#rollBetween() roll1 2 extreme}}
+						<td style="background:LightGreen;" class="template_value"><b>Extreme</b></td>
+					{{/rollBetween() roll1 2 extreme}}
+				{{/rollBetween() roll1 2 hard}}
+			{{/rollBetween() roll1 2 success}}
+			<!-- Is Not Success -->
+			{{#rollGreater() roll1 success}}
+				<!-- Is skill >= 50 -->
+				{{#rollGreater() success 49}}
+					<!-- Is Fumble -->
+					{{#rollTotal() roll1 100}}
+						<td style="background:Red;" class="template_value"><b>Fumble</b></td>
+					{{/rollTotal() roll1 100}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 100}}
+						<td style="background:Crimson;" class="template_value">Fail</td>
+					{{/rollLess() roll1 100}}
+				{{/rollGreater() success 49}}
+				<!-- Is skill < 50 -->
+				{{#rollLess() success 50}}
+					<!-- Is Fumble -->
+					{{#rollGreater() roll1 95}}
+						<td style="background:Red;" class="template_value"><b>Fumble</b></td>
+					{{/rollGreater() roll1 95}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 96}}
+						<td style="background:Crimson;" class="template_value">Fail</td>
+					{{/rollLess() roll1 96}}
+				{{/rollLess() success 50}}
+			{{/rollGreater() roll1 success}}
+		</tr>
+		<tr>
+			<td class="template_label">Def:</td><td class="template_value">{{defence}}</td>
+		</tr>
+	</table>
+</rolltemplate>
+
+<!--
+&{template:coc-defence-2} ---------------------------------------------------------------------------------------------------------
+-->
+<rolltemplate class="sheet-rolltemplate-coc-defence-2">
+	<table>
+		{{#rollTotal() modifier 0}}
+			<caption>{{name}}</caption>
+		{{/rollTotal() modifier 0}}
+
+		{{#^rollTotal() modifier 0}}
+			<caption>{{name}} | {{modifier}}</caption>
+		{{/^rollTotal() modifier 0}}
+		<tr>
+			<td class="template_label">Def:</td><td class="template_value">{{defence}}</td>
+		</tr>
+	</table>
+</rolltemplate>
+
+<!--
+&{template:coc-minionattack} ---------------------------------------------------------------------------------------------------------
+-->
+<rolltemplate class="sheet-rolltemplate-coc-minionattack">
+
+	<table>
+		<caption>{{name}}</caption>
+		<tr><td class="template_label" data-i18n="value">Value:</td><td class="template_value">{{success}}/{{hard}}/{{extreme}}</td></tr>
+		<tr><td class="template_label" data-i18n="rolled">Rolled:</td><td class="template_value">{{roll1}}</td></tr>
+		<tr class="template_row_background">
+			<td class="template_label" data-i18n="result">Result:</td>
+			<!-- 01 is always Critical -->
+			{{#rollTotal() roll1 1}}
+				<td class="template_value_critical"><b data-i18n="critical">Critical</b></td>
+			{{/rollTotal() roll1 1}}
+			<!-- Is Success -->
+			{{#rollBetween() roll1 2 success}}
+				<!-- Is Standard -->
+				{{#rollGreater() roll1 hard}}
+					<td class="template_value_success" data-i18n="success">Success</td>
+				{{/rollGreater() roll1 hard}}
+				<!-- Is Hard or Extreme -->
+				{{#rollBetween() roll1 2 hard}}
+					<!-- Is Hard -->
+					{{#rollGreater() roll1 extreme}}
+						<td class="template_value_hard" data-i18n="hard">Hard</td>
+					{{/rollGreater() roll1 extreme}}
+					<!-- Is Extreme -->
+					{{#rollBetween() roll1 2 extreme}}
+						<td class="template_value_extreme"><b data-i18n="extreme">Extreme</b></td>
+					{{/rollBetween() roll1 2 extreme}}
+				{{/rollBetween() roll1 2 hard}}
+			{{/rollBetween() roll1 2 success}}
+			<!-- Is Not Success -->
+			{{#rollGreater() roll1 success}}
+				<!-- Is skill >= 50 -->
+				{{#rollGreater() success 49}}
+					<!-- Is Fumble -->
+					{{#rollTotal() roll1 100}}
+						<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollTotal() roll1 100}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 100}}
+						<td class="template_value_fail" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 100}}
+				{{/rollGreater() success 49}}
+				<!-- Is skill < 50 -->
+				{{#rollLess() success 50}}
+					<!-- Is Fumble -->
+					{{#rollGreater() roll1 95}}
+						<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollGreater() roll1 95}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 96}}
+						<td class="template_value_fail" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 96}}
+				{{/rollLess() success 50}}
+			{{/rollGreater() roll1 success}}
+		</tr>
+		<tr>
+			<td class="template_label" data-i18n="dam-u">Dam:</td><td class="template_value">{{damage}}</td>
+		</tr>
+	</table>
+</rolltemplate>
+
+<!--
+&{template:coc} {{name=Test}} {{success=[[50]]}} {{hard=[[floor(50/2)]]}} {{extreme=[[floor(50/5)]]}} {{roll1=[[1d100]]}} {{roll2=[[1d100]]}} {{roll3=[[1d100]]}} ---------------------------------------------------------------------------------------------------------
+-->
+<rolltemplate class="sheet-rolltemplate-coc">
+	<table>
+		{{#rollTotal() modifier 0}}
+			<caption>{{name}}</caption>
+		{{/rollTotal() modifier 0}}
+
+		{{#^rollTotal() modifier 0}}
+			<caption>{{name}} | {{modifier}}</caption>
+		{{/^rollTotal() modifier 0}}
+		<tr>
+			<td class="template_label" data-i18n="value">Value:</td>
+			<td class="template_value">{{success}}/{{hard}}/{{extreme}}</td>
+		</tr>
+		<tr>
+			<td class="template_label" data-i18n="rolled">Rolled:</td>
+			<td class="template_value">{{roll1}}, {{roll2}}, {{roll3}}</td>
+		</tr>
+		<tr style="background:#DFF0D8;">
+			<td class="template_label">+2:</td>
+			<!-- Is roll2 less than roll1 -->
+			{{#rollLess() roll2 roll1}}
+				<!-- Is roll3 less than roll2-->
+				{{#rollLess() roll3 roll2}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollLess() roll3 roll2}}
+				<!-- Is roll2 less than roll3 -->
+				{{#rollLess() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollLess() roll2 roll3}}
+				<!-- Are roll2 and roll3 equal-->
+				{{#rollTotal() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollTotal() roll2 roll3}}
+			{{/rollLess() roll2 roll1}}
+			<!-- Is roll1 less than roll2 -->
+			{{#rollLess() roll1 roll2}}
+				<!-- Is roll3 less than roll1-->
+				{{#rollLess() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollLess() roll3 roll1}}
+				<!-- Is roll1 less than roll3 -->
+				{{#rollLess() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollLess() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollLess() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- Is roll3 less than roll1-->
+				{{#rollLess() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollLess() roll3 roll1}}
+				<!-- Is roll1 less than roll3 -->
+				{{#rollLess() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollLess() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#D9EDF7;">
+			<td class="template_label">+1:</td>
+			<!-- Is roll2 lower than roll1 -->
+			{{#rollLess() roll2 roll1}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll2 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll2 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll2 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll2 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll2 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll2 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll2 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll2 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll2 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll2 2 extreme}}
+					{{/rollBetween() roll2 2 hard}}
+				{{/rollBetween() roll2 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll2 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll2 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll2 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll2 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll2 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll2 success}}
+			{{/rollLess() roll2 roll1}}
+			<!-- Is roll1 lower than roll2 -->
+			{{#rollLess() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollLess() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#D3D3D3;">
+			<td class="template_label">&nbsp;&nbsp;0:</td>
+			<!-- 01 is always Critical -->
+			{{#rollTotal() roll1 1}}
+				<td class="template_value"><b data-i18n="critical">Critical</b></td>
+			{{/rollTotal() roll1 1}}
+			<!-- Is Success -->
+			{{#rollBetween() roll1 2 success}}
+				<!-- Is Standard -->
+				{{#rollGreater() roll1 hard}}
+					<td class="template_value" data-i18n="success">Success</td>
+				{{/rollGreater() roll1 hard}}
+				<!-- Is Hard or Extreme -->
+				{{#rollBetween() roll1 2 hard}}
+					<!-- Is Hard -->
+					{{#rollGreater() roll1 extreme}}
+						<td class="template_value" data-i18n="hard">Hard</td>
+					{{/rollGreater() roll1 extreme}}
+					<!-- Is Extreme -->
+					{{#rollBetween() roll1 2 extreme}}
+						<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+					{{/rollBetween() roll1 2 extreme}}
+				{{/rollBetween() roll1 2 hard}}
+			{{/rollBetween() roll1 2 success}}
+			<!-- Is Not Success -->
+			{{#rollGreater() roll1 success}}
+				<!-- Is skill >= 50 -->
+				{{#rollGreater() success 49}}
+					<!-- Is Fumble -->
+					{{#rollTotal() roll1 100}}
+						<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollTotal() roll1 100}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 100}}
+						<td class="template_value" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 100}}
+				{{/rollGreater() success 49}}
+				<!-- Is skill < 50 -->
+				{{#rollLess() success 50}}
+					<!-- Is Fumble -->
+					{{#rollGreater() roll1 95}}
+						<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollGreater() roll1 95}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 96}}
+						<td class="template_value" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 96}}
+				{{/rollLess() success 50}}
+			{{/rollGreater() roll1 success}}
+		</tr>
+		<tr style="background:#FCF8E3;">
+			<td class="template_label">-1:</td>
+			<!-- Is roll2 greater than roll1 -->
+			{{#rollGreater() roll2 roll1}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll2 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll2 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll2 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll2 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll2 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll2 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll2 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll2 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll2 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll2 2 extreme}}
+					{{/rollBetween() roll2 2 hard}}
+				{{/rollBetween() roll2 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll2 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll2 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll2 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll2 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll2 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll2 success}}
+			{{/rollGreater() roll2 roll1}}
+			<!-- Is roll1 greater than roll2 -->
+			{{#rollGreater() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollGreater() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#F2DEDE;">
+			<td class="template_label">-2:</td>
+			<!-- Is roll2 greater than roll1 -->
+			{{#rollGreater() roll2 roll1}}
+				<!-- Is roll3 greater than roll2-->
+				{{#rollGreater() roll3 roll2}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollGreater() roll3 roll2}}
+				<!-- Is roll2 greater than roll3 -->
+				{{#rollGreater() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollGreater() roll2 roll3}}
+				<!-- Are roll2 and roll3 equal-->
+				{{#rollTotal() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollTotal() roll2 roll3}}
+			{{/rollGreater() roll2 roll1}}
+			<!-- Is roll1 greater than roll2 -->
+			{{#rollGreater() roll1 roll2}}
+				<!-- Is roll3 greater than roll1-->
+				{{#rollGreater() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollGreater() roll3 roll1}}
+				<!-- Is roll1 greater than roll3 -->
+				{{#rollGreater() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollGreater() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollGreater() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- Is roll3 greater than roll1-->
+				{{#rollGreater() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollGreater() roll3 roll1}}
+				<!-- Is roll1 greater than roll3 -->
+				{{#rollGreater() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollGreater() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+	</table>
+</rolltemplate>
+
+<!--
+&{template:coc-bonus} {{name=Test}} {{success=[[50]]}} {{hard=[[floor(50/2)]]}} {{extreme=[[floor(50/5)]]}} {{roll1=[[1d100]]}} {{roll2=[[1d100]]}} ---------------------------------------------------------------------------------------------------------
+-->
+<rolltemplate class="sheet-rolltemplate-coc-bonus">
+	<table>
+		{{#rollTotal() modifier 0}}
+			<caption>{{name}}</caption>
+		{{/rollTotal() modifier 0}}
+
+		{{#^rollTotal() modifier 0}}
+			<caption>{{name}} | {{modifier}}</caption>
+		{{/^rollTotal() modifier 0}}
+		<tr>
+			<td class="template_label" data-i18n="value">Value:</td>
+			<td class="template_value">{{success}}/{{hard}}/{{extreme}}</td>
+		</tr>
+		<tr>
+			<td class="template_label" data-i18n="rolled">Rolled:</td>
+			<td class="template_value">{{roll1}}, {{roll2}}</td>
+		</tr>
+		<tr style="background:#D9EDF7;">
+			<td class="template_label">+1:</td>
+			<!-- Is roll2 lower than roll1 -->
+			{{#rollLess() roll2 roll1}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll2 1}}
+					<td class="template_value_critical"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll2 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll2 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll2 hard}}
+						<td class="template_value_success" data-i18n="success">Success</td>
+					{{/rollGreater() roll2 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll2 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll2 extreme}}
+							<td class="template_value_hard" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll2 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll2 2 extreme}}
+							<td class="template_value_extreme"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll2 2 extreme}}
+					{{/rollBetween() roll2 2 hard}}
+				{{/rollBetween() roll2 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll2 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll2 100}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll2 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 100}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll2 95}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll2 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 96}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll2 success}}
+			{{/rollLess() roll2 roll1}}
+			<!-- Is roll1 lower than roll2 -->
+			{{#rollLess() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value_critical"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value_success" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value_hard" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value_extreme"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollLess() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value_critical"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value_success" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value_hard" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value_extreme"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#D3D3D3;">
+			<td class="template_label">&nbsp;&nbsp;0:</td>
+			<!-- 01 is always Critical -->
+			{{#rollTotal() roll1 1}}
+				<td class="template_value_critical"><b data-i18n="critical">Critical</b></td>
+			{{/rollTotal() roll1 1}}
+			<!-- Is Success -->
+			{{#rollBetween() roll1 2 success}}
+				<!-- Is Standard -->
+				{{#rollGreater() roll1 hard}}
+					<td class="template_value_success" data-i18n="success">Success</td>
+				{{/rollGreater() roll1 hard}}
+				<!-- Is Hard or Extreme -->
+				{{#rollBetween() roll1 2 hard}}
+					<!-- Is Hard -->
+					{{#rollGreater() roll1 extreme}}
+						<td class="template_value_hard" data-i18n="hard">Hard</td>
+					{{/rollGreater() roll1 extreme}}
+					<!-- Is Extreme -->
+					{{#rollBetween() roll1 2 extreme}}
+						<td class="template_value_extreme"><b data-i18n="extreme">Extreme</b></td>
+					{{/rollBetween() roll1 2 extreme}}
+				{{/rollBetween() roll1 2 hard}}
+			{{/rollBetween() roll1 2 success}}
+			<!-- Is Not Success -->
+			{{#rollGreater() roll1 success}}
+				<!-- Is skill >= 50 -->
+				{{#rollGreater() success 49}}
+					<!-- Is Fumble -->
+					{{#rollTotal() roll1 100}}
+						<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollTotal() roll1 100}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 100}}
+						<td class="template_value_fail" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 100}}
+				{{/rollGreater() success 49}}
+				<!-- Is skill < 50 -->
+				{{#rollLess() success 50}}
+					<!-- Is Fumble -->
+					{{#rollGreater() roll1 95}}
+						<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollGreater() roll1 95}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 96}}
+						<td class="template_value_fail" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 96}}
+				{{/rollLess() success 50}}
+			{{/rollGreater() roll1 success}}
+		</tr>
+	</table>
+</rolltemplate>
+
+<!--
+&{template:coc-penalty} {{name=Test}} {{success=[[50]]}} {{hard=[[floor(50/2)]]}} {{extreme=[[floor(50/5)]]}} {{roll1=[[1d100]]}} {{roll2=[[1d100]]}} ---------------------------------------------------------------------------------------------------------
+-->
+<rolltemplate class="sheet-rolltemplate-coc-penalty">
+	<table>
+		{{#rollTotal() modifier 0}}
+			<caption>{{name}}</caption>
+		{{/rollTotal() modifier 0}}
+
+		{{#^rollTotal() modifier 0}}
+			<caption>{{name}} | {{modifier}}</caption>
+		{{/^rollTotal() modifier 0}}
+		<tr>
+			<td class="template_label" data-i18n="value">Value:</td>
+			<td class="template_value">{{success}}/{{hard}}/{{extreme}}</td>
+		</tr>
+		<tr>
+			<td class="template_label" data-i18n="rolled">Rolled:</td>
+			<td class="template_value">{{roll1}}, {{roll2}}</td>
+		</tr>
+		<tr style="background:#D3D3D3;">
+			<td class="template_label">&nbsp;&nbsp;0:</td>
+			<!-- 01 is always Critical -->
+			{{#rollTotal() roll1 1}}
+				<td class="template_value_critical"><b data-i18n="critical">Critical</b></td>
+			{{/rollTotal() roll1 1}}
+			<!-- Is Success -->
+			{{#rollBetween() roll1 2 success}}
+				<!-- Is Standard -->
+				{{#rollGreater() roll1 hard}}
+					<td class="template_value_success" data-i18n="success">Success</td>
+				{{/rollGreater() roll1 hard}}
+				<!-- Is Hard or Extreme -->
+				{{#rollBetween() roll1 2 hard}}
+					<!-- Is Hard -->
+					{{#rollGreater() roll1 extreme}}
+						<td class="template_value_hard" data-i18n="hard">Hard</td>
+					{{/rollGreater() roll1 extreme}}
+					<!-- Is Extreme -->
+					{{#rollBetween() roll1 2 extreme}}
+						<td class="template_value_extreme"><b data-i18n="extreme">Extreme</b></td>
+					{{/rollBetween() roll1 2 extreme}}
+				{{/rollBetween() roll1 2 hard}}
+			{{/rollBetween() roll1 2 success}}
+			<!-- Is Not Success -->
+			{{#rollGreater() roll1 success}}
+				<!-- Is skill >= 50 -->
+				{{#rollGreater() success 49}}
+					<!-- Is Fumble -->
+					{{#rollTotal() roll1 100}}
+						<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollTotal() roll1 100}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 100}}
+						<td class="template_value_fail" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 100}}
+				{{/rollGreater() success 49}}
+				<!-- Is skill < 50 -->
+				{{#rollLess() success 50}}
+					<!-- Is Fumble -->
+					{{#rollGreater() roll1 95}}
+						<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollGreater() roll1 95}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 96}}
+						<td class="template_value_fail" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 96}}
+				{{/rollLess() success 50}}
+			{{/rollGreater() roll1 success}}
+		</tr>
+		<tr style="background:#FCF8E3;">
+			<td class="template_label">-1:</td>
+			<!-- Is roll2 greater than roll1 -->
+			{{#rollGreater() roll2 roll1}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll2 1}}
+					<td class="template_value_critical"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll2 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll2 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll2 hard}}
+						<td class="template_value_success" data-i18n="success">Success</td>
+					{{/rollGreater() roll2 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll2 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll2 extreme}}
+							<td class="template_value_hard" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll2 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll2 2 extreme}}
+							<td class="template_value_extreme"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll2 2 extreme}}
+					{{/rollBetween() roll2 2 hard}}
+				{{/rollBetween() roll2 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll2 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll2 100}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll2 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 100}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll2 95}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll2 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 96}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll2 success}}
+			{{/rollGreater() roll2 roll1}}
+			<!-- Is roll1 greater than roll2 -->
+			{{#rollGreater() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value_critical"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value_success" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value_hard" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value_extreme"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollGreater() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value_critical"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value_success" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value_hard" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value_extreme"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value_fumble"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+
+	</table>
+</rolltemplate>
+
+<!--
+&{template:coc-attack} ---------------------------------------------------------------------------------------------------------
+-->
+<rolltemplate class="sheet-rolltemplate-coc-attack">
+	<table>
+		{{#rollTotal() modifier 0}}
+			<caption>{{name}}</caption>
+		{{/rollTotal() modifier 0}}
+
+		{{#^rollTotal() modifier 0}}
+			<caption>{{name}} | {{modifier}}</caption>
+		{{/^rollTotal() modifier 0}}
+		<tr><td class="template_label" data-i18n="value">Value:</td><td class="template_value">{{success}}/{{hard}}/{{extreme}}</td></tr>
+		{{#malf}}
+			<tr><td class="template_label" data-i18n="malf">Malf:</td><td class="template_value">{{malf}}</td></tr>
+		{{/malf}}
+		<tr><td class="template_label" data-i18n="rolled">Rolled:</td><td class="template_value">{{roll1}}, {{roll2}}, {{roll3}}</td></tr>
+		<tr style="background:#DFF0D8;">
+			<td class="template_label">+2:</td>
+			<!-- Is roll2 less than roll1 -->
+			{{#rollLess() roll2 roll1}}
+				<!-- Is roll3 less than roll2-->
+				{{#rollLess() roll3 roll2}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollLess() roll3 roll2}}
+				<!-- Is roll2 less than roll3 -->
+				{{#rollLess() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollLess() roll2 roll3}}
+				<!-- Are roll2 and roll3 equal-->
+				{{#rollTotal() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollTotal() roll2 roll3}}
+			{{/rollLess() roll2 roll1}}
+			<!-- Is roll1 less than roll2 -->
+			{{#rollLess() roll1 roll2}}
+				<!-- Is roll3 less than roll1-->
+				{{#rollLess() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollLess() roll3 roll1}}
+				<!-- Is roll1 less than roll3 -->
+				{{#rollLess() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollLess() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollLess() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- Is roll3 less than roll1-->
+				{{#rollLess() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollLess() roll3 roll1}}
+				<!-- Is roll1 less than roll3 -->
+				{{#rollLess() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollLess() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#D9EDF7;">
+			<td class="template_label">+1:</td>
+			<!-- Is roll2 lower than roll1 -->
+			{{#rollLess() roll2 roll1}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll2 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll2 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll2 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll2 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll2 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll2 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll2 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll2 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll2 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll2 2 extreme}}
+					{{/rollBetween() roll2 2 hard}}
+				{{/rollBetween() roll2 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll2 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll2 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll2 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll2 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll2 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll2 success}}
+			{{/rollLess() roll2 roll1}}
+			<!-- Is roll1 lower than roll2 -->
+			{{#rollLess() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollLess() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#D3D3D3;">
+			<td class="template_label">&nbsp;&nbsp;0:</td>
+			<!-- 01 is always Critical -->
+			{{#rollTotal() roll1 1}}
+				<td class="template_value"><b data-i18n="critical">Critical</b></td>
+			{{/rollTotal() roll1 1}}
+			<!-- Is Success -->
+			{{#rollBetween() roll1 2 success}}
+				<!-- Is Standard -->
+				{{#rollGreater() roll1 hard}}
+					<td class="template_value" data-i18n="success">Success</td>
+				{{/rollGreater() roll1 hard}}
+				<!-- Is Hard or Extreme -->
+				{{#rollBetween() roll1 2 hard}}
+					<!-- Is Hard -->
+					{{#rollGreater() roll1 extreme}}
+						<td class="template_value" data-i18n="hard">Hard</td>
+					{{/rollGreater() roll1 extreme}}
+					<!-- Is Extreme -->
+					{{#rollBetween() roll1 2 extreme}}
+						<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+					{{/rollBetween() roll1 2 extreme}}
+				{{/rollBetween() roll1 2 hard}}
+			{{/rollBetween() roll1 2 success}}
+			<!-- Is Not Success -->
+			{{#rollGreater() roll1 success}}
+				<!-- Is skill >= 50 -->
+				{{#rollGreater() success 49}}
+					<!-- Is Fumble -->
+					{{#rollTotal() roll1 100}}
+						<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollTotal() roll1 100}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 100}}
+						<td class="template_value" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 100}}
+				{{/rollGreater() success 49}}
+				<!-- Is skill < 50 -->
+				{{#rollLess() success 50}}
+					<!-- Is Fumble -->
+					{{#rollGreater() roll1 95}}
+						<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+					{{/rollGreater() roll1 95}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 96}}
+						<td class="template_value" data-i18n="fail">Fail</td>
+					{{/rollLess() roll1 96}}
+				{{/rollLess() success 50}}
+			{{/rollGreater() roll1 success}}
+		</tr>
+		<tr style="background:#FCF8E3;">
+			<td class="template_label">-1:</td>
+			<!-- Is roll2 greater than roll1 -->
+			{{#rollGreater() roll2 roll1}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll2 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll2 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll2 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll2 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll2 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll2 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll2 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll2 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll2 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll2 2 extreme}}
+					{{/rollBetween() roll2 2 hard}}
+				{{/rollBetween() roll2 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll2 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll2 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll2 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll2 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll2 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll2 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll2 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll2 success}}
+			{{/rollGreater() roll2 roll1}}
+			<!-- Is roll1 greater than roll2 -->
+			{{#rollGreater() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollGreater() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- 01 is always Critical -->
+				{{#rollTotal() roll1 1}}
+					<td class="template_value"><b data-i18n="critical">Critical</b></td>
+				{{/rollTotal() roll1 1}}
+				<!-- Is Success -->
+				{{#rollBetween() roll1 2 success}}
+					<!-- Is Standard -->
+					{{#rollGreater() roll1 hard}}
+						<td class="template_value" data-i18n="success">Success</td>
+					{{/rollGreater() roll1 hard}}
+					<!-- Is Hard or Extreme -->
+					{{#rollBetween() roll1 2 hard}}
+						<!-- Is Hard -->
+						{{#rollGreater() roll1 extreme}}
+							<td class="template_value" data-i18n="hard">Hard</td>
+						{{/rollGreater() roll1 extreme}}
+						<!-- Is Extreme -->
+						{{#rollBetween() roll1 2 extreme}}
+							<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+						{{/rollBetween() roll1 2 extreme}}
+					{{/rollBetween() roll1 2 hard}}
+				{{/rollBetween() roll1 2 success}}
+				<!-- Is Not Success -->
+				{{#rollGreater() roll1 success}}
+					<!-- Is skill >= 50 -->
+					{{#rollGreater() success 49}}
+						<!-- Is Fumble -->
+						{{#rollTotal() roll1 100}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollTotal() roll1 100}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 100}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 100}}
+					{{/rollGreater() success 49}}
+					<!-- Is skill < 50 -->
+					{{#rollLess() success 50}}
+						<!-- Is Fumble -->
+						{{#rollGreater() roll1 95}}
+							<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+						{{/rollGreater() roll1 95}}
+						<!-- Is Fail -->
+						{{#rollLess() roll1 96}}
+							<td class="template_value" data-i18n="fail">Fail</td>
+						{{/rollLess() roll1 96}}
+					{{/rollLess() success 50}}
+				{{/rollGreater() roll1 success}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr style="background:#F2DEDE;">
+			<td class="template_label">-2:</td>
+			<!-- Is roll2 greater than roll1 -->
+			{{#rollGreater() roll2 roll1}}
+				<!-- Is roll3 greater than roll2-->
+				{{#rollGreater() roll3 roll2}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollGreater() roll3 roll2}}
+				<!-- Is roll2 greater than roll3 -->
+				{{#rollGreater() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollGreater() roll2 roll3}}
+				<!-- Are roll2 and roll3 equal-->
+				{{#rollTotal() roll2 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll2 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll2 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll2 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll2 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll2 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll2 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll2 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll2 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll2 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll2 2 extreme}}
+						{{/rollBetween() roll2 2 hard}}
+					{{/rollBetween() roll2 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll2 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll2 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll2 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll2 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll2 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll2 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll2 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll2 success}}
+				{{/rollTotal() roll2 roll3}}
+			{{/rollGreater() roll2 roll1}}
+			<!-- Is roll1 greater than roll2 -->
+			{{#rollGreater() roll1 roll2}}
+				<!-- Is roll3 greater than roll1-->
+				{{#rollGreater() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollGreater() roll3 roll1}}
+				<!-- Is roll1 greater than roll3 -->
+				{{#rollGreater() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollGreater() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollGreater() roll1 roll2}}
+			<!-- Are roll1 and roll2 equal-->
+			{{#rollTotal() roll1 roll2}}
+				<!-- Is roll3 greater than roll1-->
+				{{#rollGreater() roll3 roll1}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll3 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll3 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll3 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll3 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll3 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll3 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll3 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll3 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll3 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll3 2 extreme}}
+						{{/rollBetween() roll3 2 hard}}
+					{{/rollBetween() roll3 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll3 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll3 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll3 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll3 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll3 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll3 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll3 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll3 success}}
+				{{/rollGreater() roll3 roll1}}
+				<!-- Is roll1 greater than roll3 -->
+				{{#rollGreater() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollGreater() roll1 roll3}}
+				<!-- Are roll1 and roll3 equal-->
+				{{#rollTotal() roll1 roll3}}
+					<!-- 01 is always Critical -->
+					{{#rollTotal() roll1 1}}
+						<td class="template_value"><b data-i18n="critical">Critical</b></td>
+					{{/rollTotal() roll1 1}}
+					<!-- Is Success -->
+					{{#rollBetween() roll1 2 success}}
+						<!-- Is Standard -->
+						{{#rollGreater() roll1 hard}}
+							<td class="template_value" data-i18n="success">Success</td>
+						{{/rollGreater() roll1 hard}}
+						<!-- Is Hard or Extreme -->
+						{{#rollBetween() roll1 2 hard}}
+							<!-- Is Hard -->
+							{{#rollGreater() roll1 extreme}}
+								<td class="template_value" data-i18n="hard">Hard</td>
+							{{/rollGreater() roll1 extreme}}
+							<!-- Is Extreme -->
+							{{#rollBetween() roll1 2 extreme}}
+								<td class="template_value"><b data-i18n="extreme">Extreme</b></td>
+							{{/rollBetween() roll1 2 extreme}}
+						{{/rollBetween() roll1 2 hard}}
+					{{/rollBetween() roll1 2 success}}
+					<!-- Is Not Success -->
+					{{#rollGreater() roll1 success}}
+						<!-- Is skill >= 50 -->
+						{{#rollGreater() success 49}}
+							<!-- Is Fumble -->
+							{{#rollTotal() roll1 100}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollTotal() roll1 100}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 100}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 100}}
+						{{/rollGreater() success 49}}
+						<!-- Is skill < 50 -->
+						{{#rollLess() success 50}}
+							<!-- Is Fumble -->
+							{{#rollGreater() roll1 95}}
+								<td class="template_value"><b data-i18n="fumble">Fumble</b></td>
+							{{/rollGreater() roll1 95}}
+							<!-- Is Fail -->
+							{{#rollLess() roll1 96}}
+								<td class="template_value" data-i18n="fail">Fail</td>
+							{{/rollLess() roll1 96}}
+						{{/rollLess() success 50}}
+					{{/rollGreater() roll1 success}}
+				{{/rollTotal() roll1 roll3}}
+			{{/rollTotal() roll1 roll2}}
+		</tr>
+		<tr><td class="template_label" data-i18n="dam-u">Dam:</td><td class="template_value">{{damage}}</td></tr>
+	</table>
+</rolltemplate>
+
+<!--
+&{template:coc-attack-1} ---------------------------------------------------------------------------------------------------------
+-->
+<rolltemplate class="sheet-rolltemplate-coc-attack-1">
+	<table>
+		{{#rollTotal() modifier 0}}
+			<caption>{{name}}</caption>
+		{{/rollTotal() modifier 0}}
+
+		{{#^rollTotal() modifier 0}}
+			<caption>{{name}} | {{modifier}}</caption>
+		{{/^rollTotal() modifier 0}}
+
+		<tr>
+			<td class="template_label" data-i18n="value">Value:</td>
+			<td class="template_value">{{success}}/{{hard}}/{{extreme}}</td>
+		</tr>
+
+		{{#malf}}
+			<tr>
+				<td class="template_label" data-i18n="malf">Malf:</td>
+				<td class="template_value">{{malf}}</td>
+			</tr>
+		{{/malf}}
+
+		<tr>
+			<td class="template_label" data-i18n="rolled">Rolled:</td>
+			<td class="template_value">{{roll1}}</td>
+		</tr>
+
+		<!-- Results Row(s) - Each condition outputs a full <tr> -->
+
+		{{#rollTotal() roll1 1}}
+			<tr class="template_row_background">
+				<td class="template_label" data-i18n="result">Result:</td>
+				<td class="template_value_critical" data-i18n="critical">Critical</td>
+			</tr>
+		{{/rollTotal() roll1 1}}
+
+		{{#rollBetween() roll1 2 success}}
+			{{#rollGreater() roll1 hard}}
+				<tr class="template_row_background">
+					<td class="template_label" data-i18n="result">Result:</td>
+					<td class="template_value_success" data-i18n="success">Success</td>
+				</tr>
+			{{/rollGreater() roll1 hard}}
+
+			{{#rollBetween() roll1 2 hard}}
+				{{#rollGreater() roll1 extreme}}
+					<tr class="template_row_background">
+						<td class="template_label" data-i18n="result">Result:</td>
+						<td class="template_value_hard" data-i18n="hard">Hard</td>
+					</tr>
+				{{/rollGreater() roll1 extreme}}
+
+				{{#rollBetween() roll1 2 extreme}}
+					<tr class="template_row_background">
+						<td class="template_label" data-i18n="result">Result:</td>
+						<td class="template_value_extreme" data-i18n="extreme">Extreme</td>
+					</tr>
+				{{/rollBetween() roll1 2 extreme}}
+			{{/rollBetween() roll1 2 hard}}
+		{{/rollBetween() roll1 2 success}}
+
+		{{#rollGreater() roll1 success}}
+			{{#rollGreater() success 49}}
+				{{#rollTotal() roll1 100}}
+					<tr class="template_row_background">
+						<td class="template_label" data-i18n="result">Result:</td>
+						<td class="template_value_fumble" data-i18n="fumble">Fumble</td>
+					</tr>
+				{{/rollTotal() roll1 100}}
+
+				{{#rollLess() roll1 100}}
+					<tr class="template_row_background">
+						<td class="template_label" data-i18n="result">Result:</td>
+						<td class="template_value_fail" data-i18n="fail">Fail</td>
+					</tr>
+				{{/rollLess() roll1 100}}
+			{{/rollGreater() success 49}}
+
+			{{#rollLess() success 50}}
+				{{#rollGreater() roll1 95}}
+					<tr class="template_row_background">
+						<td class="template_label" data-i18n="result">Result:</td>
+						<td class="template_value_fumble" data-i18n="fumble">Fumble</td>
+					</tr>
+				{{/rollGreater() roll1 95}}
+
+				{{#rollLess() roll1 96}}
+					<tr class="template_row_background">
+						<td class="template_label" data-i18n="result">Result:</td>
+						<td class="template_value_fail" data-i18n="fail">Fail</td>
+					</tr>
+				{{/rollLess() roll1 96}}
+			{{/rollLess() success 50}}
+		{{/rollGreater() roll1 success}}
+
+		<!-- Damage and Other Info -->
+
+		<tr>
+			<td class="template_label" data-i18n="dam-u">Dam:</td>
+			<td class="template_value">{{damage}}</td>
+		</tr>
+
+		{{#rollTotal() roll1 1}}
+			<tr>
+				<td class="template_label" data-i18n="extreme-damage">Extreme Dam:</td>
+				<td class="template_value">{{extremedamage}}</td>
+			</tr>
+		{{/rollTotal() roll1 1}}
+
+		{{#rollBetween() roll1 2 extreme}}
+			<tr>
+				<td class="template_label" data-i18n="extreme-damage">Extreme Dam:</td>
+				<td class="template_value">{{extremedamage}}</td>
+			</tr>
+		{{/rollBetween() roll1 2 extreme}}
+
+		{{#^rollTotal() strain 0}}
+			<tr>
+				<td class="template_label" data-i18n="strain">Strain:</td>
+				<td class="template_value">{{strain}}</td>
+			</tr>
+		{{/^rollTotal() strain 0}}
+
+	</table>
+</rolltemplate>

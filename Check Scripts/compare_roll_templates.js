@@ -7,6 +7,7 @@
  * pixel (Todo 28). Roll20's own inline roll CSS is added to both pages so those spans are styled as in chat. Not in the gate: needs puppeteer and Google Chrome.
  *
  * Usage: node compare_roll_templates.js ghost_of_arcadia.html before.css after.css   (translation.json is read from the html's folder)
+ *        ONLY=coc-1,coc-dice-roll limits the run to those cards (used when other cards were removed from the stylesheet).
  *        NODE_PATH must resolve puppeteer. Exit 1 on any difference.
  */
 const fs=require("fs"),puppeteer=require("puppeteer");
@@ -14,7 +15,9 @@ const [,, htmlP, cssA, cssB]=process.argv;
 const html=fs.readFileSync(htmlP,"utf8").replace(/\r/g,"");
 const TR=JSON.parse(fs.readFileSync(htmlP.replace(/[^\/]*$/,"translation.json"),"utf8"));
 const all=[...html.matchAll(/<rolltemplate class="sheet-rolltemplate-([\w-]+)">([\s\S]*?)<\/rolltemplate>/g)];
-const names=[...new Set([...all.map(m=>m[1]), ...[...fs.readFileSync(cssA,"utf8").matchAll(/\.sheet-rolltemplate-([\w-]+)/g)].map(m=>m[1])])];
+const only=process.env.ONLY?process.env.ONLY.split(","):null;
+const names0=[...new Set([...all.map(m=>m[1]), ...[...fs.readFileSync(cssA,"utf8").matchAll(/\.sheet-rolltemplate-([\w-]+)/g)].map(m=>m[1])])];
+const names=only?names0.filter(n=>only.includes(n)):names0;
 const render=(b)=>b.replace(/\{\{[#^\/][^}]*\}\}/g,"").replace(/\{\{[^}]*\}\}/g,"12").replace(/class="([^"]+)"/g,(m,c)=>'class="'+c.split(/\s+/).map(x=>"sheet-"+x).join(" ")+'"');
 const extra=`<table><caption>x</caption><tr class="sheet-template_row_background"><td class="sheet-template_label">l</td><td class="sheet-template_value">`+
  ["","fullcrit","fullfail","importantroll","fullcrit importantroll"].map(c=>`<span class="inlinerollresult ${c}">12</span>`).join("")+`</td></tr>`+

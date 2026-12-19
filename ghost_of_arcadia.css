@@ -10899,6 +10899,24 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	pointer-events: none;
 }
 
+/* XP -> Reputation and XP -> Faction are retired (ruled 2026-12-19): neither can be picked, and a row that already holds one stays as read-only history
+   (deleting it still works, the delete control is outside the row). The worker sets ledger_retired_lock to 1 on such a row. The flag input sits before
+   ledger_credits_lock in the markup, so the credits rule above keeps its adjacent sibling and this one reaches the row with the general sibling combinator. */
+.ui-dialog .tab-content .charsheet select[name="attr_ledger_choice"] option[value="xp_reputation"],
+.ui-dialog .tab-content .charsheet select[name="attr_ledger_choice"] option[value="xp_faction"] {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_ledger_retired_lock"][value="1"] ~ .sheet-repeating-ledger-row select[name="attr_ledger_choice"] option[value="xp_reputation"],
+.ui-dialog .tab-content .charsheet input[name="attr_ledger_retired_lock"][value="1"] ~ .sheet-repeating-ledger-row select[name="attr_ledger_choice"] option[value="xp_faction"] {
+	display: block;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_ledger_retired_lock"][value="1"] ~ .sheet-repeating-ledger-row {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
 /* Flex Widths */
 .ui-dialog .tab-content .charsheet .ledger-choice { flex: 1 1 18%; }
 .ui-dialog .tab-content .charsheet .ledger-value, .ui-dialog .tab-content .charsheet .ledger-value-header { flex: 1 1 8% }

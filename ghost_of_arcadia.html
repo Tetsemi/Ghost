@@ -31170,14 +31170,6 @@
 						<input class="sheet-attr-input-small sheet-xp-cost sheet-readonly" type="text" name="attr_xpledger_allies_cost"/>
 					</div>
 					<div class="sheet-ledger-row">
-						<div class="sheet-ledger-label" data-i18n="xp_to_rep_total-u">XP -> Rep. Total</div>
-						<input class="sheet-attr-input-small sheet-xp-cost sheet-readonly" type="text" name="attr_xpledger_reputation_cost"/>
-					</div>
-					<div class="sheet-ledger-row">
-						<div class="sheet-ledger-label" data-i18n="xp_to_factions_total-u">XP -> Factions Total</div>
-						<input class="sheet-attr-input-small sheet-xp-cost sheet-readonly" type="text" name="attr_xpledger_faction_cost"/>
-					</div>
-					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="xp_to_flaws_total-u">XP -> Flaws Total</div>
 						<input class="sheet-attr-input-small sheet-xp-gain sheet-readonly" type="text" name="attr_xpledger_flaws_gain"/>
 					</div>
@@ -31204,6 +31196,7 @@
 					</div>
 				</div>
 				<fieldset class="repeating_ledger">
+					<input type="hidden" name="attr_ledger_retired_lock" value="0"/>
 					<input type="hidden" name="attr_ledger_credits_lock" value="0"/>
 					<div class="sheet-repeating-ledger-row">
 						<div class="flex-cell ledger-choice">
@@ -71863,6 +71856,25 @@ const syncLedgerCreditLocks = () => {
 	});
 };
 
+/* XP -> Reputation and XP -> Faction are retired (ruled 2026-12-19): Ally tiers rise by story, not XP. The two choices stay in the select only so a row that
+   already holds one can still show its label; the CSS hides them from the dropdown, the ledger handler refuses a new pick, and a row that already holds one is
+   read-only history that still counts against XP remaining (the aggregates keep summing it). `ledger_retired_lock` is the per-row flag the CSS reads ("1"
+   while the row holds a retired choice). It follows the choice only, so the ledger handler recomputes it and it is recomputed once on open. */
+const RETIRED_LEDGER_CHOICES = ["xp_faction", "xp_reputation"];
+const syncLedgerRetiredLocks = () => {
+	getSectionIDs("repeating_ledger", (ids) => {
+		const keys = ids.flatMap(id => [`repeating_ledger_${id}_ledger_choice`, `repeating_ledger_${id}_ledger_retired_lock`]);
+		getAttrs(keys, (v) => {
+			const updates = {};
+			ids.forEach(id => {
+				const want = RETIRED_LEDGER_CHOICES.includes(v[`repeating_ledger_${id}_ledger_choice`]);
+				if ((v[`repeating_ledger_${id}_ledger_retired_lock`] === "1") !== want) updates[`repeating_ledger_${id}_ledger_retired_lock`] = want ? "1" : "0";
+			});
+			if (Object.keys(updates).length) setAttrs(updates, { silent: true });
+		});
+	});
+};
+
 /* On open, once per character: every XP -> Credits row already on the sheet was paired with a Money Ledger row (or none) by hand, so each is
    marked legacy and left alone. Without this, editing an old row would add the same credits a second time. */
 const adoptLegacyXpCreditRows = () => {
@@ -72255,6 +72267,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 			recalcArmorTotals();
 			recalcCtVitalityTotal();
 			syncLedgerCreditLocks();			/* on-open: rows that were XP -> Credits when the sheet was locked carry no flag until something recomputes it */
+			syncLedgerRetiredLocks();			/* on-open: rows that hold a retired XP -> Reputation or XP -> Faction choice carry no flag until something recomputes it */
 			adoptLegacyXpCreditRows();			/* on-open, once: marks XP -> Credits rows that predate the Money Ledger sync so an edit does not add their credits twice */
 			recalcMoneyLedger();				/* on-open refresh: money_running_total and money_balance are
 										   written only by the credit/debit change handler, so stored
@@ -80663,16 +80676,22 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 	   lock carries ledger_credits_lock and is never refused: it changes no value. */
 	const src = (eventInfo && eventInfo.sourceAttribute) || "";
 	const picked = /^repeating_ledger_.+_ledger_choice$/.test(src) && eventInfo.newValue === "xp_credits";
+	/* XP -> Reputation and XP -> Faction (retired 2026-12-19) are refused the same way, with or without the lock, unless the row already carries the retired flag. */
+	const pickedRetired = /^repeating_ledger_.+_ledger_choice$/.test(src) && RETIRED_LEDGER_CHOICES.includes(eventInfo.newValue);
 
 	getSectionIDs("repeating_ledger", function (ids) {
 		const fieldNames = ids.flatMap(id => [
 			`repeating_ledger_${id}_ledger_choice`,
 			`repeating_ledger_${id}_ledger_choice_value`,
 			`repeating_ledger_${id}_ledger_choice_value_skill`
-		]).concat(["char_creation_lock"], picked ? [src.replace(/ledger_choice$/, "ledger_credits_lock")] : []);
+		]).concat(["char_creation_lock"], picked ? [src.replace(/ledger_choice$/, "ledger_credits_lock")] : [], pickedRetired ? [src.replace(/ledger_choice$/, "ledger_retired_lock")] : []);
 
 		getAttrs(fieldNames, function (values) {
 			if (picked && values.char_creation_lock === "1" && values[src.replace(/ledger_choice$/, "ledger_credits_lock")] !== "1") {
+				setAttrs({ [src]: "0" });
+				return;
+			}
+			if (pickedRetired && values[src.replace(/ledger_choice$/, "ledger_retired_lock")] !== "1") {
 				setAttrs({ [src]: "0" });
 				return;
 			}
@@ -80685,7 +80704,7 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 				xp_skill_roll_skill: 0,
 				xp_spells: 0,
 				xp_credits: 0,
-				xp_reputation: 0,
+				xp_reputation: 0,		/* retired choices: still summed so an old row keeps counting against XP remaining */
 				xp_faction: 0,
 //              xp_flaws: 0,
 //              xp_perks: 0,
@@ -80725,6 +80744,7 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 			setAttrs(updates);
 			syncXpCreditRows();
 			syncLedgerCreditLocks();
+			syncLedgerRetiredLocks();
 		});
 	});
 });

@@ -5,6 +5,9 @@
  *       background is at least 4.5:1 (WCAG AA for normal text; the cards use 13px text).
  *   C2  all six result cells of one card have the same font weight (they were bold for three and regular for three in some cards).
  *   C3  the Minion defence value cell (text on its own cell background) is at least 4.5:1: it was white on light gray, 1.15:1.
+ *   C4  the highlighted Result row works: no selector spells tr.template_row_background without the sheet- prefix (that matched
+ *       nothing), each live card that uses the row styles tr.sheet-template_row_background, and its Result label text against
+ *       the row background is at least 4.5:1 (black on the purple accent was 2.46:1). Todo 28.
  *
  * It resolves the --rt_ roles through the palette, so a color change that breaks a pair fails here. Static: each rule is applied in
  * source order to the cell it names (same specificity inside a card), so it does not replace the Chrome measurement
@@ -53,5 +56,16 @@ for (const root of LIVE) {
 	if (!fg || !bg) fails.push("C3 coc-miniondef td.sheet-template_value: color or background did not resolve");
 	else if (ratio(fg, bg) < 4.5) fails.push(`C3 coc-miniondef value cell: ${ratio(fg, bg).toFixed(2)}:1`);
 }
+if (/tr\.template_row_background/.test(css)) fails.push("C4 a selector uses tr.template_row_background without the sheet- prefix; Roll20 prefixes the class, so it matches nothing");
+for (const root of LIVE) {
+	const section = html.split(`<rolltemplate class="sheet-rolltemplate-${root}">`)[1].split("</rolltemplate>")[0];
+	if (!section.includes('class="template_row_background"')) { fails.push(`C4 ${root}: no Result row uses template_row_background; update the list in this test`); continue; }
+	const row = cell(root, "tr.sheet-template_row_background");
+	const lab = cell(root, "tr.sheet-template_row_background td.sheet-template_label");
+	const bg = rgb(resolve(row["background-color"] || "") || ""), fg = rgb(resolve(lab["color"] || vars["--rt_text"] || "black") || "");
+	if (!bg) { fails.push(`C4 ${root}: the highlighted Result row has no background rule`); continue; }
+	if (!fg) { fails.push(`C4 ${root}: the Result label color did not resolve`); continue; }
+	if (ratio(fg, bg) < 4.5) fails.push(`C4 ${root}: Result label ${ratio(fg, bg).toFixed(2)}:1 on the highlighted row`);
+}
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
-console.log("PASS — result cells: contrast at least 4.5:1, one weight per card, Minion defence value readable");
+console.log("PASS — result cells: contrast at least 4.5:1, one weight per card, Minion defence value readable, highlighted Result row styled with a readable label");

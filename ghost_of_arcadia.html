@@ -82098,12 +82098,12 @@ const registerChangeLogWatchers = () => {
 
 /* Creation limits (ruled 2026-12-19), enforced until char_creation_lock is set. After the lock nothing here runs, so a character in play is never cut back.
    Skill cap: no skill reaches more than 75 from skill points and Foundational XP combined. The stored skill input holds the skill's base plus those points,
-   so a value typed above 75 is put back to 75. Language (Own) (language_caltheran) is exempt: it starts at EDU. Bonuses from
+   so a value typed above 75 is put back to 75. Language (Own) (`language_own`, the native language row: the ancestry's language, Caltheran for a Human) is exempt: it starts at EDU. The second language row (`language_caltheran`, Caltheran or Other for a Human) is capped like any other skill. Bonuses from
    ancestry, background and talents are added after the input and are not capped. */
 const SKILL_CREATION_CAP = 75;
 const SKILL_CAP_KEYS = Object.keys(skillDataMap);
 for (let i = 1; i <= 13; i++) if (!SKILL_CAP_KEYS.includes("otherskill" + i)) SKILL_CAP_KEYS.push("otherskill" + i);
-const SKILL_CAP_ATTRS = SKILL_CAP_KEYS.filter(k => k !== "language_caltheran").map(k => `${k}_skill_mdr`);
+const SKILL_CAP_ATTRS = SKILL_CAP_KEYS.filter(k => k !== "language_own").map(k => `${k}_skill_mdr`);
 const capSkillAtCreation = (eventInfo) => {
 	const attr = (eventInfo && eventInfo.sourceAttribute) || "";
 	if (!SKILL_CAP_ATTRS.includes(attr)) return;

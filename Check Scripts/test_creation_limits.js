@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Creation limits (Todo 38, ruled 2026-12-19), enforced until char_creation_lock is set; after the lock nothing is cut back.
- *  - Skill cap: a skill input typed above 75 is put back to 75 (skill points and Foundational XP combined). Language (Own) is exempt.
+ *  - Skill cap: a skill input typed above 75 is put back to 75 (skill points and Foundational XP combined). Language (Own) is exempt: that is the language_own row,
+ *    the ancestry's own language (Caltheran for a Human); the second row, language_caltheran, is capped.
  *  - Starting credits: every character begins with 20,000 credits; XP -> Credits and the Debt grant are added on top. The cap is on hand-entered Transfer In
  *    rows (no money_xp_source) only. A value that would go over is cut back on the row being edited. An XP -> Credits row that predates the sync
  *    (ledger_credit_legacy) was typed in by hand, so its credits are added to the allowance.
@@ -57,9 +58,11 @@ S = { char_creation_lock: "1" }; edit(`${skill}_skill_mdr`, 90);
 eq(S[`${skill}_skill_mdr`], "90", "locked: nothing is cut back");
 S = {}; edit("otherskill13_skill_mdr", 80);
 eq(S.otherskill13_skill_mdr, "75", "unlocked: a free-text Other slot is capped too");
+S = {}; edit("language_own_skill_mdr", 90);
+eq(S.language_own_skill_mdr, "90", "Language (Own), the native language row (Halvrenn on a Feran, Caltheran on a Human), is exempt");
 S = {}; edit("language_caltheran_skill_mdr", 90);
-eq(S.language_caltheran_skill_mdr, "90", "Language (Own) is exempt");
-eq("language_caltheran" in m.skillDataMap, true, "Language (Own) is in skillDataMap, so the exemption is an explicit exclusion");
+eq(S.language_caltheran_skill_mdr, "75", "the second language row (Caltheran, or Other for a Human) is capped like any other skill");
+eq(["language_own", "language_caltheran"].every((k) => k in m.skillDataMap), true, "both language rows are in skillDataMap, so the exemption is an explicit exclusion");
 
 /* starting credits */
 const mrow = (id, choice, credit, src) => { S[`repeating_moneyledger_${id}_money_choice`] = choice; S[`repeating_moneyledger_${id}_money_credit`] = String(credit); if (src) S[`repeating_moneyledger_${id}_money_xp_source`] = src; };

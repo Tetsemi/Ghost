@@ -19,7 +19,7 @@ Ruled the same day (no longer a question): Specialist careers are not exempt fro
 
 ## With the author
 
-Q2 and Q9 to Q19. Q2 was asked of the author directly. Q19 (districts and zones) and Q9 (Perks and Flaws by type) keep Todo items 22 and 24 blocked.
+Q2 and Q9 to Q24. Q2 was asked of the author directly; Q23 and Q24 were asked 2026-12-19. Q19 (districts and zones) and Q9 (Perks and Flaws by type) keep Todo items 22 and 24 blocked.
 
 ````
 **Sheet questions for the author (1/2)**
@@ -41,4 +41,12 @@ Q2 and Q9 to Q19. Q2 was asked of the author directly. Q19 (districts and zones)
 **Q17. Network Scan.** The Guide gives no Range. What is it?
 **Q18. Cyber Rejection.** The Flaw says cyberware costs extra Vitality and has a harder installation, "as defined in the Cyberware rules". What are the Vitality and difficulty numbers?
 **Q19. Districts and zones.** Chapter 2 describes three bands (Core, Midline, Periphery). The sheet has eight zones, and arcology, prestige, bay and ashfall have no band in the chapter. Which model should the Lifestyle tab follow?
+````
+
+---
+
+````
+**Sheet questions for the author (3/3): talents with the same name on different careers**
+**Q23. Deadzone Entry.** Combat Engineer (Tier 2, 10 XP, Passive, 1/Scene, needs Breachfinder's Eye) and Operator (Tier 3, 15 XP, Free Action, 1 Strain, 1/Scene, needs Rapid Clearance) share a name but have different effects. Should one be renamed, and to what?
+**Q24. Endurance Conditioning.** Combat Medic (Tier 4, 20 XP), Operator (Tier 3, 15 XP), Pilot (Tier 4, 20 XP) and Vanguard (Tier 3, 15 XP) all give +2 maximum HP, Passive, Permanent, with different prerequisites and slightly different wording. Is a shared name intended, as with Strain Buffer? If so, should the wording be identical?
 ````

@@ -69090,6 +69090,7 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 	allSkills.forEach(skill => {
 		const bs = skill === "language_own" && ownFromEdu ? edu
 			: skill === "language_caltheran" ? Math.min(75, edu)
+			: skill === "dodge" ? Math.floor((parseInt(values.dex, 10) || 0) / 2)	/* Dodge: Base is half DEX (rules text), so it is Bs and counts toward the caps */
 			: (baseSkillLookup[skill] || 0);
 		const boxIsPoints = skill === "language_caltheran" || (skill === "language_own" && ownFromEdu);
 		let sp = parseInt(values[`${skill}_sp_mdr`], 10) || 0;
@@ -69115,13 +69116,6 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 			}, 0);
 
 		let total = bs + sp + bgBonus + talentBonus;
-
-		if (skill === "dodge") {
-			const idex = parseInt(values.dex, 10) || 0;
-			const dexBonus = Math.floor(idex / 2);
-			total += dexBonus;
-			if (debug_on) console.log(`[Dodge] DEX=${idex}, +${dexBonus}`);
-		}
 
 		/* No skill total passes 90 (ruled 2026-12-19), bonuses included. Points that would only push the total past 90 are not spent: the SP box is
 		   cut back by the excess, never below zero, and the points return to the pool. */

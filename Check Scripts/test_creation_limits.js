@@ -54,6 +54,7 @@ eq(capTo("natural_world", 10, 65), "65", "unlocked: base 10 + 65 points reaches 
 eq(capTo("natural_world", 10, 40), "40", "unlocked: a value under the cap is untouched");
 eq(capTo("natural_world", 10, 90, { char_creation_lock: "1" }), "80", "locked: base 10 + 90 points is cut back to 80, the 90 limit");
 eq(capTo("natural_world", 10, 80, { char_creation_lock: "1" }), "80", "locked: base 10 + 80 points reaches 90 and is allowed");
+eq(capTo("dodge", 20, 80), "55", "unlocked: Dodge at DEX 40 has Bs 20, so 55 points reach 75");
 eq(capTo("dodge", 0, 80), "75", "unlocked: base 0 is cut to 75 points");
 eq(capTo("language_own", 60, 40), "30", "unlocked: Language (Own) at EDU 60 may pass 75 only up to 90, so 30 points");
 eq(capTo("language_own", 60, 20), "20", "unlocked: Language (Own) at EDU 60 takes 20 points (80)");
@@ -95,11 +96,11 @@ eq(ownTotal(false, 10, 60), "85", "older character: points above the start still
 }
 /* every skill's displayed total stops at 90, bonuses included */
 const skillTotal = (k, pts, extra) => calc("human", Object.assign({ [`${k}_sp_mdr`]: String(pts), char_creation_lock: "1" }, extra || {}))[`${k}_mdr`];
-eq(skillTotal("dodge", 80, { dex: "40" }), "90", "Dodge: 80 points + 20 from DEX stops at 90");
+eq(skillTotal("dodge", 80, { dex: "40" }), "90", "Dodge: Bs 20 (half DEX) + 80 points stops at 90");
 eq(S.dodge_sp_mdr, "70", "Dodge: the 10 points that would only pass 90 are cut back from the SP box");
 eq(skillTotal("dodge", 60, { dex: "40" }), "80", "Dodge: a total under 90 is untouched");
 eq(S.dodge_sp_mdr, "60", "Dodge: an SP box under the limit is untouched");
-eq([S.dodge_base_mdr, S.dodge_skill_mdr], ["0", "60"], "Dodge: Bs is 0 and the derived box holds Bs + SP");
+eq([S.dodge_base_mdr, S.dodge_skill_mdr], ["20", "80"], "Dodge: Bs is half DEX and the derived box holds Bs + SP");
 eq(skillTotal("natural_world", 65), "75", "Natural World: base 10 + 65 points is 75");
 eq([S.natural_world_base_mdr, S.natural_world_sp_mdr, S.total_skill_points_spent], ["10", "65", "65"], "Natural World: Bs 10, SP 65, 65 spent");
 eq(skillTotal("natural_world", 95, { char_creation_lock: "1" }), "90", "Natural World: 95 points is cut to the 80 that reach 90");

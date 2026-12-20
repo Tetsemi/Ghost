@@ -3374,18 +3374,18 @@ select[name="attr_damage_bonus"] {
 	display: flex;
 	flex-wrap: nowrap;
 	justify-content: space-between;
-	column-gap: 8px;
+	column-gap: 4px;
 	max-width: var(--cs_sheet_width);
 	width: 100%;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-skill-column {
-	width: 32%;
+	width: 33%;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-skill-grid-header {
 	display: grid;
-	grid-template-columns: 20px 1fr 30px 30px;
+	grid-template-columns: 20px 1fr 28px 28px 28px;
 	align-items: center;
 	background-color: var(--cs_btn_inactive_bg);
 	color: var(--cs_btn_inactive_text);
@@ -3397,7 +3397,7 @@ select[name="attr_damage_bonus"] {
 
 .ui-dialog .tab-content .charsheet .sheet-skill-grid {
 	display: grid;
-	grid-template-columns: 20px 1fr 30px auto; /* last two are SP + Val */
+	grid-template-columns: 20px 1fr 28px 28px 28px; /* last three are Bs, SP and Val */
 	column-gap: 0px;
 }
 
@@ -3459,10 +3459,16 @@ select[name="attr_damage_bonus"] {
 	padding: 0;
 }
 
+/* Read-only Bs (base) cell: the same height as the SP box beside it */
+.ui-dialog .tab-content .charsheet .sheet-skill-input.sheet-skill-base {
+	height: var(--cs_row_height_sm);
+	width: 28px;
+}
+
 /* Editable skill point input */
 .ui-dialog .tab-content .charsheet .skill-input {
 	height: var(--cs_row_height_sm);
-	width: 30px;
+	width: 28px;
 	text-align: center;
 	margin: 0;
 	padding: 0;
@@ -3510,7 +3516,8 @@ select[name="attr_damage_bonus"] {
 	display: flex;
 	align-items: center;
 	gap: 4px;
-	width: 180px;
+	width: auto;
+	min-width: 0;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-improved-indicator {

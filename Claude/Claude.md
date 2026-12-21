@@ -46,6 +46,7 @@ Project sync is from GitHub only. **`ghost_of_arcadia.html` is the only file not
 | `Documentation/main color theme.css` | Master colour palette notes for the themes |
 | `GoA Core Rules 2026-07-01.pdf` | Core rulebook reference (world, skills, careers). **Not in the repository or the project** — upload it when rules text is needed |
 | `Ghost Guide to the Arcane.pdf` | Spell reference (casting, schools, spells). **Not in the repository or the project** — upload it when rules text is needed |
+| `Wards_and_Districts.pdf`, `Lifestyles_-_Ghost_of_Arcadia.pdf` | The district chapter ("Chapter X: New Arcadia", printed pp. 788–879: the 36 districts in eight groups, transit, aerodromes, arcologies) and the earlier Lifestyles chapter (pp. 679–704) that the Lifestyle tab was built from in April 2026. Neither prints per-district modifiers; those came from `District_Lifestyle_Matrix.html`. **Not in the repository or the project** — upload them when rules text is needed. Received 2026-12-21 |
 | `Ghost of Arcadia Volume I Characters and City` and `Volume II Field Reference` (Word exports, received 2026-12-21) | The First Edition core rules in two volumes: Volume I covers character creation, ancestries, backgrounds, skills, careers and the core rules; Volume II covers chapters 10 to 20 (gear, cyberware, vehicles, combat, magic, slicing, medical care, downtime, lifestyles). **Not in the repository or the project** — upload them when rules text is needed |
 
 ---

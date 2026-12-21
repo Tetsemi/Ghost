@@ -10,7 +10,7 @@ Nothing in this document has been changed on the sheet. It records what the book
 
 ## Summary
 
-The Lifestyle tab already matches this chapter closely. Every floor-plan price, every slot count and every tier's Downtime Event modifier agrees with `lifestyleTierDataMap`, and all 28 `lifestyleFeatureDataMap` entries (25 named Features and Amenities plus the three Training Facility sizes) agree with `lifestyleFeatureDataMap` on purchase price, upkeep and slots. The gaps are the security-package stacking (shared with Chapter 19), the Gallery and Home Bar collection values, and an internal inconsistency in the book's tier price ranges.
+The Lifestyle tab already matches this chapter closely. Every floor-plan price, every slot count and every tier's Downtime Event modifier agrees with `lifestyleTierDataMap`, and all 28 `lifestyleFeatureDataMap` entries (25 named Features and Amenities plus the three Training Facility sizes) agree with `lifestyleFeatureDataMap` on purchase price, upkeep and slots. The gaps are the security-package stacking (shared with Chapter 19), the new **Home District** rule, the Gallery and Home Bar collection values, and an internal inconsistency in the book's tier price ranges.
 
 ## Tier and floor-plan check
 
@@ -39,11 +39,13 @@ The ranges printed under the High, Luxury and Protected Enclave headings do not 
 | L5 | Safehouses use the same tier, size, district and slot framework; a Streets character cannot lease one. | `repeating_safehouses` with split cost. | Matches. **Confirm** Streets cannot be chosen for a safehouse. |
 | L6 | District modifiers are listed in the *Ghost Guide to New Arcadia* and the District Quick Reference, not in this volume. | `districtDataMap` (36 districts). | Cannot be checked here. |
 | L7 | Feature effects (Workshop −25% materials, Arcane Workspace +10% study and −30% credits, Medical Bay, Research Archive reroll and so on). | Description text only. | GM-side; spot-check the `_desc-u` text against the chapter when the features are next touched. |
+| L8 | **Home District**: one district, declared at creation if the history supports it or after two consecutive Downtime periods with a residence there; lapses after two periods without one. While operating there: a Bonus Die on **Navigate** and **Streetwise**, and on other rolls where local familiarity matters (Guide's call). | None. | **Missing.** A Home District select (from `districtDataMap`) and a note on the two roll buttons would cover it. |
 
 ## Questions for the author or Kameron
 
 1. High, Luxury and Protected Enclave monthly ranges under the tier headings disagree with the floor-plan table. Which is right? (The sheet uses the floor plans.)
 2. Several security packages at one residence: charge all of them and count only the best, or allow only one?
+3. Add a Home District to the Lifestyle tab?
 
 ## Validation checklist
 
@@ -52,3 +54,4 @@ Use these as the pass conditions when the matching changes are built.
 - [ ] Tier costs, slots and DT modifiers match the floor-plan tables.
 - [ ] Feature and amenity costs, upkeep and slots match.
 - [ ] Security DT counts the best package only.
+- [ ] A Home District, if added, gives the Bonus Die note on Navigate and Streetwise.

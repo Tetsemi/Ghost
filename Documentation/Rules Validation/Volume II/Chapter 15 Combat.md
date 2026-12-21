@@ -46,7 +46,7 @@ Prone, Helpless, Dying and Surprised are defined in 15.4, 15.5, 15.7 and 15.1 ra
 | # | Rule (book) | Sheet today | Status |
 |---|---|---|---|
 | C1 | **Bloodied** applies when HP falls **below** half maximum and ends when HP returns to **at least** half. **Tired** is the same against Strain. | `recalcMov`, `recalcDiceModifier`, `recalcMinionDiceModifier`, `recalcMinionMov`: `hp <= hpMax / 2` and `strain <= strainMax / 2`. | **Differs at exactly half.** A 20-HP character at 10 HP is Bloodied on the sheet and not in the book. Change `<=` to `<` in all four places (and the condition rule text). |
-| C2 | Ordinary flat modifiers cap at +20% / −20%. **Bloodied, Tired and Majorly Wounded** are the only conditions that may push past −20%, and the final penalty cannot exceed **−30%** (Volume I Chapter 9 has the full rule). | `Math.max(cond, -20)`: the three conditions together are capped at −20, then the manual ±10/±20 toggle is added on top. | **Differs.** All three together should give −30, and the manual toggle plus conditions should not pass −30. Read Volume I §9 before changing. |
+| C2 | Ordinary flat modifiers cap at +20% / −20%. **Bloodied, Tired and Majorly Wounded** are the only conditions that may push past −20%, and the final penalty cannot exceed **−30%** (Volume I Chapter 9 has the full rule). | `Math.max(cond, -20)`: the three conditions together are capped at −20, then the manual ±10/±20 toggle is added on top. | **Differs.** All three together should give −30, and the manual toggle plus conditions should not pass −30. Confirmed by Volume I §9.3 (ordinary subtotal capped at ±20, then the exceptional penalties, final floor −30). |
 | C3 | **Quick Aim** (+10%) and **Focused Aim** (+10% and 1 bonus die) **do not stack**. Focused Aim cannot be used with Burst Fire or Full Auto. | The aim toggle allows `"both"`: +20% and the bonus die. | **Differs.** Make the two buttons exclusive, and block Focused with BF/FA. |
 | C4 | Initiative: DEX roll by Success Tier; ties go to **raw DEX before temporary modifiers**, then PCs before NPCs. Surprise gives the ambushers 1 bonus die and the surprised 1 penalty die; Disoriented gives 1 penalty die. | `!initdex` ranks by tier then by DEX **with** `dice_modifier_checkbox` folded in; no bonus or penalty dice. | **Differs.** The tie-break should use unmodified DEX and favour PCs; bonus/penalty dice are not supported. |
 | C5 | A ranged attack two or more bands past the listed maximum is not allowed. | Allowed with one penalty die per band. | Differs (also W3 in Chapter 10). |
@@ -61,7 +61,7 @@ Prone, Helpless, Dying and Surprised are defined in 15.4, 15.5, 15.7 and 15.1 ra
 ## Questions for the author or Kameron
 
 1. Bloodied and Tired at exactly half: confirm the book's "below half" is intended (the sheet uses at-or-below).
-2. Penalty cap: confirm the −30 total cap and the Bloodied/Tired/Majorly Wounded exception from Volume I §9 before the worker changes.
+2. Penalty cap: Volume I §9.3 confirms the −30 final floor; build it in the same delivery as the Volume I Chapter 9 Fumble fix?
 3. Weakened is on the sheet and in neither volume. Retire it?
 4. Add Bleeding, Majorly Wounded and Unconscious to `conditionsDataMap`?
 

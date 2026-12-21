@@ -10,13 +10,13 @@ Nothing in this document has been changed on the sheet. It records what the book
 
 ## Summary
 
-Chapter 16 holds the casting rules only; the spell catalog stays in *The Ghost's Guide to the Arcane*, so `spellDataMap` cannot be checked against this volume. The sheet already follows most of the chapter, including the 2026-12-09 Universal ruling and the 2026-12-19 Primary Arcane School ruling. One rule contradicts an earlier author ruling and needs a decision: **spells at creation are bought with Foundational XP alone**, which removes the 30 Spell XP the sheet grants to a primary Arcane career.
+Chapter 16 holds the casting rules only; the spell catalog stays in *The Ghost's Guide to the Arcane*, so `spellDataMap` cannot be checked against this volume. The sheet already follows most of the chapter, including the 2026-12-09 Universal ruling and the 2026-12-19 Primary Arcane School ruling. One rule needs a decision: **spells at creation are bought with Foundational XP alone**, which removes the 30 Spell XP the sheet still grants to a primary Arcane career. The Todo list holds two conflicting 2026-12-09 answers on this (see M1).
 
 ## Rules that bear on sheet code
 
 | # | Rule (book) | Sheet today | Status |
 |---|---|---|---|
-| M1 | **At creation, buy eligible spells with Foundational XP alone.** No separate spell pool is mentioned in either volume (Volume I Step 9 says the same). | `careerSpellXp` grants 30 Spell XP to a primary career of type `arcane` (ruled by the author 2026-12-09); `spell_xp_remaining` / `spell_xp_spent` track it. | **Conflicts with the 2026-12-09 ruling.** Needs the author to confirm which stands. If the pool goes, existing characters need a ledger migration (the Background XP retirement is the pattern). |
+| M1 | **At creation, buy eligible spells with Foundational XP alone.** No separate spell pool is mentioned in either volume (Volume I Step 9 says the same). | `careerSpellXp` grants 30 Spell XP to a primary career of type `arcane`; `spell_xp_remaining` / `spell_xp_spent` track it. | **Conflicts with the sheet.** The Todo list records two 2026-12-09 answers: one (Core Rules Review) says to use the shared 30 Foundational XP and remove the separate 30, held for the spell migration; the other (line 159) says the code already matches a ruling that a primary Arcane career grants 30. The book agrees with the first. Needs Kameron to say which stands; removing the pool needs a ledger migration for characters who spent it. |
 | M2 | Spells learned in play: Common 100 Cr per total XP, no Action or check; Rare 250 Cr per total XP, one Downtime Action and an Arcana check (Fumble pays base; Failure 150%; Success 100%; Hard 75%; Extreme or Critical 50%). Arcane Workspace: +10% and −30% credits once. | Spell XP is recorded; credits are not. | Not modelled. The Money Ledger could take a "spell study" row type. |
 | M3 | Primary School: the first Arcane Career fixes it. Secondary School (each later Arcane Career): +2 XP Common, +5 XP Rare, **+1 Strain** to cast. Universal: neither surcharge. | `spellOffSchoolPenalty` adds 1 Strain for any school but the declared Primary and Universal (`difftest_offschool.js`). | Matches. The sheet takes the Primary from the player's declaration (ruled 2026-12-19), which is compatible. |
 | M4 | **Check permission first**: casting needs access to the school through an Arcane Career; a natural 01 cannot grant access to an untrained school. | Any learned spell row rolls its school's Magic skill. | **Confirm** whether the sheet should stop a spell from a school the character has no Arcane Career for. |
@@ -30,7 +30,7 @@ Chapter 16 holds the casting rules only; the spell catalog stays in *The Ghost's
 
 ## Questions for the author or Kameron
 
-1. Spells at creation from Foundational XP alone (both volumes) against the 2026-12-09 ruling of 30 Spell XP for a primary Arcane career. Which stands?
+1. Spells at creation from Foundational XP alone (both volumes). The Todo list has two 2026-12-09 answers, one removing the 30 Spell XP and one keeping it. Which stands?
 2. Should the sheet stop a spell row from rolling a school the character has no Arcane Career for?
 
 ## Validation checklist

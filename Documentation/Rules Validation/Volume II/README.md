@@ -18,7 +18,7 @@ These documents change nothing on the sheet. Each finding is meant to be ruled o
 | [17 Slicing the ArcNet](Chapter%2017%20Slicing%20the%20ArcNet.md) | — | — | — | — | — | Mostly Guide procedure; deck ratings agree; current Stability and Programs are missing. |
 | [18 Medical Care](Chapter%2018%20Medical%20Care.md) | — | — | — | — | — | Healing Saturation and per-wound records are missing; StimPax, Trauma Patch, NanoClot and strain-dose limits differ. |
 | [19 Downtime](Chapter%2019%20Downtime.md) | — | — | — | — | — | Security packages stack on the sheet; the 99% advancement limit conflicts with the 90% ruling; no attribute XP reason. |
-| [20 Lifestyles](Chapter%2020%20Lifestyles.md) | — | — | — | — | — | Tiers, slots and features all agree; the book's own High-and-above price ranges disagree with its floor plans. |
+| [20 Lifestyles](Chapter%2020%20Lifestyles.md) | — | — | — | — | — | Tiers, slots and features all agree; Home District is new; the book's own High-and-above price ranges disagree with its floor plans. |
 
 "Book entries compared" counts distinct names read from catalog tables and item entries, so a few are supply or resupply lines rather than items.
 
@@ -26,7 +26,7 @@ These documents change nothing on the sheet. Each finding is meant to be ruled o
 
 These contradict an earlier ruling or need the author, so no code should change until they are settled.
 
-1. **Spell XP at creation** (Chapter 16, M1): both volumes say spells are bought with Foundational XP alone; the author ruled on 2026-12-09 that a primary Arcane career grants 30 Spell XP.
+1. **Spell XP at creation** (Chapter 16, M1): both volumes say spells are bought with Foundational XP alone. The Todo list holds two 2026-12-09 answers: one removes the separate 30 Spell XP (held for the spell migration), the other records that a primary Arcane career grants 30. The sheet still grants it.
 2. **Skill advancement ceiling** (Chapter 19, D5): Volume II stops improvement at 99%; Todo 42 (ruled 2026-12-19) caps every skill at 90.
 3. **Who can clear a Major Wound** (Chapter 18, H10): Volume II adds clinics, street docs, rest tracks and the Trauma Patch to the 2026-12-19 ruling of Medicine or a Talent only.
 4. **Additional Hardpoint** (Chapter 14, V7): the book says modifications cannot add Hardpoints.
@@ -39,6 +39,7 @@ These contradict an earlier ruling or need the author, so no code should change 
 These are cases where the sheet's own intent and the book already agree on the rule and the code does something else:
 
 - Bloodied and Tired use `<=` half instead of `<` half in four workers (Chapter 15, C1).
+- The condition penalty is capped at −20 with no −30 final floor (Chapter 15, C2; confirmed by Volume I §9.3).
 - The aim toggle allows Quick and Focused together for +20% (Chapter 15, C3).
 - `stepDownDie` takes d4 to d2; the book's chain ends at d3 (Chapter 10, W1).
 - The Lifestyle DT total adds every security package instead of the best one (Chapter 19, D1; Chapter 20, L1).

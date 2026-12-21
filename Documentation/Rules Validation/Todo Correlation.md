@@ -80,7 +80,7 @@ Each needs Kameron to decide whether the earlier ruling or the First Edition sta
 
 ## 4. New items with no Todo entry
 
-Numbered N1 onward so they can be added to the Todo list as items 44 and up.
+Numbered N1 onward. They were added to the Todo list on 2026-12-21 as items 44 to 90, in the same order (N*n* is item 43 + *n*); N44 to N47 went to the author as Q25 to Q28.
 
 ### Defects — the code does not do what both the book and the sheet's intent say
 

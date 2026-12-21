@@ -1,6 +1,6 @@
 # Sheet questions for the author (Discord)
 
-Compiled 2026-12-19, updated the same day with Kameron's answers. Question numbers are fixed and do not change when a question is answered. The Discord messages below hold only the questions still with the author; each block is one message (under 2,000 characters), one subject per question.
+Compiled 2026-12-19, updated the same day with Kameron's answers, and on 2026-12-21 with the answers the First Edition (Volumes I and II) gives and four new questions (Q25 to Q28). Question numbers are fixed and do not change when a question is answered. The Discord messages below hold only the questions still with the author; each block is one message (under 2,000 characters), one subject per question.
 
 ## Answered by Kameron (2026-12-19)
 
@@ -17,36 +17,41 @@ Compiled 2026-12-19, updated the same day with Kameron's answers. Question numbe
 
 Ruled the same day (no longer a question): Specialist careers are not exempt from the tiered XP buy-in, and the sheet already charges it correctly.
 
+## Answered by the First Edition (2026-12-21)
+
+Found in the Volume I and Volume II Word exports received 2026-12-21; see `Documentation/Rules Validation/Todo Correlation.md`, section 1. Recorded on the Todo items named; each still needs Kameron's acceptance before code changes. These are no longer asked on Discord.
+
+- **Q2.** "Long rest": neither volume says it. The top rest is Full Night's Rest (6 hours). Todo items 26 and 85.
+- **Q10.** Torchwall die step: gone. The Torchwall is base 1d10, Full Auto 3d10, Belt 15, Long range. Todo item 5.
+- **Q11.** Torchwall AP 2: Physical Soak or equivalent Physical DR of 4 or higher, checked before AP applies; no extra damage against vehicles, drones or Sentinels. Todo item 5.
+- **Q12.** Set-up penalty: each heavy weapon has its own rule (Torchwall +2 Penalty Dice on a partial setup; MG-7 and ArcLance 1 Penalty Die without the bipod; Arc Disruptor 1 unbraced; Crownbreaker −10% unbraced; Veilcore cannot fire until deployed; Jackal none). Todo item 7.
+- **Q13.** Vehicle impact: ramming damage is fixed by relative size (2d10 each at equal size; 1d6 and 3d10+10; 3d10 and 1d6), plus occupant damage and a Crash table by Speed. The sheet's HP formula is not a book rule. Todo items 27 and 68.
+- **Q14.** Knockout Gas: Unconscious is a Condition (Volume II 15.10); the grenade is CON or Unconscious 1d4 rounds. Todo items 9 and 71.
+- **Q15.** Nullburst: not a Condition; the field suppresses ongoing magic in a Short burst without stopping casting. `magic_suppressed` is dead data. Todo item 9.
+- **Q18.** Cyber Rejection: an optional playtest Flaw; each implant with a positive printed Vitality cost adds 1 extra Load; no extra surgery roll. Todo item 30.
+- **Q23.** Deadzone Entry: Combat Engineer's talent is renamed Debris Runner; Operator keeps Deadzone Entry. Todo items 41 and 58.
+- **Q24.** Endurance Conditioning: a Shared Talent like Strain Buffer, with identical text on every career. Todo items 41 and 59.
+
+**Partly answered:** Q19. Volume I keeps three bands and defers districts to the *Ghost Guide to New Arcadia*; Volume II's Downtime uses five district categories. The zone model for the Lifestyle tab is still asked below, reworded.
+
 ## With the author
 
-Q2 and Q9 to Q24. Q2 was asked of the author directly; Q23 and Q24 were asked 2026-12-19. Q19 (districts and zones) and Q9 (Perks and Flaws by type) keep Todo items 22 and 24 blocked.
+Q9, Q16, Q17, the rest of Q19, and Q25 to Q28 (new 2026-12-21, Todo items 87 to 90). Q9 keeps Todo items 22 and 24 blocked; Q16 and Q17 keep item 25 open.
 
 ````
 **Sheet questions for the author (1/2)**
-**Q2. "Long rest".** Gravesinger Persistent Servant, Sigilbound Guardian's Mark and the Delay Death spell say "long rest". The sheet has Brief Catch, Short Rest, Extended Rest and Full Rest. Is Full Rest what you mean?
-**Q9. Perks and Flaws by type.** They have no Type (Action, Maneuver, Reaction, Passive and so on), so they cannot appear in the Summary grouped by type. Should each get a type from you, or sit in one Perks and Flaws group?
-**Q10. Torchwall die step.** The text says "one die type higher (2d10 to 3d10)": the example steps the die count, the words say die type, and the weapon's base damage is already 3d10. Which is meant: 3d10 to 3d12 (average 19.5) or 3d10 to 4d10 (average 22.0)? Base averages 16.5.
-**Q11. Torchwall AP 2.** The sheet applies AP 2 when the target's Physical Soak is 4 or more. Is that the real condition, rather than a target class like "heavy targets"?
-**Q12. Set-up penalty.** Six weapons carry a set-up requirement (tripod, bipod, brace, full round). Does the Torchwall's "firing without full setup imposes two penalty dice" apply to all six?
-**Q13. Vehicle Impact Attack damage.** The sheet rolls one d10 per point of maximum HP and divides the total by 10, so a 25 HP vehicle rolls 25d10 / 10 and can show 19.7 or 20.7. Do you mean 1d10 per full 10 HP (25 HP = 2d10), or keep the formula and add a rounding rule?
-````
-
----
-
-````
-**Sheet questions for the author (2/2)**
-**Q14. Knockout Gas Grenade.** It names "unconscious" as the failed-save result. Is that a Condition (then please give its rules text), or just the state at 0 HP?
-**Q15. Nullburst Disruption Grenade.** It carries a "magic suppressed" effect with no save. Is that a Condition to define, or only the grenade stopping casting while it lasts?
+**Q9. Perks and Flaws by type.** They have no Type (Action, Maneuver, Reaction, Passive and so on), so they cannot appear in the Summary grouped by type. The First Edition entries give a Cost but no Type. Should each get a type from you, or sit in one Perks and Flaws group?
 **Q16. Voice of the Domain.** The Guide gives no Range. What is it?
 **Q17. Network Scan.** The Guide gives no Range. What is it?
-**Q18. Cyber Rejection.** The Flaw says cyberware costs extra Vitality and has a harder installation, "as defined in the Cyberware rules". What are the Vitality and difficulty numbers?
-**Q19. Districts and zones.** Chapter 2 describes three bands (Core, Midline, Periphery). The sheet has eight zones, and arcology, prestige, bay and ashfall have no band in the chapter. Which model should the Lifestyle tab follow?
+**Q19. Districts and zones.** Volume I describes three bands (Core, Midline, Periphery) and points to the Ghost Guide to New Arcadia; Volume II's Downtime uses five categories (Lawless, Rough, Common, Patrolled, Corporate/Magi Ward). The sheet has eight zones and 36 districts. Which model should the Lifestyle tab follow, and is the district list coming in the Ghost Guide?
 ````
 
 ---
 
 ````
-**Sheet questions for the author (3/3): talents with the same name on different careers**
-**Q23. Deadzone Entry.** Combat Engineer (Tier 2, 10 XP, Passive, 1/Scene, needs Breachfinder's Eye) and Operator (Tier 3, 15 XP, Free Action, 1 Strain, 1/Scene, needs Rapid Clearance) share a name but have different effects. Should one be renamed, and to what?
-**Q24. Endurance Conditioning.** Combat Medic (Tier 4, 20 XP), Operator (Tier 3, 15 XP), Pilot (Tier 4, 20 XP) and Vanguard (Tier 3, 15 XP) all give +2 maximum HP, Passive, Permanent, with different prerequisites and slightly different wording. Is a shared name intended, as with Strain Buffer? If so, should the wording be identical?
+**Sheet questions for the author (2/2): First Edition**
+**Q25. Two talents without rules text.** Pathfinder "The Hunt Ends Here" and Slicer "Black Trace Nullifier" are printed with no Type and no rules text. What are they?
+**Q26. Cross-references.** Volume II cites "Volume I, Core Rules, §10.x", but the Core Rules are Chapter 9 (§9.x). Should those references read §9?
+**Q27. Lifestyle costs.** The monthly ranges for High, Luxury and Protected Enclave do not match the floor-plan prices in the same chapter. Which numbers are right?
+**Q28. Weapons wording.** The weapons chapter says "Pistol" about 39 times outside "Machine Pistol"; the sheet uses Handgun throughout. Can the book use Handgun? Also, what damage type is the Veilcore: Physical, as its profile reads, or Veil?
 ````

@@ -26,7 +26,7 @@ Chapter 16 holds the casting rules only; the spell catalog stays in *The Ghost's
 | M8 | Casting while a threatening enemy is at Engaged range: **1 penalty die** unless the spell is [Close-Cast]. | Not applied. | Not modelled (no range state on spell rows). |
 | M9 | One non-Reaction spell per turn and one Reaction spell per Round. One [Concentration] effect at a time. | Not tracked. | GM-side. |
 | M10 | Targeted spells use Dodge and the normal Critical Hit rules (Non-Impaling by default: maximize base; Impaling: max base plus normal). Contested and Uncontested spells get no Critical damage. | Spell roll fields (`test_spell_roll_fields.js`). | **Confirm** the spell roll offers extreme damage only for Targeted spells, and uses the Impaling form only where the spell says so. |
-| M11 | Spell tags: [V], [Concentration], [Close-Cast], [Ritual], [AoE], [Targeted], [Hardened], [Resonant] (+1d4 against spirits and Veil entities), [Subtle]. Shaping an AoE costs 1 penalty die. | Tags come from the spell catalog. | Check the tag list against `spellDataMap` when the Guide to the Arcane is next imported. |
+| M11 | Spell tags: [V], [Concentration], [Close-Cast], [Ritual], [AoE], [Targeted], [Hardened], [Resonant] (+1d4 against spirits and Veil entities), [Subtle]. Shaping an AoE costs 1 penalty die. | Tags come from the spell catalog. | **Checked 2026-12-21** against the Ghost's Guide to the Arcane: the tags agree on all 248 current spells, as do name, school, AC, XP, Strain and Rarity. The Guide's Range, Duration, Type and Resistance texts that fit none of the sheet's keys were stored blank (Todo items 25 and 91). |
 
 ## Questions for the author or Kameron
 

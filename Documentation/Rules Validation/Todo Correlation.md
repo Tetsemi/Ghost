@@ -37,7 +37,7 @@ These were waiting on the author or on "the final rules document". The book now 
 | Feature Request "Luck Roll" | Session-start Luck roll, +1d10 on a failure | Matches the book's **optional** Session Luck Recovery: d100 above current Luck gains 1d10, up to 95; no modifiers, dice or Push. A second optional rule gives +5 Luck on an accepted natural 01 Skill result. | V1 9/R7 | Build as a campaign option (both rules are optional). |
 | Bugs, "Free skill slots … deferred to the 3.0 rules redo" | Wait for the final skill list | The final list is in V1 7. | V1 7/S5–S10 | The redo can proceed (Science (Alchemy), Perform names, labels). |
 
-**Still unanswered:** Q9 (types for Perks and Flaws — the book's entries carry a Cost and no Type), so T22 and T24 stay blocked; Q16 and Q17 (spell Ranges are in the Guide to the Arcane, not these volumes), so T25 stays open; and the district data part of Q19.
+**Still unanswered:** Q9 (types for Perks and Flaws — the book's entries carry a Cost and no Type), so T22 and T24 stay blocked; and the district data part of Q19. Q16 and Q17 were withdrawn on 2026-12-21: the Guide to the Arcane prints both Ranges, so T25 is a sheet decision (Todo items 25 and 91).
 
 ## 2. Conflicts between the book and existing rulings
 
@@ -156,7 +156,7 @@ Numbered N1 onward. They were added to the Todo list on 2026-12-21 as items 44 t
 
 ## 5. Suggested order
 
-1. Close the answered questions (section 1) in the Todo list and the Discord question file, and send N44 to N47 with Q9, Q16, Q17 and Q19 still open.
+1. Close the answered questions (section 1) in the Todo list and the Discord question file, and send N44 to N47 with Q9 and Q19 still open.
 2. Rule on section 2 and N37 to N43; several builds depend on them (T42, T39, the spell pool, N15).
 3. Fix the defects N1 to N12; each is small and testable on its own. N1, N2 and N3 touch the same penalty path and can share a sandbox session.
 4. Import the data (N13 to N24) chapter by chapter, with `source` stamps naming the First Edition, then T33.

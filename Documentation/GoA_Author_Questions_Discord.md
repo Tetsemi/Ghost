@@ -32,17 +32,19 @@ Found in the Volume I and Volume II Word exports received 2026-12-21; see `Docum
 - **Q23.** Deadzone Entry: Combat Engineer's talent is renamed Debris Runner; Operator keeps Deadzone Entry. Todo items 41 and 58.
 - **Q24.** Endurance Conditioning: a Shared Talent like Strain Buffer, with identical text on every career. Todo items 41 and 59.
 
+## Withdrawn (2026-12-21)
+
+- **Q16. Voice of the Domain** and **Q17. Network Scan.** Asked in error: the Guide prints both Ranges ("Your present domain", "Connected network") and defines a domain. The blank Range cells are a sheet gap, not a rules gap: the sheet's range field has no key for either text. Todo items 25 and 91.
+
 **Partly answered:** Q19. Volume I keeps three bands and defers districts to the *Ghost Guide to New Arcadia*; Volume II's Downtime uses five district categories. The zone model for the Lifestyle tab is still asked below, reworded.
 
 ## With the author
 
-Q9, Q16, Q17, the rest of Q19, and Q25 to Q28 (new 2026-12-21, Todo items 87 to 90). Q9 keeps Todo items 22 and 24 blocked; Q16 and Q17 keep item 25 open.
+Q9, the rest of Q19, and Q25 to Q28 (new 2026-12-21, Todo items 87 to 90). Q9 keeps Todo items 22 and 24 blocked.
 
 ````
 **Sheet questions for the author (1/2)**
 **Q9. Perks and Flaws by type.** They have no Type (Action, Maneuver, Reaction, Passive and so on), so they cannot appear in the Summary grouped by type. The First Edition entries give a Cost but no Type. Should each get a type from you, or sit in one Perks and Flaws group?
-**Q16. Voice of the Domain.** The Guide gives no Range. What is it?
-**Q17. Network Scan.** The Guide gives no Range. What is it?
 **Q19. Districts and zones.** Volume I describes three bands (Core, Midline, Periphery) and points to the Ghost Guide to New Arcadia; Volume II's Downtime uses five categories (Lawless, Rough, Common, Patrolled, Corporate/Magi Ward). The sheet has eight zones and 36 districts. Which model should the Lifestyle tab follow, and is the district list coming in the Ghost Guide?
 ````
 

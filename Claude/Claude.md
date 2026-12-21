@@ -38,12 +38,14 @@ Project sync is from GitHub only. **`ghost_of_arcadia.html` is the only file not
 | `Documentation/Career Changes/` | Per-delivery change notes written by the career migration (`<career>_changes.md`, `affected_skill_changes.md`, `career_trees_dry_run.md`, `doc_updates.md`, `tracker_counter_fix.md`, `xp_order_changes.md`). Historical record. Moved here 2026-12-08 |
 | `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md` | Open questions to the rules author, accumulated across the migration |
 | `Documentation/GoA_Author_Questions_Discord.md` | The 22 open questions to the author (2026-12-19) with Kameron's answers recorded and the questions still with the author as Discord-ready messages (under 2,000 characters each). Answers feed the Todo list |
+| `Documentation/Rules Validation/Volume II/` | One document per chapter (10 to 20) of the Volume II Field Reference, comparing the book with the sheet at `dc8b78c`: catalog differences, rules that bear on sheet code, questions for the author, and a validation checklist per chapter. `README.md` indexes them and lists the decisions needed before building. Added 2026-12-21; findings only, nothing built |
 | `Documentation/Templates/` | `GoA_Gear_Section_Template.md` (gear-tab patterns) and `lifestyle_tab_spec.md` |
 | `Documentation/frameworks/` | Fill-in templates for adding a background, career, flaw, perk, ancestry or talent entry |
 | `Documentation/Saved Code/` | Retired code kept for reference: `API Scripts Retired/` (`ExtremeDamageParser.js`, `refreshRace.js`), `Removed Features.html`, `new backgrounds.html`, `removed backgrounds.html`, `sanity.html`, `skillMapTable.js`, `Removed Roll Templates.html` and `Removed Roll Templates.css` (the nine dead roll templates and their CSS, removed 2026-12-18). Not loaded by anything |
 | `Documentation/main color theme.css` | Master colour palette notes for the themes |
 | `GoA Core Rules 2026-07-01.pdf` | Core rulebook reference (world, skills, careers). **Not in the repository or the project** — upload it when rules text is needed |
 | `Ghost Guide to the Arcane.pdf` | Spell reference (casting, schools, spells). **Not in the repository or the project** — upload it when rules text is needed |
+| `Ghost of Arcadia Volume I Characters and City` and `Volume II Field Reference` (Word exports, received 2026-12-21) | The First Edition core rules in two volumes: Volume I covers character creation, ancestries, backgrounds, skills, careers and the core rules; Volume II covers chapters 10 to 20 (gear, cyberware, vehicles, combat, magic, slicing, medical care, downtime, lifestyles). **Not in the repository or the project** — upload them when rules text is needed |
 
 ---
 

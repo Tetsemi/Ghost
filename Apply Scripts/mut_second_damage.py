@@ -27,15 +27,15 @@ MUTANTS = [
     mut("manual watcher writes the first damage's attrs", "W2 2d6+2 parses to the damage2 attrs",
         'updates[k.replace(/_damage_/, "_damage2_")] = parsed[k];', "updates[k] = parsed[k];"),
     mut("template wrapper is never closed", "M3 one 'not 0' wrapper, opened and closed",
-        "{{/rollBetween() roll1 2 extreme}}\n\t\t{{/^rollTotal() damage2 0}}\n", "{{/rollBetween() roll1 2 extreme}}\n", count=1),
+        "{{/rollBetween() roll1 2 extreme}}\n\t\t\t{{/^rollTotal() damage2 0}}\n", "{{/rollBetween() roll1 2 extreme}}\n", count=1),
     mut("template prints the first damage inside the wrapper", "M3 the plain damage row uses",
-        "{{#rollGreater() roll1 extreme}}\n\t\t<tr>\n\t\t\t<td class=\"template_label template_label_wrap\"><span data-i18n=\"dam-u\">Dam:</span> {{damage2label}}</td>\n\t\t\t<td class=\"template_value\">{{damage2}}</td>",
-        "{{#rollGreater() roll1 extreme}}\n\t\t<tr>\n\t\t\t<td class=\"template_label template_label_wrap\"><span data-i18n=\"dam-u\">Dam:</span> {{damage2label}}</td>\n\t\t\t<td class=\"template_value\">{{damage}}</td>"),
+        "{{#rollGreater() roll1 extreme}}\n\t\t\t\t\t<tr>\n\t\t\t\t\t\t<td class=\"template_label template_label_wrap\"><span data-i18n=\"dam-u\">Dam:</span> {{damage2label}}</td>\n\t\t\t\t\t\t<td class=\"template_value\">{{damage2}}</td>",
+        "{{#rollGreater() roll1 extreme}}\n\t\t\t\t\t<tr>\n\t\t\t\t\t\t<td class=\"template_label template_label_wrap\"><span data-i18n=\"dam-u\">Dam:</span> {{damage2label}}</td>\n\t\t\t\t\t\t<td class=\"template_value\">{{damage}}</td>"),
     mut("preset dice are not parsed", "B4 a positive bonus parses",
         'spellpreset_damage2_numdice_mdr:  dmg2Match ? dmg2Match[1] : "0",', 'spellpreset_damage2_numdice_mdr:  "0",'),
     mut("a second declaration of the preset text attr", "M1 spellpreset_damage2_mdr declared once in the preset row",
-        '\t\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_damage2_label_mdr" value=""/>\n',
-        '\t\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_damage2_label_mdr" value=""/>\n\t\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_damage2_mdr" value=""/>\n'),
+        '\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_damage2_label_mdr" value=""/>\n',
+        '\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_damage2_label_mdr" value=""/>\n\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_damage2_mdr" value=""/>\n'),
     mut("the default label key is removed", "T1 spell_damage2-u exists",
         '\t"spell_damage2-u": "Second damage",\n', "", tr=True),
     mut("a key out of alphabetical order", "T2 translation.json is strictly alphabetical",
@@ -50,7 +50,8 @@ MUTANTS = [
 ok = True
 for name, expect, old, new, count, is_tr in MUTANTS:
     src = T if is_tr else H
-    old_n, new_n = old.replace("\n", "\r\n"), new.replace("\n", "\r\n")
+    nl = "\r\n" if "\r\n" in src else "\n"	# the files may be LF (the repository) or CRLF (a working copy)
+    old_n, new_n = old.replace("\n", nl), new.replace("\n", nl)
     n = src.count(old_n)
     want = count
     assert n == want, f"{name}: pattern found {n}, expected {want}"

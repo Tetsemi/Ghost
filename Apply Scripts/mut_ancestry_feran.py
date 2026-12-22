@@ -14,7 +14,7 @@ MUTANTS = [
 	("extra box not paired", H, "if (!t.extra_use?.shared) return;", "return;"),
 	("free stand allowed while Exhausted", H, "if (curStrain < needed) {", "if (curStrain < needed && !(parsed.isFixed && parsed.fixedVal === 0)) {"),
 	("World of Echoes raises nothing", H, "done(inForce ? raiser.max : own);", "done(own);"),
-	("raised ceiling needs no arming", H, ' && v[`${raiser.base}_armed`] === "1"));\n    done', "));\n    done"),
+	("raised ceiling needs no arming", H, ' && v[`${raiser.base}_armed`] === "1"));\n\t\tdone', "));\n\t\tdone"),
 	("ticking does not arm it", H, "tickedTalent?.strain_discount || tickedTalent?.raises_usage_max", "tickedTalent?.strain_discount"),
 	("Clear Scene leaves it in force", H, 'usageCeilingRaisers().forEach((r) => { updates[`${r.base}_armed`] = "0"; });', ""),
 	("counter has no ceiling", H, "usage_max: 1,\n", "usage_max: 0,\n"),

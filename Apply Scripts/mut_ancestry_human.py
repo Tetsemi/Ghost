@@ -20,7 +20,7 @@ MUTANTS = [
 	("Clear Scene misses the second box", H, "if (extra) names.push(`used_${limitType}_${race}_${key}_${extra.key}`);", ""),
 	("reconcile misses the second box", H, 'if (meta(key).extra_use) clears[`used_${c}_${race}_${key}_${meta(key).extra_use.key}`] = "0";', ""),
 	("Nick of Time takes the roll anyway", H, "if (keep > 0 && rawNew < keep) {", "if (false) {"),
-	("failed roll leaves the box ticked", H, "(r) => { finishRoll(r.rollId); }\n          );\n          setAttrs({ [restoreAttr]: restore });", "(r) => { finishRoll(r.rollId); }\n          );"),
+	("failed roll leaves the box ticked", H, "(r) => { finishRoll(r.rollId); }\n\t\t\t\t\t);\n\t\t\t\t\tsetAttrs({ [restoreAttr]: restore });", "(r) => { finishRoll(r.rollId); }\n\t\t\t\t\t);"),
 	("Nick of Time may leave nothing", H, "keep_strain: 1,", "keep_strain: 0,"),
 	("Worse Odds charges only its own 2", H, 'strain: "4",\n\t\t\t\tusage_limit: "session",', 'strain: "2",\n\t\t\t\tusage_limit: "session",'),
 	("refund at the new tier", H, "Object.assign({}, raceTalents[key], raceTalents[key].was)", "raceTalents[key]"),

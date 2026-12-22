@@ -26,16 +26,29 @@ The applied one-shot migrations (`apply_career_<name>.py`, `apply_spell_catalog.
 
 Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the named test to fail. Run from the repository root.
 
-| Script | Guards | State on 2026-12-21 |
-|---|---|---|
-| `mut_alteri_masks.py` | `test_alteri_masks.js` | 7 of 7 caught |
-| `mut_ancestry_kitsu.py`, `mut_ancestry_lyranni.py` | `test_ancestry_trees.py` and the ancestry checks | all caught |
-| `mut_tracker_cards.py` | the ancestry tracker cards | 8 of 8 caught |
-| `mut_spell_preview.py` | `test_spell_preview.js` | all caught |
-| `mut_spell_pick_refund.py <repo>` | `test_spell_migration.js` | 14 of 14 caught |
-| `mut_input_validity.py <repo>` | `test_input_validity.js` | 8 of 8 caught |
-| `mut_stat_limits.py` | the attribute limits | all caught |
-| `mut_ancestry_alteri.py`, `_draevi`, `_feran`, `_human`, `_khadra`, `_veyra` | `test_ancestry_trees.py` and the ancestry checks | **one mutant each no longer applies** (its anchor text has changed in the sheet); the rest are caught. Todo 97 |
-| `mut_spell_catalog.py`, `mut_spell_range_cell.py`, `mut_spell_roll_note.py`, `mut_second_damage.py <html> <translation.json>`, `mut_spell_strain.py <html> <translation.json>`, `mut_strain_overflow.py` | the matching `test_*.js` | **stale**: anchors written before later sheet changes (the 2026-12-18 indentation pass, the Strain overflow and spell Strain work) no longer match, so the sets stop before testing. Todo 97 |
+| Script | Guards | Run as | State on 2026-12-22 |
+|---|---|---|---|
+| `mut_alteri_masks.py` | `test_alteri_masks.js` | no arguments | 7 of 7 caught |
+| `mut_ancestry_alteri.py` | `test_ancestry_trees.py` and the ancestry checks | no arguments | 14 of 14 caught |
+| `mut_ancestry_draevi.py` | the same | no arguments | 19 of 19 caught |
+| `mut_ancestry_feran.py` | the same | no arguments | 11 of 11 caught |
+| `mut_ancestry_human.py` | the same | no arguments | 21 of 21 caught |
+| `mut_ancestry_khadra.py` | the same | no arguments | 16 of 16 caught |
+| `mut_ancestry_kitsu.py` | the same | no arguments | 13 of 13 caught |
+| `mut_ancestry_lyranni.py` | the same | no arguments | 13 of 13 caught |
+| `mut_ancestry_veyra.py` | the same | no arguments | 14 of 14 caught |
+| `mut_input_validity.py` | `test_input_validity.js` | `<repo>` | 8 of 8 caught |
+| `mut_second_damage.py` | `test_second_damage.js` | `<html> <translation.json>` | 12 of 12 caught |
+| `mut_spell_catalog.py` | `test_spell_catalog.js`, `test_spell_migration.js` | no arguments | 26 of 26 caught |
+| `mut_spell_pick_refund.py` | `test_spell_migration.js` | `<repo>` | 14 of 14 caught |
+| `mut_spell_preview.py` | `test_spell_preview.js` | no arguments | 25 of 25 caught |
+| `mut_spell_range_cell.py` | `test_spell_range_cell.js` | `<repo>` | 20 of 20 caught |
+| `mut_spell_roll_note.py` | `test_spell_roll_note.js` | `<repo>` | 19 of 19 caught |
+| `mut_spell_strain.py` | `test_spell_strain.js` | `<html> <translation.json>` | 21 of 21 caught |
+| `mut_stat_limits.py` | the attribute limits | no arguments | 9 of 9 caught |
+| `mut_strain_overflow.py` | `test_ancestry_mechanics.js`, `test_spell_strain.js`, `test_usage_tracking.js`, `test_counter_pool.js` | no arguments | 15 of 15 caught |
+| `mut_tracker_cards.py` | the ancestry tracker cards | no arguments | 8 of 8 caught |
 
-A mutant that "did not apply" is not a test failure: the gate test it guards still passes. It means that mutant no longer proves the test would catch its defect.
+All 20 sets, 305 mutants, were caught on 2026-12-22 (Todo 97). Twelve had gone stale: their anchors predated the 2026-12-18 tab indentation pass and later Strain and spell changes, and `mut_second_damage.py` and `mut_spell_strain.py` assumed CRLF files. Their anchors now match the tab-indented code, and those two read the line ending from the file, so they run on the LF repository or a CRLF working copy.
+
+A mutant that "did not apply" is not a test failure: the gate test it guards still passes. It means that mutant no longer proves the test would catch its defect. When a sheet change moves a mutant's anchor, fix the anchor in the same delivery; rerun the sets for the area you changed before delivering.

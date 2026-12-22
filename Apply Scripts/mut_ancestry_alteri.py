@@ -16,7 +16,7 @@ MUTANTS = [
 	("lock applied before creation is locked", H, 'const fixed = ticked && v.char_creation_lock === "1" && picks.every((p) => v[p]);', 'const fixed = ticked && picks.every((p) => v[p]);'),
 	("pick not logged", H, "setAttrs(updates, {}, () => { logChange(log); settle(); });", "setAttrs(updates, {}, () => { settle(); });"),
 	("pick missing from the summary", H, "[...normalizeAffectedSkills(data.affected_skill), ...picked]", "[...normalizeAffectedSkills(data.affected_skill)]"),
-	("picker never registered", H, "  registerSkillPickWatchers();\n", "\n"),
+	("picker never registered", H, "\tregisterSkillPickWatchers();\n", "\n"),
 	("a category select not revealed", C, 'input.sheet-pick-cat[value="pilot"] ~ select.sheet-pick-pilot', 'input.sheet-pick-cat[value="pilot"] ~ select.sheet-pick-pilots'),
 	("minor shift costs nothing", H, 'tracker_of: "shifting_form",\n\t\t\t\ttype: { economy: [ "free_action", "maneuver", "action" ] },\n\t\t\t\tstrain: "1",', 'tracker_of: "shifting_form",\n\t\t\t\ttype: { economy: [ "free_action", "maneuver", "action" ] },\n\t\t\t\tstrain: "",'),
 	("trait reveal selector missing", C, "~ .sheet-tracker-section .sheet-alteri-living-tradition,", "~ .sheet-tracker-section .sheet-alteri-living-traditions,"),

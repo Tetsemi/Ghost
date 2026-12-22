@@ -15,7 +15,7 @@ MUTANTS = [
 	("upgrade ignores a spent use", H, 'if (v[box] && v[box] !== "0") {', "if (false) {"),
 	("upgraded trait box guessed wrong", H, 'base?.scene_when ? "scene" : base?.usage_limit', "base?.usage_limit"),
 	("End Condition has its own use", H, "if (!t.shares_use) return;", "return;"),
-	("never free", H, "handleTrackerStrainDeduction(source, source.startsWith(\"used_session_\") ? {}\n        : free ?", "handleTrackerStrainDeduction(source, source.startsWith(\"used_session_\") ? {}\n        : false ?"),
+	("never free", H, "handleTrackerStrainDeduction(source, source.startsWith(\"used_session_\") ? {}\n\t\t\t\t\t: free ?", "handleTrackerStrainDeduction(source, source.startsWith(\"used_session_\") ? {}\n\t\t\t\t\t: false ?"),
 	("always free", H, 'const free = v[firstUse.marker] !== "current" && v[firstUse.marker] !== "spent";', "const free = true;"),
 	("undo keeps the free use spent", H, 'if (v[firstUse.marker] === "current") setAttrs({ [firstUse.marker]: "0" });', ""),
 	("Clear Scene keeps it undoable", H, 'if (m[a] === "current") updates[a] = "spent";', 'if (m[a] === "current") updates[a] = "0";'),

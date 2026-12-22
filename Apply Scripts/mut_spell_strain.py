@@ -12,7 +12,7 @@ H = open(html_path, "rb").read().decode("utf-8")
 T = open(tr_path, "rb").read().decode("utf-8")
 M = lambda name, expect, old, new, count=1, tr=False: (name, expect, old, new, count, tr)
 MUTANTS = [
-    M("the cost is never deducted", "C manual targeted: a fixed cost of 2 takes 2 from 10", "\t\t\tsetAttrs(spend.updates);\n", "", 1),
+    M("the cost is never deducted", "C manual targeted: a fixed cost of 2 takes 2 from 10", "if (spent < full) useStrainDiscount(discount);\n\t\t\tsetAttrs(spend.updates);\n", "if (spent < full) useStrainDiscount(discount);\n", 1),
     M("the cost is deducted without flooring", "C manual a cost above what is left floors at 0", "const updates = { strain: Math.max(cur - cost, 0) };", "const updates = { strain: cur - cost };"),
     M("the card is not told the new total", "C manual uncontested: the card is given the new total as a computed value", "const computed = { spellstrain_left: left };", "const computed = {};"),
     M("Exhausted is never applied", "and applies Exhausted in the first empty status slot", "updates[statusKeys[idx]] = exhaustedLabel;", ""),
@@ -55,7 +55,8 @@ ok = css_mutant("the Val wrapper is positioned again", "P1 and sets no position"
 ok = css_mutant("the shown cast button is absolutely positioned", "P2 the shown cast button overlays", "\tdisplay: block;\n\twidth: 100%;\n\theight: var(--cs_row_height);", "\tdisplay: block;\n\tposition: absolute;\n\twidth: 100%;\n\theight: var(--cs_row_height);") and ok
 for name, expect, old, new, count, is_tr in MUTANTS:
     src = T if is_tr else H
-    o, n_ = old.replace("\n", "\r\n"), new.replace("\n", "\r\n")
+    nl = "\r\n" if "\r\n" in src else "\n"	# the files may be LF (the repository) or CRLF (a working copy)
+    o, n_ = old.replace("\n", nl), new.replace("\n", nl)
     n = src.count(o)
     assert n >= 1 and (n == count or name.startswith("the Strain card loses") or name.startswith("a cast button")), f"{name}: pattern found {n}, expected {count}"
     mutated = src.replace(o, n_, 1) if not name.startswith("the Strain card loses") else src.replace(o, n_, 1)

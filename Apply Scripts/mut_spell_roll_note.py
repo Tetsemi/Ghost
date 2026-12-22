@@ -12,14 +12,14 @@ trans = open(os.path.join(root, "translation.json"), newline="").read()
 TEST = os.path.join(root, "Check Scripts", "test_spell_roll_note.js")
 
 H = [  # (name, html pattern, replacement, expected check prefix)
- ("hidden input removed", '\t\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_roll_note_mdr" value=""/>\n', "", "M1"),
- ("hidden input duplicated", '\t\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_roll_note_mdr" value=""/>\n', '\t\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_roll_note_mdr" value=""/>\n\t\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_roll_note_mdr" value=""/>\n', "M1"),
+ ("hidden input removed", '\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_roll_note_mdr" value=""/>\n', "", "M1"),
+ ("hidden input duplicated", '\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_roll_note_mdr" value=""/>\n', '\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_roll_note_mdr" value=""/>\n\t\t\t\t\t\t\t<input type="hidden" name="attr_spellpreset_roll_note_mdr" value=""/>\n', "M1"),
  ("base no longer writes the note", '\t\tspellpreset_roll_note_mdr:    data.roll_note_key ? (tr(data.roll_note_key) || "") : "",\n', "", "B1"),
  ("base writes a space for no note", '(tr(data.roll_note_key) || "") : "",', '(tr(data.roll_note_key) || "") : " ",', "B2"),
  ("base drops an unresolved key", '(tr(data.roll_note_key) || "") : "",', '(tr(data.roll_note_key) !== data.roll_note_key ? tr(data.roll_note_key) : "") : "",', "B4"),
  ("data key removed from Pressure Vault", '\t\t\troll_note_key: "spell_alt_pressure_vault_roll_note-u",\n', "", "D1"),
  ("preset scope loses its note attr", '\t\tnote: "spellpreset_roll_note_mdr",\n', "", "C1"),
- ("manual scope gains a note attr", '\t\tlabel2: () => "^{spell_damage2-u}",\n', '\t\tlabel2: () => "^{spell_damage2-u}",\n\t\tnote: "spellpreset_roll_note_mdr",\n', "C2"),
+ ("manual scope gains a note attr", '\t\tlabel2: (p, opts) => "^{spell_damage2-u}" + (opts && opts.type2 ? ` (${opts.type2})` : ""),\n', '\t\tlabel2: (p, opts) => "^{spell_damage2-u}" + (opts && opts.type2 ? ` (${opts.type2})` : ""),\n\t\tnote: "spellpreset_roll_note_mdr",\n', "C2"),
  ("uncontested string drops the note", '${dmg} ${dmg2} ${dmg2Label}${note}${extras}`;', '${dmg} ${dmg2} ${dmg2Label}${extras}`;', "C1"),
  ("attack string drops the note", '{{strain=[[${cost.rollExpr}]]}}${note}${extras}`;', '{{strain=[[${cost.rollExpr}]]}}${extras}`;', "C1"),
  ("note moved after the Strain-left fields", '{{strain=[[${cost.rollExpr}]]}}${note}${extras}`;', '{{strain=[[${cost.rollExpr}]]}}${extras}${note}`;', "C3"),

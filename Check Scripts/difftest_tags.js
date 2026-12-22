@@ -59,10 +59,14 @@ const src = [
   extractStmt("weaponPresetAttrRep"),
   extractStmt("weaponPresetAttrW1"),
   extract("effectiveAim"),
+  extract("WEAPON_RANGE_BANDS"),
+  extract("weaponModBarrelLabel"),
+  extract("weaponModDataMap"),
+  extract("reachableBand"),
   extract("weaponTagInputs"),
   extract("deriveWeaponTags"),
 ].join("\n");
-const sandbox = new Function(src + "\nreturn { weaponTagInputs, deriveWeaponTags, weaponPresetAttrRep, weaponPresetAttrW1, effectiveAim };")();
+const sandbox = new Function(src + "\nreturn { weaponTagInputs, deriveWeaponTags, weaponPresetAttrRep, weaponPresetAttrW1, effectiveAim, reachableBand };")();
 const { deriveWeaponTags, weaponPresetAttrRep, weaponPresetAttrW1 } = sandbox;
 
 /* Canonical derivation, transcribed from the prover's variants=1 output. */
@@ -81,7 +85,8 @@ const canonical = (g, x) => ({
   prone:       g("target_prone") || "",
   qls:         g("mod_internal") === "qls" ? "1" : "",
   qst:         g("mod_internal") === "qst" ? "1" : "",
-  range:       g("range_band") || "short",
+  /* 2026-12-21 (Todo 51): a band two or more past the maximum is read as the farthest reachable band. */
+  range:       sandbox.reachableBand(g("range_band") || "short", g("max_range"), g("barrel")),
   silent:      g("trait_silent") || "",
   sl:          ((g("mod_internal") === "smartlink" || g("trait_smartlink") === "1")
                 && x["cw_smartlink_installed"] === "1") ? "1" : "",

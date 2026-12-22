@@ -68242,6 +68242,22 @@ const effectiveAim = (aim, mode) => {
 	return a === "focused" && (mode === "bf" || mode === "fa") ? "" : a;
 };
 
+/* A weapon may be fired one Range Band beyond its listed maximum (one penalty die, computeWeaponDice), but not two or more (Volume II,
+   Weapons and Combat; ruled by Kameron 2026-12-21, Todo 51). reachableBand returns the band if the weapon can reach it, otherwise the
+   farthest band it can: the range buttons refuse an unreachable band, and the weapon summaries write the reachable band back when a
+   stored one is out of reach (for example after the preset, the barrel or the maximum range changed). A Slug Barrel's range extension
+   counts. A weapon with no maximum range is not limited. */
+const WEAPON_RANGE_BANDS = [ "engaged", "short", "medium", "long", "extreme" ];
+const reachableBand = (range, maxRange, barrel) => {
+	const band = WEAPON_RANGE_BANDS.includes(range) ? range : "short";
+	const codes = { E: "engaged", S: "short", M: "medium", L: "long", X: "extreme" };
+	const maxIdx = WEAPON_RANGE_BANDS.indexOf(codes[maxRange] || String(maxRange || "").toLowerCase());
+	if (maxIdx < 0) return band;
+	const slugExt = barrel && barrel === weaponModBarrelLabel.slug_barrel ? ((weaponModDataMap.slug_barrel || {}).range_band_extension || 0) : 0;
+	const reach = Math.min(WEAPON_RANGE_BANDS.length - 1, maxIdx + slugExt + 1);
+	return WEAPON_RANGE_BANDS.indexOf(band) > reach ? WEAPON_RANGE_BANDS[reach] : band;
+};
+
 const weaponTagInputs = {
 	aim:         { attrs: ["aim", "mode"],                        derive: g => effectiveAim(g("aim"), g("mode") || "ss") },
 	barrel:      { attrs: ["barrel"],                             derive: g => g("barrel") || "" },
@@ -68259,7 +68275,7 @@ const weaponTagInputs = {
 	prone:       { attrs: ["target_prone"],                       derive: g => g("target_prone") || "" },
 	qls:         { attrs: ["mod_internal"],                       derive: g => g("mod_internal") === "qls" ? "1" : "" },
 	qst:         { attrs: ["mod_internal"],                       derive: g => g("mod_internal") === "qst" ? "1" : "" },
-	range:       { attrs: ["range_band"],                         derive: g => g("range_band") || "short" },
+	range:       { attrs: ["range_band", "max_range", "barrel"],  derive: g => reachableBand(g("range_band") || "short", g("max_range"), g("barrel")) },
 	/* Consumed by computeWeaponDice, not buildTagsStr — the table is shared
 	   by both, so an entry need only be read by one of them. */
 	reduceEff:   { attrs: ["mod_penalty_reduce", "mod_internal"],
@@ -71698,7 +71714,9 @@ const initWeaponComputedAttrs = () => {
 				const traitSLI = rows[`repeating_weaponsmdr_${id}_weapon_trait_smartlink_mdr`] === "1";
 				const slI     = ((intI === "smartlink" || traitSLI) && rows["cw_smartlink_installed"] === "1") ? "1" : undefined;
 				const irsI    = intI === "irs"        ? "1" : undefined;
-				const rangeI  = rows[`repeating_weaponsmdr_${id}_weapon_range_band_mdr`]    || "short";
+				const rawRangeI = rows[`repeating_weaponsmdr_${id}_weapon_range_band_mdr`] || "short";
+				const rangeI  = reachableBand(rawRangeI, rows[`repeating_weaponsmdr_${id}_weapon_max_range_mdr`], rows[`repeating_weaponsmdr_${id}_weapon_barrel_mdr`]);
+				if (rangeI !== rawRangeI) updates[`repeating_weaponsmdr_${id}_weapon_range_band_mdr`] = rangeI;
 				const reduceI = parseInt(rows[`repeating_weaponsmdr_${id}_weapon_mod_penalty_reduce_mdr`], 10) || 0;
 				const aimI      = rows[`repeating_weaponsmdr_${id}_weapon_aim_mdr`] || "";
 				const coverI    = rows[`repeating_weaponsmdr_${id}_weapon_target_cover_mdr`] || "";
@@ -72884,9 +72902,9 @@ const weaponToggleFamilies = {
 		core: "optics",
 		btns: { mag: "magnification", ref: "reflex", thm: "thermal" },
 	},
-	/* kind "set": plain assignment, no toggle-off. */
+	/* kind "reach_set": assign the band only if the weapon can reach it (reachableBand: at most one band past its maximum, Todo 51). */
 	range: {
-		kind: "set",
+		kind: "reach_set",
 		core: "range_band",
 		btns: { en: "engaged", sh: "short", md: "medium", ln: "long", ex: "extreme" },
 	},
@@ -72944,6 +72962,13 @@ const registerWeaponToggleWatchers = (scope, section) => {
 				   refresh from BOTH, a pre-existing double-fire retired 2026-08-02. */
 				const commit = (updates) => setAttrs(updates);
 				if (spec.kind === "set") { commit({ [attr]: val }); return; }
+				if (spec.kind === "reach_set") {
+					const maxAttr = A("max_range"), barrelAttr = A("barrel");
+					getAttrs([maxAttr, barrelAttr], (v) => {
+						if (reachableBand(val, v[maxAttr], v[barrelAttr]) === val) commit({ [attr]: val });
+					});
+					return;
+				}
 				if (spec.kind === "exclusive") {
 					const refuse = (spec.refusedIn || {})[val];
 					const gateAttr = refuse ? A(refuse.core) : null;
@@ -73674,7 +73699,8 @@ const registerWeaponManualWatchers = () => {
 					const traitSL  = v[p+"weapon_trait_smartlink_mdr"] === "1";
 					const sl       = ((internal === "smartlink" || traitSL) && v["cw_smartlink_installed"] === "1") ? "1" : undefined;
 					const irs      = internal === "irs"      ? "1" : undefined;
-					const range    = v[p+"weapon_range_band_mdr"]        || "short";
+					const rawRange = v[p+"weapon_range_band_mdr"]        || "short";
+					const range    = reachableBand(rawRange, v[p+"weapon_max_range_mdr"], v[p+"weapon_barrel_mdr"]);
 					const numMap   = { ss: "10", sa: "10", bf: "21", fa: "32" };
 					const labelMap = { ss: "SS", sa: "SA", bf: "BF ×2", fa: "FA ×3" };
 					const irsBonus = irs === "1" ? 1 : 0;
@@ -73690,6 +73716,7 @@ const registerWeaponManualWatchers = () => {
 					const ammoNote   = ammoEffects(ammoType, ammoActive).note;
 					const aimEff     = effectiveAim(aim, mode);
 					if (aimEff !== aim) updates[p+"weapon_aim_mdr"] = aimEff;
+					if (range !== rawRange) updates[p+"weapon_range_band_mdr"] = range;
 					const hitObj     = computeWeaponHit(optics, sl, range, aimEff);
 					const bonus      = hitObj.bonus;
 					const sitMod     = hitObj.sitMod;
@@ -74272,7 +74299,7 @@ const recalcWeaponSmartlink = (section) => {
 				const traitSL  = v[p+"weapon_trait_smartlink_mdr"] === "1";
 				const sl       = ((internal === "smartlink" || traitSL) && v["cw_smartlink_installed"] === "1") ? "1" : undefined;
 				const irs      = internal === "irs"      ? "1" : undefined;
-				const range    = v[p+"weapon_range_band_mdr"] || "short";
+				const range    = reachableBand(v[p+"weapon_range_band_mdr"] || "short", v[p+"weapon_max_range_mdr"], v[p+"weapon_barrel_mdr"]);
 				const numMap   = { ss: "10", sa: "10", bf: "21", fa: "32" };
 				const labelMap = { ss: "SS", sa: "SA", bf: "BF ×2", fa: "FA ×3" };
 				const irsBonus = irs === "1" ? 1 : 0;
@@ -77020,7 +77047,8 @@ function refreshWeapon1Summary() {
 			const traitSL  = v.weapon1_mdr_trait_smartlink === "1";
 			const sl       = ((internal === "smartlink" || traitSL) && v["cw_smartlink_installed"] === "1") ? "1" : undefined;
 			const irs      = internal === "irs"        ? "1" : undefined;
-			const range    = v.weapon1_mdr_range_band         || "short";
+			const rawRange = v.weapon1_mdr_range_band         || "short";
+			const range    = reachableBand(rawRange, v.weapon1_mdr_max_range, v.weapon1_mdr_barrel);
 			const reduce   = parseInt(v.weapon1_mdr_mod_penalty_reduce, 10) || 0;
 			const mode     = v.weapon1_mdr_mode               || "ss";
 			const numMap   = { ss: "10", sa: "10", bf: "21", fa: "32" };
@@ -77064,6 +77092,7 @@ function refreshWeapon1Summary() {
 				weapon1_mdr_roll_ammo_label:          rollAmmo,
 				weapon1_mdr_ammo_note:                ammoNote,
 				...(effectiveAim(aim, mode) !== aim ? { weapon1_mdr_aim: effectiveAim(aim, mode) } : {}),
+				...(range !== rawRange ? { weapon1_mdr_range_band: range } : {}),
 			});
 		});
 }
@@ -80431,7 +80460,8 @@ on("change:repeating_weaponsmdr:weapon_mode_mdr change:repeating_weaponsmdr:weap
 				const traitSL  = v[p + "weapon_trait_smartlink_mdr"] === "1";
 				const sl       = ((internal === "smartlink" || traitSL) && v["cw_smartlink_installed"] === "1") ? "1" : undefined;
 				const irs      = internal === "irs"        ? "1" : undefined;
-				const range    = v[p + "weapon_range_band_mdr"]        || "short";
+				const rawRange = v[p + "weapon_range_band_mdr"]        || "short";
+				const range    = reachableBand(rawRange, v[p + "weapon_max_range_mdr"], v[p + "weapon_barrel_mdr"]);
 				const numMap   = { ss: "10", sa: "10", bf: "21", fa: "32" };
 				const labelMap = { ss: "SS", sa: "SA", bf: "BF ×2", fa: "FA ×3" };
 				const irsBonus = irs === "1" ? 1 : 0;
@@ -80448,6 +80478,7 @@ on("change:repeating_weaponsmdr:weapon_mode_mdr change:repeating_weaponsmdr:weap
 				const ammoNote    = ammoEffects(ammoType, ammoActive).note;
 				const aimEff      = effectiveAim(aim, mode);
 				if (aimEff !== aim) updates[p + "weapon_aim_mdr"] = aimEff;
+				if (range !== rawRange) updates[p + "weapon_range_band_mdr"] = range;
 				const hitObj      = computeWeaponHit(optics, sl, range, aimEff);
 				const bonus       = hitObj.bonus;
 				const sitMod      = hitObj.sitMod;
@@ -81282,7 +81313,7 @@ on("change:repeating_weaponsmdr:weapon_preset_melee_mdr change:repeating_weapons
 					const sInt     = sv[p + "weapon_mod_internal_mdr"] || "";
 					const sSL      = ((sInt === "smartlink" || sv[p + "weapon_trait_smartlink_mdr"] === "1") && sv["cw_smartlink_installed"] === "1") ? "1" : undefined;
 					const sIRS     = sInt === "irs"      ? "1" : undefined;
-					const sRange   = sv[p + "weapon_range_band_mdr"]  || "short";
+					const sRange   = reachableBand(sv[p + "weapon_range_band_mdr"] || "short", sv[p + "weapon_max_range_mdr"], sv[p + "weapon_barrel_mdr"]);
 					const sAim     = sv[p + "weapon_aim_mdr"] || "";
 					const sCover   = sv[p + "weapon_target_cover_mdr"] || "";
 					const sAmmoType    = sv[p + "weapon_ammo_type_mdr"]   || "standard";

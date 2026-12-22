@@ -6,7 +6,8 @@
  *
  *   D1  fire mode          SS/SA 0, BF -1, FA -2; penalty reduction and IRS take dice off, never below 0
  *   D2  engaged range      long arms -2 (-1 with Close Quarters); handgun and SMG -1 (0 with Close Quarters); melee 0
- *   D3  beyond max range   -1 per band over; a Slug Barrel extends the max by one band
+ *   D3  beyond max range   -1 for the one band over that is allowed; a band two or more past the maximum cannot be attacked and is read as
+ *                          the farthest reachable band (Todo 51); a Slug Barrel extends the max by one band
  *   D4  aim                Focused +1, Quick 0, an old stored "both" counts as Focused (+1); Focused gives nothing in BF or FA (Todo 47)
  *   D5  magnification      +1 at Long and Extreme, -1 at Engaged and Short, nothing at Medium; a Scoped trait counts
  *   D6  target             Prone +1 engaged and -1 otherwise; Partial Cover -1; Full Cover flags the attack
@@ -53,7 +54,7 @@ for (const c of ["handgun", "smg"]) {
 }
 dice("D2 melee", w({ category: "melee", range_band: "engaged" }), 0, 0);
 
-for (const [max, band, pen] of [["S", "short", 0], ["S", "medium", 1], ["S", "long", 2], ["S", "extreme", 3], ["M", "extreme", 2], ["L", "extreme", 1], ["X", "extreme", 0]])
+for (const [max, band, pen] of [["S", "short", 0], ["S", "medium", 1], ["S", "long", 1], ["S", "extreme", 1], ["M", "extreme", 1], ["L", "extreme", 1], ["X", "extreme", 0]])
 	dice(`D3 max ${max} at ${band}`, w({ max_range: max, range_band: band }), 0, pen);
 dice("D3 no max range", w({ max_range: "", range_band: "extreme" }), 0, 0);
 dice("D3 slug, 1 over", w({ max_range: "S", range_band: "medium", barrel: "Slug Barrel" }), 0, 0);
@@ -74,7 +75,7 @@ dice("D6 prone at range", w({ target_prone: "1" }), 0, 1);
 dice("D6 partial", w({ target_cover: "partial" }), 0, 1);
 dice("D6 full", w({ target_cover: "full" }), 0, 0, true);
 
-dice("D7 fa + over range + partial + prone", w({ mode: "fa", max_range: "S", range_band: "long", target_cover: "partial", target_prone: "1" }), 0, 6);
+dice("D7 fa + over range + partial + prone", w({ mode: "fa", max_range: "S", range_band: "medium", target_cover: "partial", target_prone: "1" }), 0, 5);
 dice("D7 focused + mag long + fa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "fa" }), 1, 2);	// Focused Aim cannot be used in FA (Todo 47)
 dice("D7 focused + mag long + sa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "sa" }), 2, 0);
 dice("D7 focused in bf", w({ aim: "focused", mode: "bf" }), 0, 1);

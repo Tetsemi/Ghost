@@ -38919,7 +38919,7 @@ const conditionsDataMap = {
 		rule_text_key: "condition_bloodied_rules-u",
 		category:      "hp",
 		duration:      "until_hp_recovery",
-		source: { doc: "combat_conditions-u", version: "2.260315", date: "2026-03-15", section: "conditions-u" }
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "conditions-u" }
 	},
 	burning: {
 		name_key:      "condition_burning-u",
@@ -39031,7 +39031,7 @@ const conditionsDataMap = {
 		rule_text_key: "condition_tired_rules-u",
 		category:      "strain",
 		duration:      "until_strain_recovery",
-		source: { doc: "combat_conditions-u", version: "2.260315", date: "2026-03-15", section: "conditions-u" }
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "conditions-u" }
 	}
 };
 
@@ -72620,8 +72620,14 @@ const careerTalentEvents = Object.keys(careerDataMap)
 // ── Dice Modifier: shared recalc helper ──────────────────────────────────────
 // dice_modifier_manual : the value the player manually toggled (0, ±10, ±20)
 // dice_modifier_checkbox : the final value used by all roll buttons
-//   = manual + wound penalty (-10 major wound) + bloodied penalty (-10 at/below 50% HP)
-//               + strained penalty (-10 at/below 50% Strain)
+//   Volume I, Core Rules, Exceptional Penalties (ruled by Kameron 2026-12-21, Todo 45 and 46): the ordinary modifier
+//   (manual) is held to ±20, then the exceptional penalties are added in full: Majorly Wounded -10, Bloodied -10 (HP
+//   below half maximum), Tired -10 (Strain below half maximum). The final value is never worse than -30
+//   (FINAL_PENALTY_FLOOR). Veil Corruption is not tracked on the sheet. recalcMov keeps its own -20 cap (Todo 52).
+const ORDINARY_MODIFIER_LIMIT = 20;
+const FINAL_PENALTY_FLOOR     = -30;
+const finalDiceModifier = (manual, exceptional) =>
+	Math.max(Math.max(-ORDINARY_MODIFIER_LIMIT, Math.min(ORDINARY_MODIFIER_LIMIT, manual)) + exceptional, FINAL_PENALTY_FLOOR);
 const recalcMov = () => {
 	getAttrs(["dex", "athletics_skill_mdr", "major_wounds_checkbox", "hp", "pulphp_max", "strain", "strain_max"], (values) => {
 		const dex        = parseInt(values.dex, 10) || 0;
@@ -72629,10 +72635,10 @@ const recalcMov = () => {
 		const majorWound = values.major_wounds_checkbox === "1";
 		const hp         = parseInt(values.hp, 10);
 		const hpMax      = parseInt(values.pulphp_max, 10);
-		const bloodied   = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp <= hpMax / 2;
+		const bloodied   = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp < hpMax / 2;
 		const strain     = parseInt(values.strain, 10);
 		const strainMax  = parseInt(values.strain_max, 10);
-		const tired      = !isNaN(strain) && !isNaN(strainMax) && strainMax > 0 && strain <= strainMax / 2;
+		const tired      = !isNaN(strain) && !isNaN(strainMax) && strainMax > 0 && strain < strainMax / 2;
 		const rawPenalty = (majorWound ? -10 : 0) + (bloodied ? -10 : 0) + (tired ? -10 : 0);
 		const penalty    = Math.max(rawPenalty, -20);
 		const effDex     = Math.max(0, dex + penalty);
@@ -72646,13 +72652,12 @@ const recalcDiceModifier = () => {
 		const majorWound  = values.major_wounds_checkbox === "1";
 		const hp          = parseInt(values.hp, 10);
 		const hpMax       = parseInt(values.pulphp_max, 10);
-		const bloodied    = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp <= hpMax / 2;
+		const bloodied    = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp < hpMax / 2;
 		const strain      = parseInt(values.strain, 10);
 		const strainMax   = parseInt(values.strain_max, 10);
-		const strained    = !isNaN(strain) && !isNaN(strainMax) && strainMax > 0 && strain <= strainMax / 2;
+		const strained    = !isNaN(strain) && !isNaN(strainMax) && strainMax > 0 && strain < strainMax / 2;
 
-		const penalty = Math.max((majorWound ? -10 : 0) + (bloodied ? -10 : 0) + (strained ? -10 : 0), -20);
-		const final   = manual + penalty;
+		const final   = finalDiceModifier(manual, (majorWound ? -10 : 0) + (bloodied ? -10 : 0) + (strained ? -10 : 0));
 
 		setAttrs({
 			dice_modifier_checkbox: String(final),
@@ -72680,13 +72685,12 @@ const recalcMinionDiceModifier = (rowId) => {
 		const majorWound = values[`repeating_minion_${rowId}_minion_major_wounds_checkbox`] === "1";
 		const hp         = parseInt(values[`repeating_minion_${rowId}_minionhp`], 10);
 		const hpMax      = parseInt(values[`repeating_minion_${rowId}_minionhp_max`], 10);
-		const bloodied   = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp <= hpMax / 2;
+		const bloodied   = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp < hpMax / 2;
 		const mp         = parseInt(values[`repeating_minion_${rowId}_minionmp`], 10);
 		const mpMax      = parseInt(values[`repeating_minion_${rowId}_minionmp_max`], 10);
-		const strained   = !isNaN(mp) && !isNaN(mpMax) && mpMax > 0 && mp <= mpMax / 2;
+		const strained   = !isNaN(mp) && !isNaN(mpMax) && mpMax > 0 && mp < mpMax / 2;
 
-		const penalty = Math.max((majorWound ? -10 : 0) + (bloodied ? -10 : 0) + (strained ? -10 : 0), -20);
-		const final      = manual + penalty;
+		const final      = finalDiceModifier(manual, (majorWound ? -10 : 0) + (bloodied ? -10 : 0) + (strained ? -10 : 0));
 		const bloodCss   = bloodied ? "1" : "0";
 		const strainCss  = strained ? "1" : "0";
 
@@ -72720,10 +72724,10 @@ const recalcMinionMov = (rowId) => {
 		const majorWound = values[`repeating_minion_${rowId}_minion_major_wounds_checkbox`] === "1";
 		const hp         = parseInt(values[`repeating_minion_${rowId}_minionhp`], 10);
 		const hpMax      = parseInt(values[`repeating_minion_${rowId}_minionhp_max`], 10);
-		const bloodied   = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp <= hpMax / 2;
+		const bloodied   = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp < hpMax / 2;
 		const mp         = parseInt(values[`repeating_minion_${rowId}_minionmp`], 10);
 		const mpMax      = parseInt(values[`repeating_minion_${rowId}_minionmp_max`], 10);
-		const tired      = !isNaN(mp) && !isNaN(mpMax) && mpMax > 0 && mp <= mpMax / 2;
+		const tired      = !isNaN(mp) && !isNaN(mpMax) && mpMax > 0 && mp < mpMax / 2;
 		const rawPenalty = (majorWound ? -10 : 0) + (bloodied ? -10 : 0) + (tired ? -10 : 0);
 		const penalty    = Math.max(rawPenalty, -20);
 		const effDex     = Math.max(0, dex + penalty);
@@ -79038,8 +79042,8 @@ on("change:repeating_minion:minionmp change:repeating_minion:minionmp_max", (eve
 			statusKeys.forEach(k => { if ((vals[k] || "").trim() === exhaustedLabel) updates[k] = ""; });
 		}
 
-		// Tired: strain at or below 50% but above 0
-		const isStrained = mpMax > 0 && mp > 0 && mp <= mpMax / 2;
+		// Tired: Strain below half maximum (Volume II, Combat Conditions; Todo 46) but above 0
+		const isStrained = mpMax > 0 && mp > 0 && mp < mpMax / 2;
 		const hasTired   = statusKeys.some(k => (vals[k] || "").trim() === tiredLabel);
 		if (isStrained && !hasTired) {
 			const slot = statusKeys.find(k => !vals[k] || vals[k].trim() === "");
@@ -79521,12 +79525,12 @@ on("change:strain change:hp change:pulphp_max", (eventInfo) => {
 		const hp             = parseInt(vals.hp, 10);
 		const hpMax          = parseInt(vals.pulphp_max, 10);
 		const fromStrain     = String(eventInfo?.sourceAttribute || "strain") === "strain";
-		const isBloodied     = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp <= hpMax / 2;
+		const isBloodied     = !isNaN(hp) && !isNaN(hpMax) && hpMax > 0 && hp < hpMax / 2;
 		const bloodiedLabel  = getConditionLabel("bloodied");
 		const charName       = spellRollText(vals.name || "Character");
 		const hasStrain      = String(vals.strain ?? "") !== "" || fromStrain; // a written 0 comes back as a number
 		const isExhausted    = hasStrain && maxStrain > 0 && curStrain === 0;
-		const isTired        = hasStrain && maxStrain > 0 && curStrain <= maxStrain / 2;
+		const isTired        = hasStrain && maxStrain > 0 && curStrain < maxStrain / 2;
 		const exhaustedLabel = getConditionLabel("exhausted");
 		const tiredLabel     = getConditionLabel("tired");
 		const statusKeys     = ["status1", "status2", "status3", "status4"];

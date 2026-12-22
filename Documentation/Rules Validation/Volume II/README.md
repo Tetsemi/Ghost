@@ -1,6 +1,6 @@
 # Volume II Field Reference — sheet validation
 
-One document per chapter of *Ghost of Arcadia Core Rules, Volume II: Field Reference* (chapters 10 to 20), each comparing what the book says against what the character sheet does on branch `Claude` at commit `dc8b78c` (2026-12-19). The source is the Word-compatible export received 2026-12-21 (title page: First Edition, March 2026).
+One document per chapter of *Ghost of Arcadia Core Rules, Volume II: Field Reference* (chapters 10 to 20), each comparing what the book says against what the character sheet does on branch `Claude` at commit `dc8b78c` (2026-12-19). The source is the Word-compatible export received 2026-12-21 (title page: First Edition, March 2026), committed as `Source/Ghost-of-Arcadia-Volume-II-Field-Reference-Word-Compatible.docx` (byte-identical to the file compared).
 
 These documents change nothing on the sheet. Each finding is meant to be ruled on and then fixed in its own delivery, with its own commit and sandbox test, using the chapter's checklist as the pass conditions.
 

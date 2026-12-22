@@ -12,6 +12,6 @@ Everything was moved here on 2026-12-21 with `git mv`, so `git log --follow <pat
 | `Saved Code/` | Retired code: two API scripts (`ExtremeDamageParser.js`, `refreshRace.js`), `Removed Features.html`, `new backgrounds.html`, `removed backgrounds.html`, `sanity.html`, `skillMapTable.js`, and the nine dead roll templates with their CSS (removed 2026-12-18) | `Documentation/Saved Code/` |
 | `Dead_Code_Removal_Plan.md` | The Todo 10 procedure, test plan and commit messages (2026-10-15) | `Claude/` |
 | `GoA_UI_Framework.md` | The 2026-08-17 UI snapshot with the consolidation analysis the restructure rulings (Todo 24) came from. Read the sheet for the current layout | `Documentation/` |
-| `lifestyle_tab_spec.md` | The April 2026 build spec for the Lifestyle tab, built from the Lifestyles chapter and `District_Lifestyle_Matrix.html` | `Documentation/Templates/` |
+| `lifestyle_tab_spec.md` | The April 2026 build spec for the Lifestyle tab, built from the Lifestyles chapter (now `Source/Lifestyles - Ghost of Arcadia.pdf`) and `District_Lifestyle_Matrix.html` | `Documentation/Templates/` |
 | `main color theme.css` | The palette notes from before the CSS variables (2025-08) | `Documentation/` |
 | `Retired Frameworks/` | Fill-in templates for `raceDataMap` and `talentDataMap`, maps the sheet no longer has (ancestries and their talents live in `ancestryDataMap`) | `Documentation/frameworks/` |

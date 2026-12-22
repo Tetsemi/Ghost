@@ -1,6 +1,6 @@
 # Todo list — Ghost of Arcadia
 
-Repository path: `Documentation/Todo list.md` (LF line endings). Reorganised 2026-12-21: open items are grouped under the rules chapter whose mechanics they implement (the First Edition, Volume I *Characters and City* and Volume II *Field Reference*; magic also draws on the *Ghost's Guide to the Arcane*, districts on *Wards and Districts*). Work with no rules chapter is under *Sheet-wide*.
+Repository path: `Documentation/Todo list.md` (LF line endings). Reorganised 2026-12-21: open items are grouped under the rules chapter whose mechanics they implement (the First Edition, Volume I *Characters and City* and Volume II *Field Reference*; magic also draws on the *Ghost's Guide to the Arcane*, districts on *Wards and Districts*; all five documents are in `Source/`). Work with no rules chapter is under *Sheet-wide*.
 
 **Item numbers are permanent.** Each item is a bullet that starts with its number in bold, so Markdown never renumbers it. Commits, change notes and the question files cite them, so an item keeps its number when it moves and a new item takes the next free number (97 is next). An item that is finished moves, word for word, to `Documentation/Archive/Todo Done.md` under the same number. Row references such as V1 4/C10 (Volume I, Chapter 4, row C10) point into `Documentation/Rules Validation/`. Items 44 to 90 are findings N1 to N47 of `Documentation/Rules Validation/Todo Correlation.md`, in the same order.
 

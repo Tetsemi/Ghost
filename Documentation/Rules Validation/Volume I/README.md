@@ -1,6 +1,6 @@
 # Volume I Characters and City — sheet validation
 
-One document per chapter of *Ghost of Arcadia Core Rules, Volume I: Characters and City* (chapters 1 to 9), each comparing what the book says against the sheet on branch `Claude` at commit `dc8b78c` (2026-12-19). The source is the Word-compatible export received 2026-12-21. The Foreword and the opening fiction (*The Aldren Job*) hold no rules and have no document. The companion set for chapters 10 to 20 is in `../Volume II/`.
+One document per chapter of *Ghost of Arcadia Core Rules, Volume I: Characters and City* (chapters 1 to 9), each comparing what the book says against the sheet on branch `Claude` at commit `dc8b78c` (2026-12-19). The source is the Word-compatible export received 2026-12-21, committed as `Source/Ghost-of-Arcadia-Volume-I-Characters-and-City-P09-Word-Compatible.docx` (byte-identical to the file compared). The Foreword and the opening fiction (*The Aldren Job*) hold no rules and have no document. The companion set for chapters 10 to 20 is in `../Volume II/`.
 
 These documents change nothing on the sheet. Each finding is meant to be ruled on and fixed in its own delivery, using the chapter's checklist as the pass conditions.
 

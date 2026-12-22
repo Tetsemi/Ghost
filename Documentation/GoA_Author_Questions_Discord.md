@@ -49,10 +49,10 @@ From the author's "First Edition author rulings and CS02 addendum v1.1" (approve
 
 ## With the author
 
-Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101), and Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86).
+Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101), Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86), and Q36 (new 2026-12-22, Todo item 52).
 
 ````
-**Sheet questions for the author (1/4): First Edition**
+**Sheet questions for the author (1/5): First Edition**
 **Q27. Lifestyle costs.** The monthly ranges for High, Luxury and Protected Enclave do not match the floor-plan prices in the same chapter. Which numbers are right?
 **Q28. Weapons wording.** The weapons chapter says "Pistol" about 39 times outside "Machine Pistol"; the sheet uses Handgun throughout. Can the book use Handgun? Also, what damage type is the Veilcore: Physical, as its profile reads, or Veil?
 ````
@@ -60,7 +60,7 @@ Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q3
 ---
 
 ````
-**Sheet questions for the author (2/4): Lifestyles**
+**Sheet questions for the author (2/5): Lifestyles**
 **Q30. "Forgotten" districts.** Volume II's Instability Risk line applies an extra −10 for "Lawless or Forgotten", but the district categories are Lawless, Rough, Common, Patrolled and Corporate/Magi Ward, and the Quick Reference names no Forgotten location. Is Forgotten a sixth category, or should the line read Lawless only?
 **Q31. Splitting rent.** Chapter 20's Shared Costs gives two examples that disagree: two Ghosts splitting a Middle Apartment (5,000 Cr) "each pay 2,500 Cr" (rent divided by the number of payers), but three splitting a High Apartment (20,000 Cr) "pay roughly 10,000 Cr each" (rent × 1.5, then divided). The sheet uses × 1.5. Which is right, and does splitting apply to a primary residence or only to safehouses?
 ````
@@ -68,7 +68,7 @@ Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q3
 ---
 
 ````
-**Sheet questions for the author (3/4): Ancestry talent paths**
+**Sheet questions for the author (3/5): Ancestry talent paths**
 **Q32. Path names.** The website's ancestry pages can group a talent tree by Path, and the sheet will offer the same view. The Draevi, Human, Lyranni and Alteri pages name their five paths; the Feran, Khadra, Kitsu and Veyra pages have no In Game section yet. For each of those four, what are the five path names, and is each path the Tier 1 to Tier 4 chain its prerequisites form? From the trees as written:
 Feran: Sensory Discrimination; Clean Footing; Lightning Reflexes; Watchful Companion; Own Counsel.
 Khadra: Weight of Stone; Steady Resolve; Sheltering Presence; Structural Eye; Speak Plainly.
@@ -80,8 +80,15 @@ Veyra: Echo Signature; Through the Gaps; Trace the Connections; Second Purpose; 
 ---
 
 ````
-**Sheet questions for the author (4/4): Catalog and spelling**
+**Sheet questions for the author (4/5): Catalog and spelling**
 **Q33. Presets with no book entry.** The sheet carries about 140 gear presets that Volume II does not list: named vehicles, Omni devices, comms, surveillance gear, drones, bots and some cyberware, mostly from earlier rules drafts. Should they be retired, kept as setting extras, or will some return in the *Ghost Guide to New Arcadia*? I can send the full list.
 **Q34. Arcanotech spelling.** The skill is spelled Arcanotech on the sheet, but the books print "Archanotech" 73 times: Volume I 22 (pp. 214, 215, 218, 223, 225, 241, 312, 332, 333, 335, 435, 436, 438, 439, 442, 443, 445), Volume II 29 (pp. 7, 75, 114–118, 167, 184–185, 225, 243, 252, 257, 262, 325, 328, 342, 377, 393, 423, 428, 452) and the Guide to the Arcane 22 (contents p. 4, pp. 46, 48–49, 128, 131–134; the Guide also has "Arcanotech" once). Can these read Arcanotech?
 **Q35. Hush weapons.** Volume II gives the VexMod Hush Tranq Pistol and Coreline Hush Tranq Rifle in prose only: no damage, MR, range, cost or rarity. Tranquilizing needs the target to take damage, so the weapons must deal some. The sheet uses 1d4 Physical, single shot, 2,800 and 4,200 Cr, Permit Required; pistol Engaged–Short, rifle Engaged–Long. Can you give the profiles?
+````
+
+---
+
+````
+**Sheet questions for the author (5/5): Movement**
+**Q36. Speed Rating and conditions.** Volume I gives Speed Rating as (DEX + Athletics%) ÷ 10, rounded down, maximum 14, and says nothing about conditions. The sheet has always lowered DEX first by Majorly Wounded, Bloodied and Tired (−10 each, at most −20), so a hurt character moves slower. Should Speed Rating take those penalties, and if so, up to −20 or −30 like rolls do now?
 ````

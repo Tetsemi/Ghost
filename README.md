@@ -64,9 +64,11 @@ Ghost of Arcadia uses a **percentile (d100)** skill system derived from Call of 
 | **Hard** | Roll ≤ skill ÷ 2 |
 | **Success** | Roll ≤ skill value |
 | **Fail** | Roll > skill value |
-| **Fumble** | Roll of 100 (skill ≥ 50) or 96–100 (skill < 50) |
+| **Fumble** | Roll of 100 (skill ≥ 50) or 96–100 (skill < 50), judged on the skill's own value before modifiers |
 
 **Bonus/Penalty Dice:** Roll 2d10 for the tens digit, keep the most (bonus) or least (penalty) favorable result.
+
+**Modifiers:** the ±10 / ±20 modifier is held to ±20; Majorly Wounded, Bloodied (HP below half) and Tired (Strain below half) each add −10 on top; the total is never worse than −30.
 
 **Key Attributes:** STR, DEX, INT, CON, APP, POW, SIZ, EDU — range 15–90.
 

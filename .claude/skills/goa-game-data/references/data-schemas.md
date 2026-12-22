@@ -110,7 +110,9 @@ It is now wired through a single consumer, `ammoEffects(ammoType, ammoActive)`, 
 
 **Stored `ammo_type` values ARE `ammoDataMap` keys** as of 2026-08-06. They previously were not (`subsonic` vs `subsonic_rounds`), which made `ammoDataMap[stored]` undefined for four of six types. That fails **open**, not loud: an `ap_modifier` lookup returns 0 and looks correct, while subsonic would have silently lost its die step-down. `retiredAmmoKeyMap` + `reconcileAmmoTypes` repair stored rows; the map is append-only and permanent.
 
-**`damage_die_shift` is constrained to `{0, -1}`.** `stepDownDie` applies exactly one step, so a `-2` would be silently under-applied. `difftest_ammo.js` rejects it as unrepresentable.
+**`damage_die_shift` is constrained to `{0, -1}`.** `stepDownDie` applies exactly one step, so a `-2` would be silently under-applied. `difftest_ammo.js` rejects it as unrepresentable. The ladder (`DIE_STEPS`) is d12, d10, d8, d6, d4, d3 and stops at d3, as Volume II says (ruled 2026-12-21, Todo 48; it ended at d2 before); a die with nothing below it on the ladder stays as it is and never steps up. `test_die_step.js` guards it.
+
+**Aim and range (ruled 2026-12-21, Todo 47 and 51).** Quick and Focused Aim do not stack, and Focused Aim cannot be used in Burst Fire or Full Auto: the aim attr holds `""`, `quick` or `focused`, and `effectiveAim(aim, mode)` reads an old stored `both` as Focused and Focused in BF or FA as no aim. A weapon may attack one Range Band past its maximum (one penalty die) but not two or more: `reachableBand(range, maxRange, barrel)` returns the farthest reachable band (a Slug Barrel's extension counts; no maximum, no limit). Both run inside `weaponTagInputs`, so every summary, dice and tag figure uses them; the buttons refuse what the weapon cannot do, and the summaries write the effective aim and band back. `test_weapon_aim.js` and `test_weapon_reach.js` guard them.
 
 **Validate display strings before wiring them to output.** Two `name_key` values carried authoring annotations — `"AP Rounds (+AP2, −1 die)"` and `"Hollow Point (cond)"` — which would have rendered as `AP Rounds (+AP2, −1 die) · AP (2)`. Neither key was referenced from the HTML. A DataMap string being present does not mean it was written for the surface you are about to put it on.
 
@@ -341,7 +343,11 @@ Percentile (d100) skill rolls. Success = roll ≤ skill value.
 - **Hard**: roll ≤ skill / 2
 - **Success**: roll ≤ skill
 - **Fail**: roll > skill
-- **Fumble**: roll of 100 (skill ≥ 50) or roll of 96–100 (skill < 50)
+- **Fumble**: roll of 100 (rating ≥ 50) or roll of 96–100 (rating < 50). The rating is the skill's own value (Bs + SP), not the target after modifiers (Volume I, Core Rules; ruled 2026-12-21, Todo 44): every card for the four Fumble templates passes `{{rating=[[...]]}}` and the templates test it, so a card without it shows neither Fumble nor Fail. `test_fumble_rating.js` guards it
+
+### Roll modifiers (ruled 2026-12-21, Todo 45 and 46)
+- The ordinary modifier (the ±10 / ±20 buttons, `dice_modifier_manual`) is held to ±20; the exceptional penalties are then added in full: Majorly Wounded −10, Bloodied −10 (HP **below** half maximum) and Tired −10 (Strain **below** half maximum). The final value (`dice_modifier_checkbox`) is never worse than −30. `finalDiceModifier` does it for PCs and NPC rows; Veil Corruption is not tracked. Exactly half is not Bloodied or Tired
+- `recalcMov` still caps its condition penalty at −20; whether Speed Rating takes it at all is with the author (Q36, Todo 52)
 
 ### Bonus/Penalty Dice
 Roll 2d10, keep the tens die that is most favorable (bonus) or least favorable (penalty).
@@ -353,7 +359,7 @@ Roll 2d10, keep the tens die that is most favorable (bonus) or least favorable (
 - Max HP (`pulphp_max`) = (CON + SIZ) / 5 rounded up (ruled 2026-12-16), + 2 per career copy of Trail Hardened, + `ct_hp_bonus_total`. Perks add nothing. Major Wound threshold = half Max HP, rounded up.
 - Max Strain (`strain_max`) = (POW + CON) / 5 rounded up (ruled 2026-12-16), + each career's `<career>_strain_buffer`
 - Luck (`luck`) is entered by the player; the worker does not compute it
-- Movement (`mov`) = (DEX + `dice_modifier_checkbox` penalty, floored at 0, + `athletics_skill_mdr`) / 10 rounded down, capped at 14
+- Movement (`mov`) = (DEX + the condition penalty (Majorly Wounded, Bloodied and Tired, −10 each, capped at −20), floored at 0, + `athletics_skill_mdr`) / 10 rounded down, capped at 14. Whether the book's Speed Rating takes a condition penalty is with the author (Q36, Todo 52)
 - Arcane Capacity (AC) = Vitality = POW − Cyberware Load, for Awakened characters only (Mundane get 0). Computed in `registerStatHandler` as `update.ac = ((iawakened === 1) ? ivit : 0)`. `attr_vitality` is written by `recalcCtVitalityTotal` as `Math.max(0, ipow - total)`; both `vitality` and `awakened` are in the handler's watched array, so installing cyberware retriggers the AC write. `attr_ac` is `readonly` because it is computed. Ghost Guide to the Arcane p.37.
 
 **There is no Sanity system.** Zero occurrences of `sanity` in any of the three files. An earlier version of this file listed `Sanity (MP) = POW × 5`, inherited from the Call of Cthulhu base sheet; it was never true of GoA.

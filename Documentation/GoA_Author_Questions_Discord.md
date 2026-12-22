@@ -38,24 +38,21 @@ Found in the Volume I and Volume II Word exports received 2026-12-21; see `Docum
 
 ## Answered by the author (2026-12-21)
 
+From the author's "First Edition author rulings and CS02 addendum v1.1" (approved 21 December 2026) and an earlier reply the same day.
+
 - **Q19.** District modifiers: nothing changed with the districts or their costs; the April 2026 matrix values on the sheet stand. The zone part was already settled by *Wards and Districts*.
+- **Q9.** Perks and Flaws: one dedicated Perks and Flaws group in the summary, independent of Talent Type, with XP and full effect; no invented types; limits unchanged. Todo items 22 and 24.
+- **Q19 (refined).** The *Ghost Guide to New Arcadia* (21 November 2026) controls over the April 2026 matrix, and the District Quick Reference v1.0 (PDF and CSV) is the controlling default data, exceptions included. One named Event modifier replaces the district category; no stacking of arcology and host district; the extra Lawless −10 needs the Lawless designation, not just a −10. Todo item 99.
+- **Q25.** Both talents supplied (Core Rules 2026-12-14, Talents Reconciled); the sheet already carries them exactly. Todo item 87, closed.
+- **Q26.** §10.x becomes §9.x where Volume I Core Rules is meant; a book correction. Todo item 88, closed.
 - **Q29.** Where the district chapter goes: the *Ghost Guide to New Arcadia*, which the author is finishing along with a new *Ghost Guide to the Arcane*. Todo items 92 and the Chapter 20 district note.
 
 ## With the author
 
-Q9, Q25 to Q28 (Todo items 87 to 90) and Q30. Q9 keeps Todo items 22 and 24 blocked.
+Q27 and Q28 (Todo items 89 and 90), Q30, and Q31 (new 2026-12-21, Todo item 100).
 
 ````
-**Sheet questions for the author (1/3)**
-**Q9. Perks and Flaws by type.** They have no Type (Action, Maneuver, Reaction, Passive and so on), so they cannot appear in the Summary grouped by type. The First Edition entries give a Cost but no Type. Should each get a type from you, or sit in one Perks and Flaws group?
-````
-
----
-
-````
-**Sheet questions for the author (2/3): First Edition**
-**Q25. Two talents without rules text.** Pathfinder "The Hunt Ends Here" and Slicer "Black Trace Nullifier" are printed with no Type and no rules text. What are they?
-**Q26. Cross-references.** Volume II cites "Volume I, Core Rules, §10.x", but the Core Rules are Chapter 9 (§9.x). Should those references read §9?
+**Sheet questions for the author (1/2): First Edition**
 **Q27. Lifestyle costs.** The monthly ranges for High, Luxury and Protected Enclave do not match the floor-plan prices in the same chapter. Which numbers are right?
 **Q28. Weapons wording.** The weapons chapter says "Pistol" about 39 times outside "Machine Pistol"; the sheet uses Handgun throughout. Can the book use Handgun? Also, what damage type is the Veilcore: Physical, as its profile reads, or Veil?
 ````
@@ -63,6 +60,7 @@ Q9, Q25 to Q28 (Todo items 87 to 90) and Q30. Q9 keeps Todo items 22 and 24 bloc
 ---
 
 ````
-**Sheet questions for the author (3/3): Lifestyles**
-**Q30. "Forgotten" districts.** Volume II's Instability Risk line applies an extra −10 for "Lawless or Forgotten", but the district categories are Lawless, Rough, Common, Patrolled and Corporate/Magi Ward. Is Forgotten a sixth category, or should the line read Lawless only?
+**Sheet questions for the author (2/2): Lifestyles**
+**Q30. "Forgotten" districts.** Volume II's Instability Risk line applies an extra −10 for "Lawless or Forgotten", but the district categories are Lawless, Rough, Common, Patrolled and Corporate/Magi Ward, and the Quick Reference names no Forgotten location. Is Forgotten a sixth category, or should the line read Lawless only?
+**Q31. Splitting rent.** Chapter 20's Shared Costs gives two examples that disagree: two Ghosts splitting a Middle Apartment (5,000 Cr) "each pay 2,500 Cr" (rent divided by the number of payers), but three splitting a High Apartment (20,000 Cr) "pay roughly 10,000 Cr each" (rent × 1.5, then divided). The sheet uses × 1.5. Which is right, and does splitting apply to a primary residence or only to safehouses?
 ````

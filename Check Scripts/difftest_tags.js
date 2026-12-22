@@ -58,15 +58,17 @@ const src = [
   extract("weaponPresetBareCores"),
   extractStmt("weaponPresetAttrRep"),
   extractStmt("weaponPresetAttrW1"),
+  extract("effectiveAim"),
   extract("weaponTagInputs"),
   extract("deriveWeaponTags"),
 ].join("\n");
-const sandbox = new Function(src + "\nreturn { weaponTagInputs, deriveWeaponTags, weaponPresetAttrRep, weaponPresetAttrW1 };")();
+const sandbox = new Function(src + "\nreturn { weaponTagInputs, deriveWeaponTags, weaponPresetAttrRep, weaponPresetAttrW1, effectiveAim };")();
 const { deriveWeaponTags, weaponPresetAttrRep, weaponPresetAttrW1 } = sandbox;
 
 /* Canonical derivation, transcribed from the prover's variants=1 output. */
 const canonical = (g, x) => ({
-  aim:         g("aim") || "",
+  /* 2026-12-21 (Todo 47): Quick and Focused Aim no longer stack and Focused is void in BF or FA, so aim is read through effectiveAim. */
+  aim:         sandbox.effectiveAim(g("aim"), g("mode") || "ss"),
   biocoded:    g("mod_internal") === "biocoded" ? "1" : "",
   category:    g("category") || "",
   concealable: g("trait_concealable") || "",
@@ -103,7 +105,7 @@ const DOMAIN = {
   category:         ["", "rifle", "handgun"],
   range_band:       ["", "short", "long"],
   max_range:        ["", "S", "L"],
-  aim:              ["", "1"],
+  aim:              ["", "quick", "focused", "both"],
   target_prone:     ["", "1"],
   target_cover:     ["", "partial"],
 };

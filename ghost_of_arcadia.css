@@ -7729,18 +7729,15 @@ select[name="attr_damage_bonus"] {
 	color: var(--cs_btn_roll_hover_text);
 }
 
-/* Active — Quick Aim */
-/* Active — Quick Aim (quick or both) */
+/* Active — Quick Aim. Quick and Focused do not stack (Todo 47), so only one button is ever lit */
 .ui-dialog .tab-content .charsheet input[name="attr_weapon_aim_mdr"][value="quick"]    ~ .sheet-weapon-aim-btns .aim-quick,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_aim"][value="quick"]   ~ .sheet-weapon-aim-btns .aim-quick,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon_aim_mdr"][value="both"]     ~ .sheet-weapon-aim-btns .aim-quick,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_aim"][value="both"]    ~ .sheet-weapon-aim-btns .aim-quick {
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_aim"][value="quick"]   ~ .sheet-weapon-aim-btns .aim-quick {
 	background: var(--cs_dc_color);
 	border-color: var(--cs_dc_color);
 	color: var(--cs_txt_accent);
 }
 
-/* Active — Focused Aim (focused or both) */
+/* Active — Focused Aim. An old stored "both" counts as Focused until the summary writes it back */
 .ui-dialog .tab-content .charsheet input[name="attr_weapon_aim_mdr"][value="focused"]  ~ .sheet-weapon-aim-btns .aim-focused,
 .ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_aim"][value="focused"] ~ .sheet-weapon-aim-btns .aim-focused,
 .ui-dialog .tab-content .charsheet input[name="attr_weapon_aim_mdr"][value="both"]     ~ .sheet-weapon-aim-btns .aim-focused,

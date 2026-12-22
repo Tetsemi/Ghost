@@ -68233,8 +68233,17 @@ const weaponPresetAttrW1  = (core) =>
    verify_tag_derivations.py — 17 of 19 positions identical, with barrel and
    mode legitimately overridden by the barrel-toggle handler (see `overrides`
    on deriveWeaponTags). Re-run that prover before collapsing any call site. */
+/* Quick Aim and Focused Aim do not stack, and Focused Aim cannot be used with Burst Fire or Full Auto (Volume II, Combat; ruled by Kameron
+   2026-12-21, Todo 47). The aim attr holds "", "quick" or "focused"; a stored "both" (the old stacked state) counts as Focused, and Focused in BF
+   or FA counts as no aim. The weapon summaries write the effective value back, so an old "both" or a Focused left on after switching to BF or FA
+   is corrected on the next recalculation. */
+const effectiveAim = (aim, mode) => {
+	const a = aim === "both" ? "focused" : (aim === "quick" || aim === "focused" ? aim : "");
+	return a === "focused" && (mode === "bf" || mode === "fa") ? "" : a;
+};
+
 const weaponTagInputs = {
-	aim:         { attrs: ["aim"],                                derive: g => g("aim") || "" },
+	aim:         { attrs: ["aim", "mode"],                        derive: g => effectiveAim(g("aim"), g("mode") || "ss") },
 	barrel:      { attrs: ["barrel"],                             derive: g => g("barrel") || "" },
 	biocoded:    { attrs: ["mod_internal"],                       derive: g => g("mod_internal") === "biocoded" ? "1" : "" },
 	category:    { attrs: ["category"],                           derive: g => g("category") || "" },
@@ -71693,7 +71702,10 @@ const initWeaponComputedAttrs = () => {
 				const reduceI = parseInt(rows[`repeating_weaponsmdr_${id}_weapon_mod_penalty_reduce_mdr`], 10) || 0;
 				const aimI      = rows[`repeating_weaponsmdr_${id}_weapon_aim_mdr`] || "";
 				const coverI    = rows[`repeating_weaponsmdr_${id}_weapon_target_cover_mdr`] || "";
-				const hitObjI  = computeWeaponHit(optics, slI, rangeI, aimI);
+				const modeI    = rows[`repeating_weaponsmdr_${id}_weapon_mode_mdr`] || "ss";
+				const aimEffI  = effectiveAim(aimI, modeI);
+				if (aimEffI !== aimI) updates[`repeating_weaponsmdr_${id}_weapon_aim_mdr`] = aimEffI;
+				const hitObjI  = computeWeaponHit(optics, slI, rangeI, aimEffI);
 				updates[`repeating_weaponsmdr_${id}_weapon_computed_hit_mdr`]           = hitObjI.total;
 				const reduceEffI = reduceI + (irsI === "1" ? 1 : 0);
 				updates[`repeating_weaponsmdr_${id}_weapon_mod_penalty_reduce_eff_mdr`] = reduceEffI;
@@ -72886,13 +72898,14 @@ const weaponToggleFamilies = {
 		gateDefault: "ss",
 		btns: { ss: "ss", sa: "sa", bf: "bf", fa: "fa" },
 	},
-	/* kind "cycle": two buttons sharing one attr with four states.
-	   Symmetric — for button X with partner Y: X -> "", Y -> "both",
-	   "both" -> Y, anything else -> X. */
+	/* kind "exclusive": two buttons sharing one attr; clicking a button turns it on (and the other off) or, if it is on, off. Quick and
+	   Focused Aim do not stack (Todo 47, which retired the old "cycle" kind and its "both" state), and Focused is refused while the
+	   weapon is in Burst Fire or Full Auto (refusedIn, read from the mode attr). */
 	aim: {
-		kind: "cycle",
+		kind: "exclusive",
 		core: "aim",
 		btns: { quick: "quick", focused: "focused" },
+		refusedIn: { focused: { core: "mode", values: [ "bf", "fa" ] } },
 	},
 	/* kind "ammo": two attrs (type + active flag) toggled together, and
 	   rejected outright on tranq platforms, which fire fixed sedative
@@ -72931,19 +72944,26 @@ const registerWeaponToggleWatchers = (scope, section) => {
 				   refresh from BOTH, a pre-existing double-fire retired 2026-08-02. */
 				const commit = (updates) => setAttrs(updates);
 				if (spec.kind === "set") { commit({ [attr]: val }); return; }
-				if (spec.kind === "cycle") {
-					const other = Object.values(spec.btns).find(x => x !== val);
-					getAttrs([attr], (v) => {
+				if (spec.kind === "exclusive") {
+					const refuse = (spec.refusedIn || {})[val];
+					const gateAttr = refuse ? A(refuse.core) : null;
+					getAttrs(gateAttr ? [attr, gateAttr] : [attr], (v) => {
 						const cur = v[attr] || "";
-						commit({ [attr]: cur === val ? "" : cur === other ? "both" : cur === "both" ? other : val });
+						if (cur === val) { commit({ [attr]: "" }); return; }
+						if (refuse && refuse.values.includes(v[gateAttr] || "")) return;
+						commit({ [attr]: val });
 					});
 					return;
 				}
 				if (spec.kind === "gated_set") {
 					const gate = A(spec.gateCore);
-					getAttrs([gate], (v) => {
+					/* Switching to BF or FA turns Focused Aim off in the same write (Todo 47); the summaries also correct it. */
+					const aimAttr = family === "mode" ? A("aim") : null;
+					getAttrs(aimAttr ? [gate, aimAttr] : [gate], (v) => {
 						const avail = (v[gate] || spec.gateDefault).split(" ");
-						if (avail.includes(val)) commit({ [attr]: val });
+						if (!avail.includes(val)) return;
+						const clearAim = aimAttr && effectiveAim(v[aimAttr] || "", val) !== (v[aimAttr] || "");
+						commit(clearAim ? { [attr]: val, [aimAttr]: effectiveAim(v[aimAttr] || "", val) } : { [attr]: val });
 					});
 					return;
 				}
@@ -73668,7 +73688,9 @@ const registerWeaponManualWatchers = () => {
 					const apTotal    = nativeAP + ammoAP;
 					const rollAmmo   = buildRollAmmoLabel(apTotal, ammoType, ammoActive);
 					const ammoNote   = ammoEffects(ammoType, ammoActive).note;
-					const hitObj     = computeWeaponHit(optics, sl, range, aim);
+					const aimEff     = effectiveAim(aim, mode);
+					if (aimEff !== aim) updates[p+"weapon_aim_mdr"] = aimEff;
+					const hitObj     = computeWeaponHit(optics, sl, range, aimEff);
 					const bonus      = hitObj.bonus;
 					const sitMod     = hitObj.sitMod;
 					const netRoll    = bonus + sitMod;
@@ -74264,7 +74286,7 @@ const recalcWeaponSmartlink = (section) => {
 				const apTotal    = nativeAP + ammoAP;
 				const rollAmmo   = buildRollAmmoLabel(apTotal, ammoType, ammoActive);
 				const ammoNote   = ammoEffects(ammoType, ammoActive).note;
-				const hitObj     = computeWeaponHit(optics, sl, range, aim);
+				const hitObj     = computeWeaponHit(optics, sl, range, effectiveAim(aim, mode));
 				const bonus      = hitObj.bonus;
 				const sitMod     = hitObj.sitMod;
 				const netRoll    = bonus + sitMod;
@@ -76803,13 +76825,13 @@ function handleTrackerStrainDeduction(attrName, opts) {
    Engaged and out-of-range penalties are expressed as dice — see computeWeaponDice.
    Returns { bonus, sitMod, total }. */
 function computeWeaponHit(optics, smartlink, range, aim) {
-	const aimActive   = aim === "quick" || aim === "focused" || aim === "both";
+	const aimActive   = aim === "quick" || aim === "focused";	// callers pass effectiveAim(...): one aim at a time
 	const hasSL       = smartlink === "1" || smartlink === true;
 
 	/* ── Gear/action bonuses (hit% only — dice handled separately) ── */
 	const slBonus     = hasSL ? 10 : 0;
 	const reflexBonus = (optics === "reflex" && aimActive && ["short","medium"].includes(range) && !hasSL) ? 10 : 0;
-	const aimBonus    = aim === "both" ? 20 : aimActive ? 10 : 0;
+	const aimBonus    = aimActive ? 10 : 0;
 	/* ── Situational modifiers (hit% only) ── */
 	/* Mag Scope is dice-based per weaponModDataMap (penalty_die_range E/S, bonus_die_range L/X) — see computeWeaponDice */
 	/* Distance modifier — Short +10%, Long -10%, Extreme -20% */
@@ -76838,7 +76860,7 @@ function computeWeaponDice(t) {
 	const penDiceMap  = { ss: 0, sa: 0, bf: 1, fa: 2 };
 
 	/* Bonus dice */
-	const focusedBonus = (aim === "focused" || aim === "both") ? 1 : 0;
+	const focusedBonus = aim === "focused" ? 1 : 0;
 	/* Mag Scope die ranges read from weaponModDataMap, not duplicated here.
 	   The map stores band CODES (E/S/L/X); maxRangeMap expands them to the
 	   band names the sheet uses. */
@@ -76904,7 +76926,7 @@ function buildTagsStr(optics, sl, barrel, irs, qst, qls, biocoded, mode, range, 
 
 	/* ── Mod tags ── */
 	const slActive     = sl === "1";
-	const aimActive    = aim === "quick" || aim === "focused" || aim === "both";
+	const aimActive    = aim === "quick" || aim === "focused";
 	const reflexActive = (optics === "reflex" && aimActive && ["short","medium"].includes(range) && !slActive);
 
 	if (slActive)     tags.push("Smartlink +10%");
@@ -76918,8 +76940,8 @@ function buildTagsStr(optics, sl, barrel, irs, qst, qls, biocoded, mode, range, 
 	}
 	if (barrel && barrel !== "Slug Barrel") tags.push(barrel);
 	if (irs      === "1") tags.push("IRS −1 die");
-	if (aim === "quick" || aim === "both")   tags.push("Quick Aim +10%");
-	if (aim === "focused" || aim === "both") tags.push("Focused Aim +10%");
+	if (aim === "quick")   tags.push("Quick Aim +10%");
+	if (aim === "focused") tags.push("Focused Aim +10%");
 	if (qst      === "1") tags.push("Quick-Select");
 	if (qls      === "1") tags.push("Quick-Load");
 	if (biocoded  === "1") tags.push("Bio-Coded");
@@ -77015,7 +77037,7 @@ function refreshWeapon1Summary() {
 			const apTotal    = nativeAP + ammoAP;
 			const rollAmmo   = buildRollAmmoLabel(apTotal, ammoType, ammoActive);
 			const ammoNote   = ammoEffects(ammoType, ammoActive).note;
-			const hitObj      = computeWeaponHit(optics, sl, range, aim);
+			const hitObj      = computeWeaponHit(optics, sl, range, effectiveAim(aim, mode));
 			const bonus       = hitObj.bonus;
 			const sitMod      = hitObj.sitMod;
 			const penTotal    = sitMod;
@@ -77041,6 +77063,7 @@ function refreshWeapon1Summary() {
 				weapon1_mdr_net_dice_display:         netDiceVal === 0 ? "0" : (netDiceVal > 0 ? "+" : "") + netDiceVal,
 				weapon1_mdr_roll_ammo_label:          rollAmmo,
 				weapon1_mdr_ammo_note:                ammoNote,
+				...(effectiveAim(aim, mode) !== aim ? { weapon1_mdr_aim: effectiveAim(aim, mode) } : {}),
 			});
 		});
 }
@@ -80423,7 +80446,9 @@ on("change:repeating_weaponsmdr:weapon_mode_mdr change:repeating_weaponsmdr:weap
 				const apTotal     = nativeAP + ammoAP;
 				const rollAmmo    = buildRollAmmoLabel(apTotal, ammoType, ammoActive);
 				const ammoNote    = ammoEffects(ammoType, ammoActive).note;
-				const hitObj      = computeWeaponHit(optics, sl, range, aim);
+				const aimEff      = effectiveAim(aim, mode);
+				if (aimEff !== aim) updates[p + "weapon_aim_mdr"] = aimEff;
+				const hitObj      = computeWeaponHit(optics, sl, range, aimEff);
 				const bonus       = hitObj.bonus;
 				const sitMod      = hitObj.sitMod;
 				const penTotal    = sitMod;
@@ -81269,7 +81294,7 @@ on("change:repeating_weaponsmdr:weapon_preset_melee_mdr change:repeating_weapons
 					const labelMap = { ss: "SS", sa: "SA", bf: "BF ×2", fa: "FA ×3" };
 					const irsBonus = sIRS === "1" ? 1 : 0;
 					const redEff   = sReduce + irsBonus;
-					const hitObj      = computeWeaponHit(sOptics, sSL, sRange, sAim);
+					const hitObj      = computeWeaponHit(sOptics, sSL, sRange, effectiveAim(sAim, sMode));
 					const sBonus      = hitObj.bonus;
 					const sSitMod     = hitObj.sitMod;
 					const sPenTotal   = sSitMod;

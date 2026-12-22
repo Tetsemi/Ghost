@@ -7,7 +7,7 @@
  *   D1  fire mode          SS/SA 0, BF -1, FA -2; penalty reduction and IRS take dice off, never below 0
  *   D2  engaged range      long arms -2 (-1 with Close Quarters); handgun and SMG -1 (0 with Close Quarters); melee 0
  *   D3  beyond max range   -1 per band over; a Slug Barrel extends the max by one band
- *   D4  aim                Focused +1, Quick 0, both +1
+ *   D4  aim                Focused +1, Quick 0, an old stored "both" counts as Focused (+1); Focused gives nothing in BF or FA (Todo 47)
  *   D5  magnification      +1 at Long and Extreme, -1 at Engaged and Short, nothing at Medium; a Scoped trait counts
  *   D6  target             Prone +1 engaged and -1 otherwise; Partial Cover -1; Full Cover flags the attack
  *   D7  stacking           penalties from different sources add up, and bonus and penalty dice are reported separately
@@ -75,7 +75,9 @@ dice("D6 partial", w({ target_cover: "partial" }), 0, 1);
 dice("D6 full", w({ target_cover: "full" }), 0, 0, true);
 
 dice("D7 fa + over range + partial + prone", w({ mode: "fa", max_range: "S", range_band: "long", target_cover: "partial", target_prone: "1" }), 0, 6);
-dice("D7 focused + mag long + fa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "fa" }), 2, 2);
+dice("D7 focused + mag long + fa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "fa" }), 1, 2);	// Focused Aim cannot be used in FA (Todo 47)
+dice("D7 focused + mag long + sa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "sa" }), 2, 0);
+dice("D7 focused in bf", w({ aim: "focused", mode: "bf" }), 0, 1);
 
 const dmg = (type, active, size) => W.computeEffectiveDamage(3, size, 2, type, active, "x").x_damage;
 const down = { 12: 10, 10: 8, 8: 6, 6: 4 };

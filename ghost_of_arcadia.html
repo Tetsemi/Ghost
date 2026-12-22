@@ -72754,8 +72754,9 @@ const trackerChangeEvent = [...allTrackerAttrs, ...trackerCounterAttrs.map(a => 
 
 /* Compute effective damage attrs accounting for ammo die-step reduction.
    Ammo types with -1 die step: ap_rounds, subsonic.
-   Die step ladder (floor at d2): 12->10->8->6->4->2 */
-const DIE_STEPS = [2, 4, 6, 8, 10, 12];
+   Die step ladder (Volume II, Weapons; Todo 48, ruled 2026-12-21): d12 -> d10 -> d8 -> d6 -> d4 -> d3, and a d3 cannot be
+   reduced further. It ended at d2 before. */
+const DIE_STEPS = [3, 4, 6, 8, 10, 12];
 
 /* ── Barrel button handlers ─────────────────────────────────────────── */
 /* Mode restrictions: Silencer→ss only, Compensator→sa only, Suppressor→sa only */
@@ -76125,9 +76126,11 @@ function registerStatHandler() {
 }
 
 function stepDownDie(diceSize) {
-	const idx = DIE_STEPS.indexOf(Number(diceSize));
-	if (idx <= 0) return 2;
-	return DIE_STEPS[idx - 1];
+	/* One step down the ladder: the largest step below the die. A d3, or any die with nothing below it on the ladder, stays as it is,
+	   so a die off the ladder never steps up. */
+	const size  = Number(diceSize);
+	const lower = DIE_STEPS.filter((d) => d < size);
+	return lower.length ? lower[lower.length - 1] : size;
 }
 
 function computeEffectiveDamage(numdice, dicesize, bonus, ammoType, ammoActive, prefix, outPrefix) {

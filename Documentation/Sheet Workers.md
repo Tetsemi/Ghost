@@ -373,7 +373,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `setDefaultTalentBonuses` | Sets or clears default talent bonus attrs for a race. | — | `initializeRaceState` |
 | `setLanguage` | Writes language and talent labels for a race. | `tr` | W166, `initializeSheetOnOpen` |
 | `spellOffSchoolPenalty` | Returns the +1 Strain off-school surcharge for a spell skill versus the primary arcane career. | — | W179, `applySpellPreset`, `recalcSpellStrainPenalties` |
-| `stepDownDie` | Steps a die size down one rung (d10 to d8, etc.). | — | `computeEffectiveDamage` |
+| `stepDownDie` | Steps a die size down one rung of `DIE_STEPS` (d12 to d3; a d3 stays a d3, and a die off the ladder never steps up). | — | `computeEffectiveDamage` |
 | `getAlteriMaskIds` | Row ids of the Prepared or Remembered Mask section, corrected for rows the worker has just written or removed and `getSectionIDs` has not caught up with. | — | `moveAlteriMasks` callers, `syncAlteriMasks`, `withAlteriMaskRow` |
 | `moveAlteriMasks` | Moves Masks between Prepared and Remembered: writes each under a new row id in one `setAttrs`, removes the old rows and resyncs. | `syncAlteriMasks`, `uniqueRowId` | Mask button watchers |
 | `syncAlteriMasks` | Computes Mask capacity, prepared count, over-capacity flag, prep-time tier and the replace-picker state. Called on open and after every Mask event. | `getAlteriMaskIds` | Mask watchers, `initializeSheetOnOpen`, `moveAlteriMasks` |

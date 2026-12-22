@@ -46,7 +46,7 @@ on('chat:message', function(msg) {
 	else if (roll <= extreme) { tier = 'Extreme';  init = 3000 + effectiveDex; }
 	else if (roll <= hard)    { tier = 'Hard';     init = 2000 + effectiveDex; }
 	else if (roll <= success) { tier = 'Normal';   init = 1000 + effectiveDex; }
-	else if ((effectiveDex < 50 && roll >= 96) || (effectiveDex >= 50 && roll === 100)) { tier = 'Fumble';   init = 0; }
+	else if ((dex < 50 && roll >= 96) || (dex >= 50 && roll === 100)) { tier = 'Fumble';   init = 0; }
 	else						{ tier = 'Fail'; 	 init = effectiveDex; }
 	
 	if (init <= 0) init = 0;
@@ -55,6 +55,7 @@ on('chat:message', function(msg) {
 		+ `{{name=Initiative (Combat) - ${name}}} `
 		+ `{{modifier=[[${modifier}]]}} `
 		+ `{{success=[[${success}]]}} `
+		+ `{{rating=[[${dex}]]}} `	// the unmodified DEX: the card picks the Fumble range from it (Todo 44)
 		+ `{{hard=[[${hard}]]}} `
 		+ `{{extreme=[[${extreme}]]}} `
 		+ `{{roll1=[[${roll}]]}}`;

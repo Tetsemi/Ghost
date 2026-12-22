@@ -47,9 +47,13 @@ From the author's "First Edition author rulings and CS02 addendum v1.1" (approve
 - **Q26.** §10.x becomes §9.x where Volume I Core Rules is meant; a book correction. Todo item 88, closed.
 - **Q29.** Where the district chapter goes: the *Ghost Guide to New Arcadia*, which the author is finishing along with a new *Ghost Guide to the Arcane*. Todo items 92 and the Chapter 20 district note.
 
+## Answered by the author (2026-12-22)
+
+- **Q36.** Speed Rating and conditions: yes, Speed Rating takes the condition penalties, because wounds slow people down. The author will update the book. The sheet already does this, so Todo item 52 is closed with no change. The answer did not say whether the penalty stops at −20 or −30; the sheet keeps −20.
+
 ## With the author
 
-Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101), Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86), and Q36 (new 2026-12-22, Todo item 52).
+Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101), Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86).
 
 ````
 **Sheet questions for the author (1/5): First Edition**
@@ -86,9 +90,3 @@ Veyra: Echo Signature; Through the Gaps; Trace the Connections; Second Purpose; 
 **Q35. Hush weapons.** Volume II gives the VexMod Hush Tranq Pistol and Coreline Hush Tranq Rifle in prose only: no damage, MR, range, cost or rarity. Tranquilizing needs the target to take damage, so the weapons must deal some. The sheet uses 1d4 Physical, single shot, 2,800 and 4,200 Cr, Permit Required; pistol Engaged–Short, rifle Engaged–Long. Can you give the profiles?
 ````
 
----
-
-````
-**Sheet questions for the author (5/5): Movement**
-**Q36. Speed Rating and conditions.** Volume I gives Speed Rating as (DEX + Athletics%) ÷ 10, rounded down, maximum 14, and says nothing about conditions. The sheet has always lowered DEX first by Majorly Wounded, Bloodied and Tired (−10 each, at most −20), so a hurt character moves slower. Should Speed Rating take those penalties, and if so, up to −20 or −30 like rolls do now?
-````

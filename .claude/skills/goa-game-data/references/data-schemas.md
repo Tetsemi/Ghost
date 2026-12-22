@@ -347,7 +347,7 @@ Percentile (d100) skill rolls. Success = roll ≤ skill value.
 
 ### Roll modifiers (ruled 2026-12-21, Todo 45 and 46)
 - The ordinary modifier (the ±10 / ±20 buttons, `dice_modifier_manual`) is held to ±20; the exceptional penalties are then added in full: Majorly Wounded −10, Bloodied −10 (HP **below** half maximum) and Tired −10 (Strain **below** half maximum). The final value (`dice_modifier_checkbox`) is never worse than −30. `finalDiceModifier` does it for PCs and NPC rows; Veil Corruption is not tracked. Exactly half is not Bloodied or Tired
-- `recalcMov` still caps its condition penalty at −20; whether Speed Rating takes it at all is with the author (Q36, Todo 52)
+- `recalcMov` caps its condition penalty at −20. The author confirmed on 2026-12-22 that Speed Rating takes the condition penalties (Q36, Todo 52 closed); the answer did not settle −20 against −30
 
 ### Bonus/Penalty Dice
 Roll 2d10, keep the tens die that is most favorable (bonus) or least favorable (penalty).
@@ -359,7 +359,7 @@ Roll 2d10, keep the tens die that is most favorable (bonus) or least favorable (
 - Max HP (`pulphp_max`) = (CON + SIZ) / 5 rounded up (ruled 2026-12-16), + 2 per career copy of Trail Hardened, + `ct_hp_bonus_total`. Perks add nothing. Major Wound threshold = half Max HP, rounded up.
 - Max Strain (`strain_max`) = (POW + CON) / 5 rounded up (ruled 2026-12-16), + each career's `<career>_strain_buffer`
 - Luck (`luck`) is entered by the player; the worker does not compute it
-- Movement (`mov`) = (DEX + the condition penalty (Majorly Wounded, Bloodied and Tired, −10 each, capped at −20), floored at 0, + `athletics_skill_mdr`) / 10 rounded down, capped at 14. Whether the book's Speed Rating takes a condition penalty is with the author (Q36, Todo 52)
+- Movement (`mov`) = (DEX + the condition penalty (Majorly Wounded, Bloodied and Tired, −10 each, capped at −20), floored at 0, + `athletics_skill_mdr`) / 10 rounded down, capped at 14. The author confirmed the condition penalty applies to Speed Rating (Q36, 2026-12-22)
 - Arcane Capacity (AC) = Vitality = POW − Cyberware Load, for Awakened characters only (Mundane get 0). Computed in `registerStatHandler` as `update.ac = ((iawakened === 1) ? ivit : 0)`. `attr_vitality` is written by `recalcCtVitalityTotal` as `Math.max(0, ipow - total)`; both `vitality` and `awakened` are in the handler's watched array, so installing cyberware retriggers the AC write. `attr_ac` is `readonly` because it is computed. Ghost Guide to the Arcane p.37.
 
 **There is no Sanity system.** Zero occurrences of `sanity` in any of the three files. An earlier version of this file listed `Sanity (MP) = POW × 5`, inherited from the Call of Cthulhu base sheet; it was never true of GoA.

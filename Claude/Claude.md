@@ -112,6 +112,7 @@ Open work and history: `Documentation/Todo list.md`.
   `computed::` values, and sheet worker events each have a page. Do this before the first build, not after a failed
   sandbox test: the Delivery 5 action-button naming and positioning faults are both on the Button page and cost four
   builds. Cite the page in the commit body when it decided a design choice. Ruled 2026-12-13. **Roll template CSS needs a live check:** headless Chrome cannot show what Roll20 does to a chat card (the `coc-1` card lost its variables in chat on 2026-12-18 while every offline test passed; cause found by sandbox experiment: an asterisk inside a CSS comment makes Roll20 drop the selector after it, so write no `*` in CSS comments), so every roll template delivery names the `Check Scripts/roll_template_probe.js` console test, and the Restrictions list of https://wiki.roll20.net/Building_Character_Sheets/Roll_Templates is enforced by `test_roll20_css_restrictions.js`.
+- **If a wiki page cannot be fetched, ask Kameron for it** (he can attach it as a PDF) rather than building on forum posts. Ruled 2026-12-22, when the Roll Templates page refused the fetch.
 
 ### Delivery Format (ruled 2026-12-19)
 

@@ -10,6 +10,9 @@
 	<input type="hidden" name="attr_sheet_version_display" value="" />
 	<input type="hidden" name="attr_sheet_schema" value="0" />
 	<input type="hidden" name="attr_language_own_rules" value="" />
+	<input type="hidden" name="attr_dodge_base_frozen" value="" />
+	<input type="hidden" name="attr_language_caltheran_base_frozen" value="" />
+	<input type="hidden" name="attr_language_own_base_frozen" value="" />
 
 	<!-- Theme Picker + Version Row -->
 	<div class="sheet-sheetmeta-row">
@@ -69043,6 +69046,16 @@ const registerTalentSkillBonusWatchers = () => {
 	});
 };
 
+/* The highest permanent Skill rating (ruled by Kameron 2026-12-21, Volume I Chapter 7 and Volume II Chapter 19): normal advancement stops at 99. Used by
+   calculateAndUpdateSkillValues and capSkill. */
+const SKILL_MAX = 99;
+
+/* Bases that come from an Attribute freeze at the Character Creation Lock (ruled by Kameron 2026-12-21; the book records each base once, at creation):
+   Dodge (half DEX), Language (Own) (EDU on a stamped character, 75 otherwise) and the second language row (EDU, at most 75). While the lock is on,
+   the base stored in <skill>_base_frozen is used; it is captured the first time the calculator runs with the lock on, so a character locked before
+   this change keeps the base it showed then. Unlocking clears the stored bases, and the next lock captures them again. */
+const SKILL_FROZEN_BASE_ATTRS = { dodge: "dodge_base_frozen", language_caltheran: "language_caltheran_base_frozen", language_own: "language_own_base_frozen" };
+
 const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 	if (debug_on_trace) console.log ("[calculateAndUpdateSkillValues] Start");
 
@@ -69074,17 +69087,29 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 	const bgSkill = values[`${racePrefix}_mdr_checkbox`] || null;
 
 	/* Bs / SP / Val (Todo 43, ruled 2026-12-19). <skill>_sp_mdr holds only the points the player put in (the SP column) and <skill>_base_mdr the read-only
-	   base (the Bs column); the total is Bs + SP + bonuses and stops at 90. The old box <skill>_skill_mdr is kept as a derived copy (Bs + SP) so an older
+	   base (the Bs column); the total is Bs + SP + bonuses and stops at SKILL_MAX (99). The old box <skill>_skill_mdr is kept as a derived copy (Bs + SP) so an older
 	   sheet still reads a sensible value, and is not read here. Language (Own) begins at EDU: a character stamped language_own_rules "1" has Bs = EDU
 	   (older characters keep Bs 75, unchanged). The second language row has Bs = EDU (at most 75). */
 	const edu = parseInt(values.edu, 10) || 0;
 	const ownFromEdu = values.language_own_rules === "1";
+	const locked = values.char_creation_lock === "1";
 	const valueOf = {};
 	allSkills.forEach(skill => {
-		const bs = skill === "language_own" && ownFromEdu ? edu
+		let bs = skill === "language_own" && ownFromEdu ? edu
 			: skill === "language_caltheran" ? Math.min(75, edu)
-			: skill === "dodge" ? Math.floor((parseInt(values.dex, 10) || 0) / 2)	/* Dodge: Base is half DEX (rules text), so it is Bs and counts toward the caps */
+			: skill === "dodge" ? Math.floor((parseInt(values.dex, 10) || 0) / 2)	/* Dodge: Base is half DEX (rules text), so it is Bs and counts toward the caps; frozen at the lock below */
 			: (baseSkillLookup[skill] || 0);
+		const frozenAttr = SKILL_FROZEN_BASE_ATTRS[skill];
+		if (frozenAttr) {
+			const stored = String(values[frozenAttr] ?? "").trim();
+			if (!locked) {
+				if (stored !== "") update[frozenAttr] = "";
+			} else if (stored !== "" && !isNaN(parseInt(stored, 10))) {
+				bs = parseInt(stored, 10);
+			} else {
+				update[frozenAttr] = String(bs);
+			}
+		}
 		const boxIsPoints = skill === "language_caltheran" || (skill === "language_own" && ownFromEdu);
 		let sp = parseInt(values[`${skill}_sp_mdr`], 10) || 0;
 		update[`${skill}_base_mdr`] = bs;
@@ -69110,9 +69135,9 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 
 		let total = bs + sp + bgBonus + talentBonus;
 
-		/* No skill total passes 90 (ruled 2026-12-19), bonuses included. Points that would only push the total past 90 are not spent: the SP box is
-		   cut back by the excess, never below zero, and the points return to the pool. */
-		const excess = Math.min(Math.max(0, total - 90), Math.max(0, sp));
+		/* No skill total passes SKILL_MAX (99; ruled 2026-12-19 at 90, raised to 99 on 2026-12-21), bonuses included. Points that would only push the
+		   total past it are not spent: the SP box is cut back by the excess, never below zero, and the points return to the pool. */
+		const excess = Math.min(Math.max(0, total - SKILL_MAX), Math.max(0, sp));
 		if (excess > 0) {
 			sp -= excess;
 			total -= excess;
@@ -69129,7 +69154,7 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 		totalSkillPointsSpent += sp;
 		valueOf[skill] = bs + sp;
 		update[`${skill}_skill_mdr`] = boxIsPoints ? sp : bs + sp;
-		update[`${skill}_mdr`] = Math.min(90, total);
+		update[`${skill}_mdr`] = Math.min(SKILL_MAX, total);
 	});
 
 	// Only count "Other" slots that are NOT already mapped in skillDataMap (prevents double-counting)
@@ -69137,14 +69162,14 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 		if (usedOtherSlots.has(skill)) return; // <-- NEW: skip duplicates already handled above
 
 		let sp = parseInt(values[`${skill}_sp_mdr`], 10) || 0;
-		if (sp > 90) {	// no skill passes 90: the points that would only pass it are not spent
-			sp = 90;
+		if (sp > SKILL_MAX) {	// no skill passes SKILL_MAX: the points that would only pass it are not spent
+			sp = SKILL_MAX;
 			update[`${skill}_sp_mdr`] = sp;
 		}
 		totalSkillPointsSpent += sp;
 		update[`${skill}_base_mdr`] = 0;
 		update[`${skill}_skill_mdr`] = sp;
-		update[`${skill}_mdr`] = Math.min(90, sp);
+		update[`${skill}_mdr`] = Math.min(SKILL_MAX, sp);
 	});
 
 	update.total_skill_points_spent = totalSkillPointsSpent;
@@ -75225,6 +75250,8 @@ function initializeRaceState(race) {
 					"dex",
 					"edu",
 					"language_own_rules",
+					"char_creation_lock",
+					...Object.values(SKILL_FROZEN_BASE_ATTRS),
 					`${race}_mdr_checkbox`,
 					...magicSchools
 				]);
@@ -75582,6 +75609,7 @@ function registerSkillHandler(racePrefix, triggerSkillsArg = [], talentSources =
 		"dex",
 		"edu",
 		"language_own_rules",
+		"char_creation_lock",	// ticking or unticking the lock captures or clears the Attribute-derived bases (SKILL_FROZEN_BASE_ATTRS)
 		...magicSchools,
 		"recompute_nonce" // nudge to recompute on sheet:opened
 	]);
@@ -75629,6 +75657,8 @@ function registerSkillHandler(racePrefix, triggerSkillsArg = [], talentSources =
 		"dice_modifier_checkbox",
 		"edu",
 		"language_own_rules",
+		"char_creation_lock",
+		...Object.values(SKILL_FROZEN_BASE_ATTRS),
 		...magicSchools,
 		`${racePrefix}_mdr_checkbox`,
 		"showracials",
@@ -82165,11 +82195,12 @@ const registerChangeLogWatchers = () => {
 	});
 };
 
-/* Skill cap (ruled 2026-12-19): no skill reaches more than 75 from skill points and Foundational XP combined before the character lock, and none more
-   than 90 after it (the downtime improvement method cannot raise a skill above 90). The cap is on Bs + SP, the base plus the points typed in the SP
-   column, so a value that would pass the limit is cut back to the points that fit. Language (Own) (`language_own`, the native language row) is the
-   exception before the lock: it begins at EDU, so it may pass 75, and it stops at 90. Separately, calculateAndUpdateSkillValues stops every skill's
-   displayed total at 90, ancestry, background and talent bonuses and the EDU of the second language row included. Bs is read from
+/* Skill cap (ruled 2026-12-19; the upper limit raised from 90 to 99 on 2026-12-21): no skill reaches more than 75 from skill points and Foundational XP
+   combined before the character lock, and none more than SKILL_MAX (99) after it (normal advancement cannot raise a skill above 99). The cap is on
+   Bs + SP, the base plus the points typed in the SP column, so a value that would pass the limit is cut back to the points that fit. Language (Own)
+   (`language_own`, the native language row) is the exception before the lock: it begins at EDU, so it may pass 75, and it stops at 99. Separately,
+   calculateAndUpdateSkillValues stops every skill's displayed total at 99, ancestry, background and talent bonuses and the EDU of the second language
+   row included. Bs is read from
    <skill>_base_mdr, which holds EDU for Language (Own) on a stamped character and EDU (at most 75) for the second language row. */
 const SKILL_CREATION_CAP = 75;
 const SKILL_CAP_KEYS = Object.keys(skillDataMap);
@@ -82183,7 +82214,7 @@ const capSkill = (eventInfo) => {
 	const key = attr.slice(0, -"_sp_mdr".length);
 	getAttrs(["char_creation_lock", `${key}_base_mdr`], (g) => {
 		const bs = parseInt(g[`${key}_base_mdr`], 10) || 0;
-		const limit = (g.char_creation_lock === "1" || key === "language_own") ? 90 : SKILL_CREATION_CAP;
+		const limit = (g.char_creation_lock === "1" || key === "language_own") ? SKILL_MAX : SKILL_CREATION_CAP;
 		const room = Math.max(0, limit - bs);
 		if (typed > room) setAttrs({ [attr]: room === 0 ? "" : String(room) });
 	});

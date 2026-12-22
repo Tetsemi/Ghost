@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-/* Creation limits (Todo 38, 42 and 43, ruled 2026-12-19). The credit cap is enforced until char_creation_lock is set.
- *  - Skill cap: Bs + SP (the base plus the points in the SP box) is cut back to 75 until the lock (skill points and Foundational XP combined), and to 90 after it.
- *    Language (Own) is the exception before the lock (it begins at EDU) and also stops at 90. The displayed total of every skill stops at 90 (Todo 42).
+/* Creation limits (Todo 38, 42 and 43, ruled 2026-12-19; the upper limit raised from 90 to 99 and the bases frozen at the lock on 2026-12-21). The credit cap is enforced until char_creation_lock is set.
+ *  - Skill cap: Bs + SP (the base plus the points in the SP box) is cut back to 75 until the lock (skill points and Foundational XP combined), and to 99
+ *    (SKILL_MAX) after it. Language (Own) is the exception before the lock (it begins at EDU) and also stops at 99. The displayed total of every skill
+ *    stops at 99 (Todo 42).
+ *  - Frozen bases (Todo 43): with the lock on, Dodge, Language (Own) and the second language row keep the base stored at the lock, whatever DEX or EDU
+ *    does afterwards; the skill handler recalculates when the lock changes, and unlocking clears the stored bases.
  *  - Bs / SP / Val (Todo 43): the calculator, the one-time migration of an older character's box, and the new-character seeding.
  *  - Starting credits: every character begins with 20,000 credits; XP -> Credits and the Debt grant are added on top. The cap is on hand-entered Transfer In
  *    rows (no money_xp_source) only. A value that would go over is cut back on the row being edited. An XP -> Credits row that predates the sync
@@ -38,9 +41,9 @@ Object.assign(globalThis, {
 	generateRowID: () => "-Row", getTranslationByKey: (k) => k, getTranslationLanguage: () => "en", setTranslation() {}, startRoll() {}, finishRoll() {},
 });
 let m;
-try { m = new Function(worker + "\nreturn { SKILL_CREATION_CAP, STARTING_CREDITS, XP_CREDITS_PER_XP, skillDataMap, calculateAndUpdateSkillValues, initNewCharacterSkills, migrateSkillPoints };")(); }
+try { m = new Function(worker + "\nreturn { SKILL_CREATION_CAP, SKILL_MAX, SKILL_FROZEN_BASE_ATTRS, registerSkillHandler, STARTING_CREDITS, XP_CREDITS_PER_XP, skillDataMap, calculateAndUpdateSkillValues, initNewCharacterSkills, migrateSkillPoints };")(); }
 catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
-eq([m.SKILL_CREATION_CAP, m.STARTING_CREDITS], [75, 20000], "the two limits");
+eq([m.SKILL_CREATION_CAP, m.SKILL_MAX, m.STARTING_CREDITS], [75, 99, 20000], "the three limits");
 
 /* skill cap: the cap is on Bs + SP, read from <skill>_base_mdr, and is enforced on the SP box (Todo 43) */
 const edit = (attr, v) => {
@@ -52,32 +55,34 @@ const capTo = (k, bs, typed, extra) => { S = Object.assign({ [`${k}_base_mdr`]: 
 eq(capTo("natural_world", 10, 70), "65", "unlocked: base 10 + 70 points is cut back to the 65 points that fit under 75");
 eq(capTo("natural_world", 10, 65), "65", "unlocked: base 10 + 65 points reaches 75 and is allowed");
 eq(capTo("natural_world", 10, 40), "40", "unlocked: a value under the cap is untouched");
-eq(capTo("natural_world", 10, 90, { char_creation_lock: "1" }), "80", "locked: base 10 + 90 points is cut back to 80, the 90 limit");
-eq(capTo("natural_world", 10, 80, { char_creation_lock: "1" }), "80", "locked: base 10 + 80 points reaches 90 and is allowed");
+eq(capTo("natural_world", 10, 95, { char_creation_lock: "1" }), "89", "locked: base 10 + 95 points is cut back to 89, the 99 limit");
+eq(capTo("natural_world", 10, 89, { char_creation_lock: "1" }), "89", "locked: base 10 + 89 points reaches 99 and is allowed");
+eq(capTo("natural_world", 10, 80, { char_creation_lock: "1" }), "80", "locked: base 10 + 80 points (90) is no longer cut, the old 90 limit is gone");
 eq(capTo("dodge", 20, 80), "55", "unlocked: Dodge at DEX 40 has Bs 20, so 55 points reach 75");
 eq(capTo("dodge", 0, 80), "75", "unlocked: base 0 is cut to 75 points");
-eq(capTo("language_own", 60, 40), "30", "unlocked: Language (Own) at EDU 60 may pass 75 only up to 90, so 30 points");
+eq(capTo("language_own", 60, 45), "39", "unlocked: Language (Own) at EDU 60 may pass 75 only up to 99, so 39 points");
 eq(capTo("language_own", 60, 20), "20", "unlocked: Language (Own) at EDU 60 takes 20 points (80)");
-eq(capTo("language_own", 75, 20), "15", "an older Language (Own) (base 75) stops at 90 with 15 points");
+eq(capTo("language_own", 75, 30), "24", "an older Language (Own) (base 75) stops at 99 with 24 points");
 eq(capTo("language_caltheran", 60, 30), "15", "the second language row (Bs EDU 60) is capped at 75 like any other skill, 15 points");
-eq(capTo("language_caltheran", 60, 30, { char_creation_lock: "1" }), "30", "locked: the second language row reaches 90 with 30 points");
+eq(capTo("language_caltheran", 60, 45, { char_creation_lock: "1" }), "39", "locked: the second language row reaches 99 with 39 points");
 eq(capTo("otherskill13", 0, 80), "75", "unlocked: a free-text Other slot is capped too");
-eq(capTo("otherskill13", 0, 120, { char_creation_lock: "1" }), "90", "locked: an Other slot is capped at 90");
-eq(capTo("language_own", 80, 20), "10", "Language (Own) at EDU 80 stops at 90 with 10 points");
-eq(capTo("dodge", 0, 120, { char_creation_lock: "1" }), "90", "locked: 120 points on a base 0 skill is cut to 90");
+eq(capTo("otherskill13", 0, 120, { char_creation_lock: "1" }), "99", "locked: an Other slot is capped at 99");
+eq(capTo("language_own", 80, 20), "19", "Language (Own) at EDU 80 stops at 99 with 19 points");
+eq(capTo("dodge", 0, 120, { char_creation_lock: "1" }), "99", "locked: 120 points on a base 0 skill is cut to 99");
 eq(["language_own", "language_caltheran"].every((k) => k in m.skillDataMap), true, "both language rows are in skillDataMap");
 
-/* calculator: total = Bs + SP + bonuses, stops at 90, excess points are trimmed from the SP box and not spent */
+/* calculator: total = Bs + SP + bonuses, stops at 99, excess points are trimmed from the SP box and not spent */
 const calc = (race, vals) => { S = Object.assign({}, vals); m.calculateAndUpdateSkillValues(race, S); return S; };
 const langTotal = (pts, edu) => calc("human", { language_caltheran_sp_mdr: String(pts), edu: String(edu), char_creation_lock: "1" }).language_caltheran_mdr;
 eq(langTotal(20, 60), "80", "second language row: 20 points + 60 EDU");
 eq(S.language_caltheran_base_mdr, "60", "second language row: Bs is EDU");
 eq(langTotal(25, 60), "85", "second language row: points added after the lock raise the total");
 eq(langTotal(10, 60), "70", "second language row: lowering the points lowers the total");
-eq(langTotal(75, 60), "90", "second language row: 75 points + 60 EDU stops at 90, not 135");
-eq([S.language_caltheran_sp_mdr, S.total_skill_points_spent], ["30", "30"], "second language row: the 45 points EDU already covers are cut back and not spent");
-eq(langTotal(90, 60), "90", "second language row: 90 points + 60 EDU stops at 90");
-eq(S.language_caltheran_sp_mdr, "30", "second language row: 90 points become the 30 that fit");
+eq(langTotal(75, 60), "99", "second language row: 75 points + 60 EDU stops at 99, not 135");
+eq([S.language_caltheran_sp_mdr, S.total_skill_points_spent], ["39", "39"], "second language row: the 36 points past 99 are cut back and not spent");
+eq(langTotal(90, 60), "99", "second language row: 90 points + 60 EDU stops at 99");
+eq(S.language_caltheran_sp_mdr, "39", "second language row: 90 points become the 39 that fit");
+eq(langTotal(30, 60), "90", "second language row: 30 points + 60 EDU is 90, no longer the limit");
 eq(langTotal(5, 90), "80", "second language row: Bs stops at 75");
 /* Language (Own) begins at EDU for a NEW character (stamp language_own_rules "1"); an older character keeps the 75 start untouched */
 const ownTotal = (stamp, pts, edu) => calc("human", Object.assign({ language_own_sp_mdr: String(pts), edu: String(edu), char_creation_lock: "1" }, stamp ? { language_own_rules: "1" } : {})).language_own_mdr;
@@ -85,8 +90,8 @@ eq(ownTotal(true, 0, 60), "60", "new character: Language (Own) with no points is
 eq(ownTotal(true, 20, 60), "80", "new character: EDU 60 + 20 points");
 eq([S.language_own_sp_mdr, S.language_own_base_mdr, S.total_skill_points_spent], ["20", "60", "20"], "new character: SP holds the 20 points spent, Bs is EDU");
 eq(ownTotal(true, 0, 80), "80", "new character: EDU above 75 starts above 75");
-eq(ownTotal(true, 40, 60), "90", "new character: stops at 90");
-eq([S.language_own_sp_mdr, S.total_skill_points_spent], ["30", "30"], "new character: only the 30 points that fit under 90 are spent");
+eq(ownTotal(true, 45, 60), "99", "new character: stops at 99");
+eq([S.language_own_sp_mdr, S.total_skill_points_spent], ["39", "39"], "new character: only the 39 points that fit under 99 are spent");
 eq(ownTotal(false, 0, 60), "75", "older character: the legacy 75 start is untouched by EDU");
 eq([S.language_own_base_mdr, S.total_skill_points_spent], ["75", "0"], "older character: Bs 75 and nothing spent at the legacy start");
 eq(ownTotal(false, 10, 60), "85", "older character: points above the start still count as before");
@@ -94,21 +99,52 @@ eq(ownTotal(false, 10, 60), "85", "older character: points above the start still
 	eq([init.language_own_sp_mdr, init.language_own_mdr, init.language_own_rules, init.skill_sp_model], ["", 0, "1", "1"], "initNewCharacterSkills stamps a new character and starts the Language (Own) SP box empty");
 	eq([init.natural_world_sp_mdr, init.natural_world_base_mdr], ["", 10], "initNewCharacterSkills leaves the SP box empty and Bs at the base");
 }
-/* every skill's displayed total stops at 90, bonuses included */
+/* every skill's displayed total stops at 99, bonuses included */
 const skillTotal = (k, pts, extra) => calc("human", Object.assign({ [`${k}_sp_mdr`]: String(pts), char_creation_lock: "1" }, extra || {}))[`${k}_mdr`];
-eq(skillTotal("dodge", 80, { dex: "40" }), "90", "Dodge: Bs 20 (half DEX) + 80 points stops at 90");
-eq(S.dodge_sp_mdr, "70", "Dodge: the 10 points that would only pass 90 are cut back from the SP box");
-eq(skillTotal("dodge", 60, { dex: "40" }), "80", "Dodge: a total under 90 is untouched");
+eq(skillTotal("dodge", 80, { dex: "40" }), "99", "Dodge: Bs 20 (half DEX) + 80 points stops at 99");
+eq(S.dodge_sp_mdr, "79", "Dodge: the 1 point that would only pass 99 is cut back from the SP box");
+eq(skillTotal("dodge", 60, { dex: "40" }), "80", "Dodge: a total under 99 is untouched");
 eq(S.dodge_sp_mdr, "60", "Dodge: an SP box under the limit is untouched");
 eq([S.dodge_base_mdr, S.dodge_skill_mdr], ["20", "80"], "Dodge: Bs is half DEX and the derived box holds Bs + SP");
 eq(skillTotal("natural_world", 65), "75", "Natural World: base 10 + 65 points is 75");
 eq([S.natural_world_base_mdr, S.natural_world_sp_mdr, S.total_skill_points_spent], ["10", "65", "65"], "Natural World: Bs 10, SP 65, 65 spent");
-eq(skillTotal("natural_world", 95, { char_creation_lock: "1" }), "90", "Natural World: 95 points is cut to the 80 that reach 90");
-eq(S.natural_world_sp_mdr, "80", "Natural World: the SP box shows the 80 points that were spent");
+eq(skillTotal("natural_world", 95, { char_creation_lock: "1" }), "99", "Natural World: 95 points is cut to the 89 that reach 99");
+eq(S.natural_world_sp_mdr, "89", "Natural World: the SP box shows the 89 points that were spent");
 eq(skillTotal("athletics", 65), "85", "Athletics: base 20 + 65 points is 85");
-eq(skillTotal("language_own", 120), "90", "Language (Own): a total over 90 stops at 90");
-eq(skillTotal("otherskill13", 120), "90", "an Other slot stops at 90");
-eq([S.otherskill13_base_mdr, S.otherskill13_sp_mdr], ["0", "90"], "an Other slot has no Bs and keeps the 90 points that fit");
+eq(skillTotal("language_own", 120), "99", "Language (Own): a total over 99 stops at 99");
+eq(S.language_own_sp_mdr, "24", "Language (Own): an older character (Bs 75) keeps the 24 points that reach 99");
+eq(skillTotal("otherskill13", 120), "99", "an Other slot stops at 99");
+eq([S.otherskill13_base_mdr, S.otherskill13_sp_mdr], ["0", "99"], "an Other slot has no Bs and keeps the 99 points that fit");
+
+/* frozen bases (Todo 43, ruled 2026-12-21): the lock captures Dodge's, Language (Own)'s and the second language row's base; DEX or EDU changes after it
+   leave them alone; unlocking clears them and the live base returns */
+{	const F = m.SKILL_FROZEN_BASE_ATTRS;
+	eq(Object.keys(F).sort(), ["dodge", "language_caltheran", "language_own"], "the three Attribute-derived bases are the ones frozen");
+	S = { dex: "40", edu: "60", language_own_rules: "1", char_creation_lock: "1", dodge_sp_mdr: "30", language_own_sp_mdr: "10", language_caltheran_sp_mdr: "5" };
+	m.calculateAndUpdateSkillValues("human", S);
+	eq([S.dodge_base_frozen, S.language_own_base_frozen, S.language_caltheran_base_frozen], ["20", "60", "60"], "lock on: the bases are captured from DEX 40 and EDU 60");
+	S.dex = "70"; S.edu = "80";
+	m.calculateAndUpdateSkillValues("human", S);
+	eq([S.dodge_base_mdr, S.language_own_base_mdr, S.language_caltheran_base_mdr], ["20", "60", "60"], "lock on: raising DEX and EDU leaves the bases where they were frozen");
+	eq([S.dodge_mdr, S.language_own_mdr, S.language_caltheran_mdr], ["50", "70", "65"], "lock on: the totals keep the frozen bases");
+	S.char_creation_lock = "0";
+	m.calculateAndUpdateSkillValues("human", S);
+	eq([S.dodge_base_frozen, S.language_own_base_frozen, S.language_caltheran_base_frozen], ["", "", ""], "unlocked: the stored bases are cleared");
+	eq([S.dodge_base_mdr, S.language_own_base_mdr, S.language_caltheran_base_mdr], ["35", "80", "75"], "unlocked: the bases follow DEX 70 and EDU 80 again");
+	S.char_creation_lock = "1";
+	m.calculateAndUpdateSkillValues("human", S);
+	eq([S.dodge_base_frozen, S.language_own_base_frozen, S.language_caltheran_base_frozen], ["35", "80", "75"], "locked again: the new bases are captured");
+	/* a character locked before this change has no stored base: its first recalculation keeps the base it shows now */
+	S = { dex: "50", edu: "70", char_creation_lock: "1" };
+	m.calculateAndUpdateSkillValues("human", S);
+	eq([S.dodge_base_frozen, S.language_own_base_frozen, S.dodge_base_mdr], ["25", "75", "25"], "already locked: the current bases become the stored ones (an unstamped Language (Own) keeps 75)");
+	/* the skill handler watches the lock, so ticking it recalculates and captures the bases before DEX can change (the handler itself is guarded until
+	   sheet init completes, so this checks that registerSkillHandler adds a lock watcher; the capture is checked on the calculator above) */
+	const lockWatchers = () => (H["change:char_creation_lock"] || []).length;
+	const before = lockWatchers();
+	m.registerSkillHandler("human", [], []);
+	eq(lockWatchers(), before + 1, "registerSkillHandler watches char_creation_lock");
+}
 
 /* migration: an older character's box (base + points) becomes SP (points only), with the total and the spent count unchanged */
 {	const before = { natural_world_skill_mdr: "75", dodge_skill_mdr: "60", language_own_skill_mdr: "85", language_caltheran_skill_mdr: "30",
@@ -166,4 +202,4 @@ fire(`change:repeating_moneyledger:money_credit`, { sourceAttribute: "repeating_
 eq(bal(), "12000", "the balance is still recalculated by the same handler");
 
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
-say("PASS — Bs + SP cap 75 before the lock (Language (Own) exempt) and 90 after it; the Bs / SP / Val calculator and migration; every skill total stops at 90; 20,000 starting credits (Debt and XP -> Credits on top), off after the lock");
+say("PASS — Bs + SP cap 75 before the lock (Language (Own) exempt) and 99 after it; the Bs / SP / Val calculator and migration; every skill total stops at 99; Dodge and language bases frozen at the lock; 20,000 starting credits (Debt and XP -> Credits on top), off after the lock");

@@ -49,10 +49,10 @@ From the author's "First Edition author rulings and CS02 addendum v1.1" (approve
 
 ## With the author
 
-Q27 and Q28 (Todo items 89 and 90), Q30, and Q31 (new 2026-12-21, Todo item 100).
+Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100) and Q32 (new 2026-12-21, Todo item 101).
 
 ````
-**Sheet questions for the author (1/2): First Edition**
+**Sheet questions for the author (1/3): First Edition**
 **Q27. Lifestyle costs.** The monthly ranges for High, Luxury and Protected Enclave do not match the floor-plan prices in the same chapter. Which numbers are right?
 **Q28. Weapons wording.** The weapons chapter says "Pistol" about 39 times outside "Machine Pistol"; the sheet uses Handgun throughout. Can the book use Handgun? Also, what damage type is the Veilcore: Physical, as its profile reads, or Veil?
 ````
@@ -60,7 +60,19 @@ Q27 and Q28 (Todo items 89 and 90), Q30, and Q31 (new 2026-12-21, Todo item 100)
 ---
 
 ````
-**Sheet questions for the author (2/2): Lifestyles**
+**Sheet questions for the author (2/3): Lifestyles**
 **Q30. "Forgotten" districts.** Volume II's Instability Risk line applies an extra −10 for "Lawless or Forgotten", but the district categories are Lawless, Rough, Common, Patrolled and Corporate/Magi Ward, and the Quick Reference names no Forgotten location. Is Forgotten a sixth category, or should the line read Lawless only?
 **Q31. Splitting rent.** Chapter 20's Shared Costs gives two examples that disagree: two Ghosts splitting a Middle Apartment (5,000 Cr) "each pay 2,500 Cr" (rent divided by the number of payers), but three splitting a High Apartment (20,000 Cr) "pay roughly 10,000 Cr each" (rent × 1.5, then divided). The sheet uses × 1.5. Which is right, and does splitting apply to a primary residence or only to safehouses?
+````
+
+---
+
+````
+**Sheet questions for the author (3/3): Ancestry talent paths**
+**Q32. Path names.** The website's ancestry pages can group a talent tree by Path, and the sheet will offer the same view. The Draevi, Human, Lyranni and Alteri pages name their five paths; the Feran, Khadra, Kitsu and Veyra pages have no In Game section yet. For each of those four, what are the five path names, and is each path the Tier 1 to Tier 4 chain its prerequisites form? From the trees as written:
+Feran: Sensory Discrimination; Clean Footing; Lightning Reflexes; Watchful Companion; Own Counsel.
+Khadra: Weight of Stone; Steady Resolve; Sheltering Presence; Structural Eye; Speak Plainly.
+Kitsu: Soundweaver; Cultivated Bonds; Selective Disclosure; Read the Pattern; Hands of Experience.
+Veyra: Echo Signature; Through the Gaps; Trace the Connections; Second Purpose; Shared Vocabulary.
+(Each is the Tier 1 talent that starts its path.) Also: Alteri's path names are in sentence case (Bodily discipline, Memory and cooperation) where the others use title case. Which casing is intended?
 ````

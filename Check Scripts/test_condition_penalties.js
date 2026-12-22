@@ -47,6 +47,15 @@ const npc = (st) => { S = Object.assign({ dice_modifier_manual: "0", [`${R}minio
 eq(npc({ [`${R}minionhp`]: "10", [`${R}minionmp`]: "10" }), ["0", "0", "0"], "NPC: exactly half is neither Bloodied nor Tired");
 eq(npc({ [`${R}minionhp`]: "9", [`${R}minionmp`]: "9", [`${R}minion_major_wounds_checkbox`]: "1" }), ["-30", "1", "1"], "NPC: all three conditions reach -30");
 
+/* the Volume II conditions the sheet was missing (Todo 71): each has an entry, a label and rules text */
+{	const cm = new Function(worker + "\nreturn conditionsDataMap;")();
+	const TR = JSON.parse(fs.readFileSync(require("path").join(require("path").dirname(htmlPath), "translation.json"), "utf8"));
+	[["bleeding", "Bleeding"], ["majorly_wounded", "Majorly Wounded"], ["unconscious", "Unconscious"]].forEach(([k, label]) => {
+		const e = cm[k];
+		eq(e ? [TR[e.name_key], !!TR[e.rule_text_key], e.source.doc] : null, [label, true, "field_reference-u"], `the ${label} condition exists with its label, rules text and Volume II stamp`);
+	});
+}
+
 /* the status slots and MOV use the same threshold */
 eq(/hp <= hpMax \/ 2|strain <= strainMax \/ 2|mp <= mpMax \/ 2|curStrain <= maxStrain \/ 2/.test(worker), false, "no Bloodied or Tired check uses at-or-below half");
 

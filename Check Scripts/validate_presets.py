@@ -625,16 +625,8 @@ def main():
     # explicit so an unresolved value is a recorded decision, not a silent gap;
     # do not add to it without a ruling.
     C1_EXCEPTIONS = {
-        # entry: (value, why it is not yet a conditionsDataMap key)
-        "knockout_gas_grenade": ("unconscious",
-            "unconsciousness may be a state (HP 0) rather than a condition; the "
-            "tranq weapons reference it too. Needs an author ruling before an "
-            "entry with rules text can be added."),
-        "nullburst_disruption_grenade": ("magic_suppressed",
-            "no such condition, and `suppressed` is a different mechanic (Full "
-            "Auto suppressive fire). The value is never displayed — the entry "
-            "has save_stat: null and the effect is carried by suppresses_magic "
-            "— so it is dead data pending a delete-or-define ruling."),
+        # entry: (value, why it is not yet a conditionsDataMap key). Empty since 2026-12-22: Unconscious is a Volume II condition and
+        # has its entry, and Nullburst's stray "magic_suppressed" was removed (its effect is carried by suppresses_magic).
     }
     cseg = datamap_segment(raw, "conditionsDataMap", "const perkDataMap")
     cond_keys = set(top_level_entries(cseg))

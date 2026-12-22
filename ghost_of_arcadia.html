@@ -39032,6 +39032,13 @@ const conditionsDataMap = {
 		category:      "strain",
 		duration:      "until_strain_recovery",
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "conditions-u" }
+	},
+	unconscious: {
+		name_key:      "condition_unconscious-u",
+		rule_text_key: "condition_unconscious_rules-u",
+		category:      "combat",
+		duration:      "until_treated",
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-22", section: "conditions-u" }
 	}
 };
 
@@ -62565,7 +62572,7 @@ const explosivesDataMap = {
 		save_halves_damage:    false,
 		save_success:          null,
 		save_fail:             null,
-		condition_on_fail:     "magic_suppressed",
+		condition_on_fail:     null,
 		condition_on_success:  null,
 		condition_duration:    "1",
 		save_note_key:         null,
@@ -77256,7 +77263,7 @@ function buildGrenadeEffectStr(entry) {
 	const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 	if (!entry) return "";
 	if (!entry.damage_primary || entry.damage_type === "none") {
-		if (entry.obscurement)      return tr("grenade_obscure-u") + " " + entry.condition_duration + " " + tr("grenade_rounds_abbrev-u") + " — " + tr("grenade_pen_die_through-u");
+		if (entry.obscurement)      return tr("grenade_obscure-u") + " " + grenadeDurationText(entry.condition_duration) + " — " + tr("grenade_pen_die_through-u");
 		if (entry.suppresses_magic) return tr("grenade_magic_suppressed-u") + " " + entry.suppresses_duration + " " + tr("grenade_rounds_abbrev-u");
 		if (entry.save_stat && entry.condition_on_fail) {
 			const pass = entry.condition_on_success ? " / " + grenadeConditionLabel(entry.condition_on_success) : "";
@@ -77277,6 +77284,15 @@ function buildGrenadeEffectStr(entry) {
    conditionsDataMap keys, which were being rendered raw ("Fail: disoriented").
    Falls back to the raw key so an unresolvable value is visible rather than
    blank — see the C1 exception list in validate_presets.py. */
+/* A grenade duration for display: a number or dice expression is in rounds ("1d4 rd"); any other value is a duration key with its own text
+   (grenade_duration_<value>-u, e.g. Scatterfoam's dissolves_3min, which used to print as "dissolves_3min rd"; Todo 9). */
+function grenadeDurationText(d) {
+	const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
+	const v = String(d == null ? "" : d).trim();
+	if (!v) return "";
+	return /^\d+(d\d+)?([+-]\d+)?$/i.test(v) ? v + " " + tr("grenade_rounds_abbrev-u") : tr(`grenade_duration_${v}-u`);
+}
+
 function grenadeConditionLabel(key) {
 	const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 	if (!key) return "";
@@ -77290,14 +77306,14 @@ function buildGrenadeConditionStr(entry) {
 	const parts = [tr("grenade_roll-u") + " " + entry.save_stat.toUpperCase()];
 	if (entry.condition_on_fail) {
 		let s = tr("grenade_fail-u") + " " + grenadeConditionLabel(entry.condition_on_fail);
-		if (entry.condition_duration) s += " " + entry.condition_duration + " " + tr("grenade_rounds_abbrev-u");
+		if (entry.condition_duration) s += " " + grenadeDurationText(entry.condition_duration);
 		parts.push(s);
 	}
 	if (entry.save_halves_damage) {
 		parts.push(tr("grenade_pass_half_damage-u"));
 	} else if (entry.condition_on_success) {
 		let s = tr("grenade_pass-u") + " " + grenadeConditionLabel(entry.condition_on_success);
-		if (entry.condition_duration_success) s += " " + entry.condition_duration_success + " " + tr("grenade_rounds_abbrev-u");
+		if (entry.condition_duration_success) s += " " + grenadeDurationText(entry.condition_duration_success);
 		parts.push(s);
 	}
 	if (entry.immunity_notes) parts.push(tr("grenade_immune-u") + " " + tr(entry.immunity_notes));

@@ -55,8 +55,21 @@ for(const f of FNS){
     getSectionIDs:(s,c)=>c([]),generateRowID:()=>"-n",removeRepeatingRow:()=>{},
     getTranslationByKey:k=>TRs[k]!==undefined?TRs[k]:k});
   let mod;
-  try { mod=new Function(js+"\nreturn {explosivesDataMap,conditionsDataMap,buildGrenadeSaveFailStr,buildGrenadeSavePassStr};")(); }
+  try { mod=new Function(js+"\nreturn {explosivesDataMap,conditionsDataMap,buildGrenadeSaveFailStr,buildGrenadeSavePassStr,buildGrenadeConditionStr,buildGrenadeEffectStr};")(); }
   catch(e){ bad("worker threw at load: "+e.message); }
+  /* every condition an explosive names must be a conditionsDataMap entry, so no save line ever shows a raw key
+     (Knockout Gas printed "unconscious" and Nullburst carried "magic_suppressed" until 2026-12-22) */
+  if(mod) for(const k of Object.keys(mod.explosivesDataMap)){
+    const e=mod.explosivesDataMap[k];
+    for(const f of ["condition_on_fail","condition_on_success"])
+      if(e[f] && !(mod.conditionsDataMap[e[f]]&&mod.conditionsDataMap[e[f]].name_key)) bad(`${k}: ${f} "${e[f]}" is not a conditionsDataMap entry, so it would show raw`);
+  }
+  /* no display string carries a raw snake_case token (a duration key once printed as "dissolves_3min rd") */
+  if(mod) for(const k of Object.keys(mod.explosivesDataMap)){
+    const e=mod.explosivesDataMap[k];
+    for(const [fn,out] of [["condition",mod.buildGrenadeConditionStr(e)],["effect",mod.buildGrenadeEffectStr(e)]])
+      if(/[a-z0-9]+_[a-z0-9_]+/.test(out)) bad(`${k}: the ${fn} line shows a raw key: "${out}"`);
+  }
   if(mod) for(const k of Object.keys(mod.explosivesDataMap)){
     const e=mod.explosivesDataMap[k]; if(!e.save_stat) continue;
     const f=mod.buildGrenadeSaveFailStr(e), pa=mod.buildGrenadeSavePassStr(e);

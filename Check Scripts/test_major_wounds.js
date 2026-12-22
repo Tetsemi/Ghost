@@ -79,8 +79,22 @@ for (const k of ["major_wounds_threshold_title-u", "major_wounds_active_title-u"
 }
 const sc = js.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 eq((sc.match(/update\["major_wounds"\]\s*=/g) || []).length, 1, "one writer of the threshold");
-eq((sc.match(/major_wounds_active/g) || []).length, 0, "the count is player-owned: no worker code reads or writes it");
+/* Since 2026-12-22 the button and the count move together (Volume II: Majorly Wounded while one or more Major Wounds are active). */
+const click = () => (HANDLERS["clicked:major_wounds"] || []).forEach((h) => h({}));
+const edit = (v) => { STORE.major_wounds_active = v; (HANDLERS["change:major_wounds_active"] || []).forEach((h) => h({ sourceAttribute: "major_wounds_active", sourceType: "player", newValue: v })); };
+const both = () => [STORE.major_wounds_checkbox, STORE.major_wounds_active];
+eq(!!(HANDLERS["clicked:major_wounds"] || []).length && !!(HANDLERS["change:major_wounds_active"] || []).length, true, "the button and the count both have handlers");
+STORE = Object.assign(STORE, { major_wounds_checkbox: "0", major_wounds_active: "", dice_modifier_manual: "0", hp: "20", pulphp_max: "20", strain: "20", strain_max: "20" });
+click(); eq(both(), ["1", "1"], "turning the button on with a blank count sets the count to 1");
+eq(STORE.dice_modifier_checkbox, "-10", "and the dice modifier takes the −10");
+edit("2"); eq(both(), ["1", "2"], "raising the count keeps the button on");
+eq(STORE.dice_modifier_checkbox, "-10", "two Major Wounds still give only −10");
+click(); eq(both(), ["0", "0"], "turning the button off sets the count to 0");
+eq(STORE.dice_modifier_checkbox, "0", "and the −10 is gone");
+edit("3"); eq(both()[0], "1", "typing a count above 0 turns the button on");
+edit("0"); eq(both()[0], "0", "typing 0 turns it off");
+edit("2"); click(); click(); eq(both(), ["1", "1"], "off clears the count and on sets it back to 1");
 
 console.log = _log;
 if (fails.length) { console.log("FAIL\n  " + fails.join("\n  ")); process.exit(1); }
-console.log("PASS — Major Wound threshold is ceil(max HP / 2) including bonuses; the active-wound count is a separate player-owned input");
+console.log("PASS — Major Wound threshold is ceil(max HP / 2) including bonuses; the Major Wounds button and the active-wound count move together");

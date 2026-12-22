@@ -8,17 +8,17 @@ Source document for every sheet worker in `ghost_of_arcadia.html`. First generat
 3. Other defects found while mapping
 4. Lifecycle: how the workers start
 5. Worker catalogue (named functions, A–Z)
-6. Watcher catalogue (`on()` call sites, W001–W264)
+6. Watcher catalogue (`on()` call sites, W001–W265)
 7. Indirect chains (not tabulated)
 
 ## 1. Summary and method
 
 - **327 named functions** (arrow `const`s and `function` declarations at top level), **198 other top-level statements**, **115 top-level `const`s** that are not functions (109 before `SKILL_MAX` and `SKILL_FROZEN_BASE_ATTRS` were added on 2026-12-21, 112 with `RETIRED_VEHICLE_MODS`, 114 with `ORDINARY_MODIFIER_LIMIT` and `FINAL_PENALTY_FLOOR` and 115 with `WEAPON_RANGE_BANDS` on 2026-12-22; a recount by declaration finds more, so this figure is approximate). (Before the Todo 10 sweep: 248, 198 and 104. The count rose from 241 to 242 on 2026-10-15 with `migrateSharedGearQty`, and from 242 to 252 on 2026-11-25 with the Change Log: nine `changeLog*`/`logChange`/`pruneChangeLog` helpers plus `registerChangeLogWatchers`; and from 252 to 254 the same day when the Change Log began recording the Background tab: `changeLogSkillLabel` and `changeLogBackgroundItem`; and from 254 to 255 on 2026-12-06 with `refreshCareersOnOpen`, which moved the per-character career pass out of the once-only `initCareers`; and from 255 to 256 the same day with `perfMark`, the trace-gated open timer; and from 256 to 257 with `uniqueRowId`, which keeps Change Log row ids from repeating, and from 257 to 258 on 2026-12-07 with `workerTagLabels`, which joins a talent's tag list for the Summary Type and tracker displays; and from 258 to 269 with the spell migration's infrastructure: `getSpellPresetIds`, `spellPresetBase`, `spellSelectAttr`, `spellRowIdentity`, `resolveSpellTarget`, `spellStaleKeys`, `reconcileSpellPresets`, `recalcSpellXp`, `changeLogSchoolLabel`, `changeLogSpellLabel` and `logSpellPick`; from 282 to 284 on 2026-12-13 with `statLimitUpdates` and `refreshStatLimits`; and from 284 to 285 the same day with `ancestryTalentXpSpent`; and, after the skill picker, to 298 on 2026-12-14 with the Draevi migration: `skillPickRefused`, the five strain-discount helpers, `isTalentCost` and `rollStrainRecovery`; and to 300 the same day with the Human migration: `mirrorSkills` and `grantedSkillAttrs`.) On 2026-12-14 the two spend-side Exhausted helpers were removed (302 to 300): the status watcher is the only writer of the status slots. The same day the Khadra migration added `firstUseTraits` and `spendBaseUse` (302 to 304). The Kitsu migration added `freeUseArmers` (304 to 305). The Veyra migration added `sceneCapCounters` and `refuseUse` (305 to 307). The tracker cards delivery added `postClearCard` (307 to 308). The XP → Credits Money Ledger sync added `syncXpCreditRows` and `adoptLegacyXpCreditRows` (313 to 315), and one top-level `const`, `XP_CREDITS_PER_XP` (103 to 104); the creation-lock rule then added `syncLedgerCreditLocks` (315 to 316). The Gear Price column added `gearPriceText` (316 to 317). Retiring XP → Reputation and XP → Faction added `syncLedgerRetiredLocks` (317 to 318) and one top-level `const`, `RETIRED_LEDGER_CHOICES` (104 to 105). The creation limits added `capSkill` (first built as `capSkillAtCreation`) and `capStartingCredits` (318 to 320) and four top-level `const`s, `SKILL_CREATION_CAP`, `SKILL_CAP_KEYS`, `SKILL_CAP_ATTRS` and `STARTING_CREDITS` (105 to 109). The Bs / SP / Val skill columns added `migrateSkillPoints` (320 to 321), the one-time conversion of an older character's skill box to the points-only SP model.
-- **264 `on()` call sites** (W001–W264; W263 and W264 are the creation limits added 2026-12-19; W255–W262 are the Alteri Prepared Masks watchers, added 2026-12-15; W254 is the skill-pick registrar; W181 is the manual spell second-damage parse and W253 the spell cast registrar, both added with the spell migration; W246–W251 are the Change Log registrar's six sites, five added 2026-11-25 and the spell removal watcher with the spell migration; W192 and W193 are the Debt watchers, added 2026-12-09, which moved the later sites up by two). Executing the whole worker under stub Roll20 globals at `dd3dcc9` produced **431 `on()` registrations carrying 6264 event tokens**, because many sites register generated event lists (per career, per talent, per skill, per scope). That runtime count was not repeated for the regeneration; the sweep removed no `on()` call and every watcher's event expression is unchanged, so it is expected to hold.
+- **265 `on()` call sites** (W001–W265; W084, the Active Major Wounds count, was added 2026-12-22 and every later number moved up one; W264 and W265 are the creation limits added 2026-12-19; W256–W263 are the Alteri Prepared Masks watchers, added 2026-12-15; W255 is the skill-pick registrar; W182 is the manual spell second-damage parse and W254 the spell cast registrar, both added with the spell migration; W247–W252 are the Change Log registrar's six sites, five added 2026-11-25 and the spell removal watcher with the spell migration; W193 and W194 are the Debt watchers, added 2026-12-09, which moved the later sites up by two). Executing the whole worker under stub Roll20 globals at `dd3dcc9` produced **431 `on()` registrations carrying 6264 event tokens**, because many sites register generated event lists (per career, per talent, per skill, per scope). That runtime count was not repeated for the regeneration; the sweep removed no `on()` call and every watcher's event expression is unchanged, so it is expected to hold.
 - A *worker* here means either a named function or an `on()` watcher. Functions are listed by name; watchers by an ID that follows source order, so `W077` is always the `sheet:opened` watcher.
-- **Called by** entries of the form `W121` are `on()` watchers that call the function inline. Names in backticks are other functions.
+- **Called by** entries of the form `W122` are `on()` watchers that call the function inline. Names in backticks are other functions.
 - **Method.** Orphans are the named functions with no resolved reference from any root. Roots are every top-level statement and every `const` that runs at load. Identifiers were resolved with scope-aware analysis, not text search, so a name that appears only inside a string or comment does not count as a reference. Each orphan's body was then read by hand (section 2).
-- **Regeneration.** Sections 5 and 6 keep the earlier Purpose text and the Events column. Line ranges, **Calls** and **Called by** were recomputed with a scope-aware AST pass (a name shadowed by a local binding, such as the per-function `tr`, is not a reference), and that pass was first run against the pre-sweep file and agreed with the earlier tables for all 248 functions' **Calls** and 246 of 248 **Called by** entries. The two differences are corrections: `registerWeaponBarrelWatchers` and `registerWeaponToggleWatchers` were credited to W221 (the grenade preset watcher), but they are called by top-level statements at load, shown as `load-time call`. Seven rows were removed with their functions, and six rows lost callers that were removed (`ammoEffects`, `ensureRaceWatchers`, `getConditionLabel`, `initializeRaceState`, `setDefaultTalentBonuses`, `updateTalentEnables`).
+- **Regeneration.** Sections 5 and 6 keep the earlier Purpose text and the Events column. Line ranges, **Calls** and **Called by** were recomputed with a scope-aware AST pass (a name shadowed by a local binding, such as the per-function `tr`, is not a reference), and that pass was first run against the pre-sweep file and agreed with the earlier tables for all 248 functions' **Calls** and 246 of 248 **Called by** entries. The two differences are corrections: `registerWeaponBarrelWatchers` and `registerWeaponToggleWatchers` were credited to W222 (the grenade preset watcher), but they are called by top-level statements at load, shown as `load-time call`. Seven rows were removed with their functions, and six rows lost callers that were removed (`ammoEffects`, `ensureRaceWatchers`, `getConditionLabel`, `initializeRaceState`, `setDefaultTalentBonuses`, `updateTalentEnables`).
 - **Not covered.** Data flow through `setAttrs` (which watcher writes an attr another listens to) is not tabulated; see section 7.
 
 ## Data contract: `affected_skill` (added 2026-12-07)
@@ -34,8 +34,8 @@ Career, ancestry and background talents may carry `affected_skill` (an array of 
 | Function | Disposition |
 |---|---|
 | `applyAllSkillBonuses`, `getAllTalentSkills` | Removed. Superseded by `setDefaultTalentBonuses` inside `initializeRaceState`. |
-| `handleRaceChange` | Removed with its guard `lastRaceHandled`. The same three steps live in `initializeSheetOnOpen` and W166. |
-| `removeExhaustedStatus`, `applyTiredStatus`, `removeTiredStatus` | Removed. The Exhausted/Tired logic is inlined in W109. |
+| `handleRaceChange` | Removed with its guard `lastRaceHandled`. The same three steps live in `initializeSheetOnOpen` and W167. |
+| `removeExhaustedStatus`, `applyTiredStatus`, `removeTiredStatus` | Removed. The Exhausted/Tired logic is inlined in W110. |
 | `computeWeaponAPTotal` | Removed. It read an undeclared `entry`; AP flows through `ammoEffects` and the `weaponDataMap.ap` field. |
 
 The one remaining unreferenced top-level `const` is `detonatorDataMap`: declared, never read. Per Todo 8 it is an **unbuilt feature** (UI never started), not dead data; do not delete.
@@ -47,7 +47,7 @@ These are only ever *called* from inside other functions or from `afterAllSets`,
 - `registerSkillHandler`, `registerTalentSummaryWatcher` — called per race from `ensureRaceWatchers`.
 - `registerCareerSkillLimiter` — called from `registerPrimaryExclusiveSkillWatchers` and `registerActiveSecondaryCareerWatchers`.
 - `registerWeaponManualWatchers`, `registerGrenadeManualWatchers`, `registerVehicleManualWatchers` — called from `initializeSheetOnOpen`.
-- `registerStatHandler` — called from `bootstrapGlobalWatchersOnce` and again by W190 when a secondary career row is added or removed.
+- `registerStatHandler` — called from `bootstrapGlobalWatchersOnce` and again by W191 when a secondary career row is added or removed.
 
 ### Dead triggers (events that can never fire)
 
@@ -62,13 +62,13 @@ Event tokens were compared with the `name="attr_*"` and `act_*` elements in the 
 
 ## 3. Other defects found while mapping
 
-- **Duplicate watcher pair.** W240 and W245 are both `on("remove:repeating_safehouses")`; W245 also calls `updateLocDisplay`. Project rule: fold into one handler. Both recalculate lifestyle totals, so every safehouse removal does the work twice.
-- **Duplicate manual-weapon ammo handlers.** W034 and W035 register on the same two ammo events (`weapon_ammo_type_mdr`, `weapon_ammo_active_mdr`) in the manual section. They cannot see each other's writes (project rule: *Check for an existing watcher before registering a new one*). The repeating-weapon section already folds both into one handler (W175).
-- **`weapon1` / repeating asymmetry.** W173 (weapon1 ammo) writes label, note, AP and effective damage; W214 separately recomputes the counter and modes. Same split as W034/W035, one scope over.
-- **Same step list in two places.** `ensureRaceWatchers → initializeRaceState → updateTalentEnables` appears in `initializeSheetOnOpen` and in W166. (A third, stale copy in the orphan `handleRaceChange` was removed by Todo 10.)
+- **Duplicate watcher pair.** W241 and W246 are both `on("remove:repeating_safehouses")`; W246 also calls `updateLocDisplay`. Project rule: fold into one handler. Both recalculate lifestyle totals, so every safehouse removal does the work twice.
+- **Duplicate manual-weapon ammo handlers.** W034 and W035 register on the same two ammo events (`weapon_ammo_type_mdr`, `weapon_ammo_active_mdr`) in the manual section. They cannot see each other's writes (project rule: *Check for an existing watcher before registering a new one*). The repeating-weapon section already folds both into one handler (W176).
+- **`weapon1` / repeating asymmetry.** W174 (weapon1 ammo) writes label, note, AP and effective damage; W215 separately recomputes the counter and modes. Same split as W034/W035, one scope over.
+- **Same step list in two places.** `ensureRaceWatchers → initializeRaceState → updateTalentEnables` appears in `initializeSheetOnOpen` and in W167. (A third, stale copy in the orphan `handleRaceChange` was removed by Todo 10.)
 - **`implicit global`**: `spellDataMap` is referenced without a declaration (resolved at runtime only if defined on the global object elsewhere). Verify before relying on it.
 - **`xp_pool_total_talent` and `xp_remaining_talent`**: removed 2026-12-09. W011 (`registerXPTrackerWatcher`) watched and read the first as the talent XP pool and wrote the second from it, but nothing ever wrote the pool and no HTML element declared it, so both were always 0 and nothing read the result. W011 itself is live (it writes `xp_spent_talent`, which feeds the XP pool formula). The empty `skillPointRefunds` map went with them, and later the same day `skill_points_talent_refund` itself was retired (the old Human talents paid -10 / -10 / -30 until 2026-01-21): `migrateTalentSkillRefund` zeroes a stored value on open and logs it, and W011 now writes `xp_spent_talent` alone. `test_xp_tracker_cleanup.js` and `test_talent_refund_retired.js` guard it.
-- **`recompute_nonce`** is a listen-only trigger on W166; confirm the API script or HTML that is meant to bump it.
+- **`recompute_nonce`** is a listen-only trigger on W167; confirm the API script or HTML that is meant to bump it.
 
 ## 4. Lifecycle: how the workers start
 
@@ -83,68 +83,68 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 
 | Function | Purpose | Calls | Called by |
 |---|---|---|---|
-| `ammoEffects` | Single consumer of ammoDataMap: returns {ap, dieShift, label, note} for a loaded ammo type, zeroed when inactive or unknown. | — | W173, W174, W175, W200, `buildRollAmmoLabel`, `computeEffectiveDamage`, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
+| `ammoEffects` | Single consumer of ammoDataMap: returns {ap, dieShift, label, note} for a loaded ammo type, zeroed when inactive or unknown. | — | W174, W175, W176, W201, `buildRollAmmoLabel`, `computeEffectiveDamage`, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
 | `ancestryTalentXpSpent` | XP spent on one ancestry's ticked talents, less the free Tier 1 pick. | — | `registerXPTrackerWatcher`, `updateTalentEnables` |
 | `adoptLegacyXpCreditRows` | Once per character on open: marks every XP Ledger row already set to XP → Credits as legacy (written silently), so the Money Ledger sync leaves rows whose credits were entered by hand alone. | — | `initializeSheetOnOpen` |
-| `applyAmenityPreset` | Fills a lifestyle amenity row. | `lsFmtCr`, `recalcLifestyleTotals` | W238, `initLifestylePresets` |
-| `applyArcanesupplyPreset` | Fills a repeating arcane supply row from its preset. | `gearPriceText`, `tr` | W137, `initArcanesupplyPresets` |
-| `applyArcanesupplyPresetStatic` | Fills a static arcane supply slot (1/2) from its preset. | `gearPriceText`, `tr` | W138, W139, `initArcanesupplyPresets` |
-| `applyArmorPreset` | Fills a repeating armor row from its preset. | `tr` | W116, `initArmorPresets` |
-| `applyArmorPresetStatic` | Fills a static armor slot (1/2) from its preset. | `tr` | W117, W118, `initArmorPresets` |
+| `applyAmenityPreset` | Fills a lifestyle amenity row. | `lsFmtCr`, `recalcLifestyleTotals` | W239, `initLifestylePresets` |
+| `applyArcanesupplyPreset` | Fills a repeating arcane supply row from its preset. | `gearPriceText`, `tr` | W138, `initArcanesupplyPresets` |
+| `applyArcanesupplyPresetStatic` | Fills a static arcane supply slot (1/2) from its preset. | `gearPriceText`, `tr` | W139, W140, `initArcanesupplyPresets` |
+| `applyArmorPreset` | Fills a repeating armor row from its preset. | `tr` | W117, `initArmorPresets` |
+| `applyArmorPresetStatic` | Fills a static armor slot (1/2) from its preset. | `tr` | W118, W119, `initArmorPresets` |
 | `applyAudioModPreset` | Fills a cyberaudio mod slot from its preset. | `cwRarityDisplay`, `recalcAudioCapacityUsed`, `tr` | W065, `initCyberAudioPresets` |
 | `applyAwakenedModeDisplay` | Toggles the Awakened display state. | — | `initializeSheetOnOpen`, `registerAwakenedModeDisplayWatcher` |
 | `applyBarrelModeRestriction` | Composes barrel and ammo restrictions on available fire modes. | — | `registerWeaponBarrelWatchers`, `updateCapCounter` |
-| `applyBotsPreset` | Fills a repeating bots row from its preset. | `gearPriceText`, `tr` | W152, `initBotsPresets` |
-| `applyBotsPresetStatic` | Fills a static bots slot (1/2) from its preset. | `gearPriceText`, `tr` | W153, W154, `initBotsPresets` |
-| `applyBypassPreset` | Fills a repeating bypass tool row from its preset. | `gearPriceText`, `tr` | W125, `initBypassPresets` |
-| `applyBypassPresetStatic` | Fills a static bypass tool slot (1/2) from its preset. | `gearPriceText`, `tr` | W126, W127, `initBypassPresets` |
-| `applyClothingPreset` | Fills a repeating clothing row from its preset. | `gearPriceText`, `tr` | W119, `initClothingPresets` |
-| `applyClothingPresetStatic` | Fills a static clothing slot (1/2) from its preset. | `gearPriceText`, `tr` | W120, W121, `initClothingPresets` |
-| `applyCommsPreset` | Fills a repeating comms row from its preset. | `gearPriceText`, `tr` | W128, `initCommsPresets` |
-| `applyCommsPresetStatic` | Fills a static comms slot (1/2) from its preset. | `gearPriceText`, `tr` | W129, W130, `initCommsPresets` |
+| `applyBotsPreset` | Fills a repeating bots row from its preset. | `gearPriceText`, `tr` | W153, `initBotsPresets` |
+| `applyBotsPresetStatic` | Fills a static bots slot (1/2) from its preset. | `gearPriceText`, `tr` | W154, W155, `initBotsPresets` |
+| `applyBypassPreset` | Fills a repeating bypass tool row from its preset. | `gearPriceText`, `tr` | W126, `initBypassPresets` |
+| `applyBypassPresetStatic` | Fills a static bypass tool slot (1/2) from its preset. | `gearPriceText`, `tr` | W127, W128, `initBypassPresets` |
+| `applyClothingPreset` | Fills a repeating clothing row from its preset. | `gearPriceText`, `tr` | W120, `initClothingPresets` |
+| `applyClothingPresetStatic` | Fills a static clothing slot (1/2) from its preset. | `gearPriceText`, `tr` | W121, W122, `initClothingPresets` |
+| `applyCommsPreset` | Fills a repeating comms row from its preset. | `gearPriceText`, `tr` | W129, `initCommsPresets` |
+| `applyCommsPresetStatic` | Fills a static comms slot (1/2) from its preset. | `gearPriceText`, `tr` | W130, W131, `initCommsPresets` |
 | `applyCosmeticwarePreset` | Fills a cosmeticware row from its preset. | `cwRarityDisplay`, `tr` | W049, `initCosmeticwarePresets` |
 | `applyCyberAudioPreset` | Fills the cyberaudio header from its preset. | `cwRarityDisplay`, `tr` | W063, `initCyberAudioPresets` |
 | `applyCyberOpticsPreset` | Fills the cyberoptics header from its preset. | `cwRarityDisplay`, `tr` | W060, `initCyberOpticsPresets` |
 | `applyCyberlimbPreset` | Fills a cyberlimb row from its preset. | `cwRarityDisplay`, `recalcCyberwareBonuses`, `tr` | W057, `initCyberlimbPresets` |
-| `applyDebtTier` | Applies a Debt tier change: writes or updates the one `debt` Money Ledger grant row, removes it when the tier is cleared, and refuses the change under the creation lock or when Blood Debt is taken. | `debtTierKey`, `recalcDebt`, `tr`, `uniqueRowId` | W192 |
-| `applyDisguisePreset` | Fills a repeating disguise row from its preset. | `gearPriceText`, `tr` | W122, `initDisguisePresets` |
-| `applyDisguisePresetStatic` | Fills a static disguise slot (1/2) from its preset. | `gearPriceText`, `tr` | W123, W124, `initDisguisePresets` |
-| `applyDistrictPreset` | Applies district cost / DT modifiers and note. | `applyLifestyleTierPreset`, `recalcLifestyleTotals`, `recalcSafehouseCost`, `tr` | W227, W232 |
-| `applyDronesPreset` | Fills a repeating drones row from its preset. | `gearPriceText`, `tr` | W155, `initDronesPresets` |
-| `applyDronesPresetStatic` | Fills a static drones slot (1/2) from its preset. | `gearPriceText`, `tr` | W156, W157, `initDronesPresets` |
-| `applyEntertainmentPreset` | Fills a repeating entertainment row from its preset. | `gearPriceText`, `tr` | W149, `initEntertainmentPresets` |
-| `applyEntertainmentPresetStatic` | Fills a static entertainment slot (1/2) from its preset. | `gearPriceText`, `tr` | W150, W151, `initEntertainmentPresets` |
+| `applyDebtTier` | Applies a Debt tier change: writes or updates the one `debt` Money Ledger grant row, removes it when the tier is cleared, and refuses the change under the creation lock or when Blood Debt is taken. | `debtTierKey`, `recalcDebt`, `tr`, `uniqueRowId` | W193 |
+| `applyDisguisePreset` | Fills a repeating disguise row from its preset. | `gearPriceText`, `tr` | W123, `initDisguisePresets` |
+| `applyDisguisePresetStatic` | Fills a static disguise slot (1/2) from its preset. | `gearPriceText`, `tr` | W124, W125, `initDisguisePresets` |
+| `applyDistrictPreset` | Applies district cost / DT modifiers and note. | `applyLifestyleTierPreset`, `recalcLifestyleTotals`, `recalcSafehouseCost`, `tr` | W228, W233 |
+| `applyDronesPreset` | Fills a repeating drones row from its preset. | `gearPriceText`, `tr` | W156, `initDronesPresets` |
+| `applyDronesPresetStatic` | Fills a static drones slot (1/2) from its preset. | `gearPriceText`, `tr` | W157, W158, `initDronesPresets` |
+| `applyEntertainmentPreset` | Fills a repeating entertainment row from its preset. | `gearPriceText`, `tr` | W150, `initEntertainmentPresets` |
+| `applyEntertainmentPresetStatic` | Fills a static entertainment slot (1/2) from its preset. | `gearPriceText`, `tr` | W151, W152, `initEntertainmentPresets` |
 | `applyExclusiveToSkillList` | Restricts a career's skill checkboxes to its allowed skill list. | — | `registerCareerSkillLimiter` |
-| `applyFeaturePreset` | Fills a lifestyle feature row. | `lsFmtCr`, `recalcLifestyleTotals` | W234, `initLifestylePresets` |
-| `applyGrenadePreset` | Fills a grenade row. | `buildGrenadeConditionStr`, `buildGrenadeDeliveryNote`, `buildGrenadeEffectStr`, `buildGrenadeSaveFailStr`, `buildGrenadeSavePassStr`, `buildGrenadeTagsStr`, `grenadeSkillRef`, `grenadeZoneDisplay`, `parseGrenadeDamage`, `tr` | W221, W223, W224, `initGrenadeComputedAttrs` |
+| `applyFeaturePreset` | Fills a lifestyle feature row. | `lsFmtCr`, `recalcLifestyleTotals` | W235, `initLifestylePresets` |
+| `applyGrenadePreset` | Fills a grenade row. | `buildGrenadeConditionStr`, `buildGrenadeDeliveryNote`, `buildGrenadeEffectStr`, `buildGrenadeSaveFailStr`, `buildGrenadeSavePassStr`, `buildGrenadeTagsStr`, `grenadeSkillRef`, `grenadeZoneDisplay`, `parseGrenadeDamage`, `tr` | W222, W224, W225, `initGrenadeComputedAttrs` |
 | `applyInternalPreset` | Fills an internal cyberware row from its preset. | `cwRarityDisplay`, `tr` | W052, `initInternalPresets` |
-| `applyLifestyleTierPreset` | Recomputes primary-residence cost, slots and DT from tier, size, district, split. | `lsFmtCr`, `recalcLifestyleTotals` | W226, W228, W229, `applyDistrictPreset`, `initLifestylePresets` |
+| `applyLifestyleTierPreset` | Recomputes primary-residence cost, slots and DT from tier, size, district, split. | `lsFmtCr`, `recalcLifestyleTotals` | W227, W229, W230, `applyDistrictPreset`, `initLifestylePresets` |
 | `applyLimbModPreset` | Fills one cyberlimb mod slot from its preset. | `cwRarityDisplay`, `recalcCyberwareBonuses`, `recalcLimbCapacityUsed`, `tr` | W059, `initCyberlimbPresets` |
-| `applyLoadoutToCap` | Effective cap from base cap and loadout. | `parseCapRating` | W210, W211, W212, W213, `registerWeaponManualWatchers` |
-| `applyMedtechPreset` | Fills a medtech row from its preset. | `gearPriceText`, `tr` | W140, `initMedtechPresets` |
+| `applyLoadoutToCap` | Effective cap from base cap and loadout. | `parseCapRating` | W211, W212, W213, W214, `registerWeaponManualWatchers` |
+| `applyMedtechPreset` | Fills a medtech row from its preset. | `gearPriceText`, `tr` | W141, `initMedtechPresets` |
 | `applyNeuralwarePreset` | Fills a neuralware row from its preset. | `cwRarityDisplay`, `recalcSmartlinkInstalled`, `tr` | W050, `initNeuralwarePresets` |
-| `applyOmnideckPreset` | Fills an omnideck row from its preset. | `tr` | W182, `initOmnideckPresets` |
-| `applyOmnidevicePreset` | Fills a repeating omni device row from its preset. | `gearPriceText`, `tr` | W131, `initOmnidevicePresets` |
-| `applyOmnidevicePresetStatic` | Fills a static omni device slot (1/2) from its preset. | `gearPriceText`, `tr` | W132, W133, `initOmnidevicePresets` |
+| `applyOmnideckPreset` | Fills an omnideck row from its preset. | `tr` | W183, `initOmnideckPresets` |
+| `applyOmnidevicePreset` | Fills a repeating omni device row from its preset. | `gearPriceText`, `tr` | W132, `initOmnidevicePresets` |
+| `applyOmnidevicePresetStatic` | Fills a static omni device slot (1/2) from its preset. | `gearPriceText`, `tr` | W133, W134, `initOmnidevicePresets` |
 | `applyOpticsModPreset` | Fills a cyberoptics mod slot from its preset. | `cwRarityDisplay`, `recalcOpticsCapacityUsed`, `recalcSmartlinkInstalled`, `tr` | W062, `initCyberOpticsPresets` |
-| `applyPharmaPreset` | Fills a pharmaceutical row from its preset. | `gearPriceText`, `tr` | W142, `initPharmaPresets` |
+| `applyPharmaPreset` | Fills a pharmaceutical row from its preset. | `gearPriceText`, `tr` | W143, `initPharmaPresets` |
 | `applyRacialBaseStats` | Fills empty stats with the ancestry's base; stored values are never changed. | — | `initializeRaceState`, `registerBackgroundTalentWatchers` |
 | `applySpellPreset` | Fills a spell preset row, including off-school Strain. | `rebuildSpellReactions`, `spellOffSchoolPenalty`, `tr` | W073 |
 | `applyStrainDiscount` | A cost less the discount, never below 1. | — | `castSpell`, `handleTrackerStrainDeduction` |
 | `armorLayerOf` | Reads an armor piece's Layer cell as underlayer, outerlayer or full_body (the translated label or the plain words), or "" when it cannot. | `tr` | `armorLayerTotals` |
 | `armorLayerTotals` | Soak from the equipped pieces under the layer rule (Todo 50): the better of the best Full Body alone or the best Underlayer plus Outerlayer; pieces with no readable layer count in full; reports whether one was left out. | `armorLayerOf` | `recalcArmorTotals` |
 | `spendStrain` | Splits a Strain cost between Strain and HP; both stop at 0. | — | `castSpell`, `handleTrackerStrainDeduction` |
-| `applyStrainPreset` | Fills a strain compound row from its preset. | `gearPriceText`, `tr` | W141, `initStrainPresets` |
-| `applySurveillancePreset` | Fills a repeating surveillance row from its preset. | `gearPriceText`, `tr` | W134, `initSurveillancePresets` |
-| `applySurveillancePresetStatic` | Fills a static surveillance slot (1/2) from its preset. | `gearPriceText`, `tr` | W135, W136, `initSurveillancePresets` |
-| `applySurvivalPreset` | Fills a repeating survival gear row from its preset. | `gearPriceText`, `tr` | W146, `initSurvivalPresets` |
-| `applySurvivalPresetStatic` | Fills a static survival gear slot (1/2) from its preset. | `gearPriceText`, `tr` | W147, W148, `initSurvivalPresets` |
+| `applyStrainPreset` | Fills a strain compound row from its preset. | `gearPriceText`, `tr` | W142, `initStrainPresets` |
+| `applySurveillancePreset` | Fills a repeating surveillance row from its preset. | `gearPriceText`, `tr` | W135, `initSurveillancePresets` |
+| `applySurveillancePresetStatic` | Fills a static surveillance slot (1/2) from its preset. | `gearPriceText`, `tr` | W136, W137, `initSurveillancePresets` |
+| `applySurvivalPreset` | Fills a repeating survival gear row from its preset. | `gearPriceText`, `tr` | W147, `initSurvivalPresets` |
+| `applySurvivalPresetStatic` | Fills a static survival gear slot (1/2) from its preset. | `gearPriceText`, `tr` | W148, W149, `initSurvivalPresets` |
 | `applyTranslationsOnOpen` | Applies translations to attrs on open, silently. | — | `initializeSheetOnOpen` |
-| `applyUtilityPreset` | Fills a repeating utility gear row from its preset. | `gearPriceText`, `tr` | W143, `initUtilityPresets` |
-| `applyUtilityPresetStatic` | Fills a static utility gear slot (1/2) from its preset. | `gearPriceText`, `tr` | W144, W145, `initUtilityPresets` |
-| `applyVehicleModPreset` | Fills a vehicle mod row. | `tr` | W164, `initVehicleModPresets` |
-| `applyVehiclePreset` | Fills a vehicle row; HP is preserved when preserveHp is true. | `tr` | W158, `initVehiclePresets` |
-| `applyVehicleWeaponPreset` | Fills a vehicle weapon row. | `tr` | W163, `initVehicleWeaponPresets` |
+| `applyUtilityPreset` | Fills a repeating utility gear row from its preset. | `gearPriceText`, `tr` | W144, `initUtilityPresets` |
+| `applyUtilityPresetStatic` | Fills a static utility gear slot (1/2) from its preset. | `gearPriceText`, `tr` | W145, W146, `initUtilityPresets` |
+| `applyVehicleModPreset` | Fills a vehicle mod row. | `tr` | W165, `initVehicleModPresets` |
+| `applyVehiclePreset` | Fills a vehicle row; HP is preserved when preserveHp is true. | `tr` | W159, `initVehiclePresets` |
+| `applyVehicleWeaponPreset` | Fills a vehicle weapon row. | `tr` | W164, `initVehicleWeaponPresets` |
 | `beginSilent` | Opens an async-safe silent-write window so setAttrs bursts do not trigger watchers. | — | `initializeRaceState` |
 | `bootstrapGlobalWatchersOnce` | Registers all race-agnostic watchers exactly once (called during sheet open). | `hydrateCareerPrereqText`, `initCareers`, `registerAllTalentChangeWatchers`, `registerAwakenedModeDisplayWatcher`, `registerBackgroundLockDropdownWatcher`, `registerBackgroundSkillLimiterV2`, `registerBackgroundTabWatchers`, `registerBackgroundTalentWatcher`, `registerBackgroundTalentWatchers`, `registerCareerTabWatchers`, `registerCareerTalentSummaryWatcher`, `registerChangeLogWatchers`, `registerFlawSummaryWatcher`, `registerMirrorSkillWatcher`, `registerPerkSummaryWatcher`, `registerStatHandler`, `registerTalentSkillBonusWatchers`, `registerTrainedSkillsSummaryWatcher`, `registerXPTrackerWatcher`, `updateTrainedSkillsSummary` | `initializeSheetOnOpen` |
 | `buildGrenadeConditionStr` | Grenade condition panel text. | `grenadeConditionLabel` | `applyGrenadePreset` |
@@ -154,46 +154,46 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `buildGrenadeSavePassStr` | Grenade save PASS cell text. | `grenadeConditionLabel` | `applyGrenadePreset` |
 | `buildGrenadeTagsStr` | Grenade tag string. | — | `applyGrenadePreset` |
 | `buildMirrorSkillIndex` | Builds the skill -> checkbox-attr index used to mirror trained flags. | — | `getMirrorSkillIndex` |
-| `buildRollAmmoLabel` | Builds the {{ammo=}} roll label. | `ammoEffects` | W173, W174, W175, W200, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
+| `buildRollAmmoLabel` | Builds the {{ammo=}} roll label. | `ammoEffects` | W174, W175, W176, W201, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
 | `buildSheetMetaUpdates` | Builds the sheet version / meta attr updates written on open. | — | `initializeSheetOnOpen` |
-| `buildTagsStr` | Builds the weapon tags display string. | — | W174, W200, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
-| `buildTalentTypeSummary` | Builds the 'Talents by Type' summary across active careers and ancestry. | `workerTagLabels` | W114, `updateCareerTalentEnables`, `updateTalentEnables` |
-| `buildWeaponPresetBlank` | Builds the zero-state setAttrs object for a weapon row from weaponPresetAttrDefaults. | `computeEffectiveDamage`, `parseDamageString`, `weaponPresetAttrRep`, `weaponPresetAttrW1` | W200, W201, W202, W203 |
-| `calcTotalSpellCost` | Sums prepared spell costs across both spell sections. | — | W103 |
+| `buildTagsStr` | Builds the weapon tags display string. | — | W175, W201, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
+| `buildTalentTypeSummary` | Builds the 'Talents by Type' summary across active careers and ancestry. | `workerTagLabels` | W115, `updateCareerTalentEnables`, `updateTalentEnables` |
+| `buildWeaponPresetBlank` | Builds the zero-state setAttrs object for a weapon row from weaponPresetAttrDefaults. | `computeEffectiveDamage`, `parseDamageString`, `weaponPresetAttrRep`, `weaponPresetAttrW1` | W201, W202, W203, W204 |
+| `calcTotalSpellCost` | Sums prepared spell costs across both spell sections. | — | W104 |
 | `calculateAndUpdateSkillValues` | Core skill calculator: computes every skill's total from base (Bs), points (SP), bonuses and talents, stopping at `SKILL_MAX` (99) and trimming points that would only pass it. While `char_creation_lock` is set, the Dodge, Language (Own) and second language row bases come from `<skill>_base_frozen`, captured the first time it runs locked and cleared when unlocked. | — | `initializeRaceState`, `registerSkillHandler` |
 | `calculateStrainMax` | Computes max Strain from POW, CON and career buffers. | `finalizeStrain` | `registerStatHandler` |
-| `capDisplayCode` | Formats a cap rating for display. | — | W200, W201, W210, W211, W212, W213, `registerWeaponManualWatchers` |
-| `capSkill` | Skill cap (ruled 2026-12-19; upper limit 99 since 2026-12-21): the SP box is cut back so Bs + SP stays within 75 until `char_creation_lock` is set, and within `SKILL_MAX` (99) after it (skill points and Foundational XP combined). Language (Own) is exempt from the 75 before the lock (it begins at EDU) and stops at 99. | — | W263 |
-| `capStartingCredits` | Creation limit (ruled 2026-12-19): until `char_creation_lock` is set, the hand-entered Transfer In rows (no `money_xp_source`) total at most 20,000; XP → Credits rows and the Debt grant are on top, and an XP → Credits row that predates the sync raises the allowance by its credits. A value over the cap is cut back on the edited row. | `toNum` | W264, `recalcMoneyLedger` |
+| `capDisplayCode` | Formats a cap rating for display. | — | W201, W202, W211, W212, W213, W214, `registerWeaponManualWatchers` |
+| `capSkill` | Skill cap (ruled 2026-12-19; upper limit 99 since 2026-12-21): the SP box is cut back so Bs + SP stays within 75 until `char_creation_lock` is set, and within `SKILL_MAX` (99) after it (skill points and Foundational XP combined). Language (Own) is exempt from the 75 before the lock (it begins at EDU) and stops at 99. | — | W264 |
+| `capStartingCredits` | Creation limit (ruled 2026-12-19): until `char_creation_lock` is set, the hand-entered Transfer In rows (no `money_xp_source`) total at most 20,000; XP → Credits rows and the Debt grant are on top, and an XP → Credits row that predates the sync raises the allowance by its credits. A value over the cap is cut back on the edited row. | `toNum` | W265, `recalcMoneyLedger` |
 | `careerSpellXp` | The one Spell XP rule: a primary career of type `arcane` grants `SPELL_XP_ARCANE_PRIMARY` (30), nothing else does, a secondary career included. Derived on every call; replaces the `spell_xp_primary` / `spell_xp_secondary` career fields. | — | `registerPrimaryCareerXPWatcher`, `registerSecondaryCareerXPWatcher` |
 | `changeLogAncestryLabel` | Display name of an ancestry for a Change Log row. | `changeLogLabel` | `changeLogDescribeSelection`, `changeLogDescribeToggle`, `updateTalentEnables` |
-| `changeLogBackgroundItem` | Finds a starting-kit or contact entry by key across all backgrounds and returns its display name and owning background. | `changeLogLabel` | W249 |
-| `changeLogBackgroundLabel` | Display name of a background for a Change Log row. | `changeLogLabel` | `changeLogDescribeSelection`, W248 |
-| `changeLogCareerLabel` | Display name of a career for a Change Log row. | `changeLogLabel` | `changeLogDescribeSelection`, `changeLogDescribeToggle`, `cleanupInactiveCareers`, W250 |
+| `changeLogBackgroundItem` | Finds a starting-kit or contact entry by key across all backgrounds and returns its display name and owning background. | `changeLogLabel` | W250 |
+| `changeLogBackgroundLabel` | Display name of a background for a Change Log row. | `changeLogLabel` | `changeLogDescribeSelection`, W249 |
+| `changeLogCareerLabel` | Display name of a career for a Change Log row. | `changeLogLabel` | `changeLogDescribeSelection`, `changeLogDescribeToggle`, `cleanupInactiveCareers`, W251 |
 | `changeLogCostText` | XP cost suffix for a Change Log detail; empty when the entry has no cost. | `tr` | `changeLogDescribeToggle` |
-| `changeLogDescribeSelection` | Resolves a selection attr (ancestry, the locked background choice, primary or secondary career) to its area and a value-to-label function. | `changeLogAncestryLabel`, `changeLogBackgroundLabel`, `changeLogCareerLabel`, `changeLogLabel` | W247 |
-| `changeLogDescribeToggle` | Resolves a ticked attr (perk, flaw, career or ancestry talent) to its area, display name and detail; null for anything else. | `changeLogAncestryLabel`, `changeLogCareerLabel`, `changeLogCostText`, `changeLogLabel`, `getCareerKeyFromSourceAttr`, `tr` | W246 |
+| `changeLogDescribeSelection` | Resolves a selection attr (ancestry, the locked background choice, primary or secondary career) to its area and a value-to-label function. | `changeLogAncestryLabel`, `changeLogBackgroundLabel`, `changeLogCareerLabel`, `changeLogLabel` | W248 |
+| `changeLogDescribeToggle` | Resolves a ticked attr (perk, flaw, career or ancestry talent) to its area, display name and detail; null for anything else. | `changeLogAncestryLabel`, `changeLogCareerLabel`, `changeLogCostText`, `changeLogLabel`, `getCareerKeyFromSourceAttr`, `tr` | W247 |
 | `changeLogLabel` | Resolves a translation key, falling back when the key is missing. | `tr` | `changeLogAncestryLabel`, `changeLogBackgroundItem`, `changeLogBackgroundLabel`, `changeLogCareerLabel`, `changeLogDescribeSelection`, `changeLogDescribeToggle`, `changeLogSkillLabel`, `cleanupInactiveCareers` |
-| `changeLogSkillLabel` | Display name of a skill for a Change Log row. | `changeLogLabel` | W248 |
+| `changeLogSkillLabel` | Display name of a skill for a Change Log row. | `changeLogLabel` | W249 |
 | `cleanupInactiveCareers` | Clears skill / talent state held by careers that are no longer active; logs one Change Log row per career that had ticked talents. | `changeLogCareerLabel`, `changeLogLabel`, `hasLimit`, `logChange`, `mirrorSkillCheckboxes`, `tr` | `runCleanupInactiveCareers` |
-| `computeEffectiveDamage` | Applies ammo die step-down to base damage and writes the effective damage attrs. | `ammoEffects`, `stepDownDie` | W171, W173, W175, W178, W200, W201, `buildWeaponPresetBlank`, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `registerWeaponManualWatchers` |
-| `computeModButtons` | Computes availability of each mod button from the weapon's weaponDataMap entry. | `weaponModFits` | W200, W201, W202, W203, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `initWeaponManualAttrs`, `registerWeaponManualWatchers` |
-| `computeWeaponDice` | Bonus and penalty dice from mode, range, aim and engaged state. | — | W174, W200, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
-| `computeWeaponHit` | Hit% breakdown from gear, action and range. | — | W174, W200, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
+| `computeEffectiveDamage` | Applies ammo die step-down to base damage and writes the effective damage attrs. | `ammoEffects`, `stepDownDie` | W172, W174, W176, W179, W201, W202, `buildWeaponPresetBlank`, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `registerWeaponManualWatchers` |
+| `computeModButtons` | Computes availability of each mod button from the weapon's weaponDataMap entry. | `weaponModFits` | W201, W202, W203, W204, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `initWeaponManualAttrs`, `registerWeaponManualWatchers` |
+| `computeWeaponDice` | Bonus and penalty dice from mode, range, aim and engaged state. | — | W175, W201, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
+| `computeWeaponHit` | Hit% breakdown from gear, action and range. | — | W175, W201, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
 | `cwRarityDisplay` | Maps a cyberware rarity code to its display label. | `tr` | `applyAudioModPreset`, `applyCosmeticwarePreset`, `applyCyberAudioPreset`, `applyCyberOpticsPreset`, `applyCyberlimbPreset`, `applyInternalPreset`, `applyLimbModPreset`, `applyNeuralwarePreset`, `applyOpticsModPreset` |
 | `debtTierKey` | Normalises a stored Debt tier to a `debtTierDataMap` key, or "" for none or unknown. | — | `applyDebtTier`, `recalcDebt`, `registerFlawSummaryWatcher` |
-| `deriveWeaponTags` | Builds the complete tag-input bag from fetched attrs using the weaponTagInputs table. | `weaponPresetAttrRep`, `weaponPresetAttrW1` | W174, W200, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
-| `effectiveAim` | The aim that applies (Todo 47): Quick and Focused do not stack, an old stored "both" counts as Focused, and Focused in Burst Fire or Full Auto counts as no aim. | — | `weaponTagInputs` (aim), `registerWeaponToggleWatchers`, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers`, W174 |
+| `deriveWeaponTags` | Builds the complete tag-input bag from fetched attrs using the weaponTagInputs table. | `weaponPresetAttrRep`, `weaponPresetAttrW1` | W175, W201, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers` |
+| `effectiveAim` | The aim that applies (Todo 47): Quick and Focused do not stack, an old stored "both" counts as Focused, and Focused in Burst Fire or Full Auto counts as no aim. | — | `weaponTagInputs` (aim), `registerWeaponToggleWatchers`, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers`, W175 |
 | `endSilent` | Closes the silent-write window opened by beginSilent. | — | `initializeRaceState` |
-| `enforceLaLocExclusive` | Keeps only one location checkbox checked per amenity row. | `recalcLifestyleTotals` | W244 |
-| `enforceLfLocExclusive` | Keeps only one location checkbox checked per lifestyle row. | `recalcLifestyleTotals` | W243 |
-| `ensureRaceWatchers` | Registers per-race watchers once per race. | `recalcRacialTraitsSkillSummary`, `registerSkillHandler`, `registerTalentSummaryWatcher` | W166, `initializeSheetOnOpen` |
+| `enforceLaLocExclusive` | Keeps only one location checkbox checked per amenity row. | `recalcLifestyleTotals` | W245 |
+| `enforceLfLocExclusive` | Keeps only one location checkbox checked per lifestyle row. | `recalcLifestyleTotals` | W244 |
+| `ensureRaceWatchers` | Registers per-race watchers once per race. | `recalcRacialTraitsSkillSummary`, `registerSkillHandler`, `registerTalentSummaryWatcher` | W167, `initializeSheetOnOpen` |
 | `evalEntryRequirements` | Evaluates a career's entry-requirement tree against current values. | — | `updateCareerReadyState` |
 | `finalDiceModifier` | The final roll modifier (Volume I, Exceptional Penalties; Todo 45): the ordinary modifier held to ±20 (`ORDINARY_MODIFIER_LIMIT`), plus the exceptional condition penalties in full, never worse than −30 (`FINAL_PENALTY_FLOOR`). | — | `recalcDiceModifier`, `recalcMinionDiceModifier` |
 | `finalizeStrain` | Writes strain_max after career modifiers are summed. | — | `calculateStrainMax` |
 | `gearPriceText` | Formats a Gear DataMap entry's unit price for the Price column: `cost` with thousands separators, "min-max" for an entry with only `cost_min` and `cost_max`, and a blank for an empty entry so a cleared preset clears its price. Display only. | — | `applyArcanesupplyPreset`, `applyArcanesupplyPresetStatic`, `applyBotsPreset`, `applyBotsPresetStatic`, `applyBypassPreset`, `applyBypassPresetStatic`, `applyClothingPreset`, `applyClothingPresetStatic`, `applyCommsPreset`, `applyCommsPresetStatic`, `applyDisguisePreset`, `applyDisguisePresetStatic`, `applyDronesPreset`, `applyDronesPresetStatic`, `applyEntertainmentPreset`, `applyEntertainmentPresetStatic`, `applyMedtechPreset`, `applyOmnidevicePreset`, `applyOmnidevicePresetStatic`, `applyPharmaPreset`, `applyStrainPreset`, `applySurveillancePreset`, `applySurveillancePresetStatic`, `applySurvivalPreset`, `applySurvivalPresetStatic`, `applyUtilityPreset`, `applyUtilityPresetStatic` |
-| `getCareerKeyFromSourceAttr` | Resolves a career key from an event source attr (longest-prefix match). | — | W110, `changeLogDescribeToggle`, `registerPrimaryCareerXPWatcher`, `registerSecondaryCareerXPWatcher` |
-| `getConditionLabel` | Display name for a condition, from conditionsDataMap. | — | W089, W109, `handleTrackerStrainDeduction` |
+| `getCareerKeyFromSourceAttr` | Resolves a career key from an event source attr (longest-prefix match). | — | W111, `changeLogDescribeToggle`, `registerPrimaryCareerXPWatcher`, `registerSecondaryCareerXPWatcher` |
+| `getConditionLabel` | Display name for a condition, from conditionsDataMap. | — | W090, W110, `handleTrackerStrainDeduction` |
 | `getHasAncestryCapstoneMap` | Callback getter: which ancestries have a capstone talent checked. | — | `updateCareerReadyState` |
 | `getHasCapstoneMap` | Callback getter: which careers have a capstone talent checked. | — | `updateCareerReadyState` |
 | `getMirrorSkillIndex` | Memoised accessor for the mirror skill index. | `buildMirrorSkillIndex` | `mirrorSkillCheckboxes`, `registerMirrorSkillWatcher` |
@@ -201,13 +201,13 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `getSkillFromMirrorSourceAttr` | Parses an event source attr into a skill key. | — | `mirrorSkillCheckboxes` |
 | `grantedSkillAttrs` | The pick attrs naming skills a skill pick made trained. | `skillPickAttrs`, `skillPickTalents` | `mirrorSkills`, `updateTrainedSkillsSummary` |
 | `getTalentDisplayName` | Display name for a tracker chat card: the translation of the entry's name key. | `lookupTalentData` | `handleTrackerStrainDeduction` |
-| `getUsageLimitedTalentNames` | Lists every used_scene_* / used_session_* tracker attr for a limit type. | `hasLimit` | W106, W107, `allTrackerAttrs` |
+| `getUsageLimitedTalentNames` | Lists every used_scene_* / used_session_* tracker attr for a limit type. | `hasLimit` | W107, W108, `allTrackerAttrs` |
 | `grenadeConditionLabel` | Resolves a grenade condition key to display text. | — | `buildGrenadeConditionStr`, `buildGrenadeEffectStr`, `buildGrenadeSaveFailStr`, `buildGrenadeSavePassStr` |
 | `grenadeDurationText` | A grenade duration for display: a number or dice expression in rounds, any other value from its `grenade_duration_<value>-u` text (Todo 9). | — | `buildGrenadeConditionStr`, `buildGrenadeEffectStr` |
 | `grenadeSkillRef` | Roll20 skill reference for a grenade delivery. | — | `applyGrenadePreset` |
 | `grenadeZoneDisplay` | Formats a grenade damage-zone display. | — | `applyGrenadePreset` |
 | `guarded` | Wraps a handler so it ignores events fired by setSectionOrder writes. | — | `registerSkillHandler` |
-| `handleTrackerStrainDeduction` | Deducts strain for a checked tracker talent, taking what Strain cannot cover from HP. | `getConditionLabel`, `getTalentDisplayName`, `lookupTalentData`, `parseStrainExpr`, `resolveDiceExpr`, `spendStrain`, `tr`, `workerEconomyLabel`, `workerPrettyTag` | W108 |
+| `handleTrackerStrainDeduction` | Deducts strain for a checked tracker talent, taking what Strain cannot cover from HP. | `getConditionLabel`, `getTalentDisplayName`, `lookupTalentData`, `parseStrainExpr`, `resolveDiceExpr`, `spendStrain`, `tr`, `workerEconomyLabel`, `workerPrettyTag` | W109 |
 | `hasActiveChar` | Guard: is the sheet currently attached to a loaded character. | — | `safeGetAttrs`, `scheduleCareerReadyUpdate` |
 | `hasLimit` | Predicate: does a talent usage_limit value equal the given limit type. | — | `cleanupInactiveCareers`, `getUsageLimitedTalentNames` |
 | `hydrateCareerPrereqText` | Writes prereq_text for every career. | `normalizeEntryRequirementsText` | `bootstrapGlobalWatchersOnce` |
@@ -248,14 +248,14 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `initWeapon1ModButtons` | On open, initialises mod-button attrs on the static weapon1 block. | `computeEffectiveDamage`, `computeModButtons`, `parseDamageString`, `reconcileWeaponPresetSlots`, `updateCapCounter` | `initializeSheetOnOpen` |
 | `initWeaponComputedAttrs` | On open, initialises computed attrs on every repeating weapon row. | `ammoEffects`, `buildRollAmmoLabel`, `buildTagsStr`, `computeEffectiveDamage`, `computeModButtons`, `computeWeaponDice`, `computeWeaponHit`, `deriveWeaponTags`, `parseCapRating`, `parseDamageString`, `reconcileWeaponPresetSlots`, `traitsDisplayStr`, `updateCapCounter`, `weaponTagAttrKeys` | `initializeSheetOnOpen` |
 | `initWeaponManualAttrs` | On open, resolves manual weapon skill displays and button flags. | `computeModButtons` | `initializeSheetOnOpen` |
-| `initializeRaceState` | Silently initialises racial stats, bonuses and skill values for a race. | `applyRacialBaseStats`, `beginSilent`, `calculateAndUpdateSkillValues`, `endSilent`, `resetAllMDRToBase`, `setDefaultTalentBonuses` | W166, `initializeSheetOnOpen` |
+| `initializeRaceState` | Silently initialises racial stats, bonuses and skill values for a race. | `applyRacialBaseStats`, `beginSilent`, `calculateAndUpdateSkillValues`, `endSilent`, `resetAllMDRToBase`, `setDefaultTalentBonuses` | W167, `initializeSheetOnOpen` |
 | `initializeSheetOnOpen` | Master on-open sequence: bootstrap watchers, seed state, run every init and reconciler. | `adoptLegacyXpCreditRows`, `applyAwakenedModeDisplay`, `applyTranslationsOnOpen`, `bootstrapGlobalWatchersOnce`, `buildSheetMetaUpdates`, `ensureRaceWatchers`, `initArcanesupplyPresets`, `initArmorPresets`, `initBotsPresets`, `initBypassPresets`, `initClothingPresets`, `initCommsPresets`, `initContactTypeCtrl`, `initCosmeticwarePresets`, `initCyberAudioPresets`, `initCyberOpticsPresets`, `initCyberlimbPresets`, `initDisguisePresets`, `initDronesPresets`, `initEntertainmentPresets`, `initGrenadeComputedAttrs`, `initGrenadeManualAttrs`, `initInternalPresets`, `initLifestylePresets`, `initMedtechPresets`, `initNeuralwarePresets`, `initNewCharacterSkills`, `initNpcDbRoll`, `initOmnideckPresets`, `initOmnidevicePresets`, `initPharmaPresets`, `initSpellPresets`, `initStrainPresets`, `initSurveillancePresets`, `initSurvivalPresets`, `initUtilityPresets`, `initVehicleModPresets`, `initVehiclePresets`, `initVehicleWeaponPresets`, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `initWeaponManualAttrs`, `initializeRaceState`, `isUnselectedRace`, `migrateRetiredAncestryTalents`, `migrateSharedGearQty`, `migrateSkillPoints`, `rebuildSpellReactions`, `recalcArmorTotals`, `recalcCtVitalityTotal`, `recalcCyberwareBonuses`, `recalcFlawSummary`, `recalcMoneyLedger`, `recalcPerkSummary`, `recalcSmartlinkInstalled`, `recalcSpellStrainPenalties`, `reconcileAmmoTypes`, `registerGrenadeManualWatchers`, `registerVehicleManualWatchers`, `registerWeaponManualWatchers`, `setLanguage`, `syncLedgerCreditLocks`, `syncLedgerRetiredLocks`, `syncVehicleWeaponSkillVals`, `updateBackgroundReadyStates`, `updateTalentEnables` | W077 |
 | `isChecked` | Predicate: is a stored checkbox value truthy. | — | `recalcArmorTotals` |
 | `isTalentCost` | Whether tracker data belongs to a career or ancestry Talent, not a trait, perk, flaw or background feature. | — | `handleTrackerStrainDeduction` |
 | `isUnselectedRace` | Predicate: is the stored race the placeholder / unselected value. | — | `initializeSheetOnOpen` |
-| `logChange` | Writes Change Log rows: gated on the creation lock or the player's opt-in (`opts.always` bypasses), written silently, then prunes. Under `debug_on_trace` it logs the ids it is about to write and reads each row's `log_time` back after the commit. | `pruneChangeLog`, `tr`, `uniqueRowId` | `cleanupInactiveCareers`, W246, W247, W250, `updateTalentEnables` |
+| `logChange` | Writes Change Log rows: gated on the creation lock or the player's opt-in (`opts.always` bypasses), written silently, then prunes. Under `debug_on_trace` it logs the ids it is about to write and reads each row's `log_time` back after the commit. | `pruneChangeLog`, `tr`, `uniqueRowId` | `cleanupInactiveCareers`, W247, W248, W251, `updateTalentEnables` |
 | `getSpellPresetIds` | Lists the Spell preset row ids, minus any the spell reconcile pass has just deleted, so a later pass cannot re-create a deleted row with a late write. | `spellRowsRemovedBySheet` | `calcTotalSpellCost`, `initSpellPresets`, `rebuildSpellReactions`, `recalcSpellStrainPenalties`, `recalcSpellXp`, the `change:magic_*_mdr` skill sync |
-| `reachableBand` | The range band a weapon can attack (Todo 51): the stored band, or the farthest band within one of the weapon's maximum (a Slug Barrel's extension counts) when the stored one is two or more past it. No maximum, no limit. | — | `weaponTagInputs` (range), `registerWeaponToggleWatchers`, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers`, W174 |
+| `reachableBand` | The range band a weapon can attack (Todo 51): the stored band, or the farthest band within one of the weapon's maximum (a Slug Barrel's extension counts) when the stored one is two or more past it. No maximum, no limit. | — | `weaponTagInputs` (range), `registerWeaponToggleWatchers`, `initWeaponComputedAttrs`, `recalcWeaponSmartlink`, `refreshWeapon1Summary`, `registerWeaponManualWatchers`, W175 |
 | `refreshStatLimits` | On open, rewrites the stored limit flags; writes no score. | `statLimitUpdates` | `afterAllSets` |
 | `registerSkillPickWatchers` | Watches the creation lock, the ancestry select and every talent or trait that asks for Skill picks, including its category and skill selects. | `skillPickAttrs`, `skillPickTalents` | `bootstrapGlobalWatchersOnce` |
 | `rollStrainRecovery` | Rolls a `strain_recovery` talent (Second Wind) in Roll20 and adds the result up to maximum Strain. | — | `handleTrackerStrainDeduction` |
@@ -273,7 +273,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `changeLogSchoolLabel` | Display name of a spell school for a Change Log row. | `tr` | `logSpellPick`, the spell removal watcher |
 | `changeLogSpellLabel` | Display name of a spell for a Change Log row. | `tr` | `logSpellPick` |
 | `logSpellPick` | Logs a spell pick in a preset row as Added or Changed, from the stored old name. | `changeLogSchoolLabel`, `changeLogSpellLabel`, `logChange` | the spell pick watcher |
-| `spellRollText` | Strips braces, brackets and pipes from row text before it goes into a roll string. | — | `castSpell`, W109 |
+| `spellRollText` | Strips braces, brackets and pipes from row text before it goes into a roll string. | — | `castSpell`, W110 |
 | `firstUseTraits` | Lists the traits whose first use each Session is free (Weather the Storm under Temper of the Soul), with their marker attr and tracker boxes. | — | tracker strain handler, `clear_scene_uses` and `clear_session_uses` handlers |
 | `spendBaseUse` | Makes a Tier 4 upgrade spend its base ability's tracker box, and refuses the upgrade with a card when that use is already spent. | `getTalentDisplayName`, `tr` | tracker strain handler |
 | `freeUseArmers` | Lists the talents that ready one free use of another talent when ticked (Master of the Living Craft readies Make Do, Make Well). | — | tracker strain handler, `clear_scene_uses` handler |
@@ -290,7 +290,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `strainDiscountAttrs` | The attrs needed to tell whether a discount is readied. | `strainDiscounts` | `castSpell`, `handleTrackerStrainDeduction` |
 | `strainDiscountReady` | The readied discount (owned, box ticked, not yet used), or none. | `strainDiscounts` | `castSpell`, `handleTrackerStrainDeduction` |
 | `strainDiscounts` | Every ancestry talent with `strain_discount`, with its owned, tracker-box and amount fields. | — | `strainDiscountAttrs`, `strainDiscountReady` |
-| `syncSkillPicks` | Applies the pick rules to the stored values (untick or ancestry change empties, category change and duplicate clear, trained-only and untrained-only refusals, fixed after creation lock), logs changed picks and recomputes the T boxes of granted skills. Idempotent; re-entrant calls run again afterwards. | `changeLogLabel`, `logChange`, `skillPickAttrs`, `skillPickCategory`, `skillPickTalents` | W254, `initializeSheetOnOpen` |
+| `syncSkillPicks` | Applies the pick rules to the stored values (untick or ancestry change empties, category change and duplicate clear, trained-only and untrained-only refusals, fixed after creation lock), logs changed picks and recomputes the T boxes of granted skills. Idempotent; re-entrant calls run again afterwards. | `changeLogLabel`, `logChange`, `skillPickAttrs`, `skillPickCategory`, `skillPickTalents` | W255, `initializeSheetOnOpen` |
 | `uniqueRowId` | Returns a Change Log row id that has not been issued in the current millisecond: Roll20's `generateRowID` can repeat an id inside a run (the `_` to `Z` replacement), so it retries up to 16 times against a one-bucket memory (`rowIdState`) that resets when the millisecond changes. | `generateRowID` | `logChange` |
 | `lookupTalentData` | Finds a talent's DataMap entry from a tracker attr name. | — | `getTalentDisplayName`, `handleTrackerStrainDeduction` |
 | `lsFmtCr` | Formats a credit amount. | — | `applyAmenityPreset`, `applyFeaturePreset`, `applyLifestyleTierPreset`, `recalcLifestyleTotals`, `recalcSafehouseCost` |
@@ -301,34 +301,34 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `migrateTalentSkillRefund` | One-time idempotent migration of the retired `skill_points_talent_refund` (2026-12-09): zeroes a stored nonzero value and writes one Ancestry Change Log row; Skills Spent is recomputed on open, so nothing is chained. | `logChange`, `tr` | `initializeSheetOnOpen` |
 | `mirrorSkillCheckboxes` | Recomputes the T boxes a changed career or background checkbox affects, or all of them when the source is unknown. | `getMirrorSkillIndex`, `getSkillFromMirrorSourceAttr`, `updateTrainedSkillsSummary` | `cleanupInactiveCareers`, `registerMirrorSkillWatcher` |
 | `mirrorSkills` | Ticks each listed skill's T box while a background or career checkbox, or a granting skill pick, is a source of it. | `getMirrorSkillIndex`, `grantedSkillAttrs`, `updateTrainedSkillsSummary` | `mirrorSkillCheckboxes`, `syncSkillPicks` |
-| `mrDisplayStr` | Formats a magazine range for display. | — | W200, W201 |
+| `mrDisplayStr` | Formats a magazine range for display. | — | W201, W202 |
 | `normalizeEntryRequirementsText` | Renders any entry-requirement structure as display text. | — | `hydrateCareerPrereqText` |
 | `normalizeMinionDb` | Normalises free-text NPC damage bonus to a signed dice-safe roll expression. | — | W076, `initNpcDbRoll` |
 | `normalizeTrainedSkills` | Normalises a background's trained-skills data (legacy array or keyed object) to one shape. | — | `registerBackgroundSkillLimiterV2` |
-| `parseCapRating` | Parses a cap rating string. | — | W200, W201, `applyLoadoutToCap`, `initWeaponComputedAttrs`, `updateCapCounter` |
-| `parseDamageString` | Parses a damage string into numdice / dicesize / bonus attrs. | — | W171, W178, W180, W184, W200, W201, `buildWeaponPresetBlank`, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `registerWeaponManualWatchers` |
+| `parseCapRating` | Parses a cap rating string. | — | W201, W202, `applyLoadoutToCap`, `initWeaponComputedAttrs`, `updateCapCounter` |
+| `parseDamageString` | Parses a damage string into numdice / dicesize / bonus attrs. | — | W172, W179, W181, W185, W201, W202, `buildWeaponPresetBlank`, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `registerWeaponManualWatchers` |
 | `parseGrenadeDamage` | Parses grenade damage string for the roll template. | — | `applyGrenadePreset`, `registerGrenadeManualWatchers` |
 | `parseStrainExpr` | Parses a strain expression to {isFixed, fixedVal, diceExpr}. | — | `handleTrackerStrainDeduction` |
 | `pruneChangeLog` | Removes the oldest Change Log rows past the 300-row cap, ordered by stored timestamp. | — | `logChange` |
 | `readStatBases` | Reads the natural score of every Characteristic; an unset one is derived from the stored total less its stored modifier and returned as a seed for the caller to write. | — | `recalcCyberwareBonuses` |
 | `rebuildSpellReactions` | Rebuilds the Spell Reactions summary from prepared preset spells. | — | W070, `applySpellPreset`, `initializeSheetOnOpen` |
-| `recalcArmorTotals` | Totals equipped armor (static and repeating) into Physical / Arcane soak through `armorLayerTotals` (one Underlayer and one Outerlayer, or one Full Body; Todo 50), adds the Khadra +1 and writes `armor_layer_note` when a piece is left out. | `armorLayerTotals`, `isChecked`, `tr` | W115, `initializeSheetOnOpen` |
+| `recalcArmorTotals` | Totals equipped armor (static and repeating) into Physical / Arcane soak through `armorLayerTotals` (one Underlayer and one Outerlayer, or one Full Body; Todo 50), adds the Khadra +1 and writes `armor_layer_note` when a piece is left out. | `armorLayerTotals`, `isChecked`, `tr` | W116, `initializeSheetOnOpen` |
 | `recalcAudioCapacityUsed` | Sums capacity of installed audio mods. | — | W064, W065, `applyAudioModPreset`, `initCyberAudioPresets` |
-| `recalcCtVitalityTotal` | Sums cyberware load across all sources and writes Vitality = POW - load. | — | W165, `initializeSheetOnOpen` |
+| `recalcCtVitalityTotal` | Sums cyberware load across all sources and writes Vitality = POW - load. | — | W166, `initializeSheetOnOpen` |
 | `recalcCyberwareBonuses` | Sums HP / STR / unarmed bonuses across internals and limbs, seeds any unset natural score, and writes each Characteristic's modifier, augmented flag and total (natural + modifier). The one place that sums the modifier on each stat. | `readStatBases` | W053, W054, W055, W056, W057, W058, W059, `applyCyberlimbPreset`, `applyLimbModPreset`, `initCyberlimbPresets`, `initializeSheetOnOpen`, `recalcInternalBonuses`, `recalcInternalHpBonus` |
-| `recalcDebt` | Derives Debt granted, repaid, outstanding and status from the applied tier and the `debt_repayment` ledger rows. | `debtTierKey`, `toNum`, `tr` | W193, `applyDebtTier`, `initializeSheetOnOpen` |
-| `recalcDiceModifier` | Recomputes the PC dice modifier from conditions and the manual adjustment. | `finalDiceModifier` | W082, W083, W084 |
+| `recalcDebt` | Derives Debt granted, repaid, outstanding and status from the applied tier and the `debt_repayment` ledger rows. | `debtTierKey`, `toNum`, `tr` | W194, `applyDebtTier`, `initializeSheetOnOpen` |
+| `recalcDiceModifier` | Recomputes the PC dice modifier from conditions and the manual adjustment. | `finalDiceModifier` | W082, W083, W085 |
 | `recalcFlawSummary` | Module-level holder, assigned by registerFlawSummaryWatcher: recomputes the flaw summary text. | — | `initializeSheetOnOpen`, `registerFlawSummaryWatcher` |
-| `recalcLifestyleTotals` | Aggregates lifestyle slots, DT and monthly budget; the security DT and cost come from the one ticked package, and extra ticks on an old sheet are cleared (Todo 49). | `lsFmtCr` | W230, W233, W235, W239, W240, W241, W242, W245, `applyAmenityPreset`, `applyDistrictPreset`, `applyFeaturePreset`, `applyLifestyleTierPreset`, `enforceLaLocExclusive`, `enforceLfLocExclusive` |
+| `recalcLifestyleTotals` | Aggregates lifestyle slots, DT and monthly budget; the security DT and cost come from the one ticked package, and extra ticks on an old sheet are cleared (Todo 49). | `lsFmtCr` | W231, W234, W236, W240, W241, W242, W243, W246, `applyAmenityPreset`, `applyDistrictPreset`, `applyFeaturePreset`, `applyLifestyleTierPreset`, `enforceLaLocExclusive`, `enforceLfLocExclusive` |
 | `recalcLimbCapacityUsed` | Sums capacity of installed mods on a cyberlimb row. | — | W058, W059, `applyLimbModPreset`, `initCyberlimbPresets` |
-| `recalcMinionDiceModifier` | Condition-based dice modifier for one NPC row. | `finalDiceModifier` | W086, W090 |
-| `recalcMinionMov` | MOV for one NPC row from DEX + Athletics, condition-penalised. | — | W087 |
-| `recalcMoneyLedger` | Recomputes running balances down the money ledger; first runs `capStartingCredits` on the edited row (creation only). | `capStartingCredits`, `getSectionIDsOrdered`, `toNum` | W191, `initializeSheetOnOpen` |
+| `recalcMinionDiceModifier` | Condition-based dice modifier for one NPC row. | `finalDiceModifier` | W087, W091 |
+| `recalcMinionMov` | MOV for one NPC row from DEX + Athletics, condition-penalised. | — | W088 |
+| `recalcMoneyLedger` | Recomputes running balances down the money ledger; first runs `capStartingCredits` on the edited row (creation only). | `capStartingCredits`, `getSectionIDsOrdered`, `toNum` | W192, `initializeSheetOnOpen` |
 | `recalcMov` | Recomputes MOV from DEX and Athletics with wound / condition penalties. | — | W081 |
 | `recalcOpticsCapacityUsed` | Sums capacity of installed (checked) optics mods. | — | W061, W062, `applyOpticsModPreset`, `initCyberOpticsPresets` |
 | `recalcPerkSummary` | Module-level holder, assigned by registerPerkSummaryWatcher: recomputes the perk summary text. | — | `initializeSheetOnOpen`, `registerPerkSummaryWatcher` |
-| `recalcRacialTraitsSkillSummary` | Writes the racial traits / affected-skills summary for the selected ancestry. | `tr` | W166, `ensureRaceWatchers` |
-| `recalcSafehouseCost` | Recomputes one safehouse's cost. | `lsFmtCr` | W233, `applyDistrictPreset`, `initLifestylePresets` |
+| `recalcRacialTraitsSkillSummary` | Writes the racial traits / affected-skills summary for the selected ancestry. | `tr` | W167, `ensureRaceWatchers` |
+| `recalcSafehouseCost` | Recomputes one safehouse's cost. | `lsFmtCr` | W234, `applyDistrictPreset`, `initLifestylePresets` |
 | `recalcSmartlinkInstalled` | Determines whether a full SATA smartlink suite is installed (neuralware + eyes). | `recalcWeaponSummariesForSmartlink` | W050, W051, W061, W062, `applyNeuralwarePreset`, `applyOpticsModPreset`, `initializeSheetOnOpen` |
 | `recalcSpellStrainPenalties` | Recomputes off-school surcharge on every stored spell row. | `spellOffSchoolPenalty` | W075, `initializeSheetOnOpen` |
 | `recalcWeaponManualSmartlink` | One-line wrapper: recalcWeaponSmartlink for the manual section. | `recalcWeaponSmartlink` | `recalcWeaponSummariesForSmartlink` |
@@ -337,7 +337,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `recalcWeaponSummariesForSmartlink` | Refreshes hit% on every weapon row after the smartlink flag changes. | `recalcWeaponManualSmartlink`, `recalcWeaponSmdrSmartlink`, `refreshWeapon1Summary` | `recalcSmartlinkInstalled` |
 | `reconcileAmmoTypes` | On open, rewrites stored ammo_type values through retiredAmmoKeyMap into current ammoDataMap keys. | — | `initializeSheetOnOpen` |
 | `reconcileWeaponPresetSlots` | Moves a stored weapon preset value into the correct category select slot after option relocation. | — | `initWeapon1ModButtons`, `initWeaponComputedAttrs` |
-| `refreshWeapon1Summary` | Recomputes every summary attr for the static weapon1 block. | `ammoEffects`, `buildRollAmmoLabel`, `buildTagsStr`, `computeWeaponDice`, `computeWeaponHit`, `deriveWeaponTags` | W172, W201, W203, W207, W208, W209, `recalcWeaponSummariesForSmartlink` |
+| `refreshWeapon1Summary` | Recomputes every summary attr for the static weapon1 block. | `ammoEffects`, `buildRollAmmoLabel`, `buildTagsStr`, `computeWeaponDice`, `computeWeaponHit`, `deriveWeaponTags` | W173, W202, W204, W208, W209, W210, `recalcWeaponSummariesForSmartlink` |
 | `perfMark` | Trace-gated `[perf]` timing line for one open; the open counter and start time are module state. | — | `initializeSheetOnOpen` |
 | `refreshCareersOnOpen` | Per character, on every open: recomputes career readiness and reconciles the primary and each secondary career's talents. | `updateCareerReadyState`, `updateCareerTalentEnables` | `afterAllSets` |
 | `registerActiveSecondaryCareerWatchers` | Registers the secondary-career skill limiter watchers. | `registerCareerSkillLimiter` | `initCareers` |
@@ -361,7 +361,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `registerPrimaryExclusiveSkillWatchers` | Registers the primary-career skill limiter watchers. | `registerCareerSkillLimiter` | `initCareers` |
 | `registerSecondaryCareerXPWatcher` | Totals XP spent per secondary-career row, including the skill-bundle to XP conversion. | `getCareerKeyFromSourceAttr` | `initCareers` |
 | `registerSkillHandler` | Per-race skill recalculation watcher (idempotent per race). | `calculateAndUpdateSkillValues`, `guarded` | `ensureRaceWatchers` |
-| `registerStatHandler` | Derives HP, Luck, MOV, damage bonus, AC and flags from core stats; flags illegal stat values. | `calculateStrainMax`, `statLimitUpdates` | W190, `bootstrapGlobalWatchersOnce` |
+| `registerStatHandler` | Derives HP, Luck, MOV, damage bonus, AC and flags from core stats; flags illegal stat values. | `calculateStrainMax`, `statLimitUpdates` | W191, `bootstrapGlobalWatchersOnce` |
 | `registerTalentSkillBonusWatchers` | Registers watchers for talents that carry a skill selection and re-runs talent enables. | `updateTalentEnables` | `bootstrapGlobalWatchersOnce` |
 | `registerTalentSummaryWatcher` | Per-race talent summary and tracker mirror watcher. | `tr` | `ensureRaceWatchers` |
 | `registerTrainedSkillsSummaryWatcher` | Registers events that refresh the trained-skills summary. | `updateTrainedSkillsSummary` | `bootstrapGlobalWatchersOnce` |
@@ -372,33 +372,33 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `registerXPTrackerWatcher` | Maintains ancestry-talent XP spent (`xp_spent_talent`, the only attr it writes), including the free first-talent credit. | `ancestryTalentXpSpent` | `bootstrapGlobalWatchersOnce` |
 | `resetAllMDRToBase` | Resets all skill _mdr bonus attrs to base for a race. | — | `initializeRaceState` |
 | `resolveDiceExpr` | Rolls a dice expression locally with Math.random. | — | `handleTrackerStrainDeduction` |
-| `runCleanupInactiveCareers` | Thin wrapper invoked by the clear-inactive-careers button. | `cleanupInactiveCareers` | W099 |
+| `runCleanupInactiveCareers` | Thin wrapper invoked by the clear-inactive-careers button. | `cleanupInactiveCareers` | W100 |
 | `safeGetAttrs` | getAttrs wrapper that no-ops when no character is active. | `hasActiveChar` | `updateCareerReadyState` |
 | `scheduleCareerReadyUpdate` | Debounced scheduler for updateCareerReadyState, suppressed during the init cascade. | `hasActiveChar`, `updateCareerReadyState` | `registerCareerReadyWatchers` |
 | `setDefaultTalentBonuses` | Sets or clears default talent bonus attrs for a race. | — | `initializeRaceState` |
-| `setLanguage` | Writes language and talent labels for a race. | `tr` | W166, `initializeSheetOnOpen` |
-| `spellOffSchoolPenalty` | Returns the +1 Strain off-school surcharge for a spell skill versus the primary arcane career. | — | W179, `applySpellPreset`, `recalcSpellStrainPenalties` |
+| `setLanguage` | Writes language and talent labels for a race. | `tr` | W167, `initializeSheetOnOpen` |
+| `spellOffSchoolPenalty` | Returns the +1 Strain off-school surcharge for a spell skill versus the primary arcane career. | — | W180, `applySpellPreset`, `recalcSpellStrainPenalties` |
 | `stepDownDie` | Steps a die size down one rung of `DIE_STEPS` (d12 to d3; a d3 stays a d3, and a die off the ladder never steps up). | — | `computeEffectiveDamage` |
 | `getAlteriMaskIds` | Row ids of the Prepared or Remembered Mask section, corrected for rows the worker has just written or removed and `getSectionIDs` has not caught up with. | — | `moveAlteriMasks` callers, `syncAlteriMasks`, `withAlteriMaskRow` |
 | `moveAlteriMasks` | Moves Masks between Prepared and Remembered: writes each under a new row id in one `setAttrs`, removes the old rows and resyncs. | `syncAlteriMasks`, `uniqueRowId` | Mask button watchers |
 | `syncAlteriMasks` | Computes Mask capacity, prepared count, over-capacity flag, prep-time tier and the replace-picker state. Called on open and after every Mask event. | `getAlteriMaskIds` | Mask watchers, `initializeSheetOnOpen`, `moveAlteriMasks` |
 | `withAlteriMaskRow` | Resolves the clicked Mask row id in `getSectionIDs` casing; does nothing if the row is gone. | `getAlteriMaskIds` | Mask button watchers |
 | `syncPrimarySpellXp` | Brings the stored primary Spell XP into line with `careerSpellXp`; called on open and when no primary career is selected. Logs a change from a stored figure. | `careerSpellXp`, `logChange`, `tr` | `initializeSheetOnOpen`, `registerPrimaryCareerXPWatcher` |
-| `syncVehicleWeaponSkillVals` | Copies the Gunnery value into each vehicle weapon row. | — | W161, W162, W163, `initializeSheetOnOpen` |
-| `syncLedgerCreditLocks` | Sets `ledger_credits_lock` on each XP Ledger row: "1" while `char_creation_lock` is set and the row is XP → Credits, else "0" (written silently). The CSS freezes a flagged row; the XP → Credits option is hidden on every other row. | — | W188, `initializeSheetOnOpen` |
-| `syncLedgerRetiredLocks` | Sets `ledger_retired_lock` on each XP Ledger row: "1" while the row holds a retired choice (XP → Reputation or XP → Faction, retired 2026-12-19), else "0" (written silently, and only when it changes). The CSS makes a flagged row read-only history and shows its label; the two options are hidden on every other row. | — | W188, `initializeSheetOnOpen` |
-| `syncXpCreditRows` | Keeps one Money Ledger `transfer_in` row per XP Ledger row set to XP → Credits (XP × `XP_CREDITS_PER_XP` = 500 credits, found by `money_xp_source`): adds it, rewrites the credit, and removes it or a duplicate when its XP row is gone, changed or empty. Manual and legacy rows are untouched. | `tr`, `uniqueRowId` | W188 |
+| `syncVehicleWeaponSkillVals` | Copies the Gunnery value into each vehicle weapon row. | — | W162, W163, W164, `initializeSheetOnOpen` |
+| `syncLedgerCreditLocks` | Sets `ledger_credits_lock` on each XP Ledger row: "1" while `char_creation_lock` is set and the row is XP → Credits, else "0" (written silently). The CSS freezes a flagged row; the XP → Credits option is hidden on every other row. | — | W189, `initializeSheetOnOpen` |
+| `syncLedgerRetiredLocks` | Sets `ledger_retired_lock` on each XP Ledger row: "1" while the row holds a retired choice (XP → Reputation or XP → Faction, retired 2026-12-19), else "0" (written silently, and only when it changes). The CSS makes a flagged row read-only history and shows its label; the two options are hidden on every other row. | — | W189, `initializeSheetOnOpen` |
+| `syncXpCreditRows` | Keeps one Money Ledger `transfer_in` row per XP Ledger row set to XP → Credits (XP × `XP_CREDITS_PER_XP` = 500 credits, found by `money_xp_source`): adds it, rewrites the credit, and removes it or a duplicate when its XP row is gone, changed or empty. Manual and legacy rows are untouched. | `tr`, `uniqueRowId` | W189 |
 | `toNum` | Parses a number, defaulting to 0. | — | `recalcMoneyLedger` |
-| `toggleFlag` | Flips a 0/1 UI flag attr (advanced panel toggles). | — | W168, W169, W170, `registerGrenadeManualWatchers`, `registerWeaponManualWatchers` |
-| `tr` | Translation helper: resolves an i18n key through getTranslationByKey, falling back to the key. | — | W109, W159, W197, W200, W201, W237, `applyArcanesupplyPresetStatic`, `applyArcanesupplyPreset`, `applyArmorPresetStatic`, `applyArmorPreset`, `applyAudioModPreset`, `applyBotsPresetStatic`, `applyBotsPreset`, `applyBypassPresetStatic`, `applyBypassPreset`, `applyClothingPresetStatic`, `applyClothingPreset`, `applyCommsPresetStatic`, `applyCommsPreset`, `applyCosmeticwarePreset`, `applyCyberAudioPreset`, `applyCyberOpticsPreset`, `applyCyberlimbPreset`, `applyDisguisePresetStatic`, `applyDisguisePreset`, `applyDistrictPreset`, `applyDronesPresetStatic`, `applyDronesPreset`, `applyEntertainmentPresetStatic`, `applyEntertainmentPreset`, `applyGrenadePreset`, `applyInternalPreset`, `applyLimbModPreset`, `applyMedtechPreset`, `applyNeuralwarePreset`, `applyOmnideckPreset`, `applyOmnidevicePresetStatic`, `applyOmnidevicePreset`, `applyOpticsModPreset`, `applyPharmaPreset`, `applySpellPreset`, `applyStrainPreset`, `applySurveillancePresetStatic`, `applySurveillancePreset`, `applySurvivalPresetStatic`, `applySurvivalPreset`, `applyUtilityPresetStatic`, `applyUtilityPreset`, `applyVehicleModPreset`, `applyVehiclePreset`, `applyVehicleWeaponPreset`, `cwRarityDisplay`, `handleTrackerStrainDeduction`, `recalcRacialTraitsSkillSummary`, `registerCareerTalentSummaryWatcher`, `registerFlawSummaryWatcher`, `registerPerkSummaryWatcher`, `registerTalentSummaryWatcher`, `registerVehicleManualWatchers`, `setLanguage` |
-| `traitsDisplayStr` | Resolves a weapon's trait list to display text through traitLabelMap. | — | W200, W201, `initWeaponComputedAttrs` |
+| `toggleFlag` | Flips a 0/1 UI flag attr (advanced panel toggles). | — | W169, W170, W171, `registerGrenadeManualWatchers`, `registerWeaponManualWatchers` |
+| `tr` | Translation helper: resolves an i18n key through getTranslationByKey, falling back to the key. | — | W110, W160, W198, W201, W202, W238, `applyArcanesupplyPresetStatic`, `applyArcanesupplyPreset`, `applyArmorPresetStatic`, `applyArmorPreset`, `applyAudioModPreset`, `applyBotsPresetStatic`, `applyBotsPreset`, `applyBypassPresetStatic`, `applyBypassPreset`, `applyClothingPresetStatic`, `applyClothingPreset`, `applyCommsPresetStatic`, `applyCommsPreset`, `applyCosmeticwarePreset`, `applyCyberAudioPreset`, `applyCyberOpticsPreset`, `applyCyberlimbPreset`, `applyDisguisePresetStatic`, `applyDisguisePreset`, `applyDistrictPreset`, `applyDronesPresetStatic`, `applyDronesPreset`, `applyEntertainmentPresetStatic`, `applyEntertainmentPreset`, `applyGrenadePreset`, `applyInternalPreset`, `applyLimbModPreset`, `applyMedtechPreset`, `applyNeuralwarePreset`, `applyOmnideckPreset`, `applyOmnidevicePresetStatic`, `applyOmnidevicePreset`, `applyOpticsModPreset`, `applyPharmaPreset`, `applySpellPreset`, `applyStrainPreset`, `applySurveillancePresetStatic`, `applySurveillancePreset`, `applySurvivalPresetStatic`, `applySurvivalPreset`, `applyUtilityPresetStatic`, `applyUtilityPreset`, `applyVehicleModPreset`, `applyVehiclePreset`, `applyVehicleWeaponPreset`, `cwRarityDisplay`, `handleTrackerStrainDeduction`, `recalcRacialTraitsSkillSummary`, `registerCareerTalentSummaryWatcher`, `registerFlawSummaryWatcher`, `registerPerkSummaryWatcher`, `registerTalentSummaryWatcher`, `registerVehicleManualWatchers`, `setLanguage` |
+| `traitsDisplayStr` | Resolves a weapon's trait list to display text through traitLabelMap. | — | W201, W202, `initWeaponComputedAttrs` |
 | `updateBackgroundReadyStates` | Updates background ready states and snaps the tab to a locked background. | — | `initializeSheetOnOpen`, `registerBackgroundLockDropdownWatcher` |
-| `updateCapCounter` | Updates X/N rounds counter and clamps the selected fire mode. | `applyBarrelModeRestriction`, `parseCapRating` | W175, W210, W211, W212, W213, W214, W215, W216, W217, W218, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `registerWeaponManualWatchers` |
-| `updateCareerReadyState` | Writes per-career 'ready' flags from entry requirements. | `evalEntryRequirements`, `getHasAncestryCapstoneMap`, `getHasCapstoneMap`, `safeGetAttrs` | W111, W112, `initCareers`, `scheduleCareerReadyUpdate` |
-| `updateCareerTalentEnables` | Computes enable / lock state for a career's talent tree (tiers, prerequisites, capstones). Also unticks, refunds and logs ticked talents whose prerequisites are no longer met, and ticked talents listed in the career's `retired_talents` (reconcile step; the log row says "talent retired"). | `buildTalentTypeSummary` | W110, W111, W112, `initCareers` |
-| `updateLocDisplay` | Updates feature / amenity location displays. | — | W231, W235, W239, W242, W245, `initLifestylePresets` |
-| `updateSecondaryCareerSpellXpTotal` | Sums spell XP across secondary career rows. | — | W113 |
-| `updateTalentEnables` | Unticks, logs and refunds retired or unmet ancestry talents, then computes _enabled / _lockflag from prerequisites and dependents. | `ancestryTalentXpSpent`, `buildTalentTypeSummary`, `changeLogAncestryLabel`, `logChange`, `tr`, `updateTalentEnables` | W166, `initializeSheetOnOpen`, `migrateRetiredAncestryTalents`, `registerAllTalentChangeWatchers`, `registerBackgroundTalentWatcher`, `registerTalentSkillBonusWatchers`, `updateTalentEnables` |
+| `updateCapCounter` | Updates X/N rounds counter and clamps the selected fire mode. | `applyBarrelModeRestriction`, `parseCapRating` | W176, W211, W212, W213, W214, W215, W216, W217, W218, W219, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `registerWeaponManualWatchers` |
+| `updateCareerReadyState` | Writes per-career 'ready' flags from entry requirements. | `evalEntryRequirements`, `getHasAncestryCapstoneMap`, `getHasCapstoneMap`, `safeGetAttrs` | W112, W113, `initCareers`, `scheduleCareerReadyUpdate` |
+| `updateCareerTalentEnables` | Computes enable / lock state for a career's talent tree (tiers, prerequisites, capstones). Also unticks, refunds and logs ticked talents whose prerequisites are no longer met, and ticked talents listed in the career's `retired_talents` (reconcile step; the log row says "talent retired"). | `buildTalentTypeSummary` | W111, W112, W113, `initCareers` |
+| `updateLocDisplay` | Updates feature / amenity location displays. | — | W232, W236, W240, W243, W246, `initLifestylePresets` |
+| `updateSecondaryCareerSpellXpTotal` | Sums spell XP across secondary career rows. | — | W114 |
+| `updateTalentEnables` | Unticks, logs and refunds retired or unmet ancestry talents, then computes _enabled / _lockflag from prerequisites and dependents. | `ancestryTalentXpSpent`, `buildTalentTypeSummary`, `changeLogAncestryLabel`, `logChange`, `tr`, `updateTalentEnables` | W167, `initializeSheetOnOpen`, `migrateRetiredAncestryTalents`, `registerAllTalentChangeWatchers`, `registerBackgroundTalentWatcher`, `registerTalentSkillBonusWatchers`, `updateTalentEnables` |
 | `updateTrainedSkillsSummary` | Writes the trained-skills flags and summary. | — | `bootstrapGlobalWatchersOnce`, `mirrorSkillCheckboxes`, `registerTrainedSkillsSummaryWatcher` |
 | `useStrainDiscount` | Marks a discount used. | — | `castSpell`, `handleTrackerStrainDeduction` |
 | `usageCeilingRaisers` | Lists the talents that raise another talent's counter ceiling while in force (World of Echoes). | — | `withUsageCeiling`, `clear_scene_uses` handler |
@@ -499,189 +499,190 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W080 | top | `"clicked:edit_mode"` | Toggles edit mode. | — |
 | W081 | top | `"change:dex change:athletics_skill_mdr change:major_wounds_checkbox change:hp change:pulphp_max change:stra…` | Recomputes MOV on stat / wound / strain change. | `recalcMov` |
 | W082 | top | `"clicked:-20 clicked:-10 clicked:10 clicked:20"` | Dice-modifier +/- buttons. | `recalcDiceModifier` |
-| W083 | top | `"clicked:major_wounds"` | Major wounds toggle. | `recalcDiceModifier` |
-| W084 | top | `"change:hp change:pulphp_max change:strain change:strain_max"` | Recomputes dice modifier on HP / strain change. | `recalcDiceModifier` |
-| W085 | top | `"clicked:repeating_minion:minionwounds"` | NPC major wounds toggle. | — |
-| W086 | top | `"change:repeating_minion:minionhp change:repeating_minion:minionhp_max change:repeating_minion:minion_major…` | NPC dice modifier recompute. | `recalcMinionDiceModifier` |
-| W087 | top | `"change:repeating_minion:minionattr5 change:repeating_minion:minion_athletics change:repeating_minion:minio…` | NPC MOV recompute. | `recalcMinionMov` |
-| W088 | top | `"change:repeating_minion:minion_dodge change:repeating_minion:minionattr5"` | Writes the NPC row's dodge total (dodge points + floor(DEX/2)). | — |
-| W089 | top | `"change:repeating_minion:minionmp change:repeating_minion:minionmp_max"` | Applies / clears NPC MP-based condition slots. | `getConditionLabel` |
-| W090 | top | `"change:dice_modifier_manual"` | Manual dice modifier change recomputes NPC dice modifiers. | `recalcMinionDiceModifier` |
-| W091 | top | `"clicked:unconcious"` | Unconscious toggle. | — |
-| W092 | top | `"clicked:dying"` | Dying toggle. | — |
-| W093 | top | `"clicked:strain_full_rest"` | Full Rest: refills Strain and resets the strain compound dose counters. | — |
-| W094 | top | `"change:repeating_medtechgear:medtech_other change:repeating_medtechmanual:medtech_other"` | Medtech 'other' toggle sets roll-toggle value. | — |
-| W095 | top | `"change:repeating_straingear:strain_other change:repeating_strainmanual:strain_other"` | Strain compound 'other' toggle sets roll-toggle value. | — |
-| W096 | top | `"clicked:strain_brief_catch"` | Brief catch rest. | — |
-| W097 | top | `"clicked:strain_short_rest"` | Short rest. | — |
-| W098 | top | `"clicked:strain_extended_rest"` | Extended rest. | — |
-| W099 | top | `"clicked:clear_inactive_careers"` | Clear inactive careers button. | `runCleanupInactiveCareers` |
-| W100 | top | `"change:roll_weapon1_mdr_attack_impale_checkbox"` | Weapon1 impale checkbox sets attack mode toggle. | — |
-| W101 | top | `"change:repeating_weaponsmdr:attack_impale_checkbox"` | Repeating weapon impale checkbox sets roll toggle. | — |
-| W102 | top | `"change:repeating_spellsmdr:spell_prepared_mdr"` | Mirrors the prepared flag of a manual spell row into a _mirror attr. | — |
-| W103 | top | `"change:repeating_spellsmdr:spellcost change:repeating_spellsmdr:spell_prepared_mdr remove:repeating_spells…` | Recomputes total spell cost. | `calcTotalSpellCost` |
-| W104 | top | `"change:total_spellcost change:ac"` | Sets spellcost_overflow when total spell cost exceeds Arcane Capacity. | — |
-| W105 | top | `"clicked:toggle_career_skills"` | Toggle career skills display. | — |
-| W106 | top | `"clicked:clear_scene_uses"` | Clear scene uses button. | `getUsageLimitedTalentNames` |
-| W107 | top | `"clicked:clear_session_uses"` | Clear session uses button. | `getUsageLimitedTalentNames` |
-| W108 | top | `trackerChangeEvent` | Tracker checkbox: deducts strain. | `handleTrackerStrainDeduction` |
-| W109 | top | `"change:strain change:hp change:pulphp_max"` | Strain or HP change applies / removes Bloodied, Exhausted and Tired; the only writer of the character's status slots. | `getConditionLabel`, `spellRollText`, `tr` |
-| W110 | top | `careerTalentEvents` | Career talent toggle: updates talent enables. | `getCareerKeyFromSourceAttr`, `updateCareerTalentEnables` |
-| W111 | top | `"change:primary_career"` | Primary career change: talent enables and readiness. | `updateCareerTalentEnables`, `updateCareerReadyState` |
-| W112 | top | `"change:repeating_secondarycareer:secondary_career remove:repeating_secondarycareer"` | Secondary career change/removal: talent enables and readiness. | `updateCareerTalentEnables`, `updateCareerReadyState` |
-| W113 | top | `"change:repeating_secondarycareer remove:repeating_secondarycareer"` | Secondary career spell XP total. | `updateSecondaryCareerSpellXpTotal` |
-| W114 | top | `"change:background_choice"` | Background change rebuilds talent type summary. | `buildTalentTypeSummary` |
-| W115 | top | `"change:showracials " + "change:armor1_equipped_checkbox change:armor1_physical_mdr change:armor1_arcane_md…` | Armor totals recompute (also on each row's Layer cell since 2026-12-22). | `recalcArmorTotals` |
-| W116 | top | `"change:repeating_armorsmdr:armor_preset_mdr"` | Armor preset select (repeating row): fills the item from its DataMap entry. | `applyArmorPreset` |
-| W117 | top | `"change:armor1_preset_mdr"` | Armor preset select (static slot): fills the item from its DataMap entry. | `applyArmorPresetStatic` |
-| W118 | top | `"change:armor2_preset_mdr"` | Armor preset select (static slot): fills the item from its DataMap entry. | `applyArmorPresetStatic` |
-| W119 | top | `"change:repeating_clothinggear:clothing_preset"` | Clothing preset select (repeating row): fills the item from its DataMap entry. | `applyClothingPreset` |
-| W120 | top | `"change:clothing1_preset"` | Clothing preset select (static slot): fills the item from its DataMap entry. | `applyClothingPresetStatic` |
-| W121 | top | `"change:clothing2_preset"` | Clothing preset select (static slot): fills the item from its DataMap entry. | `applyClothingPresetStatic` |
-| W122 | top | `"change:repeating_disguisegear:disguise_preset"` | Disguise preset select (repeating row): fills the item from its DataMap entry. | `applyDisguisePreset` |
-| W123 | top | `"change:disguise1_preset"` | Disguise preset select (static slot): fills the item from its DataMap entry. | `applyDisguisePresetStatic` |
-| W124 | top | `"change:disguise2_preset"` | Disguise preset select (static slot): fills the item from its DataMap entry. | `applyDisguisePresetStatic` |
-| W125 | top | `"change:repeating_bypassgear:bypass_preset"` | Bypass preset select (repeating row): fills the item from its DataMap entry. | `applyBypassPreset` |
-| W126 | top | `"change:bypass1_preset"` | Bypass preset select (static slot): fills the item from its DataMap entry. | `applyBypassPresetStatic` |
-| W127 | top | `"change:bypass2_preset"` | Bypass preset select (static slot): fills the item from its DataMap entry. | `applyBypassPresetStatic` |
-| W128 | top | `"change:repeating_commsgear:comms_preset"` | Comms preset select (repeating row): fills the item from its DataMap entry. | `applyCommsPreset` |
-| W129 | top | `"change:comms1_preset"` | Comms preset select (static slot): fills the item from its DataMap entry. | `applyCommsPresetStatic` |
-| W130 | top | `"change:comms2_preset"` | Comms preset select (static slot): fills the item from its DataMap entry. | `applyCommsPresetStatic` |
-| W131 | top | `"change:repeating_omnidevicegear:omnidevice_preset"` | Omnidevice preset select (repeating row): fills the item from its DataMap entry. | `applyOmnidevicePreset` |
-| W132 | top | `"change:omnidevice1_preset"` | Omnidevice preset select (static slot): fills the item from its DataMap entry. | `applyOmnidevicePresetStatic` |
-| W133 | top | `"change:omnidevice2_preset"` | Omnidevice preset select (static slot): fills the item from its DataMap entry. | `applyOmnidevicePresetStatic` |
-| W134 | top | `"change:repeating_surveillancegear:surveillance_preset"` | Surveillance preset select (repeating row): fills the item from its DataMap entry. | `applySurveillancePreset` |
-| W135 | top | `"change:surveillance1_preset"` | Surveillance preset select (static slot): fills the item from its DataMap entry. | `applySurveillancePresetStatic` |
-| W136 | top | `"change:surveillance2_preset"` | Surveillance preset select (static slot): fills the item from its DataMap entry. | `applySurveillancePresetStatic` |
-| W137 | top | `"change:repeating_arcanesupplygear:arcanesupply_preset"` | Arcanesupply preset select (repeating row): fills the item from its DataMap entry. | `applyArcanesupplyPreset` |
-| W138 | top | `"change:arcanesupply1_preset"` | Arcanesupply preset select (static slot): fills the item from its DataMap entry. | `applyArcanesupplyPresetStatic` |
-| W139 | top | `"change:arcanesupply2_preset"` | Arcanesupply preset select (static slot): fills the item from its DataMap entry. | `applyArcanesupplyPresetStatic` |
-| W140 | top | `"change:repeating_medtechgear:medtech_preset"` | Medtech preset select (repeating row): fills the item from its DataMap entry. | `applyMedtechPreset` |
-| W141 | top | `"change:repeating_straingear:strain_preset"` | Strain preset select (repeating row): fills the item from its DataMap entry. | `applyStrainPreset` |
-| W142 | top | `"change:repeating_pharmagear:pharma_preset"` | Pharma preset select (repeating row): fills the item from its DataMap entry. | `applyPharmaPreset` |
-| W143 | top | `"change:repeating_utilitygear:utility_preset"` | Utility preset select (repeating row): fills the item from its DataMap entry. | `applyUtilityPreset` |
-| W144 | top | `"change:utility1_preset"` | Utility preset select (static slot): fills the item from its DataMap entry. | `applyUtilityPresetStatic` |
-| W145 | top | `"change:utility2_preset"` | Utility preset select (static slot): fills the item from its DataMap entry. | `applyUtilityPresetStatic` |
-| W146 | top | `"change:repeating_survivalgear:survival_preset"` | Survival preset select (repeating row): fills the item from its DataMap entry. | `applySurvivalPreset` |
-| W147 | top | `"change:survival1_preset"` | Survival preset select (static slot): fills the item from its DataMap entry. | `applySurvivalPresetStatic` |
-| W148 | top | `"change:survival2_preset"` | Survival preset select (static slot): fills the item from its DataMap entry. | `applySurvivalPresetStatic` |
-| W149 | top | `"change:repeating_entertainmentgear:entertainment_preset"` | Entertainment preset select (repeating row): fills the item from its DataMap entry. | `applyEntertainmentPreset` |
-| W150 | top | `"change:entertainment1_preset"` | Entertainment preset select (static slot): fills the item from its DataMap entry. | `applyEntertainmentPresetStatic` |
-| W151 | top | `"change:entertainment2_preset"` | Entertainment preset select (static slot): fills the item from its DataMap entry. | `applyEntertainmentPresetStatic` |
-| W152 | top | `"change:repeating_botsgear:bots_preset"` | Bots preset select (repeating row): fills the item from its DataMap entry. | `applyBotsPreset` |
-| W153 | top | `"change:bots1_preset"` | Bots preset select (static slot): fills the item from its DataMap entry. | `applyBotsPresetStatic` |
-| W154 | top | `"change:bots2_preset"` | Bots preset select (static slot): fills the item from its DataMap entry. | `applyBotsPresetStatic` |
-| W155 | top | `"change:repeating_dronesgear:drones_preset"` | Drones preset select (repeating row): fills the item from its DataMap entry. | `applyDronesPreset` |
-| W156 | top | `"change:drones1_preset"` | Drones preset select (static slot): fills the item from its DataMap entry. | `applyDronesPresetStatic` |
-| W157 | top | `"change:drones2_preset"` | Drones preset select (static slot): fills the item from its DataMap entry. | `applyDronesPresetStatic` |
-| W158 | top | `"change:repeating_vehiclegear:vehicle_preset"` | Vehicle preset select (repeating row): fills the item from its DataMap entry. | `applyVehiclePreset` |
-| W159 | top | `"change:repeating_vehiclegear:vehicle_hp_current"` | Vehicle HP current change updates condition. | `tr` |
-| W160 | top | `"change:drive_auto_mdr change:pilot_aircraft_mdr change:pilot_watercraft_mdr change:pilot_mech_walker_mdr c…` | Refreshes each vehicle row's skill value mirror when drive / pilot / gunnery skills change. | — |
-| W161 | top | `"change:gunnery_mdr"` | Gunnery change syncs vehicle weapon rows. | `syncVehicleWeaponSkillVals` |
-| W162 | top | `"change:repeating_vehicleweaponmanual:vweapon_name_mdr"` | Vehicle weapon name change syncs gunnery value. | `syncVehicleWeaponSkillVals` |
-| W163 | top | `"change:repeating_vehicleweapongear:vweapon_preset"` | Vehicle weapon preset select. | `applyVehicleWeaponPreset`, `syncVehicleWeaponSkillVals` |
-| W164 | top | `"change:repeating_vehiclemodgear:vmod_preset"` | Vehicle mod preset select. | `applyVehicleModPreset` |
-| W165 | top | `"change:repeating_ct:ct_vitality change:repeating_ct:ct_category change:repeating_ct:ct_neuralware_slots ch…` | Cyberware load change recalculates Vitality. | `recalcCtVitalityTotal` |
-| W166 | top | `"change:showracials change:recompute_nonce"` | Race change: language, racial summary, race state, race watchers and talent enables. | `setLanguage`, `recalcRacialTraitsSkillSummary`, `initializeRaceState`, `ensureRaceWatchers`, `updateTalentEnables` |
-| W167 | top | `"clicked:repeating_spellsmdr:spelladvanced"` | Toggles the advanced panel on a spell row. | — |
-| W168 | top | `"clicked:weaponadvanced"` | Toggles the advanced panel on weapon1. | `toggleFlag` |
-| W169 | top | `"clicked:weaponadvanced_default"` | Resets advanced panel default on weapon1. | `toggleFlag` |
-| W170 | top | `"clicked:repeating_weaponsmdr:weaponadvanced"` | Toggles the advanced panel on a repeating weapon row. | `toggleFlag` |
-| W171 | top | `"change:weapon1_mdr_damage"` | Weapon1 damage change. | `parseDamageString`, `computeEffectiveDamage` |
-| W172 | top | `"change:weapon1_mdr_optics change:weapon1_mdr_mod_internal change:weapon1_mdr_range_band change:weapon1_mdr…` | Weapon1 control change refreshes the summary. | `refreshWeapon1Summary` |
-| W173 | top | `"change:weapon1_mdr_ammo_type change:weapon1_mdr_ammo_active"` | Weapon1 ammo change: label, note, AP and effective damage. | `ammoEffects`, `computeEffectiveDamage`, `buildRollAmmoLabel` |
-| W174 | top | `"change:repeating_weaponsmdr:weapon_mode_mdr change:repeating_weaponsmdr:weapon_mod_penalty_reduce_mdr chan…` | Repeating weapon control change: recomputes summary attrs. | `ammoEffects`, `buildRollAmmoLabel`, `computeWeaponHit`, `computeWeaponDice`, `deriveWeaponTags`, `buildTagsStr` |
-| W175 | top | `"change:repeating_weaponsmdr:weapon_ammo_type_mdr change:repeating_weaponsmdr:weapon_ammo_active_mdr"` | Repeating weapon ammo change: label, note, AP, effective damage, counter. | `ammoEffects`, `computeEffectiveDamage`, `buildRollAmmoLabel`, `updateCapCounter` |
-| W176 | top | `"change:weapon1_skill_mdr"` | Weapon1 skill display. | — |
-| W177 | top | `"change:repeating_weaponsmdr:weaponskill_mdr"` | Repeating weapon skill display. | — |
-| W178 | top | `"change:repeating_weaponsmdr:weapondamage_mdr"` | Repeating weapon damage change. | `parseDamageString`, `computeEffectiveDamage` |
-| W179 | top | `"change:repeating_spellsmdr:spell_skill_mdr"` | Spell skill change: display and off-school Strain. | `spellOffSchoolPenalty` |
-| W180 | top | `"change:repeating_spellsmdr:spell_damage_mdr"` | Spell damage parse. | `parseDamageString` |
-| W181 | top | `"change:repeating_spellsmdr:spell_damage2_mdr"` | Manual spell second damage parse. | `parseDamageString` |
-| W182 | top | `"change:repeating_omnidecksmdr:omnideck_skill_mdr"` | Omnideck skill display. | — |
-| W183 | top | `"change:repeating_omnidecksmdr:omnideck_preset"` | Omnideck preset select. | `applyOmnideckPreset` |
-| W184 | top | `"change:slicing_mdr change:computer_use_mdr change:security_mdr change:arcanotech_mdr"` | Skill change refreshes omnideck skill displays. | — |
-| W185 | top | `"change:repeating_programsmdr:program_damage_mdr"` | Program damage parse. | `parseDamageString` |
-| W186 | top | `"change:repeating_ct:show_ct_mod1 change:repeating_ct:show_ct_mod2 change:repeating_ct:show_ct_mod3 change:…` | Mirrors each cyberware mod visibility checkbox into a _proxy attr. | — |
-| W187 | top | `"change:background_xp change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change…` | XP remaining recompute. | — |
-| W188 | top | `"clicked:ledger change:repeating_ledger:ledger_choice change:repeating_ledger:ledger_choice_value change:re…` | Recomputes the XP ledger totals from ledger rows, then runs `syncXpCreditRows`, `syncLedgerCreditLocks` and `syncLedgerRetiredLocks`; also listens for `char_creation_lock`, and after the lock refuses and reverts a new XP → Credits pick. A new XP → Reputation or XP → Faction pick (retired 2026-12-19) is refused and reverted with or without the lock, unless the row already carries `ledger_retired_lock`; old rows still sum into `xpledger_reputation_cost` and `xpledger_faction_cost`. | — |
-| W189 | top | `"change:primary_career_skill_points change:personal_skill_points change:total_skill_points_spent " + "chang…` | Skill points remaining recompute. | — |
-| W190 | top | `"change:primary_career_spell_xp_total change:secondary_career_spell_xp_total change:xpledger_spells_cost ch…` | Spell XP spent / remaining recompute. | — |
-| W191 | top | `"add:repeating_secondarycareer remove:repeating_secondarycareer"` | Secondary career add/remove re-runs the stat handler. | `registerStatHandler` |
-| W192 | top | ``change:repeating_${SECTION}:money_credit change:repeating_${SECTION}:money_debit change:_reporder:${SECTIO…` | Money ledger recompute. | `recalcMoneyLedger` |
-| W193 | top | `"change:debt_tier"` | Applies a Debt tier change to the Money Ledger grant row. | `applyDebtTier` |
-| W194 | top | ``change:debt_settled change:debt_tier_applied change:repeating_${SECTION}:money_choice change:repeating_${SECTION}:money_debit remove:repeating_${SECTION}`` | Debt summary recompute. | `recalcDebt` |
-| W195 | top | `"change:repeating_minion:npc_weapon_skill1 change:repeating_minion:npc_weapon_skill2 change:repeating_minio…` | Resolves NPC weapon skill selects to values and writes the per-row derived attrs. | — |
-| W196 | top | `"change:awakened"` | Sets awakened CSS flag. | — |
-| W197 | top | `"change:theme_mode change:showracials"` | Resolves theme from mode and ancestry. | — |
-| W198 | top | `"change:background_contact_choice change:background_choice"` | Starting contact from background. | `tr` |
-| W199 | top | `"change:repeating_contacts:contact_type change:repeating_contacts:contact_cost add:repeating_contacts remov…` | Totals Ally XP cost across contact rows. | — |
-| W200 | top | `"change:repeating_contacts:contact_type"` | Contact type CSS controller. | — |
-| W201 | top | `"change:repeating_weaponsmdr:weapon_preset_melee_mdr change:repeating_weaponsmdr:weapon_preset_throw_mdr ch…` | Repeating weapon preset select (all categories): applies or blanks the row. | `buildWeaponPresetBlank`, `parseDamageString`, `computeEffectiveDamage`, `mrDisplayStr`, `capDisplayCode`, `parseCapRating`, `traitsDisplayStr`, `tr`, `computeModButtons`, `ammoEffects`, `computeWeaponHit`, `computeWeaponDice`, `deriveWeaponTags`, `buildTagsStr`, `buildRollAmmoLabel` |
-| W202 | top | `"change:weapon1_mdr_weapon_preset_melee change:weapon1_mdr_weapon_preset_throw change:weapon1_mdr_weapon_pr…` | Weapon1 preset select (all categories): applies or blanks the block. | `buildWeaponPresetBlank`, `refreshWeapon1Summary`, `parseDamageString`, `computeEffectiveDamage`, `mrDisplayStr`, `capDisplayCode`, `parseCapRating`, `traitsDisplayStr`, `tr`, `computeModButtons` |
-| W203 | top | `"change:repeating_weaponsmdr:weaponskill_mdr"` | Repeating weapon skill change clears the preset and recomputes mod buttons. | `buildWeaponPresetBlank`, `computeModButtons` |
-| W204 | top | `"change:weapon1_skill_mdr"` | Weapon1 skill change clears the preset and recomputes mod buttons. | `buildWeaponPresetBlank`, `computeModButtons`, `refreshWeapon1Summary` |
-| W205 | top | `"clicked:repeating_weaponsmdr:weapon-target-prone"` | Prone button (repeating weapon). | — |
-| W206 | top | `"clicked:repeating_weaponsmdr:weapon-target-partial"` | Partial cover button (repeating weapon). | — |
-| W207 | top | `"clicked:repeating_weaponsmdr:weapon-target-full"` | Full cover button (repeating weapon). | — |
-| W208 | top | `"clicked:weapon1-target-prone"` | Prone button (weapon1). | `refreshWeapon1Summary` |
-| W209 | top | `"clicked:weapon1-target-partial"` | Partial cover button (weapon1). | `refreshWeapon1Summary` |
-| W210 | top | `"clicked:weapon1-target-full"` | Full cover button (weapon1). | `refreshWeapon1Summary` |
-| W211 | top | `"clicked:repeating_weaponsmdr:weapon-loadout-extmag"` | Ext Mag button (repeating weapon). | `applyLoadoutToCap`, `capDisplayCode`, `updateCapCounter` |
-| W212 | top | `"clicked:repeating_weaponsmdr:weapon-loadout-drum"` | Drum button (repeating weapon). | `applyLoadoutToCap`, `capDisplayCode`, `updateCapCounter` |
-| W213 | top | `"clicked:weapon1-loadout-extmag"` | Ext Mag button (weapon1). | `applyLoadoutToCap`, `capDisplayCode`, `updateCapCounter` |
-| W214 | top | `"clicked:weapon1-loadout-drum"` | Drum button (weapon1). | `applyLoadoutToCap`, `capDisplayCode`, `updateCapCounter` |
-| W215 | top | `"change:weapon1_mdr_ammo_type change:weapon1_mdr_ammo_active"` | Weapon1 ammo change recomputes counter and modes. | `updateCapCounter` |
-| W216 | top | `"change:repeating_weaponsmdr:weapon_cap_box_mdr_01 change:repeating_weaponsmdr:weapon_cap_box_mdr_02 change…` | Cap boxes (repeating weapon) update counter. | `updateCapCounter` |
-| W217 | top | `"change:weapon1_mdr_cap_box_01 change:weapon1_mdr_cap_box_02 change:weapon1_mdr_cap_box_03 change:weapon1_m…` | Cap boxes (weapon1) update counter. | `updateCapCounter` |
-| W218 | top | `"clicked:repeating_weaponsmdr:weapon-cap-reload"` | Reload button (repeating weapon). | `updateCapCounter` |
-| W219 | top | `"clicked:weapon1_cap_reload"` | Reload button (weapon1). | `updateCapCounter` |
-| W220 | top | `"clicked:repeating_weaponsmdr:weapon-mods-toggle"` | Mods panel toggle (repeating weapon). | — |
-| W221 | top | `"clicked:weapon1_mods_toggle"` | Mods panel toggle (weapon1). | — |
-| W222 | top | `"change:repeating_grenadesmdr:grenade_preset_mdr"` | Grenade preset select. | `applyGrenadePreset` |
-| W223 | top | `"clicked:repeating_grenadesmdr:grenadeadvanced"` | Advanced panel toggle (grenade). | — |
-| W224 | top | `"clicked:repeating_grenadesmdr:grenade-delivery-throw"` | Grenade Throw delivery. | `applyGrenadePreset` |
-| W225 | top | `"clicked:repeating_grenadesmdr:grenade-delivery-m32"` | Grenade M-32 delivery. | `applyGrenadePreset` |
-| W226 | top | `"change:throw_mdr change:demolitions_mdr change:firearms_rifle_mdr"` | Grenade skill value refresh. | — |
-| W227 | top | `"change:lifestyle_zone_select"` | Lifestyle zone select clears districts and recomputes tier cost. | `applyLifestyleTierPreset` |
-| W228 | top | `"change:lifestyle_district_arcology change:lifestyle_district_ashfall change:lifestyle_district_bay change:…` | District select applies district. | `applyDistrictPreset` |
-| W229 | top | `"change:lifestyle_tier change:lifestyle_size"` | Tier / size change recomputes primary residence. | `applyLifestyleTierPreset` |
-| W230 | top | `"change:lifestyle_split"` | Split change recomputes primary residence. | `applyLifestyleTierPreset` |
-| W231 | top | `"change:lifestyle_sec_basic change:lifestyle_sec_enhanced change:lifestyle_sec_private"` | Security options: ticking one unticks the other two (one package per residence, Todo 49), then recompute totals. | `recalcLifestyleTotals` |
-| W232 | top | `"change:repeating_safehouses:safehouse_zone"` | Safehouse zone controller and display. | `updateLocDisplay` |
-| W233 | top | `"change:repeating_safehouses:safehouse_district_arcology change:repeating_safehouses:safehouse_district_ash…` | Safehouse district select. | `applyDistrictPreset` |
-| W234 | top | `"change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_saf…` | Safehouse tier / size / split recompute cost. | `recalcSafehouseCost`, `recalcLifestyleTotals` |
-| W235 | top | `"change:repeating_lifestylefeatures:lf_preset_select"` | Lifestyle feature preset select. | `applyFeaturePreset` |
-| W236 | top | `"change:repeating_lifestylefeatures:lf_installed"` | Feature installed toggle. | `updateLocDisplay`, `recalcLifestyleTotals` |
-| W237 | top | `"change:repeating_lifestylefeatures:lf_training_skill_group"` | Feature training skill group controller. | — |
-| W238 | top | `"change:repeating_lifestylefeatures:lf_training_skill_combat change:repeating_lifestylefeatures:lf_training…` | Feature training skill select. | `tr` |
-| W239 | top | `"change:repeating_lifestyleamenities:la_preset_select"` | Amenity preset select. | `applyAmenityPreset` |
-| W240 | top | `"change:repeating_lifestyleamenities:la_installed"` | Amenity installed toggle. | `updateLocDisplay`, `recalcLifestyleTotals` |
-| W241 | top | `"remove:repeating_safehouses"` | Safehouse removal recompute. | `recalcLifestyleTotals` |
-| W242 | top | `"remove:repeating_lifestylefeatures"` | Feature removal recompute. | `recalcLifestyleTotals` |
-| W243 | top | `"remove:repeating_lifestyleamenities"` | Amenity removal recompute and display. | `recalcLifestyleTotals`, `updateLocDisplay` |
-| W244 | top | `"change:repeating_lifestylefeatures:lf_loc_r change:repeating_lifestylefeatures:lf_loc_1 change:repeating_l…` | Feature location exclusivity. | `enforceLfLocExclusive` |
-| W245 | top | `"change:repeating_lifestyleamenities:la_loc_r change:repeating_lifestyleamenities:la_loc_1 change:repeating…` | Amenity location exclusivity. | `enforceLaLocExclusive` |
-| W246 | top | `"remove:repeating_safehouses"` | Safehouse removal: location display and totals (duplicate of W240). | `updateLocDisplay`, `recalcLifestyleTotals` |
-| W247 | `registerChangeLogWatchers` | `toggleEvents` | Logs ticks and unticks of career and ancestry talents, perks and flaws. | `changeLogDescribeToggle`, `logChange` |
-| W248 | `registerChangeLogWatchers` | `selectionEvents` | Logs ancestry, background (the locked choice, not the tab-browsing selector), primary and secondary career selections. | `changeLogDescribeSelection`, `logChange` |
-| W249 | `registerChangeLogWatchers` | `bgSkillEvents` | Logs ticks and unticks of every Background tab trained-skill checkbox, with the chosen background as detail. | `changeLogBackgroundLabel`, `changeLogSkillLabel`, `logChange` |
-| W250 | `registerChangeLogWatchers` | `"change:background_starting_item_choice change:background_contact_choice"` | Logs the Background tab starting item and contact picks as Added, Changed or Removed. | `changeLogBackgroundItem`, `logChange` |
-| W251 | `registerChangeLogWatchers` | `"remove:repeating_secondarycareer"` | Logs a secondary career row deleted by the player. | `changeLogCareerLabel`, `logChange` |
-| W252 | `registerChangeLogWatchers` | `"remove:repeating_spellpreset"` | Logs a Spell preset row deleted by the player; rows the reconcile pass deleted are skipped. | `changeLogSchoolLabel`, `logChange` |
-| W253 | `registerSpellCastWatchers` | `` `clicked:${sc.section}:${sc.button}${kind}` `` | Spell cast click (six buttons: preset and manual, Uncontested, Targeted, Contested): deducts the Strain cost and shows Remaining Strain. | `castSpell` |
-| W254 | `registerSkillPickWatchers` | `["change:char_creation_lock", ...events].join(" ")` | Skill picks: talent ticks, category and skill selects, and the creation lock. | `syncSkillPicks` |
-| W255 | top level | the four Mask talent ticks | Capacity and prep times follow the Mask talents. | `syncAlteriMasks` |
-| W256 | top level | `remove:` both Mask sections | Deleted Masks leave the count; a deleted pending row closes the picker. | `syncAlteriMasks` |
-| W257 | top level | `clicked:repeating_alterimasks:mask-wear` | Wear one Mask and clear the others. | `syncAlteriMasks` |
-| W258 | top level | `clicked:repeating_alterimasks:mask-drop` | Return to natural form. | `syncAlteriMasks` |
-| W259 | top level | `clicked:repeating_alterimasks:mask-unprepare` | Move a prepared Mask to Remembered. | `syncAlteriMasks` |
-| W260 | top level | `clicked:repeating_alterimasks:mask-replace` | Swap this prepared Mask for the pending Remembered one. | `syncAlteriMasks` |
-| W261 | top level | `clicked:repeating_alterimasksmem:mask-prepare` | Prepare, or open the replace picker at capacity; blocked over capacity. | `syncAlteriMasks` |
-| W262 | top level | `clicked:alteri-mask-cancel` | Close the replace picker. | `syncAlteriMasks` |
-| W263 | top level | `change:<skill>_sp_mdr` for every skill and Other slot, built from `skillDataMap` | Cuts the SP box back so Bs + SP stays within 75 until the creation lock and within 99 after it; Language (Own) stops at 99 either way. | `capSkill` |
-| W264 | top level | `change:repeating_moneyledger:money_choice` | Cuts a row switched to Transfer In back to the starting-credit allowance until the creation lock. | `capStartingCredits` |
+| W083 | top | `"clicked:major_wounds"` | Major Wounds toggle; also sets the Active Major Wounds count to 1 (on, if blank) or 0 (off) (2026-12-22). | `recalcDiceModifier` |
+| W084 | top | `"change:major_wounds_active"` | A player edit of the Active Major Wounds count turns the Major Wounds button on above 0 and off at 0 (2026-12-22). | `recalcDiceModifier`, `recalcMov` |
+| W085 | top | `"change:hp change:pulphp_max change:strain change:strain_max"` | Recomputes dice modifier on HP / strain change. | `recalcDiceModifier` |
+| W086 | top | `"clicked:repeating_minion:minionwounds"` | NPC major wounds toggle. | — |
+| W087 | top | `"change:repeating_minion:minionhp change:repeating_minion:minionhp_max change:repeating_minion:minion_major…` | NPC dice modifier recompute. | `recalcMinionDiceModifier` |
+| W088 | top | `"change:repeating_minion:minionattr5 change:repeating_minion:minion_athletics change:repeating_minion:minio…` | NPC MOV recompute. | `recalcMinionMov` |
+| W089 | top | `"change:repeating_minion:minion_dodge change:repeating_minion:minionattr5"` | Writes the NPC row's dodge total (dodge points + floor(DEX/2)). | — |
+| W090 | top | `"change:repeating_minion:minionmp change:repeating_minion:minionmp_max"` | Applies / clears NPC MP-based condition slots. | `getConditionLabel` |
+| W091 | top | `"change:dice_modifier_manual"` | Manual dice modifier change recomputes NPC dice modifiers. | `recalcMinionDiceModifier` |
+| W092 | top | `"clicked:unconcious"` | Unconscious toggle. | — |
+| W093 | top | `"clicked:dying"` | Dying toggle. | — |
+| W094 | top | `"clicked:strain_full_rest"` | Full Rest: refills Strain and resets the strain compound dose counters. | — |
+| W095 | top | `"change:repeating_medtechgear:medtech_other change:repeating_medtechmanual:medtech_other"` | Medtech 'other' toggle sets roll-toggle value. | — |
+| W096 | top | `"change:repeating_straingear:strain_other change:repeating_strainmanual:strain_other"` | Strain compound 'other' toggle sets roll-toggle value. | — |
+| W097 | top | `"clicked:strain_brief_catch"` | Brief catch rest. | — |
+| W098 | top | `"clicked:strain_short_rest"` | Short rest. | — |
+| W099 | top | `"clicked:strain_extended_rest"` | Extended rest. | — |
+| W100 | top | `"clicked:clear_inactive_careers"` | Clear inactive careers button. | `runCleanupInactiveCareers` |
+| W101 | top | `"change:roll_weapon1_mdr_attack_impale_checkbox"` | Weapon1 impale checkbox sets attack mode toggle. | — |
+| W102 | top | `"change:repeating_weaponsmdr:attack_impale_checkbox"` | Repeating weapon impale checkbox sets roll toggle. | — |
+| W103 | top | `"change:repeating_spellsmdr:spell_prepared_mdr"` | Mirrors the prepared flag of a manual spell row into a _mirror attr. | — |
+| W104 | top | `"change:repeating_spellsmdr:spellcost change:repeating_spellsmdr:spell_prepared_mdr remove:repeating_spells…` | Recomputes total spell cost. | `calcTotalSpellCost` |
+| W105 | top | `"change:total_spellcost change:ac"` | Sets spellcost_overflow when total spell cost exceeds Arcane Capacity. | — |
+| W106 | top | `"clicked:toggle_career_skills"` | Toggle career skills display. | — |
+| W107 | top | `"clicked:clear_scene_uses"` | Clear scene uses button. | `getUsageLimitedTalentNames` |
+| W108 | top | `"clicked:clear_session_uses"` | Clear session uses button. | `getUsageLimitedTalentNames` |
+| W109 | top | `trackerChangeEvent` | Tracker checkbox: deducts strain. | `handleTrackerStrainDeduction` |
+| W110 | top | `"change:strain change:hp change:pulphp_max"` | Strain or HP change applies / removes Bloodied, Exhausted and Tired; the only writer of the character's status slots. | `getConditionLabel`, `spellRollText`, `tr` |
+| W111 | top | `careerTalentEvents` | Career talent toggle: updates talent enables. | `getCareerKeyFromSourceAttr`, `updateCareerTalentEnables` |
+| W112 | top | `"change:primary_career"` | Primary career change: talent enables and readiness. | `updateCareerTalentEnables`, `updateCareerReadyState` |
+| W113 | top | `"change:repeating_secondarycareer:secondary_career remove:repeating_secondarycareer"` | Secondary career change/removal: talent enables and readiness. | `updateCareerTalentEnables`, `updateCareerReadyState` |
+| W114 | top | `"change:repeating_secondarycareer remove:repeating_secondarycareer"` | Secondary career spell XP total. | `updateSecondaryCareerSpellXpTotal` |
+| W115 | top | `"change:background_choice"` | Background change rebuilds talent type summary. | `buildTalentTypeSummary` |
+| W116 | top | `"change:showracials " + "change:armor1_equipped_checkbox change:armor1_physical_mdr change:armor1_arcane_md…` | Armor totals recompute (also on each row's Layer cell since 2026-12-22). | `recalcArmorTotals` |
+| W117 | top | `"change:repeating_armorsmdr:armor_preset_mdr"` | Armor preset select (repeating row): fills the item from its DataMap entry. | `applyArmorPreset` |
+| W118 | top | `"change:armor1_preset_mdr"` | Armor preset select (static slot): fills the item from its DataMap entry. | `applyArmorPresetStatic` |
+| W119 | top | `"change:armor2_preset_mdr"` | Armor preset select (static slot): fills the item from its DataMap entry. | `applyArmorPresetStatic` |
+| W120 | top | `"change:repeating_clothinggear:clothing_preset"` | Clothing preset select (repeating row): fills the item from its DataMap entry. | `applyClothingPreset` |
+| W121 | top | `"change:clothing1_preset"` | Clothing preset select (static slot): fills the item from its DataMap entry. | `applyClothingPresetStatic` |
+| W122 | top | `"change:clothing2_preset"` | Clothing preset select (static slot): fills the item from its DataMap entry. | `applyClothingPresetStatic` |
+| W123 | top | `"change:repeating_disguisegear:disguise_preset"` | Disguise preset select (repeating row): fills the item from its DataMap entry. | `applyDisguisePreset` |
+| W124 | top | `"change:disguise1_preset"` | Disguise preset select (static slot): fills the item from its DataMap entry. | `applyDisguisePresetStatic` |
+| W125 | top | `"change:disguise2_preset"` | Disguise preset select (static slot): fills the item from its DataMap entry. | `applyDisguisePresetStatic` |
+| W126 | top | `"change:repeating_bypassgear:bypass_preset"` | Bypass preset select (repeating row): fills the item from its DataMap entry. | `applyBypassPreset` |
+| W127 | top | `"change:bypass1_preset"` | Bypass preset select (static slot): fills the item from its DataMap entry. | `applyBypassPresetStatic` |
+| W128 | top | `"change:bypass2_preset"` | Bypass preset select (static slot): fills the item from its DataMap entry. | `applyBypassPresetStatic` |
+| W129 | top | `"change:repeating_commsgear:comms_preset"` | Comms preset select (repeating row): fills the item from its DataMap entry. | `applyCommsPreset` |
+| W130 | top | `"change:comms1_preset"` | Comms preset select (static slot): fills the item from its DataMap entry. | `applyCommsPresetStatic` |
+| W131 | top | `"change:comms2_preset"` | Comms preset select (static slot): fills the item from its DataMap entry. | `applyCommsPresetStatic` |
+| W132 | top | `"change:repeating_omnidevicegear:omnidevice_preset"` | Omnidevice preset select (repeating row): fills the item from its DataMap entry. | `applyOmnidevicePreset` |
+| W133 | top | `"change:omnidevice1_preset"` | Omnidevice preset select (static slot): fills the item from its DataMap entry. | `applyOmnidevicePresetStatic` |
+| W134 | top | `"change:omnidevice2_preset"` | Omnidevice preset select (static slot): fills the item from its DataMap entry. | `applyOmnidevicePresetStatic` |
+| W135 | top | `"change:repeating_surveillancegear:surveillance_preset"` | Surveillance preset select (repeating row): fills the item from its DataMap entry. | `applySurveillancePreset` |
+| W136 | top | `"change:surveillance1_preset"` | Surveillance preset select (static slot): fills the item from its DataMap entry. | `applySurveillancePresetStatic` |
+| W137 | top | `"change:surveillance2_preset"` | Surveillance preset select (static slot): fills the item from its DataMap entry. | `applySurveillancePresetStatic` |
+| W138 | top | `"change:repeating_arcanesupplygear:arcanesupply_preset"` | Arcanesupply preset select (repeating row): fills the item from its DataMap entry. | `applyArcanesupplyPreset` |
+| W139 | top | `"change:arcanesupply1_preset"` | Arcanesupply preset select (static slot): fills the item from its DataMap entry. | `applyArcanesupplyPresetStatic` |
+| W140 | top | `"change:arcanesupply2_preset"` | Arcanesupply preset select (static slot): fills the item from its DataMap entry. | `applyArcanesupplyPresetStatic` |
+| W141 | top | `"change:repeating_medtechgear:medtech_preset"` | Medtech preset select (repeating row): fills the item from its DataMap entry. | `applyMedtechPreset` |
+| W142 | top | `"change:repeating_straingear:strain_preset"` | Strain preset select (repeating row): fills the item from its DataMap entry. | `applyStrainPreset` |
+| W143 | top | `"change:repeating_pharmagear:pharma_preset"` | Pharma preset select (repeating row): fills the item from its DataMap entry. | `applyPharmaPreset` |
+| W144 | top | `"change:repeating_utilitygear:utility_preset"` | Utility preset select (repeating row): fills the item from its DataMap entry. | `applyUtilityPreset` |
+| W145 | top | `"change:utility1_preset"` | Utility preset select (static slot): fills the item from its DataMap entry. | `applyUtilityPresetStatic` |
+| W146 | top | `"change:utility2_preset"` | Utility preset select (static slot): fills the item from its DataMap entry. | `applyUtilityPresetStatic` |
+| W147 | top | `"change:repeating_survivalgear:survival_preset"` | Survival preset select (repeating row): fills the item from its DataMap entry. | `applySurvivalPreset` |
+| W148 | top | `"change:survival1_preset"` | Survival preset select (static slot): fills the item from its DataMap entry. | `applySurvivalPresetStatic` |
+| W149 | top | `"change:survival2_preset"` | Survival preset select (static slot): fills the item from its DataMap entry. | `applySurvivalPresetStatic` |
+| W150 | top | `"change:repeating_entertainmentgear:entertainment_preset"` | Entertainment preset select (repeating row): fills the item from its DataMap entry. | `applyEntertainmentPreset` |
+| W151 | top | `"change:entertainment1_preset"` | Entertainment preset select (static slot): fills the item from its DataMap entry. | `applyEntertainmentPresetStatic` |
+| W152 | top | `"change:entertainment2_preset"` | Entertainment preset select (static slot): fills the item from its DataMap entry. | `applyEntertainmentPresetStatic` |
+| W153 | top | `"change:repeating_botsgear:bots_preset"` | Bots preset select (repeating row): fills the item from its DataMap entry. | `applyBotsPreset` |
+| W154 | top | `"change:bots1_preset"` | Bots preset select (static slot): fills the item from its DataMap entry. | `applyBotsPresetStatic` |
+| W155 | top | `"change:bots2_preset"` | Bots preset select (static slot): fills the item from its DataMap entry. | `applyBotsPresetStatic` |
+| W156 | top | `"change:repeating_dronesgear:drones_preset"` | Drones preset select (repeating row): fills the item from its DataMap entry. | `applyDronesPreset` |
+| W157 | top | `"change:drones1_preset"` | Drones preset select (static slot): fills the item from its DataMap entry. | `applyDronesPresetStatic` |
+| W158 | top | `"change:drones2_preset"` | Drones preset select (static slot): fills the item from its DataMap entry. | `applyDronesPresetStatic` |
+| W159 | top | `"change:repeating_vehiclegear:vehicle_preset"` | Vehicle preset select (repeating row): fills the item from its DataMap entry. | `applyVehiclePreset` |
+| W160 | top | `"change:repeating_vehiclegear:vehicle_hp_current"` | Vehicle HP current change updates condition. | `tr` |
+| W161 | top | `"change:drive_auto_mdr change:pilot_aircraft_mdr change:pilot_watercraft_mdr change:pilot_mech_walker_mdr c…` | Refreshes each vehicle row's skill value mirror when drive / pilot / gunnery skills change. | — |
+| W162 | top | `"change:gunnery_mdr"` | Gunnery change syncs vehicle weapon rows. | `syncVehicleWeaponSkillVals` |
+| W163 | top | `"change:repeating_vehicleweaponmanual:vweapon_name_mdr"` | Vehicle weapon name change syncs gunnery value. | `syncVehicleWeaponSkillVals` |
+| W164 | top | `"change:repeating_vehicleweapongear:vweapon_preset"` | Vehicle weapon preset select. | `applyVehicleWeaponPreset`, `syncVehicleWeaponSkillVals` |
+| W165 | top | `"change:repeating_vehiclemodgear:vmod_preset"` | Vehicle mod preset select. | `applyVehicleModPreset` |
+| W166 | top | `"change:repeating_ct:ct_vitality change:repeating_ct:ct_category change:repeating_ct:ct_neuralware_slots ch…` | Cyberware load change recalculates Vitality. | `recalcCtVitalityTotal` |
+| W167 | top | `"change:showracials change:recompute_nonce"` | Race change: language, racial summary, race state, race watchers and talent enables. | `setLanguage`, `recalcRacialTraitsSkillSummary`, `initializeRaceState`, `ensureRaceWatchers`, `updateTalentEnables` |
+| W168 | top | `"clicked:repeating_spellsmdr:spelladvanced"` | Toggles the advanced panel on a spell row. | — |
+| W169 | top | `"clicked:weaponadvanced"` | Toggles the advanced panel on weapon1. | `toggleFlag` |
+| W170 | top | `"clicked:weaponadvanced_default"` | Resets advanced panel default on weapon1. | `toggleFlag` |
+| W171 | top | `"clicked:repeating_weaponsmdr:weaponadvanced"` | Toggles the advanced panel on a repeating weapon row. | `toggleFlag` |
+| W172 | top | `"change:weapon1_mdr_damage"` | Weapon1 damage change. | `parseDamageString`, `computeEffectiveDamage` |
+| W173 | top | `"change:weapon1_mdr_optics change:weapon1_mdr_mod_internal change:weapon1_mdr_range_band change:weapon1_mdr…` | Weapon1 control change refreshes the summary. | `refreshWeapon1Summary` |
+| W174 | top | `"change:weapon1_mdr_ammo_type change:weapon1_mdr_ammo_active"` | Weapon1 ammo change: label, note, AP and effective damage. | `ammoEffects`, `computeEffectiveDamage`, `buildRollAmmoLabel` |
+| W175 | top | `"change:repeating_weaponsmdr:weapon_mode_mdr change:repeating_weaponsmdr:weapon_mod_penalty_reduce_mdr chan…` | Repeating weapon control change: recomputes summary attrs. | `ammoEffects`, `buildRollAmmoLabel`, `computeWeaponHit`, `computeWeaponDice`, `deriveWeaponTags`, `buildTagsStr` |
+| W176 | top | `"change:repeating_weaponsmdr:weapon_ammo_type_mdr change:repeating_weaponsmdr:weapon_ammo_active_mdr"` | Repeating weapon ammo change: label, note, AP, effective damage, counter. | `ammoEffects`, `computeEffectiveDamage`, `buildRollAmmoLabel`, `updateCapCounter` |
+| W177 | top | `"change:weapon1_skill_mdr"` | Weapon1 skill display. | — |
+| W178 | top | `"change:repeating_weaponsmdr:weaponskill_mdr"` | Repeating weapon skill display. | — |
+| W179 | top | `"change:repeating_weaponsmdr:weapondamage_mdr"` | Repeating weapon damage change. | `parseDamageString`, `computeEffectiveDamage` |
+| W180 | top | `"change:repeating_spellsmdr:spell_skill_mdr"` | Spell skill change: display and off-school Strain. | `spellOffSchoolPenalty` |
+| W181 | top | `"change:repeating_spellsmdr:spell_damage_mdr"` | Spell damage parse. | `parseDamageString` |
+| W182 | top | `"change:repeating_spellsmdr:spell_damage2_mdr"` | Manual spell second damage parse. | `parseDamageString` |
+| W183 | top | `"change:repeating_omnidecksmdr:omnideck_skill_mdr"` | Omnideck skill display. | — |
+| W184 | top | `"change:repeating_omnidecksmdr:omnideck_preset"` | Omnideck preset select. | `applyOmnideckPreset` |
+| W185 | top | `"change:slicing_mdr change:computer_use_mdr change:security_mdr change:arcanotech_mdr"` | Skill change refreshes omnideck skill displays. | — |
+| W186 | top | `"change:repeating_programsmdr:program_damage_mdr"` | Program damage parse. | `parseDamageString` |
+| W187 | top | `"change:repeating_ct:show_ct_mod1 change:repeating_ct:show_ct_mod2 change:repeating_ct:show_ct_mod3 change:…` | Mirrors each cyberware mod visibility checkbox into a _proxy attr. | — |
+| W188 | top | `"change:background_xp change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change…` | XP remaining recompute. | — |
+| W189 | top | `"clicked:ledger change:repeating_ledger:ledger_choice change:repeating_ledger:ledger_choice_value change:re…` | Recomputes the XP ledger totals from ledger rows, then runs `syncXpCreditRows`, `syncLedgerCreditLocks` and `syncLedgerRetiredLocks`; also listens for `char_creation_lock`, and after the lock refuses and reverts a new XP → Credits pick. A new XP → Reputation or XP → Faction pick (retired 2026-12-19) is refused and reverted with or without the lock, unless the row already carries `ledger_retired_lock`; old rows still sum into `xpledger_reputation_cost` and `xpledger_faction_cost`. | — |
+| W190 | top | `"change:primary_career_skill_points change:personal_skill_points change:total_skill_points_spent " + "chang…` | Skill points remaining recompute. | — |
+| W191 | top | `"change:primary_career_spell_xp_total change:secondary_career_spell_xp_total change:xpledger_spells_cost ch…` | Spell XP spent / remaining recompute. | — |
+| W192 | top | `"add:repeating_secondarycareer remove:repeating_secondarycareer"` | Secondary career add/remove re-runs the stat handler. | `registerStatHandler` |
+| W193 | top | ``change:repeating_${SECTION}:money_credit change:repeating_${SECTION}:money_debit change:_reporder:${SECTIO…` | Money ledger recompute. | `recalcMoneyLedger` |
+| W194 | top | `"change:debt_tier"` | Applies a Debt tier change to the Money Ledger grant row. | `applyDebtTier` |
+| W195 | top | ``change:debt_settled change:debt_tier_applied change:repeating_${SECTION}:money_choice change:repeating_${SECTION}:money_debit remove:repeating_${SECTION}`` | Debt summary recompute. | `recalcDebt` |
+| W196 | top | `"change:repeating_minion:npc_weapon_skill1 change:repeating_minion:npc_weapon_skill2 change:repeating_minio…` | Resolves NPC weapon skill selects to values and writes the per-row derived attrs. | — |
+| W197 | top | `"change:awakened"` | Sets awakened CSS flag. | — |
+| W198 | top | `"change:theme_mode change:showracials"` | Resolves theme from mode and ancestry. | — |
+| W199 | top | `"change:background_contact_choice change:background_choice"` | Starting contact from background. | `tr` |
+| W200 | top | `"change:repeating_contacts:contact_type change:repeating_contacts:contact_cost add:repeating_contacts remov…` | Totals Ally XP cost across contact rows. | — |
+| W201 | top | `"change:repeating_contacts:contact_type"` | Contact type CSS controller. | — |
+| W202 | top | `"change:repeating_weaponsmdr:weapon_preset_melee_mdr change:repeating_weaponsmdr:weapon_preset_throw_mdr ch…` | Repeating weapon preset select (all categories): applies or blanks the row. | `buildWeaponPresetBlank`, `parseDamageString`, `computeEffectiveDamage`, `mrDisplayStr`, `capDisplayCode`, `parseCapRating`, `traitsDisplayStr`, `tr`, `computeModButtons`, `ammoEffects`, `computeWeaponHit`, `computeWeaponDice`, `deriveWeaponTags`, `buildTagsStr`, `buildRollAmmoLabel` |
+| W203 | top | `"change:weapon1_mdr_weapon_preset_melee change:weapon1_mdr_weapon_preset_throw change:weapon1_mdr_weapon_pr…` | Weapon1 preset select (all categories): applies or blanks the block. | `buildWeaponPresetBlank`, `refreshWeapon1Summary`, `parseDamageString`, `computeEffectiveDamage`, `mrDisplayStr`, `capDisplayCode`, `parseCapRating`, `traitsDisplayStr`, `tr`, `computeModButtons` |
+| W204 | top | `"change:repeating_weaponsmdr:weaponskill_mdr"` | Repeating weapon skill change clears the preset and recomputes mod buttons. | `buildWeaponPresetBlank`, `computeModButtons` |
+| W205 | top | `"change:weapon1_skill_mdr"` | Weapon1 skill change clears the preset and recomputes mod buttons. | `buildWeaponPresetBlank`, `computeModButtons`, `refreshWeapon1Summary` |
+| W206 | top | `"clicked:repeating_weaponsmdr:weapon-target-prone"` | Prone button (repeating weapon). | — |
+| W207 | top | `"clicked:repeating_weaponsmdr:weapon-target-partial"` | Partial cover button (repeating weapon). | — |
+| W208 | top | `"clicked:repeating_weaponsmdr:weapon-target-full"` | Full cover button (repeating weapon). | — |
+| W209 | top | `"clicked:weapon1-target-prone"` | Prone button (weapon1). | `refreshWeapon1Summary` |
+| W210 | top | `"clicked:weapon1-target-partial"` | Partial cover button (weapon1). | `refreshWeapon1Summary` |
+| W211 | top | `"clicked:weapon1-target-full"` | Full cover button (weapon1). | `refreshWeapon1Summary` |
+| W212 | top | `"clicked:repeating_weaponsmdr:weapon-loadout-extmag"` | Ext Mag button (repeating weapon). | `applyLoadoutToCap`, `capDisplayCode`, `updateCapCounter` |
+| W213 | top | `"clicked:repeating_weaponsmdr:weapon-loadout-drum"` | Drum button (repeating weapon). | `applyLoadoutToCap`, `capDisplayCode`, `updateCapCounter` |
+| W214 | top | `"clicked:weapon1-loadout-extmag"` | Ext Mag button (weapon1). | `applyLoadoutToCap`, `capDisplayCode`, `updateCapCounter` |
+| W215 | top | `"clicked:weapon1-loadout-drum"` | Drum button (weapon1). | `applyLoadoutToCap`, `capDisplayCode`, `updateCapCounter` |
+| W216 | top | `"change:weapon1_mdr_ammo_type change:weapon1_mdr_ammo_active"` | Weapon1 ammo change recomputes counter and modes. | `updateCapCounter` |
+| W217 | top | `"change:repeating_weaponsmdr:weapon_cap_box_mdr_01 change:repeating_weaponsmdr:weapon_cap_box_mdr_02 change…` | Cap boxes (repeating weapon) update counter. | `updateCapCounter` |
+| W218 | top | `"change:weapon1_mdr_cap_box_01 change:weapon1_mdr_cap_box_02 change:weapon1_mdr_cap_box_03 change:weapon1_m…` | Cap boxes (weapon1) update counter. | `updateCapCounter` |
+| W219 | top | `"clicked:repeating_weaponsmdr:weapon-cap-reload"` | Reload button (repeating weapon). | `updateCapCounter` |
+| W220 | top | `"clicked:weapon1_cap_reload"` | Reload button (weapon1). | `updateCapCounter` |
+| W221 | top | `"clicked:repeating_weaponsmdr:weapon-mods-toggle"` | Mods panel toggle (repeating weapon). | — |
+| W222 | top | `"clicked:weapon1_mods_toggle"` | Mods panel toggle (weapon1). | — |
+| W223 | top | `"change:repeating_grenadesmdr:grenade_preset_mdr"` | Grenade preset select. | `applyGrenadePreset` |
+| W224 | top | `"clicked:repeating_grenadesmdr:grenadeadvanced"` | Advanced panel toggle (grenade). | — |
+| W225 | top | `"clicked:repeating_grenadesmdr:grenade-delivery-throw"` | Grenade Throw delivery. | `applyGrenadePreset` |
+| W226 | top | `"clicked:repeating_grenadesmdr:grenade-delivery-m32"` | Grenade M-32 delivery. | `applyGrenadePreset` |
+| W227 | top | `"change:throw_mdr change:demolitions_mdr change:firearms_rifle_mdr"` | Grenade skill value refresh. | — |
+| W228 | top | `"change:lifestyle_zone_select"` | Lifestyle zone select clears districts and recomputes tier cost. | `applyLifestyleTierPreset` |
+| W229 | top | `"change:lifestyle_district_arcology change:lifestyle_district_ashfall change:lifestyle_district_bay change:…` | District select applies district. | `applyDistrictPreset` |
+| W230 | top | `"change:lifestyle_tier change:lifestyle_size"` | Tier / size change recomputes primary residence. | `applyLifestyleTierPreset` |
+| W231 | top | `"change:lifestyle_split"` | Split change recomputes primary residence. | `applyLifestyleTierPreset` |
+| W232 | top | `"change:lifestyle_sec_basic change:lifestyle_sec_enhanced change:lifestyle_sec_private"` | Security options: ticking one unticks the other two (one package per residence, Todo 49), then recompute totals. | `recalcLifestyleTotals` |
+| W233 | top | `"change:repeating_safehouses:safehouse_zone"` | Safehouse zone controller and display. | `updateLocDisplay` |
+| W234 | top | `"change:repeating_safehouses:safehouse_district_arcology change:repeating_safehouses:safehouse_district_ash…` | Safehouse district select. | `applyDistrictPreset` |
+| W235 | top | `"change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_saf…` | Safehouse tier / size / split recompute cost. | `recalcSafehouseCost`, `recalcLifestyleTotals` |
+| W236 | top | `"change:repeating_lifestylefeatures:lf_preset_select"` | Lifestyle feature preset select. | `applyFeaturePreset` |
+| W237 | top | `"change:repeating_lifestylefeatures:lf_installed"` | Feature installed toggle. | `updateLocDisplay`, `recalcLifestyleTotals` |
+| W238 | top | `"change:repeating_lifestylefeatures:lf_training_skill_group"` | Feature training skill group controller. | — |
+| W239 | top | `"change:repeating_lifestylefeatures:lf_training_skill_combat change:repeating_lifestylefeatures:lf_training…` | Feature training skill select. | `tr` |
+| W240 | top | `"change:repeating_lifestyleamenities:la_preset_select"` | Amenity preset select. | `applyAmenityPreset` |
+| W241 | top | `"change:repeating_lifestyleamenities:la_installed"` | Amenity installed toggle. | `updateLocDisplay`, `recalcLifestyleTotals` |
+| W242 | top | `"remove:repeating_safehouses"` | Safehouse removal recompute. | `recalcLifestyleTotals` |
+| W243 | top | `"remove:repeating_lifestylefeatures"` | Feature removal recompute. | `recalcLifestyleTotals` |
+| W244 | top | `"remove:repeating_lifestyleamenities"` | Amenity removal recompute and display. | `recalcLifestyleTotals`, `updateLocDisplay` |
+| W245 | top | `"change:repeating_lifestylefeatures:lf_loc_r change:repeating_lifestylefeatures:lf_loc_1 change:repeating_l…` | Feature location exclusivity. | `enforceLfLocExclusive` |
+| W246 | top | `"change:repeating_lifestyleamenities:la_loc_r change:repeating_lifestyleamenities:la_loc_1 change:repeating…` | Amenity location exclusivity. | `enforceLaLocExclusive` |
+| W247 | top | `"remove:repeating_safehouses"` | Safehouse removal: location display and totals (duplicate of W241). | `updateLocDisplay`, `recalcLifestyleTotals` |
+| W248 | `registerChangeLogWatchers` | `toggleEvents` | Logs ticks and unticks of career and ancestry talents, perks and flaws. | `changeLogDescribeToggle`, `logChange` |
+| W249 | `registerChangeLogWatchers` | `selectionEvents` | Logs ancestry, background (the locked choice, not the tab-browsing selector), primary and secondary career selections. | `changeLogDescribeSelection`, `logChange` |
+| W250 | `registerChangeLogWatchers` | `bgSkillEvents` | Logs ticks and unticks of every Background tab trained-skill checkbox, with the chosen background as detail. | `changeLogBackgroundLabel`, `changeLogSkillLabel`, `logChange` |
+| W251 | `registerChangeLogWatchers` | `"change:background_starting_item_choice change:background_contact_choice"` | Logs the Background tab starting item and contact picks as Added, Changed or Removed. | `changeLogBackgroundItem`, `logChange` |
+| W252 | `registerChangeLogWatchers` | `"remove:repeating_secondarycareer"` | Logs a secondary career row deleted by the player. | `changeLogCareerLabel`, `logChange` |
+| W253 | `registerChangeLogWatchers` | `"remove:repeating_spellpreset"` | Logs a Spell preset row deleted by the player; rows the reconcile pass deleted are skipped. | `changeLogSchoolLabel`, `logChange` |
+| W254 | `registerSpellCastWatchers` | `` `clicked:${sc.section}:${sc.button}${kind}` `` | Spell cast click (six buttons: preset and manual, Uncontested, Targeted, Contested): deducts the Strain cost and shows Remaining Strain. | `castSpell` |
+| W255 | `registerSkillPickWatchers` | `["change:char_creation_lock", ...events].join(" ")` | Skill picks: talent ticks, category and skill selects, and the creation lock. | `syncSkillPicks` |
+| W256 | top level | the four Mask talent ticks | Capacity and prep times follow the Mask talents. | `syncAlteriMasks` |
+| W257 | top level | `remove:` both Mask sections | Deleted Masks leave the count; a deleted pending row closes the picker. | `syncAlteriMasks` |
+| W258 | top level | `clicked:repeating_alterimasks:mask-wear` | Wear one Mask and clear the others. | `syncAlteriMasks` |
+| W259 | top level | `clicked:repeating_alterimasks:mask-drop` | Return to natural form. | `syncAlteriMasks` |
+| W260 | top level | `clicked:repeating_alterimasks:mask-unprepare` | Move a prepared Mask to Remembered. | `syncAlteriMasks` |
+| W261 | top level | `clicked:repeating_alterimasks:mask-replace` | Swap this prepared Mask for the pending Remembered one. | `syncAlteriMasks` |
+| W262 | top level | `clicked:repeating_alterimasksmem:mask-prepare` | Prepare, or open the replace picker at capacity; blocked over capacity. | `syncAlteriMasks` |
+| W263 | top level | `clicked:alteri-mask-cancel` | Close the replace picker. | `syncAlteriMasks` |
+| W264 | top level | `change:<skill>_sp_mdr` for every skill and Other slot, built from `skillDataMap` | Cuts the SP box back so Bs + SP stays within 75 until the creation lock and within 99 after it; Language (Own) stops at 99 either way. | `capSkill` |
+| W265 | top level | `change:repeating_moneyledger:money_choice` | Cuts a row switched to Transfer In back to the starting-credit allowance until the creation lock. | `capStartingCredits` |
 
 ## 7. Indirect chains (not tabulated)
 
-A write-to-listen chain table was not produced. Mapping runtime registrations back to individual `on()` sites was unreliable for nested registrars (the engine's reported call-site line points at the event-list literal, not the `on(` line), so a table built on it could assert false links. The direct dependencies are the **Calls** columns above. Indirect chains confirmed by reading: W056 (`change:str`) back-calculates `str_base` while `recalcCyberwareBonuses` writes `str`, so the rule that `registerStatHandler` must never write `str` is what prevents a loop; W190 re-runs `registerStatHandler` when a secondary career row is added or removed; preset-select watchers write display attrs that roll buttons later read.
+A write-to-listen chain table was not produced. Mapping runtime registrations back to individual `on()` sites was unreliable for nested registrars (the engine's reported call-site line points at the event-list literal, not the `on(` line), so a table built on it could assert false links. The direct dependencies are the **Calls** columns above. Indirect chains confirmed by reading: W056 (`change:str`) back-calculates `str_base` while `recalcCyberwareBonuses` writes `str`, so the rule that `registerStatHandler` must never write `str` is what prevents a loop; W191 re-runs `registerStatHandler` when a secondary career row is added or removed; preset-select watchers write display attrs that roll buttons later read.

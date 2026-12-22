@@ -460,7 +460,7 @@
 					<div class="sheet-wounds-wrapper">
 						<div class="sheet-wounds-pair">
 							<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_major_wounds" title="Major Wound threshold: half maximum HP, rounded up. One hit that deals that much after protection, or any damage taken at 0 HP, causes a Major Wound." data-i18n-title="major_wounds_threshold_title-u"/>
-							<input class="sheet-attr-input-small" type="number" min="0" name="attr_major_wounds_active" title="Active Major Wounds you are carrying. Edit it by hand; it does not change the Major Wounds button." data-i18n-title="major_wounds_active_title-u"/>
+							<input class="sheet-attr-input-small" type="number" min="0" name="attr_major_wounds_active" title="Active Major Wounds you are carrying. Above 0 turns Majorly Wounded on; 0 turns it off. The Major Wounds button sets it to 1 or 0." data-i18n-title="major_wounds_active_title-u"/>
 						</div>
 						<input type="hidden" name="attr_major_wounds_checkbox" value="0"/>
 						<button type="action" name="act_major_wounds" data-i18n="major-wounds-u">Major Wounds</button>
@@ -79023,12 +79023,26 @@ on("clicked:-20 clicked:-10 clicked:10 clicked:20", (event) => {
 	});
 });
 
+/* The Major Wounds button and the Active Major Wounds count move together (Volume II, Majorly Wounded: the condition applies while one or more
+   Major Wounds are active and ends when all are removed; asked by Kameron 2026-12-22). Turning the button on with no count sets the count to 1;
+   turning it off sets the count to 0. A count above 0 turns the button on, and 0 or a blank turns it off. The count was independent of the
+   button from 2026-12-09 until this change. */
 on("clicked:major_wounds", (event) => {
+	getAttrs(["major_wounds_checkbox", "major_wounds_active"], (values) => {
+		const next   = values.major_wounds_checkbox === "1" ? "0" : "1";
+		const active = parseInt(values.major_wounds_active, 10) || 0;
+		const count  = next === "1" ? String(Math.max(1, active)) : "0";
+		setAttrs({ major_wounds_checkbox: next, major_wounds_active: count }, { silent: true }, () => { recalcDiceModifier(); recalcMov(); });
+	});
+});
 
-	getAttrs(["major_wounds_checkbox"], (values) => {
-		const current = values.major_wounds_checkbox || "0";
-		const next = current === "1" ? "0" : "1";
-		setAttrs({ major_wounds_checkbox: next }, recalcDiceModifier);
+on("change:major_wounds_active", (eventInfo) => {
+	if (eventInfo && eventInfo.sourceType === "sheetworker") return;
+	getAttrs(["major_wounds_checkbox", "major_wounds_active"], (values) => {
+		const active = Math.max(0, parseInt(values.major_wounds_active, 10) || 0);
+		const want   = active > 0 ? "1" : "0";
+		if (want === values.major_wounds_checkbox) return;
+		setAttrs({ major_wounds_checkbox: want }, { silent: true }, () => { recalcDiceModifier(); recalcMov(); });
 	});
 });
 

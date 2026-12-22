@@ -67,6 +67,14 @@ const others = (stripped.match(/@\{home_district_roll\}/g) || []).length;
 eq(others, 2, "only Navigate and Streetwise carry the Home District property");
 const tpl = raw.match(/<rolltemplate class="sheet-rolltemplate-coc-1">([\s\S]*?)<\/rolltemplate>/)?.[1] || "";
 eq(/\{\{#homedistrict\}\}[\s\S]*\{\{homedistrict\}\}[\s\S]*\{\{\/homedistrict\}\}/.test(tpl), true, "coc-1 prints the Home District row only when the property is present");
+/* Themed help and bold card text (Kameron's sandbox, 2026-12-22): a title attribute is drawn by the browser and ignores the
+   sheet theme, so the help uses the skill-notes bubble; the card value is bold like the Result line. */
+const rowHtml = stripped.match(/<div class="ls-label-cell ls-label-wide">[\s\S]*?<select name="attr_home_district"/)?.[0] || "";
+eq(/<div class="sheet-skill-tooltip has-notes">\s*<span class="skill-label" data-i18n="home_district-u">[\s\S]*<div class="sheet-tooltip-bubble[^"]*">[\s\S]*data-i18n="home_district_title-u"/.test(rowHtml), true, "the help is the themed skill-notes bubble on the label");
+eq(/title=|data-i18n-title=/.test(rowHtml + (sel.match(/<select[^>]*>/)?.[0] || "")), false, "no browser title tooltip on the label or the select");
+eq(/<td class="template_value_bold">\{\{homedistrict\}\}<\/td>/.test(tpl), true, "the card value cell is template_value_bold");
+const css = fs.readFileSync(nodePath.join(nodePath.dirname(htmlPath), "ghost_of_arcadia.css"), "utf8");
+eq(/\.sheet-rolltemplate-coc-1 td\.sheet-template_value_bold,[^{]*\{\s*font-weight: bold;/.test(css), true, "coc-1 makes template_value_bold bold");
 for (const k of ["home_district-u", "home_district_bonus_die-u", "home_district_card-u", "home_district_hint-u", "home_district_none-u", "home_district_title-u"]) {
   eq(!!TRANS[k], true, `${k} exists in translation.json`);
 }

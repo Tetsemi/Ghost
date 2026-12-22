@@ -24,10 +24,11 @@
 </script>
 ```
 
-`Documentation/GoA_UI_Framework.md` holds the full structural map — every region, every tab,
+`Documentation/Archive/GoA_UI_Framework.md` is the 2026-08-17 structural map — every region, every tab,
 line ranges, column sets, and the repeating-section inventory (64 fieldsets
-across 19 tabs). Consult it before restructuring anything; it exists so that
-work does not start with a re-survey.
+across 19 tabs) — and the analysis the UI restructure rulings came from. It is
+not maintained (archived 2026-12-21): read the sheet for the current layout, and use the
+snapshot only for the reasoning behind the restructure.
 
 ### Naming Conventions
 
@@ -508,7 +509,7 @@ An `overrides` argument was shipped on the strength of that false reading. It wa
 
 ## Roll20 API Scripts
 
-All `.js` files in `API Scripts/` are **Roll20 API (Pro)** scripts, not browser scripts. (`Check Scripts/*.js` are Node test tools and `Documentation/Saved Code/API Scripts Retired/` holds two retired API scripts; neither folder is uploaded to Roll20.)
+All `.js` files in `API Scripts/` are **Roll20 API (Pro)** scripts, not browser scripts. (`Check Scripts/*.js` are Node test tools and `Documentation/Archive/Saved Code/API Scripts Retired/` holds two retired API scripts; neither folder is uploaded to Roll20.)
 
 - They use `on('ready', ...)`, `findObjs()`, `createObj()`, `getObj()`, `setObj()`, `sendChat()` — Roll20 API globals.
 - They do **not** run in the browser and cannot be imported into the sheet HTML.

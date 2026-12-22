@@ -101,7 +101,7 @@ Chapters 1 to 3 (setting) and 6 (Backgrounds) have no open items of their own: B
 - **63.** **Vehicles by type.** Handling as a percentage, SR, Monthly Upkeep, Hardpoint Equipment, mounted weapons and modifications. V2 14.
 - **68.** **Ram and Crash damage** by relative size and Speed, replacing the Impact Attack formula (item 27).
 - **74.** **Vehicle Condition readout, Monthly Upkeep, Unmaintained.** V2 14/V4, V5.
-- **82.** **Additional Hardpoint.** The book says modifications cannot add Hardpoints. Retire it? V2 14/V7. **Ruled by Kameron 2026-12-21:** yes, retire Additional Hardpoint. It is a preset players may hold, so the retirement needs a reconcile that clears or flags owned rows (the retired-option pattern used for spells and ledger choices), with a Change Log line.
+- **82.** **Additional Hardpoint.** The book says modifications cannot add Hardpoints. Retire it? V2 14/V7. **Ruled by Kameron 2026-12-21:** yes, retire Additional Hardpoint. It is a preset players may hold, so the retirement needs a reconcile that clears or flags owned rows (the retired-option pattern used for spells and ledger choices), with a Change Log line. **Built 2026-12-21 (Delivery 102), awaiting sandbox test:** the preset, its option and its effect text are removed; `initVehicleModPresets` clears a row that still holds it on open and writes one Change Log row (new area Vehicle). No refund: gear prices are not linked to the Money Ledger (item 33). `test_retired_vehicle_mods.js` guards it.
 
 ### Chapter 15 — Combat
 

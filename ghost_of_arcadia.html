@@ -36376,7 +36376,6 @@
 											<option value="reinforced_plating" data-i18n="vmod_reinforced_plating-u">Reinforced Plating</option>
 											<option value="run_flat_coils" data-i18n="vmod_run_flat_coils-u">Run-Flat Coils / Emergency Skids</option>
 											<option value="" disabled data-i18n="select_sep_weapons_tactical-u">── Weapons &amp; Tactical ──</option>
-											<option value="additional_hardpoint" data-i18n="vmod_additional_hardpoint-u">Additional Hardpoint</option>
 											<option value="advanced_trauma_medbay" data-i18n="vmod_advanced_trauma_medbay-u">Advanced Trauma Medbay</option>
 											<option value="auto_turret_conversion" data-i18n="vmod_auto_turret_conversion-u">Auto-Turret Conversion</option>
 											<option value="drone_jack_mount" data-i18n="vmod_drone_jack_mount-u">Drone Jack Mount</option>
@@ -65944,16 +65943,6 @@ const vehicleModsDataMap = {
 		source: { doc: "gear_loadout-u", version: "2.260327", date: "2026-03-27", section: "vehicle_mods-u" },
 	},
 	/* ── WEAPONS & TACTICAL ────────────────────────────────── */
-	additional_hardpoint: {
-		name_key:    "vmod_additional_hardpoint-u",
-		cost:        5000,
-		rarity:      "common",
-		category:    "weapons_tactical",
-		mod_slots:   1,
-		vehicle_req: null,
-		effect_key:  "vmod_additional_hardpoint_effect-u",
-		source: { doc: "gear_loadout-u", version: "2.260327", date: "2026-03-27", section: "vehicle_mods-u" },
-	},
 	advanced_trauma_medbay: {
 		name_key:    "vmod_advanced_trauma_medbay-u",
 		cost:        80000,
@@ -75131,16 +75120,31 @@ const initVehicleWeaponPresets = () => {
 	});
 };
 
+/* Vehicle mods retired by the First Edition, by preset key, with the name key the Change Log shows. Additional Hardpoint: Volume II says modifications
+   cannot add Hardpoints (ruled by Kameron 2026-12-21, Todo 82). The preset and its option are gone; a row that still holds one is cleared on open and
+   logged once (the cleared row no longer matches, so the next open finds nothing). Gear prices are not linked to the Money Ledger, so any refund is by hand. */
+const RETIRED_VEHICLE_MODS = { additional_hardpoint: "vmod_additional_hardpoint-u" };
+
 const initVehicleModPresets = () => {
 	getSectionIDs("repeating_vehiclemodgear", (ids) => {
 		if (!ids.length) return;
 		const fetchKeys = ids.map(id => `repeating_vehiclemodgear_${id}_vmod_preset`);
 		getAttrs(fetchKeys, (rows) => {
+			const cleared = {};
+			const logRows = [];
 			ids.forEach(id => {
 				const p   = `repeating_vehiclemodgear_${id}_`;
 				const key = rows[p + "vmod_preset"] || "";
-				if (key) applyVehicleModPreset(p, key);
+				if (RETIRED_VEHICLE_MODS[key]) {
+					cleared[p + "vmod_preset"] = "";
+					applyVehicleModPreset(p, "");
+					logRows.push({ by: "sheet", area: "vehicle", change: "retired", subject: tr(RETIRED_VEHICLE_MODS[key]), detail: tr("changelog_detail_vmod_retired-u") });
+				} else if (key) applyVehicleModPreset(p, key);
 			});
+			if (logRows.length) {
+				setAttrs(cleared, { silent: true });
+				logChange(logRows, { always: true });
+			}
 		});
 	});
 };

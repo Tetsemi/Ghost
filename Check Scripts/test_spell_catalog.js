@@ -15,6 +15,7 @@
  *                 name_key and shows that key's text
  *   T  text       name, description and notes keys exist for every entry, every sheet stat word a live spell uses has
  *                 its key, the description carries each rules paragraph and every flagged Guide wording verbatim
+ *                 (with the house spellings: Full Rest for "long rest" and Arcanotech for the Guide's "Archanotech", ruled 2026-12-21)
  *   W  worker     spellReconcileLive is declared once, before the reconcile pass, holding exactly LIVE (edit LIVE in the
  *                 delivery that turns a school on); the pass and resolveSpellTarget honour it and the retired flag;
  *                 spellPresetBase keys nothing from a blank
@@ -134,7 +135,7 @@ schools.forEach((sc) => {
     });
     const c = CAT.schools[sc][key], desc = TRANS[e.desc_key] || "";
     if (!c) { check(`T0 ${sc}::${key} is a catalog spell or flagged retired`, false); return; }
-    c.rules_text.filter((p) => p.trim()).forEach((p, i) => check(`T3 ${key}: description holds rules paragraph ${i + 1} verbatim`, desc.includes(p.trim().replace("qualifying long rests", "qualifying Full Rests"))));   // no Long Rest on the sheet, ruled 2026-12-15
+    c.rules_text.filter((p) => p.trim()).forEach((p, i) => check(`T3 ${key}: description holds rules paragraph ${i + 1} verbatim`, desc.includes(p.trim().replace("qualifying long rests", "qualifying Full Rests").replace(/Archanotech/g, "Arcanotech"))));   // no Long Rest on the sheet, ruled 2026-12-15
     const flagged = [...new Set(c.review.map((r) => FLAG_FIELD[r.split(" ")[0]]).filter(Boolean))];
     flagged.forEach((f) => check(`T4 ${key}: the Guide's ${f} wording "${c.pdf_text[f]}" is on the card`, desc.includes(c.pdf_text[f])));
     if (!flagged.length) check(`T4 ${key}: an unflagged spell adds no wording line`, !desc.includes("Guide wording"));

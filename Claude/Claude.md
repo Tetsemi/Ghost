@@ -214,6 +214,12 @@ Open work and history: `Documentation/Todo list.md`.
 
 - **The sheet has four rests: Brief Catch, Short Rest, Extended Rest and Full Rest.** There is no Long Rest. Ruled 2026-12-15: where the author's rules text says "long rest" (Gravesinger Persistent Servant, Sigilbound Guardian's Mark, the Delay Death spell), the sheet writes **Full Rest**, and the Source JSON is left as written. Flag any new "long rest" met in rules text to the author.
 
+- **Full Rest is the book's Full Night's Rest (ruled 2026-12-21, Todo 85).** The First Edition calls the overnight rest a Full Night's Rest; the sheet keeps the shorter label and says so in the Full Rest button's tooltip (`full_rest_title-u`).
+
+### Skill Terminology — Arcanotech, not Archanotech
+
+- **The skill is Arcanotech** (key `arcanotech`, `"arcanotech-u"`). The First Edition volumes and the Guide to the Arcane print "Archanotech" 73 times; that is the misspelling (author question Q34 lists the pages). Write Arcanotech when transcribing rules text, as with Handgun for Pistol. `Check Scripts/test_terminology.js` is in the gate and fails on any "Archanotech" in the sheet files. Ruled 2026-12-21.
+
 ### Legacy Internal Names Behind Current Labels
 
 The sheet routinely carries a legacy identifier under a renamed label, and this

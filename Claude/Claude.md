@@ -8,7 +8,7 @@
 
 Paths are relative to the repository root (GitHub `Tetsemi/Ghost`, branch `Claude`). They were reorganised on 2026-10-15; `Claude.md` moved from `Documentation/` to `Claude/`.
 
-Project sync is from GitHub only. **`ghost_of_arcadia.html` is the only file excluded from the Claude Project sync so far** (too large for the knowledge-size limit). It lives in git; read it from the GitHub checkout. `ghost_of_arcadia.css` and `translation.json` were excluded with it on 2026-10-15 and have been in the sync filter since 2026-11-25. The five rulebooks in `Source/` (committed 2026-12-21, about 105 MB together; the Guide alone is 47 MB) are likely over the same limit and belong in the sync filter beside the HTML. Everything else below is synced. None of this affects Claude, which reads every file from the GitHub checkout.
+Project sync is from GitHub only. **Excluded from the Claude Project sync: `ghost_of_arcadia.html` (too large for the knowledge-size limit), `Documentation/Archive/` and the two images (`Ghost_Logo.png`, `GoA_Preview.png`).** Everything else is synced, including `ghost_of_arcadia.css`, `translation.json` and the five rulebooks in `Source/` (filter confirmed by Kameron 2026-12-21). None of this affects Claude, which reads every file from the GitHub checkout; `project_search` and `project_read` see only the synced copy.
 
 | Path | Purpose |
 |---|---|

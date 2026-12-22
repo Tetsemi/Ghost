@@ -36,16 +36,18 @@ Found in the Volume I and Volume II Word exports received 2026-12-21; see `Docum
 
 - **Q16. Voice of the Domain** and **Q17. Network Scan.** Asked in error: the Guide prints both Ranges ("Your present domain", "Connected network") and defines a domain. The blank Range cells are a sheet gap, not a rules gap: the sheet's range field has no key for either text. Todo items 25 and 91.
 
-**Partly answered:** Q19. The zone part is settled (2026-12-21): *Wards and Districts* ("Chapter X: New Arcadia", printed pp. 788–879) describes the same 36 districts in the same eight groups the sheet uses (Midline, Bay and Industrial, Prestige, Core, Periphery, Ashfall Expanse, Fringe, Arcologies), and all 36 match `districtDataMap` by name and zone. What is still open is the per-district numbers: neither that chapter nor the earlier *Lifestyles* chapter (printed pp. 679–704) prints a cost or Downtime Event modifier for any district. Both books defer them, Volume II to the *Ghost Guide to New Arcadia* and a District Quick Reference, the earlier Lifestyles chapter to the *New Arcadia Sourcebook*. The sheet's values came from `District_Lifestyle_Matrix.html` (April 2026), which is not in the repository. Q19 is reworded below, and Q29 and Q30 are new.
+## Answered by the author (2026-12-21)
+
+- **Q19.** District modifiers: nothing changed with the districts or their costs; the April 2026 matrix values on the sheet stand. The zone part was already settled by *Wards and Districts*.
+- **Q29.** Where the district chapter goes: the *Ghost Guide to New Arcadia*, which the author is finishing along with a new *Ghost Guide to the Arcane*. Todo items 92 and the Chapter 20 district note.
 
 ## With the author
 
-Q9, the reworded Q19, Q25 to Q28 (new 2026-12-21, Todo items 87 to 90), and Q29 and Q30 (new 2026-12-21). Q9 keeps Todo items 22 and 24 blocked.
+Q9, Q25 to Q28 (Todo items 87 to 90) and Q30. Q9 keeps Todo items 22 and 24 blocked.
 
 ````
 **Sheet questions for the author (1/3)**
 **Q9. Perks and Flaws by type.** They have no Type (Action, Maneuver, Reaction, Passive and so on), so they cannot appear in the Summary grouped by type. The First Edition entries give a Cost but no Type. Should each get a type from you, or sit in one Perks and Flaws group?
-**Q19. District modifiers.** The sheet gives each of the 36 districts a rent modifier (−35% to +50%) and a Downtime Event modifier (−10 to +10) from the April 2026 District Lifestyle Matrix. Volume II says the modifiers are in the Ghost Guide to New Arcadia and a District Quick Reference, but neither the Wards and Districts chapter nor the Lifestyles chapter prints them. Are the matrix values still current, and will the Quick Reference be published?
 ````
 
 ---
@@ -61,7 +63,6 @@ Q9, the reworded Q19, Q25 to Q28 (new 2026-12-21, Todo items 87 to 90), and Q29 
 ---
 
 ````
-**Sheet questions for the author (3/3): New Arcadia and Lifestyles**
-**Q29. Where the district chapter goes.** The Wards and Districts chapter ("Chapter X: New Arcadia", printed pp. 788–879) and the earlier Lifestyles chapter (pp. 679–704) carry the old single-book page numbers. Volume II now holds Lifestyles as Chapter 20 and points to the Ghost Guide to New Arcadia for districts; the earlier Lifestyles text said New Arcadia Sourcebook. Will Wards and Districts be published as a Volume III, as the Ghost Guide to New Arcadia, or somewhere else? Which title should the sheet cite for district data?
+**Sheet questions for the author (3/3): Lifestyles**
 **Q30. "Forgotten" districts.** Volume II's Instability Risk line applies an extra −10 for "Lawless or Forgotten", but the district categories are Lawless, Rough, Common, Patrolled and Corporate/Magi Ward. Is Forgotten a sixth category, or should the line read Lawless only?
 ````

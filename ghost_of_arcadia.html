@@ -1941,7 +1941,7 @@
 							<div><input class="skill-input" type="text" name="attr_streetwise_sp_mdr"/></div>
 							<div class="sheet-val-roll-static">
 								<input class="sheet-skill-input" type="text" name="attr_streetwise_mdr" readonly/>
-								<button type="roll" name="roll_streetwise_mdr_check" value="&{template:coc-1} {{name=@{streetwise_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{streetwise_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{streetwise_mdr}]]}} {{hard=[[{1, floor((@{streetwise_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{streetwise_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
+								<button type="roll" name="roll_streetwise_mdr_check" value="&{template:coc-1} {{name=@{streetwise_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{streetwise_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{streetwise_mdr}]]}} {{hard=[[{1, floor((@{streetwise_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{streetwise_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} @{home_district_roll} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
 							<div><input type="checkbox" name="attr_otherskill7_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper"><input class="sheet-skill-name-input" type="text" name="attr_otherskill7_mdr_name"/></div>
@@ -2040,7 +2040,7 @@
 							<div><input class="skill-input" type="text" name="attr_navigate_sp_mdr"/></div>
 							<div class="sheet-val-roll-static">
 								<input class="sheet-skill-input" type="text" name="attr_navigate_mdr" readonly/>
-								<button type="roll" name="roll_navigate_mdr_check" value="&{template:coc-1} {{name=@{navigate_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{navigate_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{navigate_mdr}]]}} {{hard=[[{1, floor((@{navigate_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{navigate_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
+								<button type="roll" name="roll_navigate_mdr_check" value="&{template:coc-1} {{name=@{navigate_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{navigate_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{navigate_mdr}]]}} {{hard=[[{1, floor((@{navigate_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{navigate_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} @{home_district_roll} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
 							<div><input type="checkbox" name="attr_perception_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
@@ -35206,6 +35206,54 @@
 							</div>
 						</div>
 
+						<!-- Home District (Todo 75): Bonus Die on Navigate and Streetwise while operating there -->
+						<div class="ls-row ls-row-computed">
+							<div class="ls-label-cell ls-label-wide" title="Your Home District (Volume II, Lifestyles). Declare it at creation if your history supports it, or after two consecutive Downtime periods with a residence there; it lapses after two Downtime periods without one. While you operate there, Navigate and Streetwise get a Bonus Die, as do other rolls where local knowledge matters at the Guide&#39;s call. Their roll cards name the district; add the die with the Bonus/Penalty button when it applies." data-i18n-title="home_district_title-u"><span data-i18n="home_district-u">Home District</span></div>
+							<div class="ls-control-cell ls-district-cell">
+								<select name="attr_home_district" title="Your Home District (Volume II, Lifestyles). Declare it at creation if your history supports it, or after two consecutive Downtime periods with a residence there; it lapses after two Downtime periods without one. While you operate there, Navigate and Streetwise get a Bonus Die, as do other rolls where local knowledge matters at the Guide&#39;s call. Their roll cards name the district; add the die with the Bonus/Penalty button when it applies." data-i18n-title="home_district_title-u">
+									<option value="" data-i18n="home_district_none-u">── No Home District ──</option>
+									<option value="ashline_corridor" data-i18n="district_ashline_corridor-u">Ashline Corridor</option>
+									<option value="azurefall_coast" data-i18n="district_azurefall_coast-u">Azurefall Coast</option>
+									<option value="bastion_circle" data-i18n="district_bastion_circle-u">Bastion Circle</option>
+									<option value="bayside_heights" data-i18n="district_bayside_heights-u">Bayside Heights</option>
+									<option value="bramble_district" data-i18n="district_bramble_district-u">Bramble District</option>
+									<option value="breakwater_reach" data-i18n="district_breakwater_reach-u">Breakwater Reach</option>
+									<option value="cinderpoint" data-i18n="district_cinderpoint-u">Cinderpoint</option>
+									<option value="civic_crown" data-i18n="district_civic_crown-u">Civic Crown</option>
+									<option value="civic_meridian" data-i18n="district_civic_meridian-u">Civic Meridian</option>
+									<option value="crossline_ward" data-i18n="district_crossline_ward-u">Crossline Ward</option>
+									<option value="crownshore_parklands" data-i18n="district_crownshore_parklands-u">Crownshore Parklands</option>
+									<option value="driftmarrow" data-i18n="district_driftmarrow-u">Driftmarrow</option>
+									<option value="glasswake_terrace" data-i18n="district_glasswake_terrace-u">Glasswake Terrace</option>
+									<option value="greenveil_district" data-i18n="district_greenveil_district-u">Greenveil District</option>
+									<option value="greybridge_hold" data-i18n="district_greybridge_hold-u">Greybridge Hold</option>
+									<option value="halcyon_quay" data-i18n="district_halcyon_quay-u">Halcyon Quay</option>
+									<option value="hollowfield" data-i18n="district_hollowfield-u">Hollowfield</option>
+									<option value="hollowspire" data-i18n="district_hollowspire-u">Hollowspire</option>
+									<option value="ironwake_flats" data-i18n="district_ironwake_flats-u">Ironwake Flats</option>
+									<option value="kilnreach" data-i18n="district_kilnreach-u">Kilnreach</option>
+									<option value="luminous_reliquary" data-i18n="district_luminous_reliquary-u">Luminous Reliquary</option>
+									<option value="merchants_row" data-i18n="district_merchants_row-u">Merchant's Row</option>
+									<option value="meridian_reach" data-i18n="district_meridian_reach-u">Meridian Reach</option>
+									<option value="midlight" data-i18n="district_midlight-u">Midlight</option>
+									<option value="pinnacle_ward" data-i18n="district_pinnacle_ward-u">Pinnacle Ward</option>
+									<option value="portfall_flats" data-i18n="district_portfall_flats-u">Portfall Flats</option>
+									<option value="praxis_spire" data-i18n="district_praxis_spire-u">Praxis Spire</option>
+									<option value="sovereign_row" data-i18n="district_sovereign_row-u">Sovereign Row</option>
+									<option value="spirebelt_commons" data-i18n="district_spirebelt_commons-u">Spirebelt Commons</option>
+									<option value="spirecrest_enclaves" data-i18n="district_spirecrest_enclaves-u">Spirecrest Enclaves</option>
+									<option value="the_stacks" data-i18n="district_the_stacks-u">The Stacks</option>
+									<option value="tidebreak_sector" data-i18n="district_tidebreak_sector-u">Tidebreak Sector</option>
+									<option value="veilcrest" data-i18n="district_veilcrest-u">Veilcrest</option>
+									<option value="veilspire_hill" data-i18n="district_veilspire_hill-u">Veilspire Hill</option>
+									<option value="verdant_reach" data-i18n="district_verdant_reach-u">Verdant Reach</option>
+									<option value="writstone_circle" data-i18n="district_writstone_circle-u">Writstone Circle</option>
+								</select>
+							</div>
+							<div class="ls-control-cell ls-home-hint-cell"><span class="ls-home-hint" data-i18n="home_district_hint-u">Bonus Die on Navigate and Streetwise while you operate there</span></div>
+							<input type="hidden" name="attr_home_district_roll" value=""/>
+						</div>
+
 						<!-- Hidden DT components -->
 						<input type="hidden" name="attr_lifestyle_dt_tier_mdr"     value="0"/>
 						<input type="hidden" name="attr_lifestyle_dt_district_mdr" value="0"/>
@@ -37534,6 +37582,13 @@ Body Hit Location---------------------------------------------------------------
 				{{/rollLess() roll1 96}}
 			{{/rollLess() rating 50}}
 		{{/rollGreater() roll1 success}}
+
+		{{#homedistrict}}
+			<tr>
+				<td class="template_label" data-i18n="home_district_card-u">Home District:</td>
+				<td class="template_value">{{homedistrict}}</td>
+			</tr>
+		{{/homedistrict}}
 
 		{{#bonusbtn}}
 			<tr>
@@ -78685,7 +78740,21 @@ const updateLocDisplay = () => {
 	});
 };
 
+/* ── Home District (Todo 75, Volume II Lifestyles) ─────────────────── */
+/*    The Bonus Die applies only while the character operates there, which the sheet cannot know, so the Navigate and
+      Streetwise roll cards name the district and the player adds the die with Bonus/Penalty. home_district_roll holds the
+      whole {{homedistrict=...}} property, or nothing: an empty property still prints its row, so it must be absent. */
+const recalcHomeDistrict = () => {
+	getAttrs(["home_district"], (v) => {
+		const data  = districtDataMap[v.home_district || ""];
+		const clean = (x) => String(x).replace(/[{}|]/g, "");
+		const roll  = data ? `{{homedistrict=${clean(tr(data.label))}: ${clean(tr("home_district_bonus_die-u"))}}}` : "";
+		setAttrs({ home_district_roll: roll }, { silent: true });
+	});
+};
+
 const initLifestylePresets = () => {
+	recalcHomeDistrict();				/* on-open refresh: home_district_roll is written only by the change watcher, and holds translated text */
 	/* Primary residence: re-derive cost/slots/DT from stored tier+size+district */
 	getAttrs(["lifestyle_tier", "lifestyle_size", "lifestyle_district_mdr"], (v) => {
 		if (v["lifestyle_tier"]) applyLifestyleTierPreset();
@@ -81842,6 +81911,12 @@ on("change:lifestyle_district_arcology change:lifestyle_district_ashfall change:
 on("change:lifestyle_tier change:lifestyle_size", () => {
 	if (debug_on_trace) console.log("[change:lifestyle_tier/size]");
 	applyLifestyleTierPreset();
+});
+
+/* ── Home District select → roll card property (Todo 75) ───────────── */
+on("change:home_district", () => {
+	if (debug_on_trace) console.log("[change:home_district]");
+	recalcHomeDistrict();
 });
 
 /* ── Split changed → recompute primary residence cost ───────────────── */

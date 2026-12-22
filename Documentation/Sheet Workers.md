@@ -318,7 +318,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `recalcDebt` | Derives Debt granted, repaid, outstanding and status from the applied tier and the `debt_repayment` ledger rows. | `debtTierKey`, `toNum`, `tr` | W193, `applyDebtTier`, `initializeSheetOnOpen` |
 | `recalcDiceModifier` | Recomputes the PC dice modifier from conditions and the manual adjustment. | `finalDiceModifier` | W082, W083, W084 |
 | `recalcFlawSummary` | Module-level holder, assigned by registerFlawSummaryWatcher: recomputes the flaw summary text. | — | `initializeSheetOnOpen`, `registerFlawSummaryWatcher` |
-| `recalcLifestyleTotals` | Aggregates lifestyle slots, DT and monthly budget. | `lsFmtCr` | W230, W233, W235, W239, W240, W241, W242, W245, `applyAmenityPreset`, `applyDistrictPreset`, `applyFeaturePreset`, `applyLifestyleTierPreset`, `enforceLaLocExclusive`, `enforceLfLocExclusive` |
+| `recalcLifestyleTotals` | Aggregates lifestyle slots, DT and monthly budget; the security DT and cost come from the one ticked package, and extra ticks on an old sheet are cleared (Todo 49). | `lsFmtCr` | W230, W233, W235, W239, W240, W241, W242, W245, `applyAmenityPreset`, `applyDistrictPreset`, `applyFeaturePreset`, `applyLifestyleTierPreset`, `enforceLaLocExclusive`, `enforceLfLocExclusive` |
 | `recalcLimbCapacityUsed` | Sums capacity of installed mods on a cyberlimb row. | — | W058, W059, `applyLimbModPreset`, `initCyberlimbPresets` |
 | `recalcMinionDiceModifier` | Condition-based dice modifier for one NPC row. | `finalDiceModifier` | W086, W090 |
 | `recalcMinionMov` | MOV for one NPC row from DEX + Athletics, condition-penalised. | — | W087 |
@@ -646,7 +646,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W228 | top | `"change:lifestyle_district_arcology change:lifestyle_district_ashfall change:lifestyle_district_bay change:…` | District select applies district. | `applyDistrictPreset` |
 | W229 | top | `"change:lifestyle_tier change:lifestyle_size"` | Tier / size change recomputes primary residence. | `applyLifestyleTierPreset` |
 | W230 | top | `"change:lifestyle_split"` | Split change recomputes primary residence. | `applyLifestyleTierPreset` |
-| W231 | top | `"change:lifestyle_sec_basic change:lifestyle_sec_enhanced change:lifestyle_sec_private"` | Security options recompute totals. | `recalcLifestyleTotals` |
+| W231 | top | `"change:lifestyle_sec_basic change:lifestyle_sec_enhanced change:lifestyle_sec_private"` | Security options: ticking one unticks the other two (one package per residence, Todo 49), then recompute totals. | `recalcLifestyleTotals` |
 | W232 | top | `"change:repeating_safehouses:safehouse_zone"` | Safehouse zone controller and display. | `updateLocDisplay` |
 | W233 | top | `"change:repeating_safehouses:safehouse_district_arcology change:repeating_safehouses:safehouse_district_ash…` | Safehouse district select. | `applyDistrictPreset` |
 | W234 | top | `"change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_saf…` | Safehouse tier / size / split recompute cost. | `recalcSafehouseCost`, `recalcLifestyleTotals` |

@@ -78707,6 +78707,7 @@ const recalcLifestyleTotals = () => {
 	/* Security DT values are fixed constants */
 	const SEC_DT  = { basic: 5, enhanced: 10, private: 20 };
 	const SEC_COST = { basic: 1000, enhanced: 4000, private: 12000 };
+	const SEC_ORDER = [ "basic", "enhanced", "private" ];	// cheapest to best
 
 	getAttrs([
 		"lifestyle_dt_tier_mdr",
@@ -78723,13 +78724,14 @@ const recalcLifestyleTotals = () => {
 		/* Primary residence split divisor */
 		const primarySplit = Math.max(1, parseInt(v["lifestyle_split"]) || 1);
 
-		/* Security: only the best paid package counts toward the DT (Volume II, Downtime and Lifestyles; ruled by Kameron 2026-12-22, Todo 49).
-		   Every ticked package is still paid for, so the cost keeps adding. */
-		let dtSec   = 0;
-		let secCost = 0;
-		if (v["lifestyle_sec_basic"]    === "1") { dtSec = Math.max(dtSec, SEC_DT.basic);    secCost += SEC_COST.basic; }
-		if (v["lifestyle_sec_enhanced"] === "1") { dtSec = Math.max(dtSec, SEC_DT.enhanced); secCost += SEC_COST.enhanced; }
-		if (v["lifestyle_sec_private"]  === "1") { dtSec = Math.max(dtSec, SEC_DT.private);  secCost += SEC_COST.private; }
+		/* Security: a residence has one package (Volume II, Downtime and Lifestyles: the best paid package applies; ruled by Kameron 2026-12-22,
+		   Todo 49). The checkboxes are exclusive (the change watcher unticks the others), so the DT and the cost both come from the one package;
+		   a character saved with more than one ticked keeps the best, and the others are unticked here. */
+		const secTicked = SEC_ORDER.filter((k) => v[`lifestyle_sec_${k}`] === "1");
+		const secBest   = secTicked.length ? secTicked[secTicked.length - 1] : "";
+		const dtSec     = secBest ? SEC_DT[secBest] : 0;
+		const secCost   = secBest ? SEC_COST[secBest] : 0;
+		const secUntick = Object.fromEntries(secTicked.filter((k) => k !== secBest).map((k) => [`lifestyle_sec_${k}`, "0"]));
 		const dtTotal = dtTier + dtDistrict + dtSec;
 
 		/* Parse primary residence cost back to number (already post-split from applyLifestyleTierPreset) */
@@ -78832,6 +78834,7 @@ const recalcLifestyleTotals = () => {
 
 							/* Write per-safehouse slots_used */
 						const updates = {
+							...secUntick,
 							lifestyle_dt_security_mdr:    dtSign(dtSec),
 							lifestyle_dt_total_mdr:        dtSign(dtTotal),
 							lifestyle_safehouse_total_mdr: lsFmtCr(safehouseTotal),
@@ -81804,9 +81807,13 @@ on("change:lifestyle_split", () => {
 });
 
 /* ── Security checkboxes → recalc totals ─────────────────────────────── */
-on("change:lifestyle_sec_basic change:lifestyle_sec_enhanced change:lifestyle_sec_private", () => {
+on("change:lifestyle_sec_basic change:lifestyle_sec_enhanced change:lifestyle_sec_private", (eventInfo) => {
 	if (debug_on_trace) console.log("[change:lifestyle_security]");
-	recalcLifestyleTotals();
+	/* One package per residence (Todo 49): ticking one unticks the other two */
+	const src = String(eventInfo?.sourceAttribute || "");
+	if (eventInfo?.newValue !== "1" || !/^lifestyle_sec_(basic|enhanced|private)$/.test(src)) { recalcLifestyleTotals(); return; }
+	const others = [ "lifestyle_sec_basic", "lifestyle_sec_enhanced", "lifestyle_sec_private" ].filter((a) => a !== src);
+	setAttrs(Object.fromEntries(others.map((a) => [a, "0"])), { silent: true }, () => recalcLifestyleTotals());
 });
 
 /* ── Safehouse: zone select → write hidden CSS controller ───────────── */

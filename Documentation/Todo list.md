@@ -7,7 +7,7 @@ Repository path: `Documentation/Todo list.md` (LF line endings). Reorganised 202
 ## Open questions
 
 - **With the author** (`Documentation/GoA_Author_Questions_Discord.md`): Q27 and Q28 (items 89 and 90), Q30 (the "Forgotten" category), Q31 (split costs, item 100), Q32 (ancestry path names, item 101), Q33 (presets with no book entry, item 83), Q34 (Archanotech spelling, item 85) and Q35 (Hush profiles, item 86). Answered by the author 2026-12-21: Q9 (one Perks and Flaws group; items 22 and 24), Q19 (the District Quick Reference controls; items 99 and the Chapter 20 note), Q25 (the sheet already matches), Q26 (a book correction) and Q29 (the *Ghost Guide to New Arcadia* and a new *Ghost Guide to the Arcane* are coming). Answered by the First Edition: Q2, Q10 to Q15, Q18, Q23, Q24. Withdrawn: Q16, Q17.
-- **For Kameron:** the go-ahead to retire Weakened (item 84), the Hush damage (item 86), the Step 7 options in item 40, the meter reading in item 32 and the blank spell fields in items 25 and 91 (best left until the new Guide to the Arcane). Ruled 2026-12-21: the 99 skill cap (item 42), Major Wound clearing by the books (item 39), bases and pools frozen at the lock (item 43), and spells and Career Talents from Foundational XP for new characters (items 93 and 80).
+- **For Kameron:** the Hush damage (item 86), the Step 7 options in item 40, the meter reading in item 32 and the blank spell fields in items 25 and 91 (best left until the new Guide to the Arcane). Ruled 2026-12-21: the 99 skill cap (item 42), Major Wound clearing by the books (item 39), bases and pools frozen at the lock (item 43), and spells and Career Talents from Foundational XP for new characters (items 93 and 80).
 - **Earlier rules-author questions** from the career rewrite: `Documentation/GoA Career Talent Rewrite Questions for the Rules Author.md`.
 
 ## Volume I — Characters and City
@@ -113,7 +113,6 @@ Chapters 1 to 3 (setting) and 6 (Backgrounds) have no open items of their own: B
 - **53.** **`!initdex` tie-break.** Ties break on modified DEX; the book breaks them PC before NPC and has Initiative dice. V2 15/C4.
 - **66.** **Conditions text.** Exhausted, Hobbled, Jammed, Restrained, Shaken, Slowed, Suppressed; labels for Blinded and Restrained. V2 15.
 - **71.** **Conditions Bleeding, Majorly Wounded and Unconscious** in `conditionsDataMap`. V2 15. Unblocks item 9.
-- **84.** **Weakened condition.** In neither volume. Retire? V2 15. **Checked 2026-12-21 (Kameron asked whether anything mentions it):** no. No spell, talent, ancestry trait, perk, flaw, weapon or gear entry names the condition: not the sheet's DataMaps or rules text, not the three Source JSON files, not Volumes I and II and not the Guide to the Arcane (the word appears only as ordinary English, "a weakened structure" in two Combat Engineer talents). On the sheet it exists only as its own `conditionsDataMap` entry and two translation keys, and nothing reads the entry by key. Retiring it removes those three things; a character who had it applied by hand would lose nothing the sheet tracks. Awaiting Kameron's go-ahead.
 
 ### Chapter 16 — Magic, with the Ghost's Guide to the Arcane
 

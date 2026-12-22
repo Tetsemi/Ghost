@@ -78723,12 +78723,13 @@ const recalcLifestyleTotals = () => {
 		/* Primary residence split divisor */
 		const primarySplit = Math.max(1, parseInt(v["lifestyle_split"]) || 1);
 
-		/* Security */
+		/* Security: only the best paid package counts toward the DT (Volume II, Downtime and Lifestyles; ruled by Kameron 2026-12-22, Todo 49).
+		   Every ticked package is still paid for, so the cost keeps adding. */
 		let dtSec   = 0;
 		let secCost = 0;
-		if (v["lifestyle_sec_basic"]    === "1") { dtSec += SEC_DT.basic;    secCost += SEC_COST.basic; }
-		if (v["lifestyle_sec_enhanced"] === "1") { dtSec += SEC_DT.enhanced; secCost += SEC_COST.enhanced; }
-		if (v["lifestyle_sec_private"]  === "1") { dtSec += SEC_DT.private;  secCost += SEC_COST.private; }
+		if (v["lifestyle_sec_basic"]    === "1") { dtSec = Math.max(dtSec, SEC_DT.basic);    secCost += SEC_COST.basic; }
+		if (v["lifestyle_sec_enhanced"] === "1") { dtSec = Math.max(dtSec, SEC_DT.enhanced); secCost += SEC_COST.enhanced; }
+		if (v["lifestyle_sec_private"]  === "1") { dtSec = Math.max(dtSec, SEC_DT.private);  secCost += SEC_COST.private; }
 		const dtTotal = dtTier + dtDistrict + dtSec;
 
 		/* Parse primary residence cost back to number (already post-split from applyLifestyleTierPreset) */

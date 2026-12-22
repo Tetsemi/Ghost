@@ -44,6 +44,7 @@ let m;
 try { m = new Function(worker + "\nreturn { SKILL_CREATION_CAP, SKILL_MAX, SKILL_FROZEN_BASE_ATTRS, registerSkillHandler, STARTING_CREDITS, XP_CREDITS_PER_XP, skillDataMap, calculateAndUpdateSkillValues, initNewCharacterSkills, migrateSkillPoints };")(); }
 catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 eq([m.SKILL_CREATION_CAP, m.SKILL_MAX, m.STARTING_CREDITS], [75, 99, 20000], "the three limits");
+eq([m.skillDataMap.pilot_mech_walker.base, m.skillDataMap.pilot_mech_walker.source.doc], [1, "characters_and_city-u"], "Pilot (Mech/Walker) starts at 1% (Volume I, Skills; Todo 54)");
 
 /* skill cap: the cap is on Bs + SP, read from <skill>_base_mdr, and is enforced on the SP box (Todo 43) */
 const edit = (attr, v) => {

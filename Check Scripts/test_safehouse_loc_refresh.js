@@ -6,7 +6,9 @@
  *  - with two rows and the count stale at s0, typing a Name, picking a tier, a size, a split or a District, or picking a Zone
  *    each brings the count to s2;
  *  - removing a row brings it to s1;
- *  - a safehouse removal recalculates the Lifestyle totals once, in one watcher, not twice.
+ *  - a safehouse removal recalculates the Lifestyle totals once, in one watcher, not twice;
+ *  - a new row with no Tier or Size stored (Roll20 commits neither default) is priced at its first edit, Name or Zone included
+ *    (Todo 111): Low Apt, 2,500 Cr, and the Monthly Total counts it.
  * Usage: node test_safehouse_loc_refresh.js ghost_of_arcadia.html */
 const fs = require("fs");
 const html = fs.readFileSync(process.argv[2] || "ghost_of_arcadia.html", "utf8");
@@ -62,5 +64,16 @@ if (count() !== "s1") fails.push(`removing a safehouse: count ${JSON.stringify(c
 const totalsOnRemove = handlers("remove:repeating_safehouses").filter((h) => /recalcLifestyleTotals/.test(String(h))).length;
 if (totalsOnRemove !== 1) fails.push(`${totalsOnRemove} remove:repeating_safehouses watchers recalculate the Lifestyle totals, want 1`);
 
+/* Todo 111: the row's cost fills at the first edit. The row holds no safehouse_tier or safehouse_size, as on a fresh +Add. */
+for (const [field, val] of [["safehouse_name", "Bolt-hole"], ["safehouse_zone", "core"]]) {
+	rows = ["-a"];
+	S = { lifestyle_safehouse_count_mdr: "s0", lifestyle_final_cost_mdr: "0" };
+	fireRow("-a", field, val);
+	const cost = String(S["repeating_safehouses_-a_safehouse_cost_mdr"] || "").replace(/[^0-9]/g, "");
+	const total = String(S.lifestyle_monthly_total_mdr || "").replace(/[^0-9]/g, "");
+	if (cost !== "2500") fails.push(`${field} on a new row: cost ${JSON.stringify(S["repeating_safehouses_-a_safehouse_cost_mdr"])}, want 2,500 (Low Apt)`);
+	if (total !== "2500") fails.push(`${field} on a new row: Monthly Total ${JSON.stringify(S.lifestyle_monthly_total_mdr)}, want 2,500`);
+}
+
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
-say("PASS — every safehouse field change and every removal refreshes the location box count; removal totals run once");
+say("PASS — every safehouse field change and every removal refreshes the location box count; removal totals run once; a new row is priced at its first edit");

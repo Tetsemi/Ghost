@@ -660,7 +660,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W235 | top | `"change:lifestyle_sec_basic change:lifestyle_sec_enhanced change:lifestyle_sec_private"` | Security options: ticking one unticks the other two (one package per residence, Todo 49), then recompute totals. | `recalcLifestyleTotals` |
 | W236 | top | `"change:repeating_safehouses:safehouse_zone"` | Safehouse zone: writes the hidden zone CSS controller. The location box count is W250's. | — |
 | W237 | top | `"change:repeating_safehouses:safehouse_district_arcology change:repeating_safehouses:safehouse_district_ash…` | Safehouse district select. | `applyDistrictPreset` |
-| W238 | top | `"change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_saf…` | Safehouse tier / size / split recompute cost. | `recalcSafehouseCost`, `recalcLifestyleTotals` |
+| W238 | top | `"change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_saf…` | Safehouse tier / size / split recompute cost; Name and Zone too, so a new row is priced at its first edit (Todo 111, 2026-12-23). | `recalcSafehouseCost`, `recalcLifestyleTotals` |
 | W239 | top | `"change:repeating_lifestylefeatures:lf_preset_select"` | Lifestyle feature preset select. | `applyFeaturePreset` |
 | W240 | top | `"change:repeating_lifestylefeatures:lf_installed"` | Feature installed toggle. | `updateLocDisplay`, `recalcLifestyleTotals` |
 | W241 | top | `"change:repeating_lifestylefeatures:lf_training_skill_group"` | Feature training skill category: clears the resolved skill (the skill pick's hidden copy of the category shows the matching skill select; design reuse review D3). | — |

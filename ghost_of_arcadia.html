@@ -82294,8 +82294,12 @@ on("change:repeating_safehouses:safehouse_district_arcology change:repeating_saf
 });
 
 /* ── Safehouse: tier, size, split → recalc cost ──────────────────────── */
-on("change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_safehouses:safehouse_split", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_safehouses:tier/size/split]");
+/* Name and Zone too (Todo 111, ruled by Kameron 2026-12-23): Roll20 stores neither the Tier nor the Size default (Low, Apt) until the player
+   changes it, and +Add fires nothing, so a new row priced only when Tier, Size, split or a District changed. Any first edit now prices it,
+   at the same moment the location boxes appear (W250); recalcSafehouseCost reads an unstored Tier and Size as low and apartment, and no
+   District as no modifier (Common, District Quick Reference). */
+on("change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_safehouses:safehouse_split change:repeating_safehouses:safehouse_name change:repeating_safehouses:safehouse_zone", (eventInfo) => {
+	if (debug_on_trace) console.log("[change:repeating_safehouses:tier/size/split/name/zone]");
 	const m = (eventInfo.sourceAttribute || "").match(/^repeating_safehouses_([^_]+)_/);
 	if (!m) return;
 	const p = `repeating_safehouses_${m[1]}_`;

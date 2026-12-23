@@ -65,6 +65,7 @@ Project sync is from GitHub only. **Excluded from the Claude Project sync: `ghos
 Open work and history: `Documentation/Todo list.md`.
 
 ### Always true, even if no skill loaded
+- Reuse the sheet's existing design for anything it already does. See *Reuse Existing Designs* under Workflow Rules.
 - One forbidden word in CSS or markup (`data:`, `eval`, `cookie`, `window`, `parent`, `this`, `behaviour`, `behavior`, `expression`, `moz-binding`) throws out the whole stylesheet.
 - No underscores in an action button name after `act_`, and no `position` on its containers in a repeating row.
 - `node --check` is not a test. Execute the worker.
@@ -84,6 +85,12 @@ Open work and history: `Documentation/Todo list.md`.
 - **Diff against the starting commit before every delivery and attribute every changed line.** A four-line change should diff as four lines; anything else needs explaining first.
 - **Keep `Documentation/Sheet Workers.md` in step with the worker.** Any change that adds, removes or renames a named top-level function, or adds or removes an `on()` call site, ships with the doc updated in the same delivery: a section 5 row per function, a W### row per watcher numbered 1..N, and the summary counts. Run `node "Check Scripts/test_sheet_workers_doc.js" ghost_of_arcadia.html` before delivery (needs `acorn`; `--rows` prints draft rows for missing functions). The doc carries no line numbers; do not add them. The commit body states whether the doc was updated, or that the gate failed on it and why. If the doc is already stale when the session starts, say so rather than silently carrying the failure.
 - **Every delivery names an explicit sandbox test.** Details in the `roll20-sheet-testing` and `goa-verification` skills.
+
+### Reuse Existing Designs (ruled 2026-12-22)
+
+- **Before building any UI element or worker pattern, search the sheet for one that already does the same job, and reuse it**: its markup, classes, CSS and worker functions. Examples: choosing one skill is the skill pick pattern (a category select and one skill select per category, as the ancestry skill picks do); help text is the themed skill-notes bubble; a skill list with duplicates is the Trained Skills strip; a value fixed at creation uses the skill pick lock. Extend the existing design (a new category, a new CSS selector) rather than writing a parallel one.
+- **Never invent a new design or a shortcut version of an existing one** (one long dropdown instead of the category pair, a browser `title` instead of the bubble) because it is quicker to build. If nothing existing fits, or reusing it seems wrong, say so and ask Kameron before building. A design note in the commit body names the pattern reused.
+- Why: on 2026-12-22 the Mundane bonus Skill was first built as a single 90-skill dropdown and the Home District help as a browser tooltip, though the sheet already had the skill pick pair and the themed bubble; both were rebuilt.
 
 ### Documentation and Skills Check
 

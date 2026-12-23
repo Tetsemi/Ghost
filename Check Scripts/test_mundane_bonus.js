@@ -114,6 +114,10 @@ eq(offered.slice().sort(), want.slice().sort(), "across the categories, every sk
 eq(/<input type="hidden" name="attr_mundane_bonus_lockflag" value="0" class="sheet-pick-lock"\/>\s*<div class="sheet-skill-pick">/.test(block), true, "the lock flag precedes the pick, so the skill pick lock rule applies");
 const ledger = stripped.slice(stripped.indexOf('<div class="sheet-tab-content sheet-ledger">'));
 eq(ledger.indexOf('name="attr_char_creation_lock"') < ledger.indexOf('class="sheet-mundane-bonus"') && ledger.indexOf('class="sheet-mundane-bonus"') < ledger.indexOf("skill_point_tracker-u"), true, "the row sits below the lock, inside the lock section");
+const stripCopy = (html) => (html.match(/<div class="sheet-trained-skills-strip">[\s\S]*?attr_trained_skills_duplicates_summary[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/)?.[0] || "").replace(/\s+/g, " ");
+const mundaneBlock = stripped.match(/<div class="sheet-mundane-bonus">[\s\S]*?attr_trained_skills_duplicates_summary[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/)?.[0] || "";
+eq(stripCopy(mundaneBlock) !== "" && stripCopy(mundaneBlock) === stripCopy(stripped), true, "the Mundane row repeats the Background and Career Trained Skills strip, markup for markup");
+eq(mundaneBlock.indexOf('class="sheet-skill-pick"') < mundaneBlock.indexOf('class="sheet-trained-skills-strip"'), true, "the strip sits below the dropdowns");
 eq(/\.sheet-awakened-controller\[value="1"\] ~ \.sheet-tab-content \.sheet-mundane-bonus \{\s*display: none;/.test(css), true, "the row is hidden for Awakened characters");
 eq(/input\.sheet-pick-cat\[value="combat"\] ~ select\.sheet-pick-combat,/.test(css), true, "CSS shows the Combat skill select");
 eq(/input\.sheet-pick-lock\[value="1"\] ~ \.sheet-skill-pick select \{[^}]*pointer-events: none;/.test(css), true, "the skill pick lock rule disables a fixed pick");

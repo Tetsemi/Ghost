@@ -76,7 +76,8 @@ if (/\.sheet-gear-flex\s*\{[^}]*flex-direction:\s*row/.test(css)) bad(".sheet-ge
 if (/\.sheet-cash-/.test(css)) bad("orphaned .sheet-cash-* CSS remains");
 if (!/\.sheet-gear-textarea\s*\{[^}]*height:\s*200px/.test(css)) bad(".sheet-gear-textarea is not 200px tall");
 if (!/\.sheet-gear-textarea\s*\{[^}]*width:\s*100%/.test(css)) bad(".sheet-gear-textarea is not full width");
-if (!/\.sheet-inventory \.sheet-inventory-collapsible input\.sheet-top-collapse:checked\s*~ \.sheet-section-body\s*\{\s*display:\s*none/.test(css)) bad("the Possessions-tab collapse rule is missing");
+/* One shared collapse rule since 2026-12-22 (design reuse review D6); test_collapse.js checks that it reaches every section. */
+if (!/\.sheet-tab-content input\.sheet-top-collapse:checked ~ \.sheet-section-body\s*\{\s*display:\s*none/.test(css)) bad("the shared collapse rule is missing");
 
 if (fails.length) { console.log("FAIL —\n  " + fails.join("\n  ")); process.exit(1); }
 console.log("PASS — Possessions: four stacked collapsible sections in the ruled order, the Cash fields and their keys and CSS retired, the stored attr and tab names untouched, the typo gone.");

@@ -23,7 +23,7 @@ Not covered: the roll templates, the API scripts and the translation text itself
 | D3 | Two designs for choosing a skill: the Lifestyle training facility and the skill pick | No | Medium | Small–medium |
 | D4 | Every gear section has its own copy of the same preset functions and watchers | No: the gear template tells you to copy | Medium | Large |
 | D5 | The same gear row CSS rule written 18 times | No | Low | Small |
-| D6 | One collapse design, its CSS copied per tab; the Summary tab works the opposite way | Partly | Low | Small |
+| D6 | One collapse design, its CSS copied per tab; the Summary tab works the opposite way | Partly | Low | Small: **fixed 2026-12-22** |
 | D7 | The exclusive skill set rule is written twice, once for Careers and once for Backgrounds | No | Medium | Small |
 | D8 | Exclusive tick boxes done four ways | Partly | Low | Small |
 | D9 | Cyberware capacity functions copied three times | No | Low | Small |
@@ -97,6 +97,8 @@ What is already consistent is listed at the end.
 - **Naming:** the ancestry `*_traits_open` attrs mean *collapsed* when ticked. Renaming them needs a migration, so leave the names and note them.
 
 **Recommendation:** replace the nine copies with one generic rule. Leave the Summary drawers and the weapon mods as they are.
+
+**Fixed 2026-12-22.** One pair of rules, scoped to `.sheet-tab-content` so it stays above the tiers' `display: flex` body rules, replaced the eight copies. A headless Chrome run ticked all 210 collapse boxes before and after: 207 behave exactly as before, and the three Vehicles sections (Vehicles, Vehicle Weapons, Vehicle Mods), which had used the Gear class outside the Gear tab and never collapsed, now do. The top two-column block, the Summary drawers and the weapon mods were left as they are. `test_collapse.js` is in the gate.
 
 ## D7. Exclusive skill sets written twice
 

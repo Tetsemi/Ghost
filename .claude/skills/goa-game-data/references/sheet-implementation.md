@@ -86,6 +86,8 @@ Pattern:
 </div>
 ```
 
+The three must be siblings, inside a `.sheet-tab-content`. **One pair of rules collapses every such section on every tab** (design reuse review D6, 2026-12-22): `.sheet-tab-content input.sheet-top-collapse:checked ~ .sheet-section-body` hides the body and `… ~ h4 .sheet-top-collapse-hit::after` shows "+". Write no tab-scoped copy for a new section: the eight copies it replaced had missed the Vehicles tab, whose three sections never collapsed. The `.sheet-tab-content` in the selector keeps it above the ancestry and career tiers' `display: flex` body rules; a new body rule must stay below it in specificity. The top two-column block nests its body one level deeper and keeps its own rule; the Summary tab's drawers are a different design. `test_collapse.js` checks all of this.
+
 ### Ancestry Talents Are a Four-Layer Feature
 
 Any ancestry talent **add, rename, or removal** touches all of the following. Missing any one produces a silent partial failure:

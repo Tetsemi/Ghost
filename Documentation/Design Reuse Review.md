@@ -82,6 +82,8 @@ What is already consistent is listed at the end.
 - **Size:** this removes several hundred lines.
 - **Risk:** it touches every gear section. A difftest that applies every preset in every section before and after, and compares the attrs written, would make the change safe.
 
+**Template rewritten 2026-12-23 (v5).** `GoA_Gear_Section_Template.md` Step 5 now describes the table entry, the fields function and the three shared functions in place of the per-section copies, so new sections stop copying; a new section before Todo 108 lands is raised with Kameron first. The code change itself is still Todo 108, after the gear update.
+
 ## D5. Gear row CSS copied per section
 
 **Found:** the same `display: flex` row rule is written 18 times, once per gear and manual section (`.repeating_clothinggear .flex-row`, `.repeating_disguisegear .flex-row` and so on). The fieldset reset is written 5 times, and the roll button rule twice.

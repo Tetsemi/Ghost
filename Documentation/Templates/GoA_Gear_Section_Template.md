@@ -1,18 +1,25 @@
 # Ghost of Arcadia — Gear Tab Section Template
 
-*v4 — Vehicle tab patterns, tooltip fix, val+roll pattern, i18n enforcement*
+*v5 (2026-12-23) — presets applied from one table of sections, no per-section copies (design reuse review D4, Todo 108). v4: vehicle tab patterns, tooltip fix, val+roll pattern, i18n enforcement*
 
 ---
 
 ## Overview
 
-Each gear section on the Gear tab follows the same pattern established by the Clothing & Streetwear section. This guide covers every file that needs to change for each new section and provides copy-paste templates for all of them.
+Each gear section on the Gear tab follows the same pattern established by the Clothing & Streetwear section. This guide covers every file that needs to change for each new section, with templates for the markup, the CSS and the data.
 
-The four files changed for every new section are:
+The three files changed for every new section are:
 
-- `ghost_of_arcadia.html` — data map, HTML, JS functions, watchers, init call
-- `ghost_of_arcadia.css` — column sizing and row rules
+- `ghost_of_arcadia.html` — data map, HTML, and one entry in the gear section table (no new functions or watchers)
+- `ghost_of_arcadia.css` — column sizing only
 - `translation.json` — all i18n keys
+
+> **New in v5 (2026-12-23)**
+>
+> - **No per-section worker code.** A section is one entry in the `gearSections` table, applied by shared functions (Step 5). v4 told each section to write its own `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` and three watchers; 13 sections did, which is design reuse review D4.
+> - **No per-section row or fieldset CSS** (D5, 2026-12-22): the old Step 6c rules are gone, and the fieldset reset instructions with them.
+> - **Placeholders** use the `— Select Item —` style (D10, 2026-12-22).
+> - The data map table at the end is generated from the sheet, with its real names.
 
 > **New in v4**
 >
@@ -38,9 +45,8 @@ Replace `SECTION` throughout with your section's short identifier (e.g. `disguis
 | Collapse checkbox id | `gear_SECTION_collapse` | `gear_clothing_collapse` |
 | i18n key prefix | `SECTION_` | `clothing_` |
 | CSS column classes | `.SECTION-name`, `.SECTION-rarity` etc. | `.clothing-name` |
-| Apply function (repeating) | `applySECTIONPreset(p, key)` | `applyClothingPreset` |
-| Apply function (static) | `applySECTIONPresetStatic(n, key)` | `applyClothingPresetStatic` |
-| Init function | `initSECTIONPresets()` | `initClothingPresets` |
+| Gear table entry | `gearSections.SECTION` (Step 5) | `gearSections.clothing` |
+| Attr stem | `SECTION_<field>` on repeating rows, `SECTION<n>_<field>` on static rows | `clothing_effect`, `clothing1_effect` |
 
 ---
 
@@ -70,7 +76,7 @@ Use fixed pixel widths for all columns — do **NOT** use flex percentages. The 
 
 ## Step 1 — Data Map (HTML)
 
-Add the data map object inside the `<script>` block, grouped with the other data maps. Alphabetize entries within the map.
+Add the data map object inside the `<script>` block, grouped with the other data maps. Alphabetize entries within the map. Stamp every entry's `source` from the document the data came from: major version 3 (`3.YYMMDD`, ruled 2026-12-08), and `field_reference-u` for data from the First Edition's Volume II. (Most gear entries still cite the earlier `gear_loadout-u` document until the gear update, Todo 57.)
 
 If the section references a skill, store the **skillDataMap key** (e.g. `"drive_auto"`) in the `skill` field — not the sheet attribute name. The apply function resolves `skillDataMap[data.skill].bonus` to get the attr name and `skillDataMap[data.skill].label` for display.
 
@@ -92,8 +98,8 @@ const SECTIONDataMap = {
 		cost:       0,
 		rarity:     "common",
 		effect_key: "SECTION_item_key_effect-u",
-		source: { doc: "gear_loadout-u", version: "2.260327",
-		          date: "2026-03-27", section: "SECTION_source-u" },
+		source: { doc: "field_reference-u", version: "3.YYMMDD",
+		          date: "YYYY-MM-DD", section: "SECTION_source-u" },
 	},
 };
 ```
@@ -120,7 +126,7 @@ Add all keys in alphabetical order within the file. The four rarity abbreviation
 "SECTION_item_name-u": "Item",
 "SECTION_preset-u": "SECTION Preset",
 "SECTION_rarity-u": "R",
-"SECTION_select_placeholder-u": "--- select item ---",
+"SECTION_select_placeholder-u": "— Select Item —",
 "SECTION_source-u": "Section Display Name",
 ```
 
@@ -141,7 +147,7 @@ Add all keys in alphabetical order within the file. The four rarity abbreviation
 
 **Before writing any CSS, read the surrounding section start/end markers.** Insert rules inside the correct named section only. Never add CSS from one section into another section's boundary block.
 
-Add the CSS block inside the appropriate section area. Also add the new fieldset names to the **fieldset reset block inside that same section** — not to the Combat section's reset block.
+Add the CSS block inside the appropriate section area. Add no fieldset reset: one shared rule resets every repeating fieldset (see below).
 
 ```css
 /* ---- SECTION section flex-cell column sizing ---- */
@@ -189,15 +195,15 @@ Add the new section inside the `sheet-gear` tab div, after the closing `</div>` 
 ```html
 <div class="flex-cell SECTION-effect">
     <div class="sheet-skill-tooltip has-notes">
-        <div class="sheet-skill-tooltip-preview"><span name="attr_SECTION_effect_preview_mdr"></span></div>
-        <div class="sheet-tooltip-bubble"><span name="attr_SECTION_effect_mdr"></span></div>
+        <div class="sheet-skill-tooltip-preview"><span name="attr_SECTION_effect"></span></div>
+        <div class="sheet-tooltip-bubble"><span name="attr_SECTION_effect"></span></div>
     </div>
 </div>
 ```
 
 **Critical:** `sheet-tooltip-bubble` — not `sheet-skill-tooltip-bubble`. The wrong class has no CSS hover rule and the bubble never appears.
 
-Both `attr_SECTION_effect_preview_mdr` and `attr_SECTION_effect_mdr` receive the **full effect text** from `tr(data.effect_key)`. CSS handles visual clipping of the preview. Never truncate in JS.
+The preview and the bubble show the same attr, `attr_SECTION_effect`, which holds the **full effect text** from `tr(entry.effect_key)` (the `effect` field, Step 5). CSS handles visual clipping of the preview. Never truncate in JS.
 
 ### Val+Roll cell HTML
 
@@ -216,7 +222,7 @@ The button is `opacity: 0; position: absolute` covering the full cell — clicki
 
 ### Roll name attribute
 
-**Never use `@{SECTION_preset}` in a roll name field** — that resolves to the raw DataMap key (e.g. `cargo_van`), not a display name. Always write a `SECTION_name_display_mdr` attr via `tr(data.name_key)` in the apply function and reference `@{SECTION_name_display_mdr}` in the roll formula.
+**Never use `@{SECTION_preset}` in a roll name field** — that resolves to the raw DataMap key (e.g. `cargo_van`), not a display name. Add a `name_display_mdr` field, `tr(entry.name_key)`, to the section's fields function (Step 5) and reference `@{SECTION_name_display_mdr}` in the roll formula.
 
 ### Full section template
 
@@ -247,7 +253,7 @@ The button is `opacity: 0; position: absolute` covering the full cell — clicki
                     <div class="flex-row">
                         <div class="flex-cell SECTION-name">
                             <select name="attr_SECTION_preset">
-                                <option value="" data-i18n="SECTION_select_placeholder-u">--- select ---</option>
+                                <option value="" data-i18n="SECTION_select_placeholder-u">— Select Item —</option>
                                 <!-- options -->
                             </select>
                         </div>
@@ -261,8 +267,8 @@ The button is `opacity: 0; position: absolute` covering the full cell — clicki
                         <div class="flex-cell SECTION-price"><span name="attr_SECTION_price"></span></div>
                         <div class="flex-cell SECTION-effect">
                             <div class="sheet-skill-tooltip has-notes">
-                                <div class="sheet-skill-tooltip-preview"><span name="attr_SECTION_effect_preview_mdr"></span></div>
-                                <div class="sheet-tooltip-bubble"><span name="attr_SECTION_effect_mdr"></span></div>
+                                <div class="sheet-skill-tooltip-preview"><span name="attr_SECTION_effect"></span></div>
+                                <div class="sheet-tooltip-bubble"><span name="attr_SECTION_effect"></span></div>
                             </div>
                         </div>
                     </div>
@@ -275,30 +281,67 @@ The button is `opacity: 0; position: absolute` covering the full cell — clicki
 
 ---
 
-## Step 5 — JS Apply Function
+## Step 5 — Register the Section in the Gear Table
+
+A gear section's presets are applied by shared functions that read one table, `gearSections`. A new section is **one entry in that table**. Do not write `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` or preset select watchers for it: v4 of this template prescribed them, so every section copied the one before, and 13 sections now carry the same three functions and 47 near-identical watchers (design reuse review D4). The `roll20-sheet-workers` rule is the same: parameterise parallel functions by section; do not copy them.
+
+> **STATUS (2026-12-23)**
+>
+> The table and the shared functions are Todo 108. They are built after the gear update (Todo 57), which rewrites the gear data anyway, and come with a difftest that applies every preset in every section before and after. Until then the existing sections keep their own functions, and the names below (`gearSections`, `gearStandardFields`, `applyGearPreset`, `initGearPresets`, `registerGearPresetWatchers`) are the planned ones, to be confirmed when Todo 108 is built.
+>
+> **A new gear section added before Todo 108 lands is not copied from an existing one.** Raise it with Kameron first. The expected answer is to build the shared functions below in the same delivery, with the new section as the first `gearSections` entry, and leave the existing sections to Todo 108.
+
+### 5a — The table entry
 
 ```javascript
-/* ── Core: fill display attrs for one SECTION row (repeating) ─── */
-function applySECTIONPreset(p, presetKey) {
-	const entry = presetKey ? SECTIONDataMap[presetKey] : null;
-	const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
-	const effectFull = entry ? tr(entry.effect_key) : " ";
-	setAttrs({
-		[p + "SECTION_name_display_mdr"]: entry ? tr(entry.name_key)                      : " ",
-		[p + "SECTION_effect_preview_mdr"]: effectFull,
-		[p + "SECTION_effect_mdr"]:         effectFull,
-		[p + "SECTION_rarity"]:             entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "SECTION_price"]:              gearPriceText(entry),
-	});
-}
+/* One entry per gear section, alphabetical by key. The shared functions read it; a section adds no functions of its own. */
+const gearSections = {
+	SECTION: {
+		map:        SECTIONDataMap,            // the section's DataMap
+		stem:       "SECTION",                 // repeating rows write SECTION_<field>, static rows SECTION<n>_<field>
+		repeating:  "repeating_SECTIONgear",   // the preset fieldset
+		staticRows: 2,                         // SECTION1 and SECTION2; 0 for a section without static rows
+		fields:     gearStandardFields,        // what the preset writes (5b)
+	},
+};
+```
+
+### 5b — The fields function
+
+One function returns every attr the preset owns, as field name → value, from the DataMap entry, or from `null` when the select is cleared. It is the one list used to apply, deselect and reset (the *Owned attrs of a preset* house design), so clearing the select clears every field and nothing is left behind.
+
+```javascript
+/* The fields most sections need: the effect text, the rarity letter and the price. */
+const gearStandardFields = (entry) => ({
+	effect: entry && entry.effect_key ? tr(entry.effect_key) : " ",
+	rarity: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
+	price:  gearPriceText(entry),
+});
+
+/* A section with more columns spreads the standard fields and adds its own. */
+const SECTIONFields = (entry) => ({
+	...gearStandardFields(entry),
+	bonus_mdr: entry && entry.skill_bonus_pct ? "+" + entry.skill_bonus_pct + "%" : " ",
+});
 ```
 
 **Rules:**
-- Never use `if (!entry) return` — always call `setAttrs` so fields clear on deselect.
-- Pass `" "` (single space) when clearing — Roll20 ignores `setAttrs` that set a value to `""`.
-- `effectFull` goes to **both** `effect_preview_mdr` and `effect_mdr`. CSS handles visual clipping.
-- All display strings (condition labels, speed, category, fallback "Any") must use `tr()`. If the key doesn't exist yet, add it to `translation.json` first.
-- If the section has a `skill` field, look it up via `skillDataMap[entry.skill].bonus` for the attr name and `skillDataMap[entry.skill].label` for display — never hardcode the attr name.
+- Return a value for every field when `entry` is `null`: `" "` (single space) for a display span, since Roll20 ignores a `setAttrs` to `""`, and `"0"` for anything used inside dice math. Never return early.
+- The effect goes in one `effect` field, which the preview and the bubble both show (Step 4). CSS handles the clipping; never truncate in JS.
+- All display strings through `tr()`. If the key doesn't exist yet, add it to `translation.json` first.
+- A `skill` field holds the `skillDataMap` key: look up `skillDataMap[entry.skill].bonus` for the attr name and `.label` for the display name. Never hardcode the attr name.
+- Only computed attrs. The player's own attrs (Qty, Equipped, a typed note) are never in `fields`, so the on-open re-apply cannot overwrite them.
+- A field that needs another attr's value (MedTech's skill value is the skill plus the kit's bonus) is declared in the entry as `reads: (entry) => [attr, …]`; the shared apply fetches those attrs and passes their values to `fields(entry, values)` as the second argument.
+
+### 5c — The shared functions
+
+| Function | Job |
+|---|---|
+| `applyGearPreset(sectionKey, rowPrefix, presetKey)` | Looks up the entry, fetches any `reads`, calls `fields`, and writes `rowPrefix + field` for every field. `rowPrefix` is `repeating_SECTIONgear_<id>_SECTION_` on a repeating row and `SECTION<n>_` on a static row, so one function serves both. |
+| `initGearPresets()` | Called once from `initializeSheetOnOpen`: re-applies every stored preset in every section, static and repeating rows alike. |
+| `registerGearPresetWatchers()` | Registers the preset select watchers for every section from the table: `change:<repeating>:SECTION_preset`, and `change:SECTION<n>_preset` for each static row. |
+
+A new section therefore needs no init call, no watcher and no apply function: its table entry is picked up by all three.
 
 ---
 
@@ -341,23 +384,11 @@ The manual fieldset is always separated from the preset fieldset by a divider ru
 
 ### 6c — CSS additions
 
-```css
-/* Add manual fieldset to the fieldset reset block (inside this section's CSS boundary) */
-.ui-dialog .tab-content .charsheet fieldset.repeating_SECTIONmanual {
-	margin: 0; padding: 0; border: none;
-}
-
-/* Manual rows share the same flex-row sizing as the preset rows */
-.ui-dialog .tab-content .charsheet .repeating_SECTIONmanual .flex-row {
-	display: flex; flex-wrap: nowrap; flex-direction: row;
-	align-items: center; width: 100%; height: var(--cs_row_height);
-	padding: 0; margin: 0; gap: 0;
-}
-```
+None. The manual rows sit inside the section's `sheet-gear-collapsible` div, so the shared `.sheet-gear-collapsible .flex-row` rule sizes them like the preset rows, and the shared `fieldset[class^="repeating_"]` rule resets the fieldset (D5). A per-section copy fails `test_gear_rows.js`. In Roll20 a `.repeating_SECTIONmanual` selector matches nothing anyway: Roll20 draws repeating rows in a `.repcontainer`.
 
 ### 6d — JS: named `const` function for manual watchers
 
-Each manual fieldset has its own named `const` arrow function. Declared in the **Initialization Section** (before `/* Initialization Section - End */`), called from `afterAllSets` inside `initializeSheetOnOpen`. Do not use an IIFE.
+Manual rows have watchers of their own, because they parse what the player types rather than apply a preset. Declare them in one named `const` arrow function in the **Initialization Section** (before `/* Initialization Section - End */`), called from `afterAllSets` inside `initializeSheetOnOpen`. Do not use an IIFE. Before writing one, look for an existing manual section whose watchers do the same job (the weapon, grenade and vehicle manual watchers are already parameterised by section); extend it with a parameter rather than copying it.
 
 ```javascript
 const registerSECTIONManualWatchers = () => {
@@ -384,8 +415,7 @@ const initSECTIONManualAttrs = () => {
 	});
 };
 
-// In afterAllSets inside initializeSheetOnOpen:
-initSECTIONPresets();
+// In afterAllSets inside initializeSheetOnOpen (the presets are covered by initGearPresets):
 initSECTIONManualAttrs();
 registerSECTIONManualWatchers();
 ```
@@ -396,7 +426,7 @@ registerSECTIONManualWatchers();
 
 | Gotcha | What to do |
 |---|---|
-| Fields don't clear on deselect | Never use `if (!entry) return`. Always call `setAttrs`. Pass `" "` (not `""`) when clearing. |
+| Fields don't clear on deselect | The fields function returns every field for a `null` entry (Step 5b): `" "` for a display span (not `""`, which Roll20 ignores), `"0"` inside dice math. Never return early. |
 | `class=` on named spans ignored | Use a wrapper div for styling. The rarity span is the exception — single letter, no truncation needed. |
 | Column widths don't add up | When adding or removing a column, adjust the others. Standard total is 813px: 190 + 24 + 24 + 40 + 64 + 471. |
 | Tooltip bubble never appears | Bubble class must be `sheet-tooltip-bubble` — NOT `sheet-skill-tooltip-bubble`. The wrong class has no hover rule. Both `sheet-skill-tooltip` and `has-notes` must be on the wrapper div. |
@@ -410,8 +440,8 @@ registerSECTIONManualWatchers();
 | Val column shows dice icon, not value | Use `sheet-val-roll-static` — a wrapper with a `readonly` input showing the value and an `opacity:0` button covering the cell. The column needs `position: relative`. No separate button column. |
 | Top-level attr unresolved in repeating span | `<span name="attr_gunnery_mdr">` inside a repeating fieldset won't resolve top-level attrs. Write a per-row copy of the value as a hidden attr via the apply function, and add a sync watcher on the source attr. |
 | Hardcoded display strings break translation | Any string written to a display attr via `setAttrs` must use `tr()`. Add missing keys to `translation.json` before writing the JS. |
-| CSS inserted in wrong section | Always read surrounding section start/end markers. Combat reset block is Combat-only. Vehicle resets go in Vehicle section. New gear resets go in Gear section. |
-| Init overwrites player state | When re-applying presets on `sheet:opened`, fetch existing stateful values (HP, ammo, etc.) and pass a `preserveState` flag. Never unconditionally overwrite. |
+| CSS inserted in wrong section | Always read surrounding section start/end markers, and put the column widths inside the section's own block. A gear section writes no row or fieldset reset (D5). |
+| Init overwrites player state | `initGearPresets` re-applies every preset on open and writes only the `fields`. Keep the player's own attrs (Qty, Equipped, HP, ammo) out of `fields`. |
 
 ---
 
@@ -441,18 +471,17 @@ registerSECTIONManualWatchers();
 - [ ] HTML rarity cells — plain named span, no wrapper div needed
 - [ ] CSS — column widths in pixels, not flex percentages
 - [ ] CSS — total column width 813px (190 + 24 + 24 + 40 + 64 + 471)
-- [ ] CSS — fieldset reset block inside this section's CSS boundary (not Combat)
+- [ ] CSS — no row or fieldset rule for the section (`test_gear_rows.js`)
 - [ ] CSS — tooltip scoped rules added for preview width
 - [ ] CSS — val+roll columns have `position: relative`
-- [ ] JS — NO `if (!entry) return` — always call `setAttrs`
+- [ ] JS — one `gearSections` entry (`map`, `stem`, `repeating`, `staticRows`, `fields`), alphabetical by key
+- [ ] JS — no `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` or preset select watchers (before Todo 108 lands: asked Kameron first, Step 5)
+- [ ] JS — `fields` returns every owned attr, with `" "` or `"0"` for a `null` entry; no early return
+- [ ] JS — rarity through `rarityAbbrevKey` and price through `gearPriceText` (both in `gearStandardFields`); the manual row has a typed `attr_SECTION_price_mdr` number input
+- [ ] JS — any other attr the fields need listed in `reads`
+- [ ] JS — the player's own attrs (Qty, Equipped) not in `fields`
 - [ ] JS — all display strings via `tr()`, no hardcoded English
 - [ ] JS — no `substring()` or `"…"` truncation
-- [ ] JS — `applySECTIONPreset` and `applySECTIONPresetStatic` defined
-- [ ] JS — rarity written via `rarityAbbrevKey[entry.rarity]` in both apply functions
-- [ ] JS — price written via `gearPriceText(entry)` in both apply functions; the manual row has a typed `attr_SECTION_price_mdr` number input
-- [ ] JS — three change watchers registered (repeating + static 1 + static 2)
-- [ ] JS — `initSECTIONPresets` defined and called in `sheet:opened`
-- [ ] JS — init fetches existing stateful values before applying presets
 
 ### Manual section (Step 6)
 
@@ -462,28 +491,32 @@ registerSECTIONManualWatchers();
 - [ ] HTML — hidden persistent attrs at grid-row level (not inside `flex-row`)
 - [ ] HTML — rarity is a `<select>` not a `<span>` (user picks C/I/P/R)
 - [ ] HTML — all display fields are `<input type="text">` (user editable)
-- [ ] CSS — `repeating_SECTIONmanual` fieldset reset inside this section's CSS boundary
-- [ ] CSS — `repeating_SECTIONmanual .flex-row` shares the same sizing rule
-- [ ] JS — `registerSECTIONManualWatchers` declared as `const` arrow function, called from `afterAllSets`
+- [ ] CSS — none for the manual rows (the shared row and fieldset rules cover them)
+- [ ] JS — `registerSECTIONManualWatchers` declared as `const` arrow function, called from `afterAllSets`, unless an existing parameterised manual watcher can take the section
 - [ ] JS — `initSECTIONManualAttrs()` defined and called from `afterAllSets`
 
 ---
 
 ## Existing Data Maps Available
 
-| Const name | Key prefix | Extra fields beyond name/cost/rarity/effect |
-|---|---|---|
-| `clothingDataMap` | `clothing_` | — (effect only) |
-| `disguiseGearDataMap` | `gear_` | `skill_bonus_pct`, `skill_bonus_die`, `skill` |
-| `bypassToolsDataMap` | `gear_` | `skill_bonus_pct` |
-| `commsDataMap` | `gear_` | `skill_bonus_pct`, `skill` |
-| `medtechDataMap` | `gear_` | `uses`, `skill_bonus_pct`, `roll_required`, `ticks_saturation` |
-| `survivalGearDataMap` | `gear_` | `uses`, `skill_bonus_pct`, `skill_bonus_die`, `skill` |
-| `generalUtilityGearDataMap` | `gear_` | `skill_bonus_pct`, `skill` |
-| `arcaneSuppliesDataMap` | `gear_` | `uses` |
-| `weaponDataMap` | `weapon_` | `category`, `damage`, `mode`, `cap`, `mod_slots`, `traits`, `m32_compatible` |
-| `armorDataMap` | `armor_` | `physical`, `arcane`, `layer`, `category`, `traits` |
-| `explosivesDataMap` | `explosive_` | `blast_primary`, `blast_secondary`, `save_stat`, `damage_primary`, `m32_compatible` |
-| `vehiclesDataMap` | `vehicle_` | `skill` (skillDataMap key), `hp`, `dr`, `vs`, `defense`, `defense_hardened`, `speed`, `handling`, `crew_min`, `crew_max`, `hardpoints`, `mod_slots` |
-| `vehicleWeaponsDataMap` | `vweapon_` | `damage`, `mode`, `mount`, `shots`, `shots_note`, `target_class`, `traits` |
-| `vehicleModsDataMap` | `vmod_` | `category`, `mod_slots`, `vehicle_req` |
+The Gear tab's DataMaps, generated from `ghost_of_arcadia.html` on 2026-12-23. *Prefix* is the shared start of the entries' `name_key`; *Extra fields* are the fields beyond `name_key`, `cost`, `rarity`, `effect_key` and `source`. The weapon, explosive and vehicle maps are listed in Claude.md.
+
+| Const name | Entries | Prefix | Extra fields |
+|---|---|---|---|
+| `arcaneSuppliesDataMap` | 4 | `gear_` | `uses` |
+| `armorDataMap` | 15 | `armor_` | `category`, `category_key`, `layer`, `layer_key`, `pcell_required`, `physical`, `trait_keys`, `traits`, `veil` |
+| `botsDataMap` | 5 | `bot_` | `armed`, `security_rating` |
+| `bypassToolsDataMap` | 4 | `gear_` | `skill_bonus_pct` |
+| `clothingDataMap` | 10 | `clothing_` | — |
+| `commsDataMap` | 5 | `gear_` | `skill`, `skill_bonus_pct` |
+| `disguiseGearDataMap` | 4 | `gear_` | `skill`, `skill_bonus_die`, `skill_bonus_pct` |
+| `dronesDataMap` | 7 | `drone_` | `armed`, `disposable` |
+| `entertainmentDataMap` | 19 | `ent_` | `category`, `cost_max`, `cost_min`, `illegal_risk`, `lang_rating`, `requires_skill_rig`, `skill_bonus_pct`, `uses` |
+| `medtechDataMap` | 8 | `gear_` | `heal_roll`, `heals_strain`, `roll_required`, `skill_bonus_pct`, `ticks_saturation`, `uses` |
+| `omnidecksDataMap` | 8 | `gear_` | `mod_slots`, `program_slots`, `stability` |
+| `omniDevicesDataMap` | 5 | `gear_omni_` | `arcane_compat`, `privacy_mode`, `profiles`, `veil_reg` |
+| `pharmaceuticalsDataMap` | 13 | `pharma_` | — |
+| `strainCompoundsDataMap` | 6 | `gear_` | `daily_limit`, `dose_count`, `strain_restore` |
+| `surveillanceDataMap` | 6 | `gear_` | — |
+| `survivalGearDataMap` | 7 | `gear_` | `skill`, `skill_bonus_die`, `skill_bonus_pct`, `uses` |
+| `utilityGearDataMap` | 13 | `gear_` | `skill`, `skill_bonus_pct` |

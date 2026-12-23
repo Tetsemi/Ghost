@@ -49,7 +49,8 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 
 ## A gear section
 - **Template:** `Documentation/Templates/GoA_Gear_Section_Template.md`. A section carries `.sheet-gear-collapsible`, which gives its rows the shared row rule (D5); write no per-section row or fieldset CSS (`test_gear_rows.js`).
-- **Worker today:** one `apply<Section>Preset` and `apply<Section>PresetStatic` per section, as the template prescribes. D4 plans one table-driven apply; until then copy the nearest section exactly.
+- **Worker:** one entry in the `gearSections` table, applied by shared functions (`applyGearPreset`, `initGearPresets`, `registerGearPresetWatchers`), with a fields function that returns every attr the preset owns (template Step 5, v5 of 2026-12-23). The 13 existing sections still carry their own `apply<Section>Preset`, `apply<Section>PresetStatic` and `init<Section>Presets` until Todo 108 builds the table after the gear update.
+- **Don't:** copy the nearest section's functions and watchers, which is how the 13 copies came about (D4). A new section before Todo 108 lands is raised with Kameron first; the expected answer is to build the shared functions with the new section as the first entry.
 - **Row help:** the effect cell is a clipped preview plus the bubble (`.clothing-effect .sheet-tooltip-bubble`).
 
 ## A card that a repeating row rolls

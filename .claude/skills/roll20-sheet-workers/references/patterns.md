@@ -102,6 +102,8 @@ Never work out which control fired by comparing stored values: a stale value in 
 
 Guard every `.match(...)[1]`, on attr values as well as `sourceAttribute`: an unmatched pattern throws a `TypeError` that kills the handler. Search for `.match(` followed by `[1]` whatever the receiver, and use `?.[1]` with an early return.
 
+`eventInfo.sourceType` is `"player"` or `"sheetworker"`; the wiki says no more than that (*Sheet Worker Scripts*). Treat it as a hint, not proof. Once (GoA, 2026-12-23) a player's untick of a Flaw box, made after a reopen, arrived as `"sheetworker"` though no worker writes that attr, and it could not be reproduced on the same box or another, open or reopened; the likely reading is a Roll20 timing quirk. A watcher that returns early on `"sheetworker"` to ignore its own writes would have skipped that player's change, so before relying on `sourceType` for anything that matters, check whether a worker can write the attr at all; where none can, the early return guards nothing.
+
 ## The whole-section event, and what +Add does not fire
 
 `change:repeating_<section>` with no attr name fires whenever any attribute in the section changes (wiki, *Sheet Worker Scripts*). That includes the worker's own `setAttrs` into the section, unless silent.

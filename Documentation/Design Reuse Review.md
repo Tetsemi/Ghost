@@ -19,7 +19,7 @@ Not covered: the roll templates, the API scripts and the translation text itself
 | # | Finding | Deliberate? | Risk | Size |
 |---|---|---|---|---|
 | D1 | 84 browser tooltips beside the themed bubble, plus 240 untranslated "Toggle section" tooltips | No | Low | Medium |
-| D2 | Home District is one 37-option select; the residence already uses Zone then District | No (built 2026-12-22) | Low | Small |
+| D2 | Home District is one 37-option select; the residence already uses Zone then District | No (built 2026-12-22) | Low | Small: **fixed 2026-12-22** |
 | D3 | Two designs for choosing a skill: the Lifestyle training facility and the skill pick | No | Medium | Small–medium |
 | D4 | Every gear section has its own copy of the same preset functions and watchers | No: the gear template tells you to copy | Medium | Large |
 | D5 | The same gear row CSS rule written 18 times | No | Low | Small |
@@ -51,6 +51,8 @@ What is already consistent is listed at the end.
 **Found:** the Home District (item 75, built 2026-12-22) is one select of all 36 districts in alphabetical order. It should have reused the residence's pair; this is the same mistake as the first Mundane build.
 
 **Recommendation:** rebuild it as Zone then District. Keep `home_district` as the resolved district key, as `mundane_bonus_skill` is, so existing picks keep working and no migration is needed. The roll card text and the themed help stay as they are.
+
+**Fixed 2026-12-22** as recommended: the residence's Zone select and per-zone District selects were copied with only the attr names changed, and the residence's CSS rule extended to them.
 
 ## D3. Two designs for choosing a skill
 

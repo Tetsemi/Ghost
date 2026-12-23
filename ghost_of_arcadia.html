@@ -35376,7 +35376,7 @@
 							</div>
 						</div>
 
-						<!-- Home District (Todo 75): Bonus Die on Navigate and Streetwise while operating there -->
+						<!-- Home District (Todo 75): Bonus Die on Navigate and Streetwise while operating there; Zone then District, as the residence -->
 						<div class="ls-row ls-row-computed">
 							<div class="ls-label-cell ls-label-wide">
 								<div class="sheet-skill-tooltip has-notes">
@@ -35387,47 +35387,100 @@
 									</div>
 								</div>
 							</div>
-							<div class="ls-control-cell ls-district-cell">
-								<select name="attr_home_district">
-									<option value="" data-i18n="home_district_none-u">── No Home District ──</option>
-									<option value="ashline_corridor" data-i18n="district_ashline_corridor-u">Ashline Corridor</option>
-									<option value="azurefall_coast" data-i18n="district_azurefall_coast-u">Azurefall Coast</option>
-									<option value="bastion_circle" data-i18n="district_bastion_circle-u">Bastion Circle</option>
-									<option value="bayside_heights" data-i18n="district_bayside_heights-u">Bayside Heights</option>
-									<option value="bramble_district" data-i18n="district_bramble_district-u">Bramble District</option>
-									<option value="breakwater_reach" data-i18n="district_breakwater_reach-u">Breakwater Reach</option>
-									<option value="cinderpoint" data-i18n="district_cinderpoint-u">Cinderpoint</option>
-									<option value="civic_crown" data-i18n="district_civic_crown-u">Civic Crown</option>
-									<option value="civic_meridian" data-i18n="district_civic_meridian-u">Civic Meridian</option>
-									<option value="crossline_ward" data-i18n="district_crossline_ward-u">Crossline Ward</option>
-									<option value="crownshore_parklands" data-i18n="district_crownshore_parklands-u">Crownshore Parklands</option>
-									<option value="driftmarrow" data-i18n="district_driftmarrow-u">Driftmarrow</option>
-									<option value="glasswake_terrace" data-i18n="district_glasswake_terrace-u">Glasswake Terrace</option>
-									<option value="greenveil_district" data-i18n="district_greenveil_district-u">Greenveil District</option>
-									<option value="greybridge_hold" data-i18n="district_greybridge_hold-u">Greybridge Hold</option>
-									<option value="halcyon_quay" data-i18n="district_halcyon_quay-u">Halcyon Quay</option>
-									<option value="hollowfield" data-i18n="district_hollowfield-u">Hollowfield</option>
-									<option value="hollowspire" data-i18n="district_hollowspire-u">Hollowspire</option>
-									<option value="ironwake_flats" data-i18n="district_ironwake_flats-u">Ironwake Flats</option>
-									<option value="kilnreach" data-i18n="district_kilnreach-u">Kilnreach</option>
-									<option value="luminous_reliquary" data-i18n="district_luminous_reliquary-u">Luminous Reliquary</option>
-									<option value="merchants_row" data-i18n="district_merchants_row-u">Merchant's Row</option>
-									<option value="meridian_reach" data-i18n="district_meridian_reach-u">Meridian Reach</option>
-									<option value="midlight" data-i18n="district_midlight-u">Midlight</option>
-									<option value="pinnacle_ward" data-i18n="district_pinnacle_ward-u">Pinnacle Ward</option>
-									<option value="portfall_flats" data-i18n="district_portfall_flats-u">Portfall Flats</option>
-									<option value="praxis_spire" data-i18n="district_praxis_spire-u">Praxis Spire</option>
-									<option value="sovereign_row" data-i18n="district_sovereign_row-u">Sovereign Row</option>
-									<option value="spirebelt_commons" data-i18n="district_spirebelt_commons-u">Spirebelt Commons</option>
-									<option value="spirecrest_enclaves" data-i18n="district_spirecrest_enclaves-u">Spirecrest Enclaves</option>
-									<option value="the_stacks" data-i18n="district_the_stacks-u">The Stacks</option>
-									<option value="tidebreak_sector" data-i18n="district_tidebreak_sector-u">Tidebreak Sector</option>
-									<option value="veilcrest" data-i18n="district_veilcrest-u">Veilcrest</option>
-									<option value="veilspire_hill" data-i18n="district_veilspire_hill-u">Veilspire Hill</option>
-									<option value="verdant_reach" data-i18n="district_verdant_reach-u">Verdant Reach</option>
-									<option value="writstone_circle" data-i18n="district_writstone_circle-u">Writstone Circle</option>
+							<input type="hidden" name="attr_home_zone" value=""/>
+							<div class="ls-control-cell ls-zone-cell">
+								<select name="attr_home_zone_select">
+									<option value="" data-i18n="lifestyle_select_zone-u">── Select Zone ──</option>
+									<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
+									<option value="ashfall"   data-i18n="zone_ashfall-u">Ashfall Expanse</option>
+									<option value="bay"       data-i18n="zone_bay-u">Bay &amp; Industrial</option>
+									<option value="core"      data-i18n="zone_core-u">Core Districts</option>
+									<option value="fringe"    data-i18n="zone_fringe-u">Fringe Districts</option>
+									<option value="midline"   data-i18n="zone_midline-u">Midline Districts</option>
+									<option value="periphery" data-i18n="zone_periphery-u">Periphery</option>
+									<option value="prestige"  data-i18n="zone_prestige-u">Prestige Districts</option>
 								</select>
 							</div>
+							<div class="ls-control-cell ls-district-cell">
+								<!-- Per-zone district selects — CSS hides all, shows matching zone -->
+								<div class="lifestyle-district-group district-zone-arcology">
+									<select name="attr_home_district_arcology">
+										<option value="" data-i18n="lifestyle_select_district-u">── Select District ──</option>
+										<option value="civic_crown"         data-i18n="district_civic_crown-u">Civic Crown</option>
+										<option value="hollowspire"         data-i18n="district_hollowspire-u">Hollowspire</option>
+										<option value="luminous_reliquary"  data-i18n="district_luminous_reliquary-u">Luminous Reliquary</option>
+										<option value="praxis_spire"        data-i18n="district_praxis_spire-u">Praxis Spire</option>
+									</select>
+								</div>
+								<div class="lifestyle-district-group district-zone-ashfall">
+									<select name="attr_home_district_ashfall">
+										<option value="" data-i18n="lifestyle_select_district-u">── Select District ──</option>
+										<option value="breakwater_reach"    data-i18n="district_breakwater_reach-u">Breakwater Reach</option>
+										<option value="cinderpoint"         data-i18n="district_cinderpoint-u">Cinderpoint</option>
+										<option value="crownshore_parklands" data-i18n="district_crownshore_parklands-u">Crownshore Parklands</option>
+										<option value="greybridge_hold"     data-i18n="district_greybridge_hold-u">Greybridge Hold</option>
+									</select>
+								</div>
+								<div class="lifestyle-district-group district-zone-bay">
+									<select name="attr_home_district_bay">
+										<option value="" data-i18n="lifestyle_select_district-u">── Select District ──</option>
+										<option value="bayside_heights"     data-i18n="district_bayside_heights-u">Bayside Heights</option>
+										<option value="driftmarrow"         data-i18n="district_driftmarrow-u">Driftmarrow</option>
+										<option value="halcyon_quay"        data-i18n="district_halcyon_quay-u">Halcyon Quay</option>
+										<option value="ironwake_flats"      data-i18n="district_ironwake_flats-u">Ironwake Flats</option>
+										<option value="verdant_reach"       data-i18n="district_verdant_reach-u">Verdant Reach</option>
+									</select>
+								</div>
+								<div class="lifestyle-district-group district-zone-core">
+									<select name="attr_home_district_core">
+										<option value="" data-i18n="lifestyle_select_district-u">── Select District ──</option>
+										<option value="bastion_circle"      data-i18n="district_bastion_circle-u">Bastion Circle</option>
+										<option value="civic_meridian"      data-i18n="district_civic_meridian-u">Civic Meridian</option>
+										<option value="pinnacle_ward"       data-i18n="district_pinnacle_ward-u">Pinnacle Ward</option>
+										<option value="sovereign_row"       data-i18n="district_sovereign_row-u">Sovereign Row</option>
+										<option value="writstone_circle"    data-i18n="district_writstone_circle-u">Writstone Circle</option>
+									</select>
+								</div>
+								<div class="lifestyle-district-group district-zone-fringe">
+									<select name="attr_home_district_fringe">
+										<option value="" data-i18n="lifestyle_select_district-u">── Select District ──</option>
+										<option value="greenveil_district"  data-i18n="district_greenveil_district-u">Greenveil District</option>
+										<option value="hollowfield"         data-i18n="district_hollowfield-u">Hollowfield</option>
+										<option value="kilnreach"           data-i18n="district_kilnreach-u">Kilnreach</option>
+										<option value="the_stacks"          data-i18n="district_the_stacks-u">The Stacks</option>
+										<option value="tidebreak_sector"    data-i18n="district_tidebreak_sector-u">Tidebreak Sector</option>
+									</select>
+								</div>
+								<div class="lifestyle-district-group district-zone-midline">
+									<select name="attr_home_district_midline">
+										<option value="" data-i18n="lifestyle_select_district-u">── Select District ──</option>
+										<option value="crossline_ward"      data-i18n="district_crossline_ward-u">Crossline Ward</option>
+										<option value="merchants_row"       data-i18n="district_merchants_row-u">Merchant's Row</option>
+										<option value="midlight"            data-i18n="district_midlight-u">Midlight</option>
+										<option value="spirebelt_commons"   data-i18n="district_spirebelt_commons-u">Spirebelt Commons</option>
+										<option value="veilcrest"           data-i18n="district_veilcrest-u">Veilcrest</option>
+									</select>
+								</div>
+								<div class="lifestyle-district-group district-zone-periphery">
+									<select name="attr_home_district_periphery">
+										<option value="" data-i18n="lifestyle_select_district-u">── Select District ──</option>
+										<option value="ashline_corridor"    data-i18n="district_ashline_corridor-u">Ashline Corridor</option>
+										<option value="bramble_district"    data-i18n="district_bramble_district-u">Bramble District</option>
+										<option value="meridian_reach"      data-i18n="district_meridian_reach-u">Meridian Reach</option>
+										<option value="portfall_flats"      data-i18n="district_portfall_flats-u">Portfall Flats</option>
+									</select>
+								</div>
+								<div class="lifestyle-district-group district-zone-prestige">
+									<select name="attr_home_district_prestige">
+										<option value="" data-i18n="lifestyle_select_district-u">── Select District ──</option>
+										<option value="azurefall_coast"     data-i18n="district_azurefall_coast-u">Azurefall Coast</option>
+										<option value="glasswake_terrace"   data-i18n="district_glasswake_terrace-u">Glasswake Terrace</option>
+										<option value="spirecrest_enclaves" data-i18n="district_spirecrest_enclaves-u">Spirecrest Enclaves</option>
+										<option value="veilspire_hill"      data-i18n="district_veilspire_hill-u">Veilspire Hill</option>
+									</select>
+								</div>
+							</div>
+							<input type="hidden" name="attr_home_district" value=""/>
 							<div class="ls-control-cell ls-home-hint-cell"><span class="ls-home-hint" data-i18n="home_district_hint-u">Bonus Die on Navigate and Streetwise while you operate there</span></div>
 							<input type="hidden" name="attr_home_district_roll" value=""/>
 						</div>
@@ -78969,12 +79022,24 @@ const updateLocDisplay = () => {
 /*    The Bonus Die applies only while the character operates there, which the sheet cannot know, so the Navigate and
       Streetwise roll cards name the district and the player adds the die with Bonus/Penalty. home_district_roll holds the
       whole {{homedistrict=...}} property, or nothing: an empty property still prints its row, so it must be absent. */
+/* The Home District is chosen as the residence's district is, Zone then District (design reuse review D2, 2026-12-22):
+   home_zone_select, the hidden home_zone that drives the CSS, and one home_district_<zone> select per zone.
+   home_district stays the resolved district key, so a pick made with the first build keeps working; on open the
+   zone and district selects are filled from it. */
+const HOME_ZONES = [...new Set(Object.values(districtDataMap).map((d) => d.zone))].sort();
 const recalcHomeDistrict = () => {
-	getAttrs(["home_district"], (v) => {
+	getAttrs(["home_district", "home_zone", "home_zone_select", ...HOME_ZONES.map((z) => `home_district_${z}`)], (v) => {
 		const data  = districtDataMap[v.home_district || ""];
 		const clean = (x) => String(x).replace(/[{}|]/g, "");
-		const roll  = data ? `{{homedistrict=${clean(tr(data.label))}: ${clean(tr("home_district_bonus_die-u"))}}}` : "";
-		setAttrs({ home_district_roll: roll }, { silent: true });
+		const updates = { home_district_roll: data ? `{{homedistrict=${clean(tr(data.label))}: ${clean(tr("home_district_bonus_die-u"))}}}` : "" };
+		if (data) {
+			if (v.home_zone_select !== data.zone) updates.home_zone_select = data.zone;
+			if (v.home_zone !== data.zone) updates.home_zone = data.zone;
+			if (v[`home_district_${data.zone}`] !== v.home_district) updates[`home_district_${data.zone}`] = v.home_district;
+		} else if (v.home_district) {
+			updates.home_district = "";
+		}
+		setAttrs(updates, { silent: true });
 	});
 };
 
@@ -82145,10 +82210,24 @@ on("change:lifestyle_tier change:lifestyle_size", () => {
 	applyLifestyleTierPreset();
 });
 
-/* ── Home District select → roll card property (Todo 75) ───────────── */
-on("change:home_district", () => {
-	if (debug_on_trace) console.log("[change:home_district]");
-	recalcHomeDistrict();
+/* ── Home District zone → write hidden CSS controller, clear the district (Todo 75) ── */
+on("change:home_zone_select", (eventInfo) => {
+	if (debug_on_trace) console.log("[change:home_zone_select]");
+	if (eventInfo && eventInfo.sourceType === "sheetworker") return;
+	getAttrs(["home_zone_select"], (v) => {
+		const clears = Object.fromEntries(HOME_ZONES.map((z) => [`home_district_${z}`, ""]));
+		setAttrs({ home_zone: v.home_zone_select || "", home_district: "", ...clears }, { silent: true }, recalcHomeDistrict);
+	});
+});
+
+/* ── Home District selects (one per zone) → resolved key and roll card property (Todo 75) ── */
+on(HOME_ZONES.map((z) => `change:home_district_${z}`).join(" "), (eventInfo) => {
+	if (debug_on_trace) console.log("[change:home_district]", eventInfo.sourceAttribute);
+	if (eventInfo && eventInfo.sourceType === "sheetworker") return;
+	const attr = eventInfo.sourceAttribute || "";
+	getAttrs([attr], (v) => {
+		setAttrs({ home_district: v[attr] || "" }, { silent: true }, recalcHomeDistrict);
+	});
 });
 
 /* ── Split changed → recompute primary residence cost ───────────────── */

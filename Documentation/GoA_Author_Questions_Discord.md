@@ -53,7 +53,7 @@ From the author's "First Edition author rulings and CS02 addendum v1.1" (approve
 
 ## With the author
 
-Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101), Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86).
+Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101), Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86). Q37 (new 2026-12-23, the follow-up to Q36).
 
 ````
 **Sheet questions for the author (1/5): First Edition**
@@ -88,5 +88,12 @@ Veyra: Echo Signature; Through the Gaps; Trace the Connections; Second Purpose; 
 **Q33. Presets with no book entry.** The sheet carries about 140 gear presets that Volume II does not list: named vehicles, Omni devices, comms, surveillance gear, drones, bots and some cyberware, mostly from earlier rules drafts. Should they be retired, kept as setting extras, or will some return in the *Ghost Guide to New Arcadia*? I can send the full list.
 **Q34. Arcanotech spelling.** The skill is spelled Arcanotech on the sheet, but the books print "Archanotech" 73 times: Volume I 22 (pp. 214, 215, 218, 223, 225, 241, 312, 332, 333, 335, 435, 436, 438, 439, 442, 443, 445), Volume II 29 (pp. 7, 75, 114–118, 167, 184–185, 225, 243, 252, 257, 262, 325, 328, 342, 377, 393, 423, 428, 452) and the Guide to the Arcane 22 (contents p. 4, pp. 46, 48–49, 128, 131–134; the Guide also has "Arcanotech" once). Can these read Arcanotech?
 **Q35. Hush weapons.** Volume II gives the VexMod Hush Tranq Pistol and Coreline Hush Tranq Rifle in prose only: no damage, MR, range, cost or rarity. Tranquilizing needs the target to take damage, so the weapons must deal some. The sheet uses 1d4 Physical, single shot, 2,800 and 4,200 Cr, Permit Required; pistol Engaged–Short, rifle Engaged–Long. Can you give the profiles?
+````
+
+---
+
+````
+**Sheet questions for the author (5/5): Speed Rating**
+**Q37. How low can conditions take Speed Rating?** Thanks for Q36: Speed Rating takes the condition penalties. The sheet takes Bloodied, Tired and Majorly Wounded (−10 each) off DEX before (DEX + Athletics%) ÷ 10, and stops the total at −20, so the most a Ghost loses is 2 points of Speed Rating. Volume I §9.3 lets the three reach −30 on Skill and Attribute checks (the final floor), which would cost up to 3 points. Which is it for Speed Rating: −20, −30 like a check, or something else? And do ordinary penalties (gear, environment) lower it too, or only those conditions?
 ````
 

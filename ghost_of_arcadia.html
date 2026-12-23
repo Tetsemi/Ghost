@@ -82279,8 +82279,6 @@ on("change:repeating_safehouses:safehouse_zone", (eventInfo) => {
 	getAttrs([p + "safehouse_zone"], (v) => {
 		setAttrs({ [p + "safehouse_zone_ctrl"]: v[p + "safehouse_zone"] || "" });
 	});
-	/* Also fires on row add — update loc display count */
-	updateLocDisplay();
 });
 
 /* ── Safehouse: district selects → apply district preset ────────────── */
@@ -82411,11 +82409,13 @@ on("change:repeating_lifestylefeatures:lf_loc_r change:repeating_lifestylefeatur
 
 on("change:repeating_lifestyleamenities:la_loc_r change:repeating_lifestyleamenities:la_loc_1 change:repeating_lifestyleamenities:la_loc_2 change:repeating_lifestyleamenities:la_loc_3 change:repeating_lifestyleamenities:la_loc_4 change:repeating_lifestyleamenities:la_loc_5 change:repeating_lifestyleamenities:la_loc_6", enforceLaLocExclusive);
 
-/* Trigger updateLocDisplay when safehouses are added or removed */
-on("remove:repeating_safehouses", () => {
-	if (debug_on_trace) console.log("[remove:repeating_safehouses — loc update]");
+/* The location boxes 1 to 6 follow the safehouse count, so any change to a safehouse row (name, Zone, District, tier, size, split)
+   and any removal refreshes it (Todo 105, ruled by Kameron 2026-12-23). Roll20 fires change:repeating_safehouses for every attribute
+   in the section (wiki, Sheet Worker Scripts), but nothing when +Add makes a row, so the boxes appear at the row's first edit. Removal
+   totals stay with the remove watcher above; this one used to repeat them. */
+on("change:repeating_safehouses remove:repeating_safehouses", () => {
+	if (debug_on_trace) console.log("[change/remove:repeating_safehouses — loc update]");
 	updateLocDisplay();
-	recalcLifestyleTotals();
 });
 
 

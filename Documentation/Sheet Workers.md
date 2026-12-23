@@ -62,7 +62,7 @@ Event tokens were compared with the `name="attr_*"` and `act_*` elements in the 
 
 ## 3. Other defects found while mapping
 
-- **Duplicate watcher pair.** W244 and W249 are both `on("remove:repeating_safehouses")`; W249 also calls `updateLocDisplay`. Project rule: fold into one handler. Both recalculate lifestyle totals, so every safehouse removal does the work twice.
+- **Duplicate watcher pair (resolved 2026-12-23, Todo 105).** W245 and W250 were both `on("remove:repeating_safehouses")` and both recalculated the lifestyle totals, so every safehouse removal did the work twice. W250 now watches the whole safehouse section for the location box count and no longer recalculates the totals; W245 alone does that on removal.
 - **Duplicate manual-weapon ammo handlers.** W034 and W035 register on the same two ammo events (`weapon_ammo_type_mdr`, `weapon_ammo_active_mdr`) in the manual section. They cannot see each other's writes (project rule: *Check for an existing watcher before registering a new one*). The repeating-weapon section already folds both into one handler (W176).
 - **`weapon1` / repeating asymmetry.** W174 (weapon1 ammo) writes label, note, AP and effective damage; W216 separately recomputes the counter and modes. Same split as W034/W035, one scope over.
 - **Same step list in two places.** `ensureRaceWatchers → initializeRaceState → updateTalentEnables` appears in `initializeSheetOnOpen` and in W167. (A third, stale copy in the orphan `handleRaceChange` was removed by Todo 10.)
@@ -402,7 +402,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `updateCapCounter` | Updates X/N rounds counter and clamps the selected fire mode. | `applyBarrelModeRestriction`, `parseCapRating` | W176, W212, W213, W214, W215, W216, W217, W218, W219, W220, `initWeapon1ModButtons`, `initWeaponComputedAttrs`, `registerWeaponManualWatchers` |
 | `updateCareerReadyState` | Writes per-career 'ready' flags from entry requirements. | `evalEntryRequirements`, `getHasAncestryCapstoneMap`, `getHasCapstoneMap`, `safeGetAttrs` | W112, W113, `initCareers`, `scheduleCareerReadyUpdate` |
 | `updateCareerTalentEnables` | Computes enable / lock state for a career's talent tree (tiers, prerequisites, capstones). Also unticks, refunds and logs ticked talents whose prerequisites are no longer met, and ticked talents listed in the career's `retired_talents` (reconcile step; the log row says "talent retired"). | `buildTalentTypeSummary` | W111, W112, W113, `initCareers` |
-| `updateLocDisplay` | Updates feature / amenity location displays. | — | W235, W239, W243, W246, W249, `initLifestylePresets` |
+| `updateLocDisplay` | Updates feature / amenity location displays. | — | W240, W244, W247, W250, `initLifestylePresets` |
 | `updateSecondaryCareerSpellXpTotal` | Sums spell XP across secondary career rows. | — | W114 |
 | `updateTalentEnables` | Unticks, logs and refunds retired or unmet ancestry talents, then computes _enabled / _lockflag from prerequisites and dependents. | `ancestryTalentXpSpent`, `buildTalentTypeSummary`, `changeLogAncestryLabel`, `logChange`, `tr`, `updateTalentEnables` | W167, `initializeSheetOnOpen`, `migrateRetiredAncestryTalents`, `registerAllTalentChangeWatchers`, `registerBackgroundTalentWatcher`, `registerTalentSkillBonusWatchers`, `updateTalentEnables` |
 | `updateTrainedSkillsSummary` | Writes the trained-skills flags and summary. | — | `bootstrapGlobalWatchersOnce`, `mirrorSkillCheckboxes`, `registerTrainedSkillsSummaryWatcher` |
@@ -658,7 +658,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W233 | top | `change:` for each `home_district_<zone>` (built from `HOME_ZONES`) | Home District picked: writes the resolved `home_district` key and the roll card property. Ignores sheetworker writes. | `recalcHomeDistrict` |
 | W234 | top | `"change:lifestyle_split"` | Split change recomputes primary residence. | `applyLifestyleTierPreset` |
 | W235 | top | `"change:lifestyle_sec_basic change:lifestyle_sec_enhanced change:lifestyle_sec_private"` | Security options: ticking one unticks the other two (one package per residence, Todo 49), then recompute totals. | `recalcLifestyleTotals` |
-| W236 | top | `"change:repeating_safehouses:safehouse_zone"` | Safehouse zone controller and display. | `updateLocDisplay` |
+| W236 | top | `"change:repeating_safehouses:safehouse_zone"` | Safehouse zone: writes the hidden zone CSS controller. The location box count is W250's. | — |
 | W237 | top | `"change:repeating_safehouses:safehouse_district_arcology change:repeating_safehouses:safehouse_district_ash…` | Safehouse district select. | `applyDistrictPreset` |
 | W238 | top | `"change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_saf…` | Safehouse tier / size / split recompute cost. | `recalcSafehouseCost`, `recalcLifestyleTotals` |
 | W239 | top | `"change:repeating_lifestylefeatures:lf_preset_select"` | Lifestyle feature preset select. | `applyFeaturePreset` |
@@ -672,7 +672,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W247 | top | `"remove:repeating_lifestyleamenities"` | Amenity removal recompute and display. | `recalcLifestyleTotals`, `updateLocDisplay` |
 | W248 | top | `"change:repeating_lifestylefeatures:lf_loc_r change:repeating_lifestylefeatures:lf_loc_1 change:repeating_l…` | Feature location exclusivity. | `enforceLfLocExclusive` |
 | W249 | top | `"change:repeating_lifestyleamenities:la_loc_r change:repeating_lifestyleamenities:la_loc_1 change:repeating…` | Amenity location exclusivity. | `enforceLaLocExclusive` |
-| W250 | top | `"remove:repeating_safehouses"` | Safehouse removal: location display and totals (duplicate of W244). | `updateLocDisplay`, `recalcLifestyleTotals` |
+| W250 | top | `"change:repeating_safehouses remove:repeating_safehouses"` | Any safehouse field change or removal refreshes the location box count (Todo 105, 2026-12-23). +Add fires nothing, so a new row's boxes appear at its first edit. | `updateLocDisplay` |
 | W251 | `registerChangeLogWatchers` | `toggleEvents` | Logs ticks and unticks of career and ancestry talents, perks and flaws. | `changeLogDescribeToggle`, `logChange` |
 | W252 | `registerChangeLogWatchers` | `selectionEvents` | Logs ancestry, background (the locked choice, not the tab-browsing selector), primary and secondary career selections. | `changeLogDescribeSelection`, `logChange` |
 | W253 | `registerChangeLogWatchers` | `bgSkillEvents` | Logs ticks and unticks of every Background tab trained-skill checkbox, with the chosen background as detail. | `changeLogBackgroundLabel`, `changeLogSkillLabel`, `logChange` |

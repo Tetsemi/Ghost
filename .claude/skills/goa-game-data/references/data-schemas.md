@@ -248,6 +248,13 @@ tab, built 2026-12-09), not in the ledger. Repaying the Debt feature is a
   (`debt_blocked_css`) and `applyDebtTier` refuses the change as a backstop.
   After the creation lock neither applies, because a Flaw acquired in play is a
   consequence and not a selection.
+- **XP→Attribute (Focused Training)** — the `xp_attribute` option in
+  `repeating_ledger` totals into `xpledger_attribute_cost`, shown in the XP
+  Point Tracker and taken from XP Pool Remaining (Todo 79, 2026-12-23). Volume
+  II, Downtime: XP equal to the attribute's natural value buys +5 to it, within
+  the Ancestry limits. The sheet records the XP only; the player raises the
+  natural value (`<attr>_base`) and notes the attribute in the row's
+  description. `test_focused_training_ledger.js`.
 - **XP→Credits** — the `xp_credits` option in `repeating_ledger` totals into
   `xpledger_credits_cost` and, at 500 credits per XP (`XP_CREDITS_PER_XP`;
   rules line "Gain additional starting credits", ruled 2026-12-18), owns one

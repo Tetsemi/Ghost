@@ -31403,6 +31403,10 @@
 						<input class="sheet-attr-input-small sheet-xp-cost sheet-readonly" type="text" name="attr_xpledger_allies_cost"/>
 					</div>
 					<div class="sheet-ledger-row">
+						<div class="sheet-ledger-label" data-i18n="xp_to_attribute_total-u">XP -> Attribute Total</div>
+						<input class="sheet-attr-input-small sheet-xp-cost sheet-readonly" type="text" name="attr_xpledger_attribute_cost"/>
+					</div>
+					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="xp_to_flaws_total-u">XP -> Flaws Total</div>
 						<input class="sheet-attr-input-small sheet-xp-gain sheet-readonly" type="text" name="attr_xpledger_flaws_gain"/>
 					</div>
@@ -31442,6 +31446,7 @@
 								<option value="xp_spells" data-i18n="ledger_xp_to_spells-u">XP -> Spells</option>
 								<option value="xp_credits" data-i18n="ledger_xp_to_credits-u">XP -> Credits</option>
 								<option value="xp_allies" data-i18n="ledger_xp_to_allies-u">XP -> Allies</option>
+								<option value="xp_attribute" data-i18n="ledger_xp_to_attribute-u">XP -> Attribute</option>
 								<option value="xp_reputation" data-i18n="ledger_xp_to_reputation-u">XP -> Reputation</option>
 								<option value="xp_faction" data-i18n="ledger_xp_to_faction-u">XP -> Faction</option>
 							</select>
@@ -81237,7 +81242,7 @@ const migrateBackgroundXp = () => {
 	});
 };
 
-on("change:background_xp change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change:xp_spent_career_specialist change:xpledger_spells_cost change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain change:xpledger_credits_cost change:xpledger_allies_cost change:xpledger_reputation_cost change:xpledger_faction_cost change:xpledger_flaws_gain change:xpledger_perks_cost change:perk_linguist", function () {
+on("change:background_xp change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change:xp_spent_career_specialist change:xpledger_spells_cost change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain change:xpledger_credits_cost change:xpledger_allies_cost change:xpledger_attribute_cost change:xpledger_reputation_cost change:xpledger_faction_cost change:xpledger_flaws_gain change:xpledger_perks_cost change:perk_linguist", function () {
 	if (debug_on_trace) console.log ("[change:background_xp] Start");
 	getAttrs([
 		"background_xp",
@@ -81250,6 +81255,7 @@ on("change:background_xp change:xpledger_gained_xp change:xp_spent_talent change
 		"xpledger_skill_point_roll_gain",
 		"xpledger_credits_cost",
 		"xpledger_allies_cost",
+		"xpledger_attribute_cost",
 		"xpledger_reputation_cost",
 		"xpledger_faction_cost",
 		"xpledger_flaws_gain",
@@ -81267,12 +81273,13 @@ on("change:background_xp change:xpledger_gained_xp change:xp_spent_talent change
 		const skillPointGainRoll = toInt(values["xpledger_skill_point_roll_gain"]);
 		const creditsCost = toInt(values["xpledger_credits_cost"]);
 		const alliesCost = toInt(values["xpledger_allies_cost"]);
+		const attributeCost = toInt(values["xpledger_attribute_cost"]);	/* Focused Training (Volume II, Downtime; Todo 79) */
 		const reputationCost = toInt(values["xpledger_reputation_cost"]);
 		const factionCost = toInt(values["xpledger_faction_cost"]);
 		const flawsGain = toInt(values["xpledger_flaws_gain"]);
 		const perksCost = toInt(values["xpledger_perks_cost"]);
 
-		const xpRemaining = backgroundXP + ledgerGainedXP - xpSpentTalent - xpSpentCareerTalent - xpSpentCareerSpecialist - spellsCost - skillPointGain - skillPointGainRoll - creditsCost - alliesCost - reputationCost - factionCost + flawsGain - perksCost;
+		const xpRemaining = backgroundXP + ledgerGainedXP - xpSpentTalent - xpSpentCareerTalent - xpSpentCareerSpecialist - spellsCost - skillPointGain - skillPointGainRoll - creditsCost - alliesCost - attributeCost - reputationCost - factionCost + flawsGain - perksCost;
 
 		setAttrs({
 			xp_remaining: xpRemaining
@@ -81316,6 +81323,7 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 				xp_skill_roll_skill: 0,
 				xp_spells: 0,
 				xp_credits: 0,
+				xp_attribute: 0,		/* Focused Training: XP equal to the attribute's natural value, +5 to it (Volume II, Downtime; Todo 79) */
 				xp_reputation: 0,		/* retired choices: still summed so an old row keeps counting against XP remaining */
 				xp_faction: 0,
 //              xp_flaws: 0,
@@ -81350,6 +81358,7 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 				xpledger_skill_point_roll_gain_skill: aggregates.xp_skill_roll_skill,
 				xpledger_spells_cost: aggregates.xp_spells,
 				xpledger_credits_cost: aggregates.xp_credits,
+				xpledger_attribute_cost: aggregates.xp_attribute,
 				xpledger_reputation_cost: aggregates.xp_reputation,
 				xpledger_faction_cost: aggregates.xp_faction,
 			};

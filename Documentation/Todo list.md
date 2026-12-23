@@ -2,7 +2,7 @@
 
 Repository path: `Documentation/Todo list.md` (LF line endings). Reorganised 2026-12-21: open items are grouped under the rules chapter whose mechanics they implement (the First Edition, Volume I *Characters and City* and Volume II *Field Reference*; magic also draws on the *Ghost's Guide to the Arcane*, districts on *Wards and Districts*; all five documents are in `Source/`). Work with no rules chapter is under *Sheet-wide*.
 
-**Item numbers are permanent.** Each item is a bullet that starts with its number in bold, so Markdown never renumbers it. Commits, change notes and the question files cite them, so an item keeps its number when it moves and a new item takes the next free number (114 is next). An item that is finished moves, word for word, to `Documentation/Archive/Todo Done.md` under the same number. Row references such as V1 4/C10 (Volume I, Chapter 4, row C10) point into `Documentation/Rules Validation/`. Items 44 to 90 are findings N1 to N47 of `Documentation/Rules Validation/Todo Correlation.md`, in the same order.
+**Item numbers are permanent.** Each item is a bullet that starts with its number in bold, so Markdown never renumbers it. Commits, change notes and the question files cite them, so an item keeps its number when it moves and a new item takes the next free number (115 is next). An item that is finished moves, word for word, to `Documentation/Archive/Todo Done.md` under the same number. Row references such as V1 4/C10 (Volume I, Chapter 4, row C10) point into `Documentation/Rules Validation/`. Items 44 to 90 are findings N1 to N47 of `Documentation/Rules Validation/Todo Correlation.md`, in the same order.
 
 ## Open questions
 
@@ -141,7 +141,8 @@ Chapters 1 to 3 (setting) and 6 (Backgrounds) have no open items of their own: B
 
 ### Chapter 19 — Downtime
 
-- **79.** **Focused Training ledger reason** (Attribute +5 in Downtime). V2 19/D6.
+- **79.** **Focused Training ledger reason** (Attribute +5 in Downtime). V2 19/D6. **Built 2026-12-23 (Kameron asked to proceed), awaiting sandbox test:** an "XP -> Attribute" reason (`xp_attribute`) on the XP Ledger, totalled in a new "XP -> Attribute Total" row of the XP Point Tracker (`xpledger_attribute_cost`) and taken from XP Pool Remaining, the same pattern as XP -> Spells and XP -> Credits. It records the XP only: the player raises the attribute's natural value and names the attribute in the row's description. Not built: checking the XP against the natural value, or applying the +5. `test_focused_training_ledger.js` is in the gate.
+- **114.** **The Ledger's XP -> Allies reason counts nothing (found 2026-12-23, building item 79).** The Ledger handler sums only the reasons in its `aggregates` table, and `xp_allies` is not one, so an XP Ledger row set to XP -> Allies adds nothing anywhere; `xpledger_allies_cost` (XP -> Allies Total) is written only from the Contacts section, summing each Ally's Cost. A player who records an Ally on the Ledger sees no effect. Decide: retire the Ledger option (as XP -> Reputation and XP -> Faction were, with the retired-lock pattern), or count Ledger rows too and say how they relate to Contacts.
 
 ### Chapter 20 — Lifestyles, with Wards and Districts
 

@@ -79,7 +79,7 @@ Pattern:
 <input type="checkbox" class="sheet-top-collapse" id="section_collapse" name="attr_section_collapse" value="1"/>
 <h4 class="sheet-section-head-collapsible">
     <span data-i18n="section_label-u">Label</span>
-    <label class="sheet-top-collapse-hit" for="section_collapse" title="Toggle section"></label>
+    <label class="sheet-top-collapse-hit" for="section_collapse"></label>
 </h4>
 <div class="sheet-section-body">
     <!-- content -->

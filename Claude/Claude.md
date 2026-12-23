@@ -223,7 +223,7 @@ Open work and history: `Documentation/Todo list.md`.
 
 - **The sheet has four rests: Brief Catch, Short Rest, Extended Rest and Full Rest.** There is no Long Rest. Ruled 2026-12-15: where the author's rules text says "long rest" (Gravesinger Persistent Servant, Sigilbound Guardian's Mark, the Delay Death spell), the sheet writes **Full Rest**, and the Source JSON is left as written. Flag any new "long rest" met in rules text to the author.
 
-- **Full Rest is the book's Full Night's Rest (ruled 2026-12-21, Todo 85).** The First Edition calls the overnight rest a Full Night's Rest; the sheet keeps the shorter label and says so in the Full Rest button's tooltip (`full_rest_title-u`).
+- **Full Rest is the book's Full Night's Rest (ruled 2026-12-21, Todo 85).** The First Edition calls the overnight rest a Full Night's Rest; the sheet keeps the shorter label and says so in the help bubble on the Tracker's Rest heading (`full_rest_title-u`; a button tooltip until 2026-12-22).
 
 ### Skill Terminology — Arcanotech, not Archanotech
 

@@ -49,7 +49,8 @@ for (const [meter, v] of [["health", "cs_health_danger_color"], ["strain", "cs_s
 	const r = ratio(rootVar("cs_meter_label_text"), rootVar(v));
 	if (!(r >= 4.5)) fails.push(`C4 ${meter} meter label text is ${r.toFixed(2)}:1`);
 }
-for (const k of ["death_save", "rest"]) if (!html.includes(`<h4 class="sheet-tracker-stim-header" data-i18n="${k}-u">`)) fails.push(`C5 the ${k} heading does not use the Tracker header class`);
+/* The Rest heading carries its help in the themed bubble since 2026-12-22 (design reuse review D1), so its text is a span inside the h4. */
+for (const k of ["death_save", "rest"]) if (!html.includes(`<h4 class="sheet-tracker-stim-header" data-i18n="${k}-u">`) && !new RegExp(`<h4 class="sheet-tracker-stim-header">\\s*<div class="sheet-skill-tooltip has-notes">\\s*<span class="skill-label" data-i18n="${k}-u">`).test(html)) fails.push(`C5 the ${k} heading does not use the Tracker header class`);
 for (const r of ["khadra", "kitsu"]) { const x = ratio(vars[`as_${r}_txt_color_light`], vars[`as_${r}_bg_color`]); if (x < 4.5) fails.push(`C5 ${r} light text on its theme background is ${x.toFixed(2)}:1`); }
 if (checked !== 32) fails.push(`C2 checked ${checked} pairs, expected 32`);
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }

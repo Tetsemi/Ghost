@@ -3128,6 +3128,12 @@ select[name="attr_damage_bonus"] {
 	min-width: 0;
 }
 
+/* Each Major Wounds input carries its help in the themed bubble (design reuse review D1) */
+.ui-dialog .tab-content .charsheet .sheet-wounds-pair .sheet-wounds-tip {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
 .ui-dialog .tab-content .charsheet .sheet-wounds-pair input {
 	flex: 1 1 0;
 	min-width: 0;
@@ -3325,6 +3331,9 @@ select[name="attr_damage_bonus"] {
 	line-height: 1.5;
 	color: var(--cs_txt_primary);
 	white-space: normal;
+	font-weight: normal;			/* a bubble on a bold label or heading reads as body text */
+	text-align: left;
+	text-transform: none;
 	box-shadow: 2px 2px 6px var(--cs_shadow_color);
 	transition: opacity 0.12s ease;
 }
@@ -3359,6 +3368,15 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-skill-tooltip.has-notes .skill-label {
 	border-bottom: 1px dashed currentColor;
 	cursor: help;
+}
+
+/* Several help texts in one bubble (design reuse review D1): one paragraph each */
+.ui-dialog .tab-content .charsheet .sheet-tooltip-bubble .tooltip-label ~ span {
+	display: block;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tooltip-bubble .tooltip-label ~ span + span {
+	margin-top: 3px;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-tooltip-bubble .tooltip-label {
@@ -10833,7 +10851,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 .ui-dialog .tab-content .charsheet .sheet-mundane-bonus .sheet-mundane-bonus-bubble {
-	font-weight: normal;
 	max-width: 320px;
 	min-width: 280px;
 }
@@ -12417,7 +12434,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 /* The Home District help uses the themed skill-notes bubble, widened for its longer text */
 .ui-dialog .tab-content .charsheet .ls-label-wide .sheet-skill-tooltip .ls-home-bubble {
-	font-weight: normal;
 	max-width: 320px;
 	min-width: 280px;
 }
@@ -13808,6 +13824,14 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	max-width: 100%;
 	align-items: stretch;
 	min-height: var(--cs_row_height);
+}
+
+/* The Detail heading's help bubble (design reuse review D1) sits inline and centred like the other headings */
+.ui-dialog .tab-content .charsheet .sheet-changelog .sheet-changelog-header .changelog-detail .sheet-skill-tooltip {
+	display: inline-flex;
+	width: auto;
+	min-height: 0;
+	align-items: center;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-changelog .changelog-detail .sheet-skill-tooltip-preview {

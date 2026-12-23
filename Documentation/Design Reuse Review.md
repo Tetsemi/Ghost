@@ -18,7 +18,7 @@ Not covered: the roll templates, the API scripts and the translation text itself
 
 | # | Finding | Deliberate? | Risk | Size |
 |---|---|---|---|---|
-| D1 | 84 browser tooltips beside the themed bubble, plus 240 untranslated "Toggle section" tooltips | No | Low | Medium |
+| D1 | 84 browser tooltips beside the themed bubble, plus 240 untranslated "Toggle section" tooltips | No | Low | Medium: **fixed 2026-12-22** |
 | D2 | Home District is one 37-option select; the residence already uses Zone then District | No (built 2026-12-22) | Low | Small: **fixed 2026-12-22** |
 | D3 | Two designs for choosing a skill: the Lifestyle training facility and the skill pick | No | Medium | Small–medium |
 | D4 | Every gear section has its own copy of the same preset functions and watchers | No: the gear template tells you to copy | Medium | Large |
@@ -43,6 +43,8 @@ What is already consistent is listed at the end.
 - **240 plain `title="Toggle section"` (227) and `title="Toggle rules"` (13)** sit on the collapse labels. They are hardcoded English with no translation key, which also breaks the i18n rule.
 
 **Recommendation:** move the 11 real help texts into the bubble, and remove the tooltips that repeat a heading. For the collapse labels, either give them a translation key or remove them, since the + and − already say what the label does. Markup and translations only; no attrs change.
+
+**Fixed 2026-12-22.** The 11 help texts moved into bubbles: on the two Major Wounds boxes, and on the Armor Totals, Rest, Vitality Used, Neuralware Slots and Change Log Detail headings. The Change Log help was reworded to say what the row box does. The 73 heading repeats and the 240 collapse-label tooltips were removed, along with the 17 translation keys only those tooltips used. The base bubble rule now resets bold, alignment and capitals, so a bubble on a heading reads as body text. `test_tooltips.js` in the gate fails on any new browser tooltip.
 
 ## D2. Home District: a flat list where the sheet uses Zone then District
 

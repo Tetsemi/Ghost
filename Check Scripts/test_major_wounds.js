@@ -75,7 +75,9 @@ eq(/type="number"/.test(act) && !/readonly|sheet-readonly/.test(act), true, "the
 eq(/<input type="hidden" name="attr_major_wounds_checkbox" value="0"\/>\s*<button type="action" name="act_major_wounds"/.test(stripped), true, "the checkbox still sits immediately before its button (the CSS sibling selector needs it)");
 for (const k of ["major_wounds_threshold_title-u", "major_wounds_active_title-u"]) {
   eq(!!TRANS[k], true, `${k} exists in translation.json`);
-  eq(stripped.includes(`data-i18n-title="${k}"`), true, `${k} is used by the markup`);
+  /* In the themed bubble on its own input since 2026-12-22 (design reuse review D1), not a browser title. */
+  eq(new RegExp(`<div class="sheet-tooltip-bubble">\\s*<div class="tooltip-label" data-i18n="major-wounds-u">[^<]*</div>\\s*<span data-i18n="${k}">`).test(stripped), true, `${k} is in a themed bubble`);
+  eq(stripped.includes(`data-i18n-title="${k}"`), false, `${k} is no longer a browser title`);
 }
 const sc = js.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 eq((sc.match(/update\["major_wounds"\]\s*=/g) || []).length, 1, "one writer of the threshold");

@@ -364,6 +364,9 @@ Roll 2d10, keep the tens die that is most favorable (bonus) or least favorable (
 
 **There is no Sanity system.** Zero occurrences of `sanity` in any of the three files. An earlier version of this file listed `Sanity (MP) = POW × 5`, inherited from the Call of Cthulhu base sheet; it was never true of GoA.
 
+### Mundane bonus trained Skill (Todo 76, built 2026-12-22)
+A Mundane character trains one more Skill (Volume I, Chapter 4, Step 3): not a Magic Skill (`group` "magic") and not Forbidden Lore; Language (Own) is left out because it is already trained. No points. The select `mundane_bonus_skill` sits on the Ledger tab under the Character Creation Lock, hidden by `awakened_css`. It is a grant source in `grantedSkillAttrs`, so the T box mirror and the duplicates summary read it. `syncMundaneBonus` empties it for an Awakened character or an ineligible skill, copies it to `mundane_bonus_fixed_skill` when the lock is set (later edits are put back; a character locked before the feature may pick once), and writes `mundane_bonus_lockflag` for the CSS lock. `test_mundane_bonus.js` checks it.
+
 ### Magic — School Alignment and Off-School Strain
 Each Awakened character has one Primary Arcane Career, chosen on the Careers tab (`attr_primary_arcane_career`), which stores an `@{magic_X_mdr}` reference — **the career IS the school alignment**. Nine arcane careers map to nine schools; Universal has no career.
 

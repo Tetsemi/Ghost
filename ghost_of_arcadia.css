@@ -10813,6 +10813,38 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	width: fit-content;
 }
 
+/* Mundane bonus Skill (Todo 76): under the lock, hidden for Awakened characters, fixed once the lock holds a pick */
+.ui-dialog .tab-content .charsheet .sheet-mundane-bonus {
+	align-items: center;
+	display: flex;
+	gap: 6px;
+	margin-top: 4px;
+	width: fit-content;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-awakened-controller[value="1"] ~ .sheet-tab-content .sheet-mundane-bonus {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-mundane-bonus select {
+	background-color: var(--cs_input_bg);
+	border: 1px solid var(--cs_input_border);
+	color: var(--cs_input_text);
+	height: var(--cs_row_height);
+	width: 220px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-mundane-bonus input[name="attr_mundane_bonus_lockflag"][value="1"] + select {
+	opacity: 0.5;
+	pointer-events: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-mundane-bonus .sheet-mundane-bonus-bubble {
+	font-weight: normal;
+	max-width: 320px;
+	min-width: 280px;
+}
+
 .ui-dialog .tab-content .charsheet .sheet-ledger-label,
 .ui-dialog .tab-content .charsheet .sheet-ledger-row label,
 .ui-dialog .tab-content .charsheet .sheet-character-lock label {

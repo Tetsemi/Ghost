@@ -47,7 +47,7 @@ The sheet is organised into the following tabs:
 | **Perks / Flaws** | Perk and flaw tracker with roll support. |
 | **Backstory** | Free-text biographical fields. |
 | **Tracker** | Condition and resource tracker with strain deduction. |
-| **Ledger** | Credits and financial tracking. |
+| **Ledger** | Credits and financial tracking, the Character Creation Lock, and the Mundane bonus trained Skill. |
 | **NPCs** | Separate NPC/Minion sheet section with condition penalty cap and impale roll support. |
 | **Summary** | Auto-generated character summary text and type display. |
 

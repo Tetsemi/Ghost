@@ -71906,7 +71906,6 @@ const initWeaponComputedAttrs = () => {
 	const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 	const numMap      = { ss: "10", sa: "10", bf: "21", fa: "32" };
 	const labelMap    = { ss: "SS", sa: "SA", bf: "BF x2", fa: "FA x3" };
-	const penaltyDice = { ss: 0, sa: 0, bf: 1, fa: 2 };
 
 	getSectionIDs("repeating_weaponsmdr", (ids) => {
 		if (!ids.length) return;
@@ -71942,16 +71941,16 @@ const initWeaponComputedAttrs = () => {
 
 			ids.forEach(id => {
 				const mode     = rows[`repeating_weaponsmdr_${id}_weapon_mode_mdr`] || "ss";
-				const reduce   = parseInt(rows[`repeating_weaponsmdr_${id}_weapon_mod_penalty_reduce_mdr`], 10) || 0;
 				const ammoType = rows[`repeating_weaponsmdr_${id}_weapon_ammo_type_mdr`] || "standard";
 				const ammoAct  = rows[`repeating_weaponsmdr_${id}_weapon_ammo_active_mdr`];
 				const labelSet = rows[`repeating_weaponsmdr_${id}_weapon_ammo_type_label_mdr`];
-				const dice     = penaltyDice[mode] || 0;
-				const netPenalty = -(Math.max(0, dice - Math.min(reduce, dice)) * 10);
 
 				updates[`repeating_weaponsmdr_${id}_weapon_mode_num_mdr`]     = numMap[mode]   || "10";
 				updates[`repeating_weaponsmdr_${id}_weapon_mode_label_mdr`]   = labelMap[mode] || "SS";
-				updates[`repeating_weaponsmdr_${id}_weapon_mode_penalty_mdr`] = netPenalty;
+				/* 0, as every other writer of this attr writes (Todo 110). Burst and Full Auto cost penalty dice, which
+				   computeWeaponDice counts below, not a flat percentage: this init kept the March 2026 -10% per die after the
+				   summary writers moved to dice, and the on-open result hung on which write landed last. */
+				updates[`repeating_weaponsmdr_${id}_weapon_mode_penalty_mdr`] = 0;
 
 				/* Initialise modes_available and category from weaponDataMap if not yet set */
 				const modesAvail = rows[`repeating_weaponsmdr_${id}_weapon_modes_available_mdr`];

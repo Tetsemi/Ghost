@@ -227,7 +227,7 @@ const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTransla
 
 That covers condition labels (`tr("vehicle_condition_operational-u")`), speed and category display maps (`tr("vehicle_speed_fast-u")`), fallbacks (`tr("any-u")`) and any computed display string written with `setAttrs`.
 
-**Renaming a skill's label is two keys, not one.** The Skills tab and every dropdown show `<key>-u`; the chat card's skill name is the `<skill>_txt` attr, which `applyTranslationsOnOpen` writes on every open from `<key>-r-txt` (falling back to `<key>-u`). Change both, keep the HTML fallback text equal to the new `-u` value, and leave the key, the attrs and the `skillDataMap` entry alone (the Legacy Internal Names rule). A longer label can wrap to two lines on the Skills tab; measure it in headless Chrome against the existing long ones (Perform (Impersonation) and Etiquette (High Society) already wrap). Example: Todo 65's labels, 2026-12-23, `test_skill_labels.js`.
+**Renaming a skill's label is two keys, not one.** The Skills tab and every dropdown show `<key>-u`; the chat card's skill name is the `<skill>_txt` attr, which `applyTranslationsOnOpen` writes on every open from `<key>-r-txt` (falling back to `<key>-u`). Change both, keep the HTML fallback text equal to the new `-u` value, and leave the key, the attrs and the `skillDataMap` entry alone (the Legacy Internal Names rule). The Skills tab was laid out for one line per skill name; a longer label is checked in the sandbox, or offline only at Roll20's font size (the labels inherit it; see `roll20-sheet-testing`). Example: Todo 65's labels, 2026-12-23, `test_skill_labels.js`.
 
 ### HP / State Preservation on Init
 

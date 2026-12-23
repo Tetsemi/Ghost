@@ -24,8 +24,8 @@ Not covered: the roll templates, the API scripts and the translation text itself
 | D4 | Every gear section has its own copy of the same preset functions and watchers | No: the gear template tells you to copy | Medium | Large |
 | D5 | The same gear row CSS rule written 18 times | No | Low | Small: **fixed 2026-12-22** |
 | D6 | One collapse design, its CSS copied per tab; the Summary tab works the opposite way | Partly | Low | Small: **fixed 2026-12-22** |
-| D7 | The exclusive skill set rule is written twice, once for Careers and once for Backgrounds | No | Medium | Small |
-| D8 | Exclusive tick boxes done four ways | Partly | Low | Small |
+| D7 | The exclusive skill set rule is written twice, once for Careers and once for Backgrounds | No | Medium | Small: **fixed 2026-12-22** |
+| D8 | Exclusive tick boxes done four ways | Partly | Low | Small: **Lifestyle pair fixed 2026-12-22** |
 | D9 | Cyberware capacity functions copied three times | No | Low | Small: **fixed 2026-12-22** |
 | D10 | Five placeholder styles for an empty select | No | Low | Small (needs a ruling) |
 | D11 | Parsing and translation helpers often bypassed | No | Low | Ongoing |
@@ -110,6 +110,8 @@ What is already consistent is listed at the end.
 
 **Recommendation:** let the Background limiter call the shared function, adding a parameter for the lock name so no attr is renamed. It runs during character creation, so the sandbox test needs the Backgrounds with exclusive sets.
 
+**Fixed 2026-12-22.** The Background limiter cannot call `applyExclusiveToSkillList` itself, because that function reads and writes on its own while the limiter must apply its 5-skill cap to the result in the same write. So the rule moved into a pure function, `exclusiveSetUpdates(sets, values, cbName, lockName)`, which returns the writes, the skills it unticked and the locks it set; `applyExclusiveToSkillList` and the limiter both call it, each with its own attr names, so nothing is renamed. A side-by-side run of the old and new code over random tick and lock states for the 11 Backgrounds and 10 Careers with exclusive sets gave identical writes (12,600 cases). `test_exclusive_rules.js` is in the gate. **Also found, left alone:** `registerCareerSkillLimiter` has a third inline copy for the primary career, writing the same `cs_<career>_<skill>_mdr_checkbox` attrs that `applyExclusiveToSkillList` writes for the primary skills just before it. It runs over every skill in the sets, not only the primary list, so folding it in changes what happens to secondary skills in a set; it needs its own look.
+
 ## D8. Exclusive tick boxes
 
 **Found four ways of "ticking one unticks the others":**
@@ -119,6 +121,8 @@ What is already consistent is listed at the end.
 - **The exclusive skill sets** (D7).
 
 **Recommendation:** merge the two Lifestyle copies into one parameterised function now. Whether security should use it too can be decided then; the aim families are data-driven and fine.
+
+**Fixed 2026-12-22 (the Lifestyle pair).** `enforceLocExclusive(section, field, eventInfo)` replaces the two copies, which stay as one-line wrappers so the watchers did not move; the side-by-side run above covered them (1,000 cases, identical). Security stays as it is: its boxes are static attrs on the residence, not a repeating row, and a character saved with several ticked keeps the best package rather than the one just ticked, so it is not the same job.
 
 ## D9. Cyberware capacity functions
 

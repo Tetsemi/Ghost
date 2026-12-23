@@ -42,8 +42,8 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 
 ## Ticking one unticks the others
 - **Data-driven buttons:** a `weaponToggleFamilies` entry with `kind: "exclusive"` (Quick and Focused Aim).
-- **Skill sets:** `applyExclusiveToSkillList(careerKey, skills, makeAttrName)` (the Background limiter repeats it inline, D7).
-- **Don't:** a new copy of `enforceLfLocExclusive` / `enforceLaLocExclusive` (D8 merges those two).
+- **Skill sets:** `exclusiveSetUpdates(sets, values, cbName, lockName)`, the pure rule (D7): Careers call it through `applyExclusiveToSkillList(careerKey, skills, makeAttrName)`, and the Background limiter calls it directly before its 5-skill cap. `registerCareerSkillLimiter` still holds an older inline copy for the primary career, not yet folded in.
+- **Location boxes in a repeating row:** `enforceLocExclusive(section, field, eventInfo)` (D8), as the Lifestyle feature and amenity rows use it.
 - **Toggle buttons in a repeating row:** one hidden input holding a combined value with the buttons as immediate siblings, `[value="X"] + button` (`attr_attack_mode_toggle` with `sheet-roll-impale` / `sheet-roll-noimpale`). Two toggle inputs do not work.
 
 ## A gear section

@@ -69196,53 +69196,12 @@ const registerBackgroundSkillLimiterV2 = () => {
 				);
 
 				// ------------------------------------------------------------
-				// 1) Exclusive-set enforcement (lock/uncheck) — FIRST
+				// 1) Exclusive-set enforcement (lock/uncheck) — FIRST: the shared rule (exclusiveSetUpdates), with the Background lock names
 				// ------------------------------------------------------------
-				const lockedByExclusive = new Set();
-
-				exclusiveSets.forEach(set => {
-					// Determine checked members in set order
-					const checked = set.filter(skill => values[`bg_${skill}_mdr_checkbox`] === "1");
-
-					if (checked.length === 1) {
-						const chosen = checked[0];
-						set.forEach(skill => {
-							const lock = `bg_${skill}_lock`;
-							if (skill === chosen) {
-								updates[lock] = "0";
-							} else {
-								updates[lock] = "1";
-								lockedByExclusive.add(lock);
-							}
-						});
-						return;
-					}
-
-					if (checked.length > 1) {
-						// Keep first checked, uncheck+lock others
-						const chosen = checked[0];
-						set.forEach(skill => {
-							const cb   = `bg_${skill}_mdr_checkbox`;
-							const lock = `bg_${skill}_lock`;
-
-							if (skill === chosen) {
-								updates[lock] = "0";
-							} else {
-								updates[cb]   = "0";
-								updates[lock] = "1";
-								lockedByExclusive.add(lock);
-								effectiveChecked.delete(skill);
-							}
-						});
-						return;
-					}
-
-					// none checked -> unlock set members (exclusive-only), global cap may relock later
-					set.forEach(skill => {
-						const lock = `bg_${skill}_lock`;
-						updates[lock] = "0";
-					});
-				});
+				const exclusive = exclusiveSetUpdates(exclusiveSets, values, (skill) => `bg_${skill}_mdr_checkbox`, (skill) => `bg_${skill}_lock`);
+				Object.assign(updates, exclusive.update);
+				exclusive.unchecked.forEach(skill => effectiveChecked.delete(skill));
+				const lockedByExclusive = exclusive.locked;
 
 				// ------------------------------------------------------------
 				// 2) Global cap enforcement — SECOND
@@ -70822,6 +70781,54 @@ const updateCareerTalentEnables = (career) => {
 	});
 };
 
+/* The exclusive skill set rule, for any list of skill checkboxes: in each set, one ticked skill locks the others; with more than one ticked,
+   the first in set order stays and the rest are unticked and locked; with none ticked, the set is unlocked. Pure: reads the given values and
+   returns the writes, plus the skills it unticked and the lock attrs it set, so a caller with more rules (the Background limiter's cap) can
+   carry on from them. cbName(skill) and lockName(skill) give the attr names, so Careers (<checkbox>_lock) and Backgrounds (bg_<skill>_lock)
+   keep their own. One rule since design reuse review D7 (2026-12-22); the Background limiter had its own copy. */
+const exclusiveSetUpdates = (sets, values, cbName, lockName) => {
+	const update = {};
+	const unchecked = new Set();
+	const locked = new Set();
+	sets.forEach(set => {
+		const checked = set.filter(skill => values[cbName(skill)] === "1");
+
+		if (checked.length === 1) {
+			// one chosen → lock the rest, leave the chosen unlocked
+			const chosen = checked[0];
+			set.forEach(skill => {
+				const lock = lockName(skill);
+				if (skill === chosen) {
+					update[lock] = "0";
+				} else {
+					update[lock] = "1";
+					locked.add(lock);
+				}
+			});
+		} else if (checked.length > 1) {
+			// more than one → keep the first, uncheck+lock the others
+			const chosen = checked[0];
+			set.forEach(skill => {
+				const lock = lockName(skill);
+				if (skill === chosen) {
+					update[lock] = "0";
+				} else {
+					update[cbName(skill)] = "0";
+					update[lock] = "1";
+					locked.add(lock);
+					unchecked.add(skill);
+				}
+			});
+		} else {
+			// none chosen → unlock all members of the set
+			set.forEach(skill => {
+				update[lockName(skill)] = "0";
+			});
+		}
+	});
+	return { update, unchecked, locked };
+};
+
 const applyExclusiveToSkillList = (careerKey, skills, makeAttrName) => {
 	if (debug_on_trace) console.log ("[applyExclusiveToSkillList] Start");
 	const sets = (careerDataMap[careerKey]?.exclusive_skill_sets || [])
@@ -70836,37 +70843,7 @@ const applyExclusiveToSkillList = (careerKey, skills, makeAttrName) => {
 	}));
 
 	getAttrs(want, values => {
-		const update = {};
-		sets.forEach(set => {
-			const checked = set.filter(skill => values[makeAttrName(skill)] === "1");
-
-			if (checked.length === 1) {
-				// one chosen → lock the rest, leave the chosen unlocked
-				const chosen = checked[0];
-				set.forEach(skill => {
-					const n = makeAttrName(skill);
-					update[`${n}_lock`] = (skill === chosen) ? "0" : "1";
-				});
-			} else if (checked.length > 1) {
-				// more than one → keep the first, uncheck+lock the others
-				const chosen = checked[0];
-				set.forEach(skill => {
-					const n = makeAttrName(skill);
-					if (skill === chosen) {
-						update[`${n}_lock`] = "0";
-					} else {
-						update[n] = "0";
-						update[`${n}_lock`] = "1";
-					}
-				});
-			} else {
-				// none chosen → unlock all members of the set
-				set.forEach(skill => {
-					const n = makeAttrName(skill);
-					update[`${n}_lock`] = "0";
-				});
-			}
-		});
+		const { update } = exclusiveSetUpdates(sets, values, makeAttrName, (skill) => `${makeAttrName(skill)}_lock`);
 
 		if (Object.keys(update).length) setAttrs(update, { silent: true });
 	});
@@ -82431,34 +82408,27 @@ on("remove:repeating_lifestyleamenities", () => {
 /* ── Location checkbox watchers — unique names, JS enforces exclusivity ── */
 const LOC_KEYS = ["r","1","2","3","4","5","6"];
 
-const enforceLfLocExclusive = (eventInfo) => {
+/* A row's location boxes (<field>_r, <field>_1 to _6) are exclusive: ticking one unticks the others in that row, then the totals are
+   recalculated. One function for the feature and amenity rows since design reuse review D8 (2026-12-22); the two it replaced differed only in
+   the section and field, and they stay as wrappers so the watchers did not move. */
+const enforceLocExclusive = (section, field, eventInfo) => {
 	const attr = eventInfo.sourceAttribute || "";
-	const m = attr.match(/^repeating_lifestylefeatures_([^_]+)_lf_loc_(\w+)$/);
+	const m = attr.match(new RegExp(`^${section}_([^_]+)_${field}_(\\w+)$`));
 	if (!m) return;
 	const id = m[1]; const chosen = m[2];
-	const p = `repeating_lifestylefeatures_${id}_`;
-	getAttrs([p + "lf_loc_" + chosen], (v) => {
-		if (v[p + "lf_loc_" + chosen] !== "1") { recalcLifestyleTotals(); return; }
+	const p = `${section}_${id}_`;
+	getAttrs([`${p}${field}_${chosen}`], (v) => {
+		if (v[`${p}${field}_${chosen}`] !== "1") { recalcLifestyleTotals(); return; }
 		/* Uncheck all other loc attrs for this row */
 		const clears = {};
-		LOC_KEYS.filter(k => k !== chosen).forEach(k => { clears[p + "lf_loc_" + k] = "0"; });
+		LOC_KEYS.filter(k => k !== chosen).forEach(k => { clears[`${p}${field}_${k}`] = "0"; });
 		setAttrs(clears, {}, () => recalcLifestyleTotals());
 	});
 };
 
-const enforceLaLocExclusive = (eventInfo) => {
-	const attr = eventInfo.sourceAttribute || "";
-	const m = attr.match(/^repeating_lifestyleamenities_([^_]+)_la_loc_(\w+)$/);
-	if (!m) return;
-	const id = m[1]; const chosen = m[2];
-	const p = `repeating_lifestyleamenities_${id}_`;
-	getAttrs([p + "la_loc_" + chosen], (v) => {
-		if (v[p + "la_loc_" + chosen] !== "1") { recalcLifestyleTotals(); return; }
-		const clears = {};
-		LOC_KEYS.filter(k => k !== chosen).forEach(k => { clears[p + "la_loc_" + k] = "0"; });
-		setAttrs(clears, {}, () => recalcLifestyleTotals());
-	});
-};
+const enforceLfLocExclusive = (eventInfo) => enforceLocExclusive("repeating_lifestylefeatures", "lf_loc", eventInfo);
+
+const enforceLaLocExclusive = (eventInfo) => enforceLocExclusive("repeating_lifestyleamenities", "la_loc", eventInfo);
 
 on("change:repeating_lifestylefeatures:lf_loc_r change:repeating_lifestylefeatures:lf_loc_1 change:repeating_lifestylefeatures:lf_loc_2 change:repeating_lifestylefeatures:lf_loc_3 change:repeating_lifestylefeatures:lf_loc_4 change:repeating_lifestylefeatures:lf_loc_5 change:repeating_lifestylefeatures:lf_loc_6", enforceLfLocExclusive);
 

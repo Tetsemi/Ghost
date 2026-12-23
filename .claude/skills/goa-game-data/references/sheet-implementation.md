@@ -215,6 +215,8 @@ const applyGearPreset = (prefix, key) => {
 
 The thirteen free-text skill slots `otherskill1`..`otherskill13` are limited by **three independent literals** in the worker: the `Array.from({ length: 13 }, …)` loop in `calculateAndUpdateSkillValues`, the same loop in the skill handler registration, and `otherSlotCount` in `initNewCharacterSkills`. Add a slot and all three move, or the new row renders and never computes (this is how `otherskill12` went uncomputed). The slots are a temporary stopgap for adding a skill in the right section until that section is updated, and Etiquette (Ancestries) deliberately has none, since each etiquette row belongs to one of the eight ancestries. A slot whose key exists in `skillDataMap` (`otherskill3`, Language (Other)) is handled there and skipped by these loops. `test_other_skill_slots.js` asserts all of it.
 
+The custom skill rows at the bottom of the Skills tab (`repeating_skillsmdr`) are the same row in a repeating section since 2026-12-22: T (`checkbox_mdr`, Roll20's default value kept so old ticks stay ticked), name, Bs (`skill_base_mdr`, always 0), SP (`skill_sp_mdr`) and Val (`skill_mdr`, read-only, under the roll). `calculateAndUpdateSkillValues` reads the section itself and adds the SP to Skills Spent, and `registerSkillHandler` watches the SP and row removal. Before then the row had one typed box, `skill_mdr`; the calculator copied it into an empty SP box once, flagged by `custom_skills_sp_migrated`. `test_custom_skill_rows.js` asserts it.
+
 ### i18n in Sheet Workers
 
 Every user-visible string a worker writes goes through the sheet's `tr()` helper (general rules: the `roll20-i18n` skill):

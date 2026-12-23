@@ -380,8 +380,6 @@ def main():
         "xpledger_spells_cost": "display mirror on two tabs",
     }
     D2_EXCEPTIONS = {("(top-level)", a): "mirror: " + why for a, why in D2_MIRROR.items()}
-    D2_EXCEPTIONS[("repeating_skillsmdr", "skill_mdr")] = \
-        "editable input plus its readonly roll-cell twin in one row, same value"
 
     # Same-value checkbox repeats that are deliberate. bg_*_mdr_checkbox: one skill
     # offered by several background panels shares one stored choice (only one panel

@@ -2424,13 +2424,15 @@
 								<button type="roll" name="roll_otherskill10_mdr_check" value="&{template:coc-1} {{name=@{otherskill10_mdr_name} Roll}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{otherskill10_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{otherskill10_mdr}]]}} {{hard=[[{1, floor((@{otherskill10_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{otherskill10_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
 						</div>
+						<!-- Custom skill rows: the Other row's columns in a repeating section (Bs 0, SP typed, Val = SP); calculateAndUpdateSkillValues computes them -->
 						<fieldset class="repeating_skillsmdr">
 							<div class="sheet-skill-grid">
 								<div><input type="checkbox" name="attr_checkbox_mdr"/></div>
-								<div class="skill-label-wrapper"><input type="text" name="attr_skill_mdr_label" class="sheet-improved-indicator" readonly/><input class="sheet-skill-name-input" type="text" name="attr_skill_mdr_name"/></div>
-								<div><input class="skill-input" type="text" name="attr_skill_mdr"/></div>
+								<div class="skill-label-wrapper"><input class="sheet-skill-name-input" type="text" name="attr_skill_mdr_name"/></div>
+								<div><input class="sheet-skill-input sheet-skill-bs" type="text" name="attr_skill_base_mdr" value="0" readonly/></div>
+								<div><input class="skill-input" type="text" name="attr_skill_sp_mdr"/></div>
 								<div class="sheet-val-roll-static">
-									<input class="skill-input sheet-readonly" type="text" name="attr_skill_mdr"/>
+									<input class="sheet-skill-input" type="text" name="attr_skill_mdr" readonly/>
 									<button type="roll" name="roll_skill_mdr_check" value="&{template:coc-1} {{name=@{skill_mdr_name} Roll}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{skill_mdr}]]}} {{hard=[[{1, floor((@{skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 								</div>
 							</div>
@@ -69550,13 +69552,40 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 		update[`${skill}_mdr`] = Math.min(SKILL_MAX, sp);
 	});
 
-	update.total_skill_points_spent = totalSkillPointsSpent;
-
 	const schoolValues = magicSchools.slice(0, 9).map(attr => parseInt(values[attr], 10) || 0);
 	const baseUniversal = valueOf.magic_universal || 0;
 	update.magic_universal_mdr = Math.max(...schoolValues) + baseUniversal;
 
-	setAttrs(update, options.silent ? { silent: true } : {});
+	/* Custom skill rows (repeating_skillsmdr) work as the Other slots do: Bs 0, the SP the player typed, Val = SP up to SKILL_MAX, and the SP counts
+	   toward Skills Spent (ruled by Kameron 2026-12-22). Before then the row had one box, skill_mdr, holding the value; the first run with
+	   custom_skills_sp_migrated unset copies that value into an empty SP box, and the flag stops it running again, so a player who later clears SP
+	   is not given the old value back. The copy happens here, before this function overwrites skill_mdr. */
+	getSectionIDs("repeating_skillsmdr", (ids) => {
+		const rowAttrs = ids.flatMap(id => [`repeating_skillsmdr_${id}_skill_sp_mdr`, `repeating_skillsmdr_${id}_skill_mdr`]);
+		getAttrs(["custom_skills_sp_migrated", ...rowAttrs], (rows) => {
+			const migrate = rows.custom_skills_sp_migrated !== "1";
+			ids.forEach(id => {
+				const p = `repeating_skillsmdr_${id}_`;
+				let spText = String(rows[p + "skill_sp_mdr"] ?? "").trim();
+				const oldValue = parseInt(rows[p + "skill_mdr"], 10) || 0;
+				if (migrate && spText === "" && oldValue > 0) {
+					spText = String(oldValue);
+					update[p + "skill_sp_mdr"] = oldValue;
+				}
+				let sp = parseInt(spText, 10) || 0;
+				if (sp > SKILL_MAX) {
+					sp = SKILL_MAX;
+					update[p + "skill_sp_mdr"] = sp;
+				}
+				totalSkillPointsSpent += sp;
+				update[p + "skill_base_mdr"] = 0;
+				update[p + "skill_mdr"] = sp;
+			});
+			if (migrate) update.custom_skills_sp_migrated = "1";
+			update.total_skill_points_spent = totalSkillPointsSpent;
+			setAttrs(update, options.silent ? { silent: true } : {});
+		});
+	});
 
 };
 
@@ -76139,7 +76168,8 @@ function registerSkillHandler(racePrefix, triggerSkillsArg = [], talentSources =
 	Object.values(skillsToAttrs).forEach(arr => arr.forEach(a => skillAttrList.push(a)));
 
 	const allReadAttrs = Array.from(new Set([...globalAttrs, ...skillAttrList, ...otherSkillAttrs]));
-	const changeEvents = Array.from(watched).map(s => `change:${s}`).join(" ");
+	/* the custom skill rows' SP, and a removed row, change Skills Spent (calculateAndUpdateSkillValues reads the section itself) */
+	const changeEvents = Array.from(watched).map(s => `change:${s}`).concat(["change:repeating_skillsmdr:skill_sp_mdr", "remove:repeating_skillsmdr"]).join(" ");
 
 	const isUnselectedRace = r => !r || r === "unknown" || r === "0" || r === "cr";
 

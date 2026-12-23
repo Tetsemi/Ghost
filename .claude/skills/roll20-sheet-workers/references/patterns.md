@@ -102,6 +102,15 @@ Never work out which control fired by comparing stored values: a stale value in 
 
 Guard every `.match(...)[1]`, on attr values as well as `sourceAttribute`: an unmatched pattern throws a `TypeError` that kills the handler. Search for `.match(` followed by `[1]` whatever the receiver, and use `?.[1]` with an early return.
 
+## The whole-section event, and what +Add does not fire
+
+`change:repeating_<section>` with no attr name fires whenever any attribute in the section changes (wiki, *Sheet Worker Scripts*). That includes the worker's own `setAttrs` into the section, unless silent.
+
+- **Use it** for a refresh that depends on any field of any row and writes outside the section: a row count, a total, a CSS controller. One watcher, `on("change:repeating_<section> remove:repeating_<section>", refresh)`, replaces a call in each field's watcher.
+- **Not** for a recalc that writes back into the section: its own write fires the event again. List the fields instead.
+- **+Add fires nothing.** Roll20 sends no event when the player adds a row, and a select's `selected` default raises no `change:` until the player changes it. So a value worked out from a new row (its existence, its default Tier) appears at the row's first edit, not at +Add. Hang the computation on every field the player might touch first (a name as well as the selects), make the computing function read an unset select as its default, and recompute on open. A fixed value in the markup to cover the gap duplicates the data and is not the fix.
+- **Example (GoA Todo 105 and 111, 2026-12-23):** the Lifestyle location boxes followed a safehouse count refreshed only by the Zone select, and a new safehouse's cost appeared only when its Tier or Size changed. One section-wide watcher now refreshes the count, and the cost watcher also fires on Name and Zone.
+
 ## Rows added mid-session
 
 Init runs on open. A repeating row added during the session never passes through it, so an attr seeded only at init stays unset until the next reload (blank when the row is added, right after reopening). Seed on both paths, the init and the one that fills the row, guarded on empty.
@@ -125,6 +134,8 @@ When one attr carries several independent restrictions computed in different pla
 2. Put the composition in one function that every writer calls. Don't patch each writer to match.
 3. Clamp the selection as well as the option list: test `!available.includes(selected)`, which covers every reason it became unavailable.
 4. The alternative is to store each restriction separately and intersect on read: cleaner, but a larger change.
+
+The same holds when an attr's rule changes. Change every writer, the on-open init included, and write a test that finds every write and checks its value: a writer left on the old rule may be overwritten on most paths and survive on one. GoA example (Todo 110, 2026-12-23): when the firing mode moved from a flat −10% to penalty dice in March, the summary writers were set to 0 and `initWeaponComputedAttrs` kept writing −10 per die on open for nine months, right only because another write landed after it. `git log -S` dated both.
 
 ## Branch on data, not on code shape
 

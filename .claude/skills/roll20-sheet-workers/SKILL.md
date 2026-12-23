@@ -20,6 +20,7 @@ description: "Use when writing or debugging Roll20 character sheet workers, incl
 - Identify the trigger from `eventInfo.sourceAttribute` and `eventInfo.newValue`, never by comparing stored values. Guard every `.match(...)[1]`.
 - `change:` watchers may not see committed values. Aggregate or recompute in the `setAttrs` callback. Do not do the same work in both a watcher and a callback.
 - A new row does not reliably fire `change:` for its attrs, and `getSectionIDs` may not list it yet. Prefer CSS-driven default display state.
+- `change:repeating_<section>`, with no attr, fires for every attr of the section, the worker's own writes included. Use it for a refresh that writes outside the section; a recalc that writes into the section goes on a list of fields. +Add fires nothing, so anything computed from a new row's defaults appears at its first edit: hang it on every field the player might touch first, and read an unset select as its default.
 
 ## Repeating sections
 - `getSectionIDs` is creation order. For running totals use `_reporder_repeating_<section>` and append unlisted IDs.
@@ -31,6 +32,7 @@ description: "Use when writing or debugging Roll20 character sheet workers, incl
 - Generate the set of attrs a preset owns from one map, and use it for apply, deselect and reset. Each entry needs its own zero value (`"0"` inside dice math, `" "` for a display span).
 - Deselecting must clear derived bonuses, including hidden ones, then recalc.
 - When one attr encodes several rules, list every writer first and make all of them call one composing function.
+- When an attr's rule changes, change every writer, the on-open init included, and assert them all in a test.
 - Keep dice expressions and display strings in separate attrs.
 
 ## Renames and migrations

@@ -46,6 +46,7 @@ A set that stops catching because the sheet legitimately changed gets its mutant
 
 ## 7. Docs and skills check
 Search `Claude/`, `Documentation/`, `README.md` and the skills for every attr, function, DataMap field, check script and rule the change touched (Claude.md, *Documentation and Skills Check*). Confirm against the code before rewriting a doc.
+- **The `roll20-*` skills too, not only the `goa-*` ones.** Anything the work found or relied on about Roll20 itself (an event, a default, a render quirk, an i18n or harness rule) goes into the matching Roll20 skill as a general rule, with the GoA case as its example. The `Docs and skills:` line names the skills searched.
 
 ## 7a. Todo list (every delivery)
 - **Archive** each item whose work Kameron has reported as passing in the sandbox: move it word for word, with a closing note (date, commit, test), to `Documentation/Archive/Todo Done.md` under its number, in number order. Never on a build alone. If the pass came after the last delivery of a session, send the move on its own.

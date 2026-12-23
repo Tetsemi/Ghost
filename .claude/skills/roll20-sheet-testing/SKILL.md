@@ -8,6 +8,8 @@ description: "Use before delivering any change to a Roll20 character sheet, or w
 ## Execute, don't parse
 - `node --check` does not resolve identifiers or catch temporal-dead-zone errors. Load the whole worker in node with stubbed `on`, `getAttrs`, `setAttrs`, `getSectionIDs`, `getTranslationByKey`, `generateRowID`, then run the changed paths.
 - A stub `setAttrs` must dispatch `change:` events, and the stub `on` must keep every handler per event, or watcher bugs and duplicate registrations are invisible.
+- For a repeating attr the stub fires both events Roll20 fires: `change:repeating_<section>:<field>` and the whole-section `change:repeating_<section>`. A stub that fires only the field event misses every section-wide watcher.
+- A stub that runs every callback at once hides the order of writes. To see which of two writes of one attr lands last (an init against a recalc on open), queue the `getAttrs`, `setAttrs` and `getSectionIDs` callbacks and drain the queue.
 - Calling a function in a test does not prove the sheet calls it. Assert the call site too.
 
 ## Trustworthy checks

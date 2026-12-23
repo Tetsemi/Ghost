@@ -97,11 +97,15 @@ Open work and history: `Documentation/Todo list.md`.
 
 ### Documentation and Skills Check
 
-- **Before packaging every delivery, search the docs and the `goa-*` skills for what the change made untrue.** Search
-  for the attrs, functions, DataMap fields, check scripts and rules touched, in `Claude/`, `Documentation/`, `README.md`
-  and the skill files. Where to look first:
+- **Before packaging every delivery, search the docs and every skill the project loads, `goa-*` and `roll20-*`, for what
+  the change made untrue or what it taught.** Search for the attrs, functions, DataMap fields, check scripts and rules
+  touched, in `Claude/`, `Documentation/`, `README.md` and the skill files. Where to look first:
   - a rule, formula or ruling changed: `goa-game-data` (`references/data-schemas.md`) and `Documentation/Todo list.md`
   - a DataMap field added or removed: this file and `Documentation/frameworks/`
+  - a Roll20 behaviour found or relied on (an event, a default, a render quirk, an i18n or test-harness rule): the
+    matching `roll20-*` skill, written as a general rule with the GoA case as its example. Added 2026-12-23, when the
+    whole-section event, the +Add defaults and the placeholder keys of items 105, 106, 110 and 111 reached no Roll20
+    skill because the check named only the `goa-*` skills.
   - a check script added, or what it asserts changed: `goa-verification` (`references/scripts-and-practices.md`)
   - a tab, feature or API script added or removed: `README.md`
   - a function or watcher added or removed: `Documentation/Sheet Workers.md`

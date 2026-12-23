@@ -1,6 +1,6 @@
 # GoA house designs
 
-Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. Findings behind several entries: `Documentation/Design Reuse Review.md` (D1 to D11).
+Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. Findings behind several entries: `Documentation/Design Reuse Review.md` (the open ones, D4 and D11) and `Documentation/Archive/Design Reuse Review Fixed.md` (D1 to D3 and D5 to D10, fixed).
 
 ## Choosing one skill: the skill pick
 - **Markup:** a hidden `.sheet-pick-lock` flag, then a `.sheet-skill-pick` block holding a hidden `.sheet-pick-cat` input with the same name as the `.sheet-pick-category` select, and one `.sheet-pick-skill .sheet-pick-<category>` select per category. CSS shows the select whose category matches.

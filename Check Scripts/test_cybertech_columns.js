@@ -29,5 +29,15 @@ for (const s of ["opt", "aud", "limb"]) {
 	const ok = rules.some((r) => r.sel.some((x) => x.endsWith(`.sheet-cw-${s}-header .cw-capacity`)) && /font-size:\s*90%/.test(r.body));
 	if (!ok) fails.push(`the ${s} Capacity header has no 90% font rule`);
 }
+/* Extra-small header labels (2026-12-22): the small size sits on the header cells only. A column-wide font-size made the numbers under
+   Capacity Used, HP Bonus, Slots and Cap. Req. extra small too. */
+const smallHeaders = { "cw-capacity-used": ["opt", "aud", "limb"], "cw-hp-bonus": ["int"], "cw-neu-slots": ["neu"], "cw-capacity-req": ["mod"] };
+for (const [c, heads] of Object.entries(smallHeaders)) {
+	if (rules.some((r) => r.sel.some((s) => s.endsWith(`.sheet-cybertech .${c}`)) && /font-size/.test(r.body)))
+		fails.push(`a column-wide .sheet-cybertech .${c} rule sets font-size, so its values shrink with the header`);
+	for (const h of heads)
+		if (!rules.some((r) => r.sel.some((x) => x.endsWith(`.sheet-cw-${h}-header .${c}`)) && /font-size:\s*x-small/.test(r.body)))
+			fails.push(`the ${h} header's .${c} cell has no x-small font rule`);
+}
 if (fails.length) { say(`FAIL — ${fails.length}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
-say("PASS — Slots header key, min-width: 0 on the fixed Cybertech columns, and the smaller Capacity header");
+say("PASS — Slots header key, min-width: 0 on the fixed Cybertech columns, the smaller Capacity header, and extra-small labels on the header cells only");

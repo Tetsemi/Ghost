@@ -4327,6 +4327,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-skill-pick { display: flex; gap: 8px; }
 .ui-dialog .tab-content .charsheet .sheet-skill-pick select { width: 220px; margin: 0; }
 .ui-dialog .tab-content .charsheet .sheet-skill-pick select.sheet-pick-skill { display: none; }
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="combat"] ~ select.sheet-pick-combat,
 .ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="etiquette"] ~ select.sheet-pick-etiquette,
 .ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="knowledge"] ~ select.sheet-pick-knowledge,
 .ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="language"] ~ select.sheet-pick-language,
@@ -10813,7 +10814,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	width: fit-content;
 }
 
-/* Mundane bonus Skill (Todo 76): under the lock, hidden for Awakened characters, fixed once the lock holds a pick */
+/* Mundane bonus Skill (Todo 76): under the lock, hidden for Awakened characters; the category and skill selects and the
+   lock reuse the skill pick rules (.sheet-skill-pick, .sheet-pick-lock) */
 .ui-dialog .tab-content .charsheet .sheet-mundane-bonus {
 	align-items: center;
 	display: flex;
@@ -10824,19 +10826,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 .ui-dialog .tab-content .charsheet .sheet-awakened-controller[value="1"] ~ .sheet-tab-content .sheet-mundane-bonus {
 	display: none;
-}
-
-.ui-dialog .tab-content .charsheet .sheet-mundane-bonus select {
-	background-color: var(--cs_input_bg);
-	border: 1px solid var(--cs_input_border);
-	color: var(--cs_input_text);
-	height: var(--cs_row_height);
-	width: 220px;
-}
-
-.ui-dialog .tab-content .charsheet .sheet-mundane-bonus input[name="attr_mundane_bonus_lockflag"][value="1"] + select {
-	opacity: 0.5;
-	pointer-events: none;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-mundane-bonus .sheet-mundane-bonus-bubble {

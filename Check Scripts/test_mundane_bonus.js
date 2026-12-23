@@ -32,9 +32,10 @@ const eq = (g, w, what) => { if (JSON.stringify(g) !== JSON.stringify(w)) fails.
 
 const _log = console.log; console.log = () => {};
 let mod;
-try { mod = new Function(js + "\nreturn { skillDataMap, syncMundaneBonus: typeof syncMundaneBonus === 'function' ? syncMundaneBonus : null };")(); }
+try { mod = new Function(js + "\nreturn { skillDataMap, skillPickCategory, syncMundaneBonus: typeof syncMundaneBonus === 'function' ? syncMundaneBonus : null };")(); }
 catch (e) { console.log = _log; console.log("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 
+const pick = (cat, skill) => { fire("mundane_bonus_cat", cat); if (skill !== undefined) fire(`mundane_bonus_${cat}`, skill); };
 const fire = (attr, value, sourceType = "player") => {
 	if (value !== undefined) STORE[attr] = value;
 	(HANDLERS[`change:${attr}`] || []).forEach((h) => h({ sourceAttribute: attr, newValue: value, sourceType }));
@@ -43,43 +44,48 @@ const T = (k) => STORE[`${k}_mdr_checkbox`] || "0";
 const state = () => [STORE.mundane_bonus_skill || "", STORE.mundane_bonus_fixed_skill || "", STORE.mundane_bonus_lockflag || "0"];
 
 eq(!!mod.syncMundaneBonus, true, "syncMundaneBonus exists");
-eq((HANDLERS["change:mundane_bonus_skill"] || []).length, 1, "one change:mundane_bonus_skill watcher");
+const CATS = ["combat", "etiquette", "knowledge", "language", "perform", "physical", "pilot", "science", "social", "survival", "techcyber"];
+for (const a of ["mundane_bonus_cat", ...CATS.map((c) => `mundane_bonus_${c}`), "char_creation_lock"]) eq((HANDLERS[`change:${a}`] || []).length >= 1, true, `change:${a} is watched`);
 
 /* A new Mundane character, before the lock. */
 STORE = { awakened: "0", char_creation_lock: "0" };
-fire("mundane_bonus_skill", "intimidate");
+pick("social", "intimidate");
 eq(T("intimidate"), "1", "picking Intimidate ticks its T box");
 eq(/Intimidate/.test(STORE.trained_skills_summary || ""), true, "Intimidate appears in the trained skills summary");
 eq(state(), ["intimidate", "", "0"], "before the lock nothing is fixed");
-fire("mundane_bonus_skill", "stealth");
+pick("survival", "stealth");
 eq([T("intimidate"), T("stealth")], ["0", "1"], "changing the pick moves the T box from Intimidate to Stealth");
-for (const bad of ["magic_illusion", "magic_universal", "forbidden_lore", "language_own", "not_a_skill"]) {
-	fire("mundane_bonus_skill", bad);
-	eq(STORE.mundane_bonus_skill, "", `${bad} is refused and the pick emptied`);
+for (const [cat, bad] of [["knowledge", "forbidden_lore"], ["language", "language_own"], ["survival", "magic_illusion"], ["survival", "not_a_skill"], ["social", "stealth"]]) {
+	pick(cat, bad);
+	eq([STORE.mundane_bonus_skill, STORE[`mundane_bonus_${cat}`]], ["", ""], `${bad} under ${cat} is refused and emptied`);
 }
+pick("combat", "firearms_handgun");
+eq([STORE.mundane_bonus_skill, T("firearms_handgun")], ["firearms_handgun", "1"], "a Combat skill can be picked");
+pick("knowledge");
+eq([STORE.mundane_bonus_skill, T("firearms_handgun")], ["", "0"], "switching category with no skill chosen there empties the pick");
 eq(T("stealth"), "0", "an emptied pick leaves no T box ticked");
 
 /* The lock fixes the pick. */
-fire("mundane_bonus_skill", "stealth");
+pick("survival", "stealth");
 fire("char_creation_lock", "1");
 eq(state(), ["stealth", "stealth", "1"], "the lock fixes Stealth and sets the CSS lock flag");
-fire("mundane_bonus_skill", "charm");
-eq([STORE.mundane_bonus_skill, T("stealth"), T("charm")], ["stealth", "1", "0"], "after the lock an edit is put back");
+pick("social", "charm");
+eq([STORE.mundane_bonus_skill, STORE.mundane_bonus_cat, STORE.mundane_bonus_survival, T("stealth"), T("charm")], ["stealth", "survival", "stealth", "1", "0"], "after the lock an edit is put back, category and skill");
 fire("char_creation_lock", "0");
 eq(state(), ["stealth", "", "0"], "clearing the lock frees the pick again");
 
 /* A character locked before this existed may pick once. */
 STORE = { awakened: "0", char_creation_lock: "1" };
-fire("mundane_bonus_skill", "charm");
+pick("social", "charm");
 eq(state(), ["charm", "charm", "1"], "a locked character with no pick may choose once, and that choice is fixed");
 
 /* Awakened characters hold none. */
 STORE = { awakened: "0", char_creation_lock: "0" };
-fire("mundane_bonus_skill", "listen");
+pick("survival", "listen");
 fire("awakened", "1");
-eq([STORE.mundane_bonus_skill, T("listen")], ["", "0"], "turning Awakened clears the pick and its T box");
+eq([STORE.mundane_bonus_skill, STORE.mundane_bonus_cat, STORE.mundane_bonus_survival, T("listen")], ["", "", "", "0"], "turning Awakened clears the selects, the pick and its T box");
 STORE.awakened = "1";
-fire("mundane_bonus_skill", "listen");
+pick("survival", "listen");
 eq(STORE.mundane_bonus_skill, "", "an Awakened character cannot pick");
 
 /* On open the flag is rewritten from the stored pick. */
@@ -88,22 +94,31 @@ mod.syncMundaneBonus && mod.syncMundaneBonus(false);
 eq(STORE.mundane_bonus_lockflag, "1", "on open, a fixed pick sets the lock flag");
 eq(/syncMundaneBonus\(false\);/.test(js.slice(js.indexOf("const afterAllSets"), js.indexOf("const afterAllSets") + 12000)), true, "afterAllSets calls syncMundaneBonus");
 
-/* Markup. */
+/* Markup: the sheet's skill pick pattern, a category select and one skill select per category, shown by CSS. */
 const stripped = raw.replace(/<!--[\s\S]*?-->/g, "");
-const sel = stripped.match(/<select name="attr_mundane_bonus_skill">[\s\S]*?<\/select>/)?.[0] || "";
-const vals = [...sel.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
+const block = stripped.match(/<div class="sheet-mundane-bonus">[\s\S]*?name="attr_mundane_bonus_fixed_skill"/)?.[0] || "";
+const catSel = block.match(/<select name="attr_mundane_bonus_cat" class="sheet-pick-category">[\s\S]*?<\/select>/)?.[0] || "";
+eq([...catSel.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]), ["", ...CATS], "the category select offers Combat and the ten skill pick categories, alphabetical");
+eq(/<input type="hidden" name="attr_mundane_bonus_cat" class="sheet-pick-cat"\/>\s*<select name="attr_mundane_bonus_cat"/.test(block), true, "a hidden copy of the category drives the CSS");
+const offered = [];
+for (const c of CATS) {
+	const sel = block.match(new RegExp(`<select name="attr_mundane_bonus_${c}" class="sheet-pick-skill sheet-pick-${c}">([\\s\\S]*?)</select>`))?.[1] || "";
+	const vals = [...sel.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
+	if (vals[0] !== "") fails.push(`${c}: the first option is not empty`);
+	const labels = vals.slice(1).map((k) => (TRANS[mod.skillDataMap[k]?.label] || "").toLowerCase());
+	if (JSON.stringify(labels) !== JSON.stringify(labels.slice().sort())) fails.push(`${c}: options not alphabetical`);
+	vals.slice(1).forEach((k) => { offered.push(k); if (mod.skillPickCategory(k) !== c) fails.push(`${k} is offered under ${c} but belongs to ${mod.skillPickCategory(k)}`); });
+}
 const want = Object.keys(mod.skillDataMap).filter((k) => !["forbidden_lore", "language_own"].includes(k) && ![].concat(mod.skillDataMap[k].group || []).includes("magic"));
-eq(vals[0], "", "the first option is empty");
-eq(vals.slice(1).slice().sort(), want.slice().sort(), "the options are every skill but the Magic Skills, Forbidden Lore and Language (Own)");
-const labels = vals.slice(1).map((k) => (TRANS[mod.skillDataMap[k].label] || "").toLowerCase());
-eq(labels, labels.slice().sort(), "the options are alphabetical by skill name");
-eq(/<input type="hidden" name="attr_mundane_bonus_lockflag" value="0"\/>\s*<select name="attr_mundane_bonus_skill">/.test(stripped), true, "the lock flag sits immediately before the select");
+eq(offered.slice().sort(), want.slice().sort(), "across the categories, every skill but the Magic Skills, Forbidden Lore and Language (Own), once each");
+eq(/<input type="hidden" name="attr_mundane_bonus_lockflag" value="0" class="sheet-pick-lock"\/>\s*<div class="sheet-skill-pick">/.test(block), true, "the lock flag precedes the pick, so the skill pick lock rule applies");
 const ledger = stripped.slice(stripped.indexOf('<div class="sheet-tab-content sheet-ledger">'));
 eq(ledger.indexOf('name="attr_char_creation_lock"') < ledger.indexOf('class="sheet-mundane-bonus"') && ledger.indexOf('class="sheet-mundane-bonus"') < ledger.indexOf("skill_point_tracker-u"), true, "the row sits below the lock, inside the lock section");
 eq(/\.sheet-awakened-controller\[value="1"\] ~ \.sheet-tab-content \.sheet-mundane-bonus \{\s*display: none;/.test(css), true, "the row is hidden for Awakened characters");
-eq(/input\[name="attr_mundane_bonus_lockflag"\]\[value="1"\] \+ select \{[^}]*pointer-events: none;/.test(css), true, "a fixed pick cannot be edited");
-for (const k of ["mundane_bonus_skill-u", "mundane_bonus_skill_none-u", "mundane_bonus_skill_title-u"]) eq(!!TRANS[k], true, `${k} exists in translation.json`);
+eq(/input\.sheet-pick-cat\[value="combat"\] ~ select\.sheet-pick-combat,/.test(css), true, "CSS shows the Combat skill select");
+eq(/input\.sheet-pick-lock\[value="1"\] ~ \.sheet-skill-pick select \{[^}]*pointer-events: none;/.test(css), true, "the skill pick lock rule disables a fixed pick");
+for (const k of ["mundane_bonus_skill-u", "mundane_bonus_skill_title-u", "combat-u", "skill_pick_category-u", "skill_pick_skill-u"]) eq(!!TRANS[k], true, `${k} exists in translation.json`);
 
 console.log = _log;
 if (fails.length) { console.log("FAIL\n  " + fails.join("\n  ")); process.exit(1); }
-console.log("PASS — Mundane bonus Skill: one non-magical, non-forbidden pick, trained, fixed by the lock, Mundane only");
+console.log("PASS — Mundane bonus Skill: one non-magical, non-forbidden pick by category and skill, trained, fixed by the lock, Mundane only");

@@ -1462,6 +1462,29 @@
 	margin-bottom: 10px;
 }
 
+/* Gear and Vehicles rows: one rule for every section's header, default, preset and manual rows (design reuse review
+   D5, 2026-12-22). It replaced eighteen per-section copies; .sheet-gear-collapsible is already on every Gear and
+   Vehicles section and reaches exactly the rows they listed. */
+.ui-dialog .tab-content .charsheet .sheet-gear-collapsible .flex-row {
+	align-items: center;
+	display: flex;
+	flex-direction: row;
+	flex-wrap: nowrap;
+	gap: 0;
+	height: var(--cs_row_height);
+	margin: 0;
+	padding: 0;
+	width: 100%;
+}
+
+/* Repeating-section fieldsets: Roll20 hides the fieldset and draws its rows in a .repcontainer beside it, so this
+   reset is only a tidy default. One rule for every section replaced ten copies (design reuse review D5). */
+.ui-dialog .tab-content .charsheet fieldset[class^="repeating_"] {
+	border: none;
+	margin: 0;
+	padding: 0;
+}
+
 /* ---- Clothing section flex-cell column sizing ---- */
 .ui-dialog .tab-content .charsheet .clothing-name     { width: 190px; }
 .ui-dialog .tab-content .charsheet .clothing-rarity   { width: 24px; text-align: center; }
@@ -1469,22 +1492,6 @@
 .ui-dialog .tab-content .charsheet .clothing-qty      { width: 40px; flex: 0 0 40px; text-align: center; }
 .ui-dialog .tab-content .charsheet .clothing-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .clothing-effect   { width: 471px; position: relative; }
-
-/* Clothing rows use standard fixed height — no wrapping */
-.ui-dialog .tab-content .charsheet .sheet-clothing-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-clothing-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_clothinggear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_clothingmanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
 
 /* Tooltip wrapper fills the effect cell, stays inline-flex for correct bubble positioning */
 .ui-dialog .tab-content .charsheet .clothing-effect .sheet-skill-tooltip {
@@ -1522,22 +1529,6 @@
 .ui-dialog .tab-content .charsheet .disguise-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .disguise-effect   { width: 471px; position: relative; }
 
-/* Disguise rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-disguise-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-disguise-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_disguisegear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_disguisemanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
-
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .disguise-effect .sheet-skill-tooltip {
 	width: 100%;
@@ -1573,22 +1564,6 @@
 .ui-dialog .tab-content .charsheet .bypass-qty      { width: 40px; flex: 0 0 40px; text-align: center; }
 .ui-dialog .tab-content .charsheet .bypass-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .bypass-effect   { width: 471px; position: relative; }
-
-/* Bypass rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-bypass-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-bypass-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_bypassgear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_bypassmanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
 
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .bypass-effect .sheet-skill-tooltip {
@@ -1626,22 +1601,6 @@
 .ui-dialog .tab-content .charsheet .comms-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .comms-effect   { width: 471px; position: relative; }
 
-/* Comms rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-comms-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-comms-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_commsgear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_commsmanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
-
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .comms-effect .sheet-skill-tooltip {
 	width: 100%;
@@ -1677,22 +1636,6 @@
 .ui-dialog .tab-content .charsheet .omnidevice-qty      { width: 40px; flex: 0 0 40px; text-align: center; }
 .ui-dialog .tab-content .charsheet .omnidevice-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .omnidevice-effect   { width: 471px; position: relative; }
-
-/* Omni Device rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-omnidevice-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-omnidevice-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_omnidevicegear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_omnidevicemanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
 
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .omnidevice-effect .sheet-skill-tooltip {
@@ -1730,22 +1673,6 @@
 .ui-dialog .tab-content .charsheet .surveillance-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .surveillance-effect   { width: 471px; position: relative; }
 
-/* Surveillance rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-surveillance-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-surveillance-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_surveillancegear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_surveillancemanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
-
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .surveillance-effect .sheet-skill-tooltip {
 	width: 100%;
@@ -1781,22 +1708,6 @@
 .ui-dialog .tab-content .charsheet .arcanesupply-qty      { width: 40px; flex: 0 0 40px; text-align: center; }
 .ui-dialog .tab-content .charsheet .arcanesupply-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .arcanesupply-effect   { width: 471px; position: relative; }
-
-/* Arcane Supply rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-arcanesupply-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-arcanesupply-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_arcanesupplygear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_arcanesupplymanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
 
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .arcanesupply-effect .sheet-skill-tooltip {
@@ -1839,29 +1750,6 @@
 .ui-dialog .tab-content .charsheet .medtech-other    { width: 36px;  flex: 0 0 36px;  text-align: center; }
 .ui-dialog .tab-content .charsheet .medtech-use      { width: 40px;  flex: 0 0 40px;  text-align: center; }
 .ui-dialog .tab-content .charsheet .medtech-effect   { width: 249px; flex: 0 0 249px; position: relative; }
-
-/* Medtech rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-medtech-header .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_medtechgear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_medtechmanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
-
-/* Fieldset reset */
-.ui-dialog .tab-content .charsheet fieldset.repeating_medtechgear,
-.ui-dialog .tab-content .charsheet fieldset.repeating_medtechmanual {
-	margin: 0;
-	padding: 0;
-	border: none;
-}
 
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .medtech-effect .sheet-skill-tooltip {
@@ -1917,29 +1805,6 @@
 .ui-dialog .tab-content .charsheet .strain-use      { width: 40px;  flex: 0 0 40px;  text-align: center; }
 .ui-dialog .tab-content .charsheet .strain-effect   { width: 284px; flex: 0 0 284px; position: relative; }
 
-/* Strain rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-strain-header .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_straingear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_strainmanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
-
-/* Fieldset reset */
-.ui-dialog .tab-content .charsheet fieldset.repeating_straingear,
-.ui-dialog .tab-content .charsheet fieldset.repeating_strainmanual {
-	margin: 0;
-	padding: 0;
-	border: none;
-}
-
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .strain-effect .sheet-skill-tooltip {
 	display: flex;
@@ -1990,37 +1855,7 @@
 .ui-dialog .tab-content .charsheet .pharma-use      { width: 40px;  flex: 0 0 40px;  text-align: center; position: relative; }
 .ui-dialog .tab-content .charsheet .pharma-effect   { width: 411px; flex: 0 0 411px; position: relative; overflow: visible; }
 
-/* Pharma rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-pharma-header .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_pharmagear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_pharmamanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
-
-/* Fieldset reset */
-.ui-dialog .tab-content .charsheet fieldset.repeating_pharmagear,
-.ui-dialog .tab-content .charsheet fieldset.repeating_pharmamanual {
-	margin: 0;
-	padding: 0;
-	border: none;
-}
-
 /* val-roll-static button fills the Use cell */
-.ui-dialog .tab-content .charsheet .repeating_pharmagear .sheet-val-roll-static button[type="roll"].new-roll {
-	width: 100%;
-	height: 100%;
-	position: absolute;
-	top: 0;
-	left: 0;
-}
 
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .pharma-effect .sheet-skill-tooltip {
@@ -2071,22 +1906,6 @@
 .ui-dialog .tab-content .charsheet .utility-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .utility-effect   { width: 471px; position: relative; }
 
-/* Utility Gear rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-utility-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-utility-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_utilitygear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_utilitymanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
-
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .utility-effect .sheet-skill-tooltip {
 	width: 100%;
@@ -2122,22 +1941,6 @@
 .ui-dialog .tab-content .charsheet .survival-qty      { width: 40px; flex: 0 0 40px; text-align: center; }
 .ui-dialog .tab-content .charsheet .survival-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .survival-effect   { width: 471px; position: relative; }
-
-/* Survival Gear rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-survival-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-survival-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_survivalgear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_survivalmanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
 
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .survival-effect .sheet-skill-tooltip {
@@ -2176,22 +1979,6 @@
 .ui-dialog .tab-content .charsheet .entertainment-price { font-size: 10px; }
 .ui-dialog .tab-content .charsheet .entertainment-effect   { width: 471px; position: relative; }
 
-/* Entertainment rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-entertainment-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-entertainment-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_entertainmentgear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_entertainmentmanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
-
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .entertainment-effect .sheet-skill-tooltip {
 	width: 100%;
@@ -2228,22 +2015,6 @@
 .ui-dialog .tab-content .charsheet .bots-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .bots-effect   { width: 471px; position: relative; }
 
-/* Bots rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-bots-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-bots-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_botsgear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_botsmanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
-
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .bots-effect .sheet-skill-tooltip {
 	width: 100%;
@@ -2279,22 +2050,6 @@
 .ui-dialog .tab-content .charsheet .drones-qty      { width: 40px; flex: 0 0 40px; text-align: center; }
 .ui-dialog .tab-content .charsheet .drones-price { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .drones-effect   { width: 471px; position: relative; }
-
-/* Drones rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-drones-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-drones-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_dronesgear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_dronesmanual .flex-row {
-	display: flex;
-	flex-wrap: nowrap;
-	flex-direction: row;
-	align-items: center;
-	width: 100%;
-	height: var(--cs_row_height);
-	padding: 0;
-	margin: 0;
-	gap: 0;
-}
 
 /* Tooltip wrapper fills the effect cell */
 .ui-dialog .tab-content .charsheet .drones-effect .sheet-skill-tooltip {
@@ -6040,19 +5795,6 @@ select[name="attr_damage_bonus"] {
 /* ---------------- Combat Section Flex Layout ---------------- */
 
 /* Fieldset */
-.ui-dialog .tab-content .charsheet fieldset.repeating_armormanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_armorsmdr,
-.ui-dialog .tab-content .charsheet fieldset.repeating_grenademanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_grenadesmdr,
-.ui-dialog .tab-content .charsheet fieldset.repeating_omnidecksmdr,
-.ui-dialog .tab-content .charsheet fieldset.repeating_omnidevicemanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_programsmdr,
-.ui-dialog .tab-content .charsheet fieldset.repeating_weaponmanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_weaponsmdr {
-	margin: 0;
-	padding: 0;
-	border: none;
-}
 
 /* Manual armor section divider */
 .ui-dialog .tab-content .charsheet .sheet-armor-divider {
@@ -6745,7 +6487,8 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .repeating_medtechgear .sheet-val-roll-static button[type="roll"].new-roll,
 .ui-dialog .tab-content .charsheet .repeating_medtechmanual .sheet-val-roll-static button[type="roll"].new-roll,
 .ui-dialog .tab-content .charsheet .repeating_straingear .sheet-val-roll-static button[type="roll"].new-roll,
-.ui-dialog .tab-content .charsheet .repeating_strainmanual .sheet-val-roll-static button[type="roll"].new-roll {
+.ui-dialog .tab-content .charsheet .repeating_strainmanual .sheet-val-roll-static button[type="roll"].new-roll,
+.ui-dialog .tab-content .charsheet .repeating_pharmagear .sheet-val-roll-static button[type="roll"].new-roll {
 	width: 100%;
 	height: 100%;
 	position: absolute;
@@ -8880,11 +8623,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	gap: 0;
 }
 
-.ui-dialog .tab-content .charsheet fieldset.repeating_spellsmdr {
-	margin: 0;
-	padding: 0;
-	border: none;
-}
 
 .ui-dialog .tab-content .charsheet .repeating_spellsmdr .flex-row {
 	display: flex;
@@ -9286,9 +9024,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 
 /* === Spell Preset Repeating Section === */
-.ui-dialog .tab-content .charsheet fieldset.repeating_spellpreset {
-	margin: 0; padding: 0; border: none;
-}
 
 /* spell-name row: fit the name select to fill the same space as the manual text input */
 .ui-dialog .tab-content .charsheet .repeating_spellpreset .sheet-spellblock-row.spell-name {
@@ -10851,11 +10586,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	text-align: center;
 }
 
-.ui-dialog .tab-content .charsheet fieldset.repeating_ledger {
-	margin: 0;
-	padding: 0;
-	border: none;
-}
 
 /* General Row Styling (Header + Repeating) */
 .ui-dialog .tab-content .charsheet .sheet-repeating-ledger-row {
@@ -11918,21 +11648,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 /* ----------------- Gear and Inventory - Start ---------------------- */
 /* Fieldset */
-.ui-dialog .tab-content .charsheet fieldset.repeating_arcanesupplymanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_botsmanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_bypassmanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_clothingmanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_commsmanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_disguisemanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_dronesmanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_entertainmentmanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_survivalmanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_surveillancemanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_utilitymanual {
-	margin: 0;
-	padding: 0;
-	border: none;
-}
 
 .ui-dialog .tab-content .charsheet .sheet-tech {
 	background-color: var(--cs_ui_element_bg); /* Also needs to match section background */
@@ -12273,14 +11988,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* ------------------------------------ Backstory - End ---------------------------- */
 
 /* ------------------- Lifestyle - Start ----------------------------- */
-
-/* Fieldset resets */
-.ui-dialog .tab-content .charsheet fieldset.repeating_lifestylefeatures,
-.ui-dialog .tab-content .charsheet fieldset.repeating_lifestyleamenities,
-.ui-dialog .tab-content .charsheet fieldset.repeating_safehouses {
-	margin: 0; padding: 0; border: none;
-}
-
 
 /* Primary residence grid layout — own bg so cs_txt_primary is always correct */
 .ui-dialog .tab-content .charsheet .sheet-lifestyle-primary-grid {
@@ -13796,16 +13503,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 /* --------------------------- Vehicles - Start -------------------------------------------------------------*/
 
-.ui-dialog .tab-content .charsheet fieldset.repeating_vehiclegear,
-.ui-dialog .tab-content .charsheet fieldset.repeating_vehiclemanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_vehiclemodgear,
-.ui-dialog .tab-content .charsheet fieldset.repeating_vehiclemodmanual,
-.ui-dialog .tab-content .charsheet fieldset.repeating_vehicleweapongear,
-.ui-dialog .tab-content .charsheet fieldset.repeating_vehicleweaponmanual {
-	margin: 0;
-	padding: 0;
-	border: none;
-}
 
 /* ---- vehicle section flex-cell column sizing ---- */
 .ui-dialog .tab-content .charsheet .vehicle-name        { width: 220px; }
@@ -13823,13 +13520,11 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .vehicle-gunneryval  { width: 50px; position: relative; }
 .ui-dialog .tab-content .charsheet .vehicle-expand-cell { width: 22px; text-align: center; }														
 
-/* vehicle rows — standard fixed height */
+/* vehicle rows — smaller text; the shared Gear row rule sets the rest */
 .ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-row,
 .ui-dialog .tab-content .charsheet .repeating_vehiclegear .flex-row,
 .ui-dialog .tab-content .charsheet .repeating_vehiclemanual .flex-row {
-	display: flex; flex-wrap: nowrap; flex-direction: row;
-	align-items: center; width: 100%; height: var(--cs_row_height);
-	padding: 0; margin: 0; gap: 0; font-size: x-small;
+	font-size: x-small;
 }
 
 /* vehicle stat panel (expandable secondary row) */
@@ -13929,13 +13624,11 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .vmod-effect .sheet-skill-tooltip { display: flex; width: 100%; min-width: 0; align-items: stretch; }
 .ui-dialog .tab-content .charsheet .vmod-effect .sheet-skill-tooltip-preview { font-size: x-small; flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ui-dialog .tab-content .charsheet .vmod-effect .sheet-skill-tooltip-preview span { display: block; width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* vweapon rows */
+/* vweapon rows — smaller text; the shared Gear row rule sets the rest */
 .ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-row,
 .ui-dialog .tab-content .charsheet .repeating_vehicleweapongear .flex-row,
 .ui-dialog .tab-content .charsheet .repeating_vehicleweaponmanual .flex-row {
-	display: flex; flex-wrap: nowrap; flex-direction: row;
-	align-items: center; width: 100%; height: var(--cs_row_height);
-	padding: 0; margin: 0; gap: 0; font-size: x-small;
+	font-size: x-small;
 }
 
 /* ---- vmod section flex-cell column sizing ---- */
@@ -13944,15 +13637,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .vmod-category  { width: 90px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vmod-slots     { width: 35px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vmod-effect    { width: 450px; position: relative; }
-
-/* vmod rows */
-.ui-dialog .tab-content .charsheet .sheet-vmod-header .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_vehiclemodgear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_vehiclemodmanual .flex-row {
-	display: flex; flex-wrap: nowrap; flex-direction: row;
-	align-items: center; width: 100%; height: var(--cs_row_height);
-	padding: 0; margin: 0; gap: 0;
-}
 
 /* vehicle section divider — reuses armor-divider style */
 .ui-dialog .tab-content .charsheet .sheet-vehicle-divider {

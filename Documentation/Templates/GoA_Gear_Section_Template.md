@@ -152,22 +152,9 @@ Add the CSS block inside the appropriate section area. Also add the new fieldset
 .ui-dialog .tab-content .charsheet .SECTION-price   { width: 64px; flex: 0 0 64px; text-align: center; }
 .ui-dialog .tab-content .charsheet .SECTION-effect  { width: 471px; position: relative; }
 
-/* SECTION rows — standard fixed height */
-.ui-dialog .tab-content .charsheet .sheet-SECTION-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-SECTION-default .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_SECTIONgear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_SECTIONmanual .flex-row {
-	display: flex; flex-wrap: nowrap; flex-direction: row;
-	align-items: center; width: 100%; height: var(--cs_row_height);
-	padding: 0; margin: 0; gap: 0;
-}
-
-/* Fieldset reset — inside this section's boundary, not Combat */
-.ui-dialog .tab-content .charsheet fieldset.repeating_SECTIONgear,
-.ui-dialog .tab-content .charsheet fieldset.repeating_SECTIONmanual {
-	margin: 0; padding: 0; border: none;
-}
 ```
+
+**No row or fieldset rule for the section (design reuse review D5, 2026-12-22).** The section's outer div carries `sheet-gear-collapsible` (Step 4), and one shared rule, `.sheet-gear-collapsible .flex-row`, gives its header, default, preset and manual rows the standard fixed row. One `fieldset[class^="repeating_"]` rule resets every repeating fieldset. Write only the column widths above. A section that needs something extra (the Vehicles and Vehicle Weapons rows' smaller text) adds just that declaration. `test_gear_rows.js` fails on a per-section copy.
 
 ### Tooltip effect cell CSS
 

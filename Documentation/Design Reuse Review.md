@@ -22,7 +22,7 @@ Not covered: the roll templates, the API scripts and the translation text itself
 | D2 | Home District is one 37-option select; the residence already uses Zone then District | No (built 2026-12-22) | Low | Small: **fixed 2026-12-22** |
 | D3 | Two designs for choosing a skill: the Lifestyle training facility and the skill pick | No | Medium | Small–medium |
 | D4 | Every gear section has its own copy of the same preset functions and watchers | No: the gear template tells you to copy | Medium | Large |
-| D5 | The same gear row CSS rule written 18 times | No | Low | Small |
+| D5 | The same gear row CSS rule written 18 times | No | Low | Small: **fixed 2026-12-22** |
 | D6 | One collapse design, its CSS copied per tab; the Summary tab works the opposite way | Partly | Low | Small: **fixed 2026-12-22** |
 | D7 | The exclusive skill set rule is written twice, once for Careers and once for Backgrounds | No | Medium | Small |
 | D8 | Exclusive tick boxes done four ways | Partly | Low | Small |
@@ -85,6 +85,8 @@ What is already consistent is listed at the end.
 **Found:** the same `display: flex` row rule is written 18 times, once per gear and manual section (`.repeating_clothinggear .flex-row`, `.repeating_disguisegear .flex-row` and so on). The fieldset reset is written 5 times, and the roll button rule twice.
 
 **Recommendation:** one shared class on the gear rows, and one rule. This pairs naturally with D4 and the template rewrite.
+
+**Fixed 2026-12-22.** No new class was needed: `.sheet-gear-collapsible`, already on every Gear and Vehicles section, reaches exactly the 86 rows the 18 copies listed. One rule on it replaced them; the Vehicles and Vehicle Weapons rows keep a small rule for their smaller text. One `fieldset[class^="repeating_"]` rule replaced ten fieldset resets across the sheet, and the Pharma value-roll button joined the weapon, MedTech and Strain rule. A headless Chrome comparison of the computed style of all 465 rows, value-roll buttons and fieldsets showed no change, apart from 29 fieldsets that had no reset; Roll20 hides fieldsets and draws rows in a `.repcontainer`, so nothing visible changes. The gear template now says not to write per-section row or fieldset rules. `test_gear_rows.js` is in the gate.
 
 ## D6. Collapsible sections
 

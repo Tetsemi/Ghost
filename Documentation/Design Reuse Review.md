@@ -1,0 +1,163 @@
+# Design Reuse Review
+
+Reviewed 2026-12-22 against commit `9f0ca78`, after the *Reuse Existing Designs* rule was added to `Claude/Claude.md`. Findings only: nothing in the sheet was changed. Kameron chooses what to fix; anything chosen becomes a numbered item in `Documentation/Todo list.md` and is built one item at a time, each in a cleanup commit kept apart from behaviour changes.
+
+Much of this code predates the rule, so a finding is not automatically a mistake. Each finding says whether the difference looks deliberate.
+
+## How the review was done
+
+The sheet was searched by script rather than by eye, so the counts below can be rerun.
+
+- **Markup:** every `title`/`data-i18n-title`, every `<select>` (option count, placeholder, separators, whether its options are skill keys), every collapse checkbox, every lock-style hidden flag and every summary display, grouped by the classes around them.
+- **CSS:** rules that are identical apart from a tab or section name.
+- **Worker:** the top-level functions and `on()` calls were parsed with `acorn`, then compared after replacing every identifier, string and number with a placeholder. Pairs whose structure matched by 90% or more were then diffed by hand. That compares structure, not just text; it found two functions identical apart from their name.
+
+Not covered: the roll templates, the API scripts and the translation text itself.
+
+## Summary
+
+| # | Finding | Deliberate? | Risk | Size |
+|---|---|---|---|---|
+| D1 | 84 browser tooltips beside the themed bubble, plus 240 untranslated "Toggle section" tooltips | No | Low | Medium |
+| D2 | Home District is one 37-option select; the residence already uses Zone then District | No (built 2026-12-22) | Low | Small |
+| D3 | Two designs for choosing a skill: the Lifestyle training facility and the skill pick | No | Medium | Small–medium |
+| D4 | Every gear section has its own copy of the same preset functions and watchers | No: the gear template tells you to copy | Medium | Large |
+| D5 | The same gear row CSS rule written 18 times | No | Low | Small |
+| D6 | One collapse design, its CSS copied per tab; the Summary tab works the opposite way | Partly | Low | Small |
+| D7 | The exclusive skill set rule is written twice, once for Careers and once for Backgrounds | No | Medium | Small |
+| D8 | Exclusive tick boxes done four ways | Partly | Low | Small |
+| D9 | Cyberware capacity functions copied three times | No | Low | Small |
+| D10 | Five placeholder styles for an empty select | No | Low | Small (needs a ruling) |
+| D11 | Parsing and translation helpers often bypassed | No | Low | Ongoing |
+
+What is already consistent is listed at the end.
+
+## D1. Browser tooltips beside the themed bubble
+
+**The house design** is the skill-notes bubble (`.sheet-skill-tooltip.has-notes` with a `.sheet-tooltip-bubble`), used 202 times. It follows the sheet theme.
+
+**Found:**
+- **84 `data-i18n-title` tooltips**, which the browser draws dark-on-light whatever the theme: Gear 39, Cybertech 34, Combat 7, the top of the sheet 2 (Major Wound threshold and Active Major Wounds), Tracker 1 (Full Rest) and Change Log 1.
+- **Most of them only repeat the column heading** ("Armor Preset", "Mod Name" 24 times, "Name" 6 times). They add nothing a player needs, and could simply be removed.
+- **Real help text sits in 11 of them:** Major Wound threshold, Active Major Wounds, armor totals (2), the armor layer note, Full Rest, Cybertech Vitality and Neuralware slots (4), and the Change Log expand box. Five were added or reworded in December, the latest `armor_layer_limited_title-u` on 2026-12-22, so the habit carried on until the rule was written.
+- **240 plain `title="Toggle section"` (227) and `title="Toggle rules"` (13)** sit on the collapse labels. They are hardcoded English with no translation key, which also breaks the i18n rule.
+
+**Recommendation:** move the 11 real help texts into the bubble, and remove the tooltips that repeat a heading. For the collapse labels, either give them a translation key or remove them, since the + and − already say what the label does. Markup and translations only; no attrs change.
+
+## D2. Home District: a flat list where the sheet uses Zone then District
+
+**The house design** is the residence's Zone select followed by that zone's District select, used for the Primary Residence (`lifestyle_zone_select`) and every safehouse (`safehouse_zone`).
+
+**Found:** the Home District (item 75, built 2026-12-22) is one select of all 36 districts in alphabetical order. It should have reused the residence's pair; this is the same mistake as the first Mundane build.
+
+**Recommendation:** rebuild it as Zone then District. Keep `home_district` as the resolved district key, as `mundane_bonus_skill` is, so existing picks keep working and no migration is needed. The roll card text and the themed help stay as they are.
+
+## D3. Two designs for choosing a skill
+
+**Found:**
+- **The Lifestyle training facility** (April 2026) uses its own design: `lf_training_skill_group`, a hidden `_ctrl` copy written by a worker, `.lf-skill-group-block` CSS, and a category list that includes Magic but not Language.
+- **The skill pick** (December 2026) uses a hidden input with the same name as the category select, the `.sheet-pick-*` classes, and the lock rule. It is used by 12 ancestry picks and now the Mundane bonus Skill.
+- **The skill pick came second.** It was built in parallel instead of extending the Lifestyle design, but it is the one the rule now names, so it is the one to keep.
+
+**Recommendation:** move the Lifestyle training facility onto the skill pick markup and CSS, keeping its Magic category. Its attrs live in a repeating section, so either keep their names or ship a migration. That's the one decision needed before building.
+
+## D4. Gear preset functions copied per section
+
+**The rule already exists:** `roll20-sheet-workers` says "Parameterise parallel functions by section; do not copy them".
+
+**Found:**
+- **13 gear sections** (Clothing, Disguise, Bypass, Comms, Omni Device, Surveillance, Arcane Supply, Utility, Survival, Entertainment, Bots, Drones, Armor) each have their own `apply…Preset` and `apply…PresetStatic` functions, which are textually identical apart from the DataMap and attr prefix.
+- **Each also has its own `init…Presets` function:** 19 lines, structurally identical in every section.
+- **47 near-identical watchers:** 26 for the static rows and 21 for the repeating rows.
+- **The cyberware sections repeat the same shape:** `applyCyberOpticsPreset` and `applyCyberAudioPreset` match by 95%.
+- **The cause is the gear template.** `Documentation/Templates/GoA_Gear_Section_Template.md` prescribes `applySECTIONPreset` and `applySECTIONPresetStatic` for each new section, so every new section copied the last one.
+
+**Recommendation:** one table of gear sections (DataMap, prefix, static row count, repeating section name, written fields), with one apply function, one init and one watcher registration driven by it, and the template rewritten to match. Sections with extra fields (MedTech, Strain, Pharma, Armor) add them through the table rather than staying separate.
+- **Size:** this removes several hundred lines.
+- **Risk:** it touches every gear section. A difftest that applies every preset in every section before and after, and compares the attrs written, would make the change safe.
+
+## D5. Gear row CSS copied per section
+
+**Found:** the same `display: flex` row rule is written 18 times, once per gear and manual section (`.repeating_clothinggear .flex-row`, `.repeating_disguisegear .flex-row` and so on). The fieldset reset is written 5 times, and the roll button rule twice.
+
+**Recommendation:** one shared class on the gear rows, and one rule. This pairs naturally with D4 and the template rewrite.
+
+## D6. Collapsible sections
+
+**The house design** is a `.sheet-top-collapse` checkbox, a `.sheet-top-collapse-hit` label in the heading, and two rules: hide `.sheet-section-body` and show "+" when checked. It is used for 440 sections.
+
+**Found:**
+- **The two rules are copied nine times**, differing only by the tab or container class: racial traits, ancestry tiers, the top two-column block, Combat, Cybertech, Inventory, Gear, career tiers and Lifestyle.
+- **The Summary tab works the other way round:** `.sheet-summary-toggle`, where checked means open, with drawers. Its drawers behave differently on purpose, so this one looks deliberate.
+- **Weapon mods** collapse through a hidden attr that a worker writes. That is needed because the collapse state lives in the weapon row.
+- **Naming:** the ancestry `*_traits_open` attrs mean *collapsed* when ticked. Renaming them needs a migration, so leave the names and note them.
+
+**Recommendation:** replace the nine copies with one generic rule. Leave the Summary drawers and the weapon mods as they are.
+
+## D7. Exclusive skill sets written twice
+
+**Found:**
+- **Careers use a shared function:** `applyExclusiveToSkillList` (August 2025) takes a list and an attr-name function. It locks the rest of a set when one member is ticked, and when two are ticked it keeps the first and unticks the others.
+- **The Background limiter repeats the same algorithm inline** (January 2026), inside `registerBackgroundSkillLimiterV2`, with its own lock naming (`bg_<skill>_lock` rather than `<checkbox>_lock`).
+
+**Recommendation:** let the Background limiter call the shared function, adding a parameter for the lock name so no attr is renamed. It runs during character creation, so the sandbox test needs the Backgrounds with exclusive sets.
+
+## D8. Exclusive tick boxes
+
+**Found four ways of "ticking one unticks the others":**
+- **`enforceLfLocExclusive` and `enforceLaLocExclusive`:** two copies of one 14-line function, for Lifestyle features and amenities.
+- **Lifestyle security (item 49, 2026-12-22):** done inline inside `recalcLifestyleTotals`.
+- **Quick and Focused Aim (item 47):** handled by the weapon tag families' `exclusive` kind, which is data-driven.
+- **The exclusive skill sets** (D7).
+
+**Recommendation:** merge the two Lifestyle copies into one parameterised function now. Whether security should use it too can be decided then; the aim families are data-driven and fine.
+
+## D9. Cyberware capacity functions
+
+**Found:**
+- **`recalcOpticsCapacityUsed` and `recalcAudioCapacityUsed`** are identical apart from the attr prefix.
+- **`recalcLimbCapacityUsed`** is the same again, with the prefix passed in.
+
+**Recommendation:** one function taking the prefix, which `recalcLimbCapacityUsed` already nearly is.
+
+## D10. Placeholder styles
+
+**Found:** the empty first option of a select comes in five styles:
+- bare words: "Skill" 100 times, "Skill Category" 12 times;
+- `--- select item ---`: 38 times;
+- `— Select —`: 31 times;
+- `── Skill ──` and similar: 32 times;
+- `-- Background --` and similar: 13 times.
+
+`sheet-lessons.md` fixes the `── Label ──` form for separators only; nothing fixes placeholders.
+
+**Recommendation:** Kameron picks one style. It is a change of translation values only: no keys, attrs or markup change.
+
+## D11. Helpers bypassed
+
+**Found:**
+- **Number parsing:** `parseInt(x, 10) || 0` is written 190 times, though the worker has a `toNum` helper.
+- **Translation:** `getTranslationByKey` is called directly 26 times beside 339 calls to the `tr` helper.
+
+**Recommendation:** not worth a sweep. Use the helpers when that code is next touched.
+
+## Already consistent
+
+- **Help bubbles:** one design across 202 uses.
+- **Lock flags:** always a hidden flag plus a CSS sibling rule, for talents, skill picks, Background skills and checkboxes. Only the names vary.
+- **Trained Skills strip:** 24 identical copies on the same attrs.
+- **Skill summaries:** the Career, ancestry, Perk and Flaw skill summaries share `.sheet-skill-summary`.
+- **Section headings:** all use `.sheet-section-head`.
+- **Spell presets:** split by school.
+- **Weapon watchers:** the barrel, toggle and manual watchers are already parameterised by section.
+
+## Suggested order
+
+1. **D2, Home District:** today's own miss, small and low risk.
+2. **D1, tooltips:** what players see, and markup only.
+3. **D6 and D5, CSS consolidation:** low risk, no behaviour change.
+4. **D9 and the D8 Lifestyle pair:** small worker merges.
+5. **D7, exclusive skill sets:** small, but touches character creation.
+6. **D3, Lifestyle training skill choice:** needs the attr decision.
+7. **D4, gear presets and template:** the largest. Do it after the gear catalog update, since that rewrites the gear data anyway, but rewrite the template first so new sections stop copying.
+8. **D10, placeholders:** whenever Kameron picks a style.

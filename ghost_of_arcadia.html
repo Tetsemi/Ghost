@@ -74365,13 +74365,17 @@ const registerGrenadeManualWatchers = () => {
 	const stateAttrs = [
 		"grenade_delivery_mdr", "grenade_blast_primary_mdr", "grenade_blast_secondary_mdr",
 		"grenade_save_stat_mdr", "grenade_save_fail_mdr", "grenade_save_pass_mdr",
-		"grenade_m32_eligible_mdr", "grenade_rarity_mdr", "grenade_name_mdr",
+		"grenade_m32_eligible_mdr", "grenade_rarity_mdr", "grenade_name_mdr", "grenade_skill_mdr",
 	];
 
-	/* Rebuild tags_display and condition_display from current user-entered state */
+	/* Rebuild tags_display, condition_display, the card title and Val (the skill value) from current user-entered
+	   state. Roll20 fires nothing on +Add, so a new row's Val stays empty until the player touches the row: every field
+	   and button of the row calls this (Todo 122), and initGrenadeManualAttrs fills it on open. An unset skill reads as
+	   the hidden input's default, Throw. */
 	const recompute = (p) => {
-		getAttrs(stateAttrs.map(a => p + a), (v) => {
+		getAttrs([...stateAttrs.map(a => p + a), "throw_mdr", "firearms_rifle_mdr", "demolitions_mdr"], (v) => {
 			const delivery  = v[p + "grenade_delivery_mdr"]       || "throw";
+			const skillKey  = (v[p + "grenade_skill_mdr"] || "@{throw_mdr}").replace(/^@{|}$/g, "");
 			const primary   = v[p + "grenade_blast_primary_mdr"]  || "";
 			const secondary = v[p + "grenade_blast_secondary_mdr"]|| "";
 			const saveStat  = (v[p + "grenade_save_stat_mdr"]     || "").trim();
@@ -74406,6 +74410,7 @@ const registerGrenadeManualWatchers = () => {
 				[p + "grenade_tags_display_mdr"]:      tags.join("  •  "),
 				[p + "grenade_condition_display_mdr"]: condDisp,
 				[p + "grenade_roll_title_mdr"]:        grenadeRollTitle(v[p + "grenade_name_mdr"], delivery),
+				[p + "grenade_skill_display_mdr"]:     v[skillKey] || "0",
 			});
 		});
 	};
@@ -74422,7 +74427,7 @@ const registerGrenadeManualWatchers = () => {
 				[p + "grenade_damage_dicesize_mdr"]: dmg.dicesize,
 				[p + "grenade_damage_bonus_mdr"]:    dmg.bonus,
 				[p + "grenade_has_damage_mdr"]:      dmg.numdice > 0 ? "1" : "0",
-			});
+			}, {}, () => recompute(p));
 		});
 	});
 
@@ -74431,6 +74436,7 @@ const registerGrenadeManualWatchers = () => {
 		if (debug_on_trace) console.log(`[clicked:${S}:grenadeadvanced]`);
 		const rowId = id(eventInfo.sourceAttribute); if (!rowId) return;
 		toggleFlag(`${S}_${rowId}_show_grenade_advanced`);
+		recompute(`${S}_${rowId}_`);		/* opening the panel can be a new row's first touch (Todo 122) */
 	});
 
 	/* Blast zone buttons — cycle primary → secondary → off, matching preset CSS highlight logic */
@@ -74466,14 +74472,11 @@ const registerGrenadeManualWatchers = () => {
 		if (debug_on_trace) console.log(`[clicked:${S}:grenade-delivery-throw]`);
 		const rowId = id(eventInfo.sourceAttribute); if (!rowId) return;
 		const p = `${S}_${rowId}_`;
-		getAttrs(["throw_mdr"], (v) => {
-			setAttrs({
-				[p + "grenade_delivery_mdr"]:      "throw",
-				[p + "grenade_skill_mdr"]:         "@{throw_mdr}",
-				[p + "grenade_skill_display_mdr"]: v["throw_mdr"] || "0",
-				[p + "grenade_delivery_note_mdr"]: "Throw — Short range max",
-			}, {}, () => recompute(p));
-		});
+		setAttrs({
+			[p + "grenade_delivery_mdr"]:      "throw",
+			[p + "grenade_skill_mdr"]:         "@{throw_mdr}",
+			[p + "grenade_delivery_note_mdr"]: "Throw — Short range max",
+		}, {}, () => recompute(p));
 	});
 
 	/* Delivery — M-32 */
@@ -74481,12 +74484,11 @@ const registerGrenadeManualWatchers = () => {
 		if (debug_on_trace) console.log(`[clicked:${S}:grenade-delivery-m32]`);
 		const rowId = id(eventInfo.sourceAttribute); if (!rowId) return;
 		const p = `${S}_${rowId}_`;
-		getAttrs([p + "grenade_m32_eligible_mdr", "firearms_rifle_mdr"], (v) => {
+		getAttrs([p + "grenade_m32_eligible_mdr"], (v) => {
 			if (v[p + "grenade_m32_eligible_mdr"] !== "1") return;
 			setAttrs({
 				[p + "grenade_delivery_mdr"]:      "m32",
 				[p + "grenade_skill_mdr"]:         "@{firearms_rifle_mdr}",
-				[p + "grenade_skill_display_mdr"]: v["firearms_rifle_mdr"] || "0",
 				[p + "grenade_delivery_note_mdr"]: "Rifles skill — Medium range",
 			}, {}, () => recompute(p));
 		});
@@ -74497,12 +74499,11 @@ const registerGrenadeManualWatchers = () => {
 		if (debug_on_trace) console.log(`[change:${S}:grenade_m32_eligible_mdr]`);
 		const rowId = id(eventInfo.sourceAttribute); if (!rowId) return;
 		const p = `${S}_${rowId}_`;
-		getAttrs([p + "grenade_m32_eligible_mdr", p + "grenade_delivery_mdr", "throw_mdr"], (v) => {
+		getAttrs([p + "grenade_m32_eligible_mdr", p + "grenade_delivery_mdr"], (v) => {
 			if (v[p + "grenade_m32_eligible_mdr"] !== "1" && v[p + "grenade_delivery_mdr"] === "m32") {
 				setAttrs({
 					[p + "grenade_delivery_mdr"]:      "throw",
 					[p + "grenade_skill_mdr"]:         "@{throw_mdr}",
-					[p + "grenade_skill_display_mdr"]: v["throw_mdr"] || "0",
 					[p + "grenade_delivery_note_mdr"]: "Throw — Short range max",
 				}, {}, () => recompute(p));
 			} else {
@@ -74511,11 +74512,12 @@ const registerGrenadeManualWatchers = () => {
 		});
 	});
 
-	/* Save inputs → rebuild tags + condition */
+	/* Every other field of the row → rebuild tags, condition, title and Val */
 	on([
-		"grenade_save_stat_mdr","grenade_save_fail_mdr","grenade_save_pass_mdr","grenade_rarity_mdr","grenade_name_mdr"
+		"grenade_save_stat_mdr","grenade_save_fail_mdr","grenade_save_pass_mdr","grenade_rarity_mdr","grenade_name_mdr",
+		"grenade_secondary_display_mdr","grenade_qty_current_mdr","grenade_qty_max_mdr","grenade_effect_display_mdr"
 	].map(a => `change:${S}:${a}`).join(" "), (eventInfo) => {
-		if (debug_on_trace) console.log(`[change:${S}:save/rarity/name]`);
+		if (debug_on_trace) console.log(`[change:${S}:row field]`);
 		const rowId = id(eventInfo.sourceAttribute); if (!rowId) return;
 		recompute(`${S}_${rowId}_`);
 	});

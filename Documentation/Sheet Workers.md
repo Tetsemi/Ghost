@@ -465,13 +465,13 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W037 | `registerWeaponManualWatchers` | ``change:${S}:weapondamage_mdr`` | Damage change: re-parses damage and effective damage. | `parseDamageString`, `computeEffectiveDamage` |
 | W038 | `registerWeaponManualWatchers` | ``change:${S}:weaponskill_mdr`` | Weapon skill change: recomputes mod buttons and skill display, and the card title. | `computeModButtons`, `refreshRollTitles` |
 | W039 | `registerWeaponManualWatchers` | `"change:archery_mdr change:firearms_handgun_mdr change:heavy_weapons_mdr change:melee_weapons_mdr change:fi…` | Any weapon-skill change: refreshes skill displays across manual rows. | — |
-| W040 | `registerGrenadeManualWatchers` | ``change:${S}:grenade_primary_display_mdr`` | Grenade primary display change: re-parses damage for the roll template. | `parseGrenadeDamage` |
-| W041 | `registerGrenadeManualWatchers` | ``clicked:${S}:grenadeadvanced`` | Toggles the advanced panel on a manual grenade row. | `toggleFlag` |
+| W040 | `registerGrenadeManualWatchers` | ``change:${S}:grenade_primary_display_mdr`` | Grenade primary display change: re-parses damage for the roll template, then rebuilds the row (Val included). | `parseGrenadeDamage` |
+| W041 | `registerGrenadeManualWatchers` | ``clicked:${S}:grenadeadvanced`` | Toggles the advanced panel on a manual grenade row and rebuilds the row, which fills a new row's Val (Todo 122). | `toggleFlag` |
 | W042 | `registerGrenadeManualWatchers` | ``clicked:${S}:grenade-zone-${btn}`` | Grenade zone button. | — |
 | W043 | `registerGrenadeManualWatchers` | ``clicked:${S}:grenade-delivery-throw`` | Grenade Throw delivery button. | — |
 | W044 | `registerGrenadeManualWatchers` | ``clicked:${S}:grenade-delivery-m32`` | Grenade M-32 delivery button. | — |
 | W045 | `registerGrenadeManualWatchers` | ``change:${S}:grenade_m32_eligible_mdr`` | M-32 eligibility change refreshes delivery display. | — |
-| W046 | `registerGrenadeManualWatchers` | `[ "grenade_save_stat_mdr","grenade_save_fail_mdr","grenade_save_pass_mdr","grenade_rarity_mdr","grenade_name_mdr" ].map(a => `…` | Save-stat / outcome / rarity / name changes refresh the grenade summary and card title. | — |
+| W046 | `registerGrenadeManualWatchers` | `[ "grenade_save_stat_mdr","grenade_save_fail_mdr","grenade_save_pass_mdr","grenade_rarity_mdr","grenade_name_mdr", "grenade_secondary_display_mdr","grenade_qty_current_mdr","grenade_qty_max_mdr","grenade_effect_display_mdr" ].map(a => `…` | Any other field of a manual grenade row rebuilds its tags, condition, card title and Val, so a new row's Val appears at its first edit (Todo 122). | — |
 | W047 | `registerGrenadeManualWatchers` | ``change:${S}:grenade_skill_mdr`` | Grenade skill change refreshes skill display. | — |
 | W048 | `registerGrenadeManualWatchers` | `"change:throw_mdr change:firearms_rifle_mdr change:demolitions_mdr"` | Throw / rifle / demolitions skill change refreshes manual grenade skill values. | — |
 | W049 | top | `"change:repeating_cosmeticware:cos_preset"` | Cosmeticware preset select. | `applyCosmeticwarePreset` |

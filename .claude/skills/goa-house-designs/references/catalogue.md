@@ -57,6 +57,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Card text:** declare each `@{attr}` the roll reads as an input in the row; a display span beside it is not enough. Copy the Pharma row (`pharma_effect_full_mdr`) or MedTech (`medtech_effect_mdr`). `test_roll_refs.js` checks every repeating roll button.
 - **Nothing to roll:** send `{{norolled=1}}` to `coc-dice-roll` and put the item's effect in `result`, as the MedTech buttons do. `test_no_zero_roll.js` fails on a constant `{{diceroll=[[0]]}}`.
 - **A row that depends on an attr:** the attr holds the whole `{{prop=...}}` or nothing (`home_district_roll`).
+- **Card title:** never leave it to a field the player may leave blank. Roll a hidden title attr that one composing function writes from the name, or the skill's roll label when the name is blank, from every writer of the name and skill and on open: `weapon_roll_title_mdr`, `weaponRollTitle` and `refreshWeaponRollTitles` (Todo 119). `test_weapon_roll_title.js`.
 
 ## Owned attrs of a preset
 - **Worker:** one map of attrs with their zero values (`weaponPresetAttrDefaults` and `buildWeaponPresetBlank`), used by apply, deselect and reset.

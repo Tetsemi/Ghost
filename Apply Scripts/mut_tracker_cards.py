@@ -16,7 +16,7 @@ MUTANTS = [
 	("Clear Session posts no card", H, 'postClearCard("tracker_clear_session_title-u", "tracker_clear_session_note-u");', ""),
 	("Clear Session posts the Scene card", H, 'postClearCard("tracker_clear_session_title-u", "tracker_clear_session_note-u");', 'postClearCard("tracker_clear_scene_title-u", "tracker_clear_scene_note-u");'),
 	("the card does not name the character", H, "{{name=${tr(titleKey)}\\n${v.name || \"Character\"}}}", "{{name=${tr(titleKey)}}}"),
-	("a zero-cost use shows a Rolled row", H, "{{modifier=[[0]]}} {{norolled=1}} {{diceroll=[[0]]}} {{remaining_strain=", "{{modifier=[[0]]}} {{diceroll=[[0]]}} {{remaining_strain="),
+	("a zero-cost use shows a Rolled row", H, "{{modifier=[[0]]}} {{norolled=1}} {{remaining_strain=", "{{modifier=[[0]]}} {{diceroll=[[0]]}} {{remaining_strain="),
 	("the card shows a rolled row", H, "{{modifier=[[0]]}} {{norolled=1}} {{result=${tr(noteKey)}}}", "{{modifier=[[0]]}} {{result=${tr(noteKey)}}}"),
 ]
 bad = 0

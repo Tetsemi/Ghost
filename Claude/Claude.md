@@ -105,10 +105,22 @@ Open work and history: `Documentation/Todo list.md`.
   - a check script added, or what it asserts changed: `goa-verification` (`references/scripts-and-practices.md`)
   - a tab, feature or API script added or removed: `README.md`
   - a function or watcher added or removed: `Documentation/Sheet Workers.md`
+- **Keep `Documentation/Todo list.md` current in every delivery (ruled 2026-12-22).** Not only when a rule changes:
+  - **Archive what passed.** When Kameron reports a sandbox pass for an item's work, that item moves, word for word with
+    a closing note (date, commit, test), to `Documentation/Archive/Todo Done.md` under its number, in number order. The
+    next delivery carries the move; if no delivery is coming, send the move on its own straight away. An item is not
+    archived on a build alone, only on the pass.
+  - **Record what was found.** A defect, follow-up or open question found during the work becomes a numbered item in the
+    same delivery (the next free number, under its rules chapter or Sheet-wide), even when it is also noted in a review
+    or the reply. A finding that lives only in the chat is lost when the session ends.
+  - **Update what moved.** An item whose state changed (built and awaiting the sandbox, partly done, blocked, ruled)
+    says so in its text, and the "next free number" note stays right.
+  - Why: on 2026-12-22 item 76 stayed on the open list marked "awaiting sandbox test" after it passed, and five findings
+    were recorded only in the Design Reuse Review or the chat until Kameron asked at the end of the session.
 - **Confirm against the code before rewriting a doc.** When a doc and the code disagree, the doc is not automatically
   the stale one; if it may be a sheet bug, raise it instead of editing either.
 - **Every delivery reports the result in a `Docs and skills:` line**, either naming what was updated or saying that the
-  search found nothing. Repository docs ship with the delivery. Skills cannot be committed from here, so a skill that
+  search found nothing, **and a `Todo:` line** naming the items archived, added or updated, or "no change". Repository docs ship with the delivery. Skills cannot be committed from here, so a skill that
   is now wrong ships as an update for Kameron to save (see *Delivery Format*).
 - **The repository mirror of the skills stays in step with the live skills (ruled 2026-12-18).** `.claude/skills/` holds
   a copy of every skill the project loads. Whenever a skill is updated, the same delivery ships the changed files under

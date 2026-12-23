@@ -47,6 +47,11 @@ A set that stops catching because the sheet legitimately changed gets its mutant
 ## 7. Docs and skills check
 Search `Claude/`, `Documentation/`, `README.md` and the skills for every attr, function, DataMap field, check script and rule the change touched (Claude.md, *Documentation and Skills Check*). Confirm against the code before rewriting a doc.
 
+## 7a. Todo list (every delivery)
+- **Archive** each item whose work Kameron has reported as passing in the sandbox: move it word for word, with a closing note (date, commit, test), to `Documentation/Archive/Todo Done.md` under its number, in number order. Never on a build alone. If the pass came after the last delivery of a session, send the move on its own.
+- **Add** each defect, follow-up or open question found during this work as a numbered item (the next free number, under its chapter or Sheet-wide), even if it is also in a review or the reply.
+- **Update** any item whose state changed, and the "next free number" note.
+
 ## 8. Skills
 - Check that the live skill and its mirror agree first: `diff -r <live skills folder>/<skill> .claude/skills/<skill>`. A difference is a defect in the mirror; raise it.
 - Make the change in the mirror, `.claude/skills/<skill>/`.
@@ -64,4 +69,5 @@ Search `Claude/`, `Documentation/`, `README.md` and the skills for every attr, f
 - Commit messages in code blocks: one per logical change group, behaviour separate from cleanup. Imperative subject under about 72 characters, a prose body (no bullets) that explains why and discloses any `source: {}` bump, any migration shipped or omitted with the reason, and which validators ran with their results.
 - The sandbox test: specific labels and items, the expected result, and the reverse (`sandbox-tests.md`). A card change names the console probe. A CSS change that fails only in Roll20 gets a reload, and a check of the loaded rules, before debugging.
 - `Docs and skills:` naming what was updated, or that the search found nothing.
+- `Todo:` naming the items archived, added or updated, or "no change".
 - Where Kameron asked for one change at a time, stop and wait for his result before the next.

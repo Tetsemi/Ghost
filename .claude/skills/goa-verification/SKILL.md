@@ -8,6 +8,6 @@ Run `bash gate.sh` (the file is committed without the execute bit) on the unmodi
 
 - `references/delivery-checklist.md`: the whole delivery in order, from syncing the branch to the reply: gate, mutant loop with each set's arguments, skill packaging, zip contents, commit messages. Follow it for every delivery.
 - `references/scripts-and-practices.md`: every check script, when to run it, and the project's verification lessons. Search it for the area being changed.
-Before packaging, do the Documentation and Skills Check from the project's `Claude/Claude.md`: search the docs and the `goa-*` skills for what the change made untrue, and report it in a `Docs and skills:` line. A new or changed check script gets its row in `scripts-and-practices.md`.
+Before packaging, do the Documentation and Skills Check from the project's `Claude/Claude.md`: search the docs and the `goa-*` skills for what the change made untrue, and report it in a `Docs and skills:` line. Keep the Todo list current in every delivery (archive items whose sandbox passed, add what was found, update what moved) and report it in a `Todo:` line. A new or changed check script gets its row in `scripts-and-practices.md`.
 
 - `references/sandbox-tests.md`: GoA rules for writing the manual Roll20 test. Read before writing test steps.

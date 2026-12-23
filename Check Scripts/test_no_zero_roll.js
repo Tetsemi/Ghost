@@ -28,6 +28,14 @@ for (const btn of ["roll_pharma_use", "roll_medtech_none_self", "roll_medtech_no
 	if (!vals.length) continue;
 	vals.forEach((v) => { if (!v.includes("{{norolled=1}}")) fails.push(`${btn} does not send norolled`); });
 }
+/* A card with no roll must still say something: the MedTech roll-nothing cards carry the item's effect text (Trauma
+   Patch posted an empty card once its "Rolled: 0" row went, Kameron's sandbox 2026-12-22), as the Pharma Use card does. */
+for (const btn of ["roll_medtech_none_self", "roll_medtech_none_other"]) {
+	const vals = [...raw.matchAll(new RegExp(`name="${btn}"[^>]*?value="([^"]*)"`, "g"))].map((m) => m[1]);
+	if (vals.length !== 2) fails.push(`${btn}: expected a preset and a manual button, found ${vals.length}`);
+	vals.forEach((v) => { if (!/\{\{result=@\{medtech_effect_mdr\}/.test(v)) fails.push(`${btn} does not show the item's effect text`); });
+}
+if (!/name="roll_pharma_use"[^>]*?value="[^"]*\{\{result=@\{pharma_effect_full_mdr\}\}\}/.test(raw)) fails.push("roll_pharma_use does not show the item's effect text");
 const worker = raw.slice(raw.indexOf('<script type="text/worker">'));
 for (const key of ["perk_roll_status_full-u"]) {
 	const strs = [...worker.matchAll(/`&\{template:coc-dice-roll\}[^`]*`/g)].map((m) => m[0]).filter((x) => x.includes(key));

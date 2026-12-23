@@ -13,6 +13,7 @@ Read https://wiki.roll20.net/Button before the first build, not after a failed t
 - Names generated from a table need hyphens in the table. Assert that in a test.
 
 ## Roll buttons
+- **Name every roll button `roll_` plus plain letters, digits, `_` or `-`, unique in its scope** (the Button page). Never put `@{...}` in the name: Roll20 expands a roll button's name when it binds the sheet's events after each render, and a name that resolves to no attribute throws `can't access property "replace", i is null` in `expandReferencesInRoll`. The error appears beside whatever caused the render, not the bad button. GoA case: the static Unarmed row's `@{weapon-name}` (Todo 115). Scan every roll button's name in a test.
 - A worker cannot intercept a `type="roll"` button. If something must act on the roll (spend a resource, read the result), use an action button with `startRoll` and `finishRoll`. No API script is needed.
 - `@{attr}` in a roll string inside a repeating row needs an `attr_` input, select or textarea in that row, declared once. A `<span name="attr_x">` display does not count: Roll20 then asks for a character attribute and the card prints "No attribute was found". Add a hidden input of the same name beside the span. Scan every repeating roll button for this in a test.
 - Do not fill a roll field with a constant `[[0]]`: the card prints "Rolled: 0". Send a flag the template hides the row on (roll20-roll-templates).

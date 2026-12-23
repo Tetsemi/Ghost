@@ -3,8 +3,9 @@
  * Ghost of Arcadia — one row rule for the Gear and Vehicles tabs, one fieldset reset (design reuse review D5, 2026-12-22).
  *
  * Every Gear and Vehicles section is a .sheet-gear-collapsible div; one rule gives all its rows the standard fixed
- * row (flex, no wrap, centred, var(--cs_row_height), no padding, margin or gap). It replaced eighteen per-section
- * copies. One fieldset[class^="repeating_"] rule replaced ten per-section fieldset resets. This test fails if a
+ * row (flex, no wrap, centred, var(--cs_row_height), no padding, margin or gap), including the repeating rows Roll20
+ * draws in a .repcontainer, which the eighteen per-section copies it replaced never reached in Roll20 (.repeating_x
+ * matches nothing there). One fieldset[class^="repeating_"] rule replaced ten per-section fieldset resets. This test fails if a
  * per-section copy comes back or a Gear or Vehicles section is built without the class the shared rule needs.
  *
  * Usage: node test_gear_rows.js ghost_of_arcadia.html

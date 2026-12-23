@@ -26,7 +26,7 @@
 - **Wait for the result before stacking the next change.** Four commits went
   onto one file unvalidated on 2026-08-06; when a rebuild became necessary, none
   of them could be individually cleared.
-- **When a CSS change fails in Roll20 but passes offline, check which stylesheet Roll20 is serving before debugging the code.** Ask for a reload of the sheet and the browser tab first, then the `Check Scripts/css_probe.js` console snippet. On 2026-12-22 the D6 collapse rule failed on the Vehicles tab though the new CSS had been pasted: the probe showed the old per-tab rules still loaded, and a reload fixed it. A CSS delivery's sandbox test includes a `PROBE` block naming the rules it added and removed, so the check is ready to paste.
+- **When a CSS change fails in Roll20 but passes offline, check which stylesheet Roll20 is serving before debugging the code** (the general rule is in roll20-sheet-testing). Ask for a reload of the sheet and the browser tab first, then the `Check Scripts/css_probe.js` console snippet. On 2026-12-22 the D6 collapse rule failed on the Vehicles tab though the new CSS had been pasted: the probe showed the old per-tab rules still loaded, and a reload fixed it. A CSS delivery's sandbox test includes a `PROBE` block naming the rules it added and removed, so the check is ready to paste.
 - **Ask for a screenshot before theorising about render order or layout.** On
   2026-08-18 an ordering question about the Money Ledger produced two
   speculative mechanisms (a `.toLowerCase()` mismatch in

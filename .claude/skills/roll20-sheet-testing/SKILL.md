@@ -21,6 +21,8 @@ description: "Use before delivering any change to a Roll20 character sheet, or w
 ## CSS show/hide is behavior
 - A string check that a selector exists does not prove it matches. After adding or moving anything shown or hidden by CSS, load the real markup and stylesheet in headless Chrome and assert `getComputedStyle(el).display` for each controller value.
 - A worker test suite and gate can pass with the feature invisible: markup moved out of a `~` selector's reach, or new rules inserted inside an existing comment.
+- Test hover by asking the browser what is under the pointer (`document.elementFromPoint`), not by forcing the bubble visible: a target that never receives the hover looks right in a forced render.
+- An offline render of the raw markup is not Roll20's page: repeating rows sit in a fieldset there and in a `.repcontainer` in Roll20 (see roll20-sheet-css).
 
 ## Sandbox test with every delivery
 Only Roll20 shows what the player sees, so each delivery names one or two manual actions with an expected result.
@@ -30,3 +32,5 @@ Only Roll20 shows what the player sees, so each delivery names one or two manual
 - Check the steps are possible in the UI (prerequisite locks, hidden tabs).
 - Get the result before stacking the next change.
 - For layout or ordering questions, ask for a screenshot before theorising.
+- When a CSS change fails in Roll20 but passes offline, ask for a reload of the sheet and the browser tab first, then check which rules Roll20 actually loaded (a console snippet over `document.styleSheets`) before debugging the code. Roll20 can keep serving the previous stylesheet after a paste.
+- Load the Roll20 skills that match the work before starting it (CSS, buttons, i18n, testing), not only the worker skill: the rule that would have prevented a failed sandbox round is often already in one of them.

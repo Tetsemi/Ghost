@@ -44,7 +44,7 @@ What is already consistent is listed at the end.
 
 **Recommendation:** move the 11 real help texts into the bubble, and remove the tooltips that repeat a heading. For the collapse labels, either give them a translation key or remove them, since the + and − already say what the label does. Markup and translations only; no attrs change.
 
-**Fixed 2026-12-22.** The 11 help texts moved into bubbles: on the two Major Wounds boxes, and on the Armor Totals, Rest, Vitality Used, Neuralware Slots and Change Log Detail headings. The Change Log help was reworded to say what the row box does. The 73 heading repeats and the 240 collapse-label tooltips were removed, along with the 17 translation keys only those tooltips used. The base bubble rule now resets bold, alignment and capitals, so a bubble on a heading reads as body text. `test_tooltips.js` in the gate fails on any new browser tooltip.
+**Fixed 2026-12-22.** The 11 help texts moved into bubbles: on the two Major Wounds boxes, and on the Armor Totals, Rest, Vitality Used, Neuralware Slots and Change Log Detail headings. The Change Log help was reworded to say what the row box does. The 73 heading repeats and the 240 collapse-label tooltips were removed, along with the 17 translation keys only those tooltips used. The base bubble rule now resets bold, alignment and capitals, so a bubble on a heading reads as body text. `test_tooltips.js` in the gate fails on any new browser tooltip. The sandbox test then found the Armor Totals bubble never opened: the label's cell shares a `pointer-events: none` rule with the read-only totals. A rule now gives the bubble's wrapper hover back, and `test_tooltips.js` checks for the case.
 
 ## D2. Home District: a flat list where the sheet uses Zone then District
 

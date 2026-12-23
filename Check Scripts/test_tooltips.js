@@ -5,7 +5,7 @@
  * A title or data-i18n-title attribute is drawn by the browser, dark on light whatever the sheet theme, and no CSS
  * reaches it. The sheet's help design is the skill-notes bubble (.sheet-skill-tooltip.has-notes with a
  * .sheet-tooltip-bubble), which follows the theme. This test fails on any title attribute in the sheet markup and
- * checks that each help text moved from a title sits in a bubble.
+ * checks that each help text moved from a title sits in a bubble, and that no bubble sits where CSS has turned hover off.
  *
  * Usage: node test_tooltips.js ghost_of_arcadia.html
  */
@@ -44,6 +44,31 @@ for (const [key, head] of Object.entries(HELP)) {
 /* 3. Every bubble that carries help is switched on (has-notes) and has a visible hover target. */
 const wrappers = [...markup.matchAll(/<div class="sheet-skill-tooltip((?:\s[^"]*)?)">/g)];
 wrappers.forEach((m) => { if (!/\bhas-notes\b|\bsheet-ammo-tip\b/.test(m[1])) fails.push(`a tooltip wrapper without has-notes: class="sheet-skill-tooltip${m[1]}"`); });
+
+/* 4. No bubble sits inside an element that CSS gives pointer-events: none, unless a rule hands hover back to the
+   bubble's wrapper. The Armor Totals label failed this way in Kameron's sandbox (2026-12-22): its cell shares a rule
+   with the read-only totals. Static approximation: rules whose selector ends in a class. */
+const css = fs.readFileSync(nodePath.join(nodePath.dirname(htmlPath), "ghost_of_arcadia.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
+const deadClasses = new Set();
+rules.filter((r) => /pointer-events:\s*none/.test(r.body)).forEach((r) => r.sel.split(",").forEach((one) => {
+	const tail = one.trim().match(/\.([\w-]+)$/); if (tail) deadClasses.add(tail[1]);
+}));
+const elementBody = (start) => {
+	let depth = 0, i = start;
+	const re = /<(\/?)div\b[^>]*>/g; re.lastIndex = start;
+	let m;
+	while ((m = re.exec(markup))) { depth += m[1] ? -1 : 1; if (depth === 0) return markup.slice(start, re.lastIndex); }
+	return markup.slice(start);
+};
+for (const cls of deadClasses) {
+	for (const m of markup.matchAll(new RegExp(`<div class="[^"]*\\b${cls}\\b[^"]*"`, "g"))) {
+		if (!/sheet-skill-tooltip has-notes/.test(elementBody(m.index))) continue;
+		const back = rules.some((r) => /pointer-events:\s*auto/.test(r.body) && r.sel.split(",").some((one) => new RegExp(`\\.${cls}\\b.*\\.sheet-skill-tooltip\\s*$`).test(one.trim())));
+		if (!back) fails.push(`a help bubble sits inside .${cls}, which CSS gives pointer-events: none, and no rule gives its .sheet-skill-tooltip hover back`);
+		break;
+	}
+}
 
 if (fails.length) { console.log("FAIL\n  " + fails.join("\n  ")); process.exit(1); }
 console.log(`PASS — no browser tooltips; ${Object.keys(HELP).length} help texts in themed bubbles`);

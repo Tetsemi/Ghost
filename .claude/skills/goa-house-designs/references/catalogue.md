@@ -1,0 +1,75 @@
+# GoA house designs
+
+Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. Findings behind several entries: `Documentation/Design Reuse Review.md` (D1 to D11).
+
+## Choosing one skill: the skill pick
+- **Markup:** a hidden `.sheet-pick-lock` flag, then a `.sheet-skill-pick` block holding a hidden `.sheet-pick-cat` input with the same name as the `.sheet-pick-category` select, and one `.sheet-pick-skill .sheet-pick-<category>` select per category. CSS shows the select whose category matches.
+- **Worker:** `syncSkillPicks`, `registerSkillPickWatchers` and `skillPickCategory` for the ancestry picks; `syncMundaneBonus` for the Mundane bonus Skill, which resolves the chosen select into one hidden attr (`mundane_bonus_skill`) and holds a fixed copy once the Character Creation Lock is set.
+- **Copy from:** the Mundane bonus Skill on the Ledger tab (`attr_mundane_bonus_cat`), the newest and simplest copy.
+- **Don't:** one long dropdown of every skill. The Lifestyle training facility's `lf_training_skill_group` is an older parallel design (D3), not a model.
+
+## Help text: the skill-notes bubble
+- **Markup:** `.sheet-skill-tooltip.has-notes` wrapping a `.skill-label` and a `.sheet-tooltip-bubble`, which holds a `.tooltip-label` heading and one `<span data-i18n>` per paragraph. Help on an input wraps the input; help on a heading moves the heading's `data-i18n` onto a `skill-label` span inside it.
+- **Copy from:** any skill row on the Skills tab (`archery_desc-u`); the Major Wounds boxes for help on an input; the Tracker's Rest heading for a heading.
+- **Don't:** a `title` or `data-i18n-title` attribute (`test_tooltips.js` fails on one). Check ancestors for `pointer-events: none` (the Armor Totals label).
+
+## Trained Skills strip
+- **Markup:** `.sheet-trained-skills-strip` with two rows, `attr_trained_skills_summary` and `attr_trained_skills_duplicates_summary` ("Already trained").
+- **Worker:** `updateTrainedSkillsSummary`, registered by `registerTrainedSkillsSummaryWatcher`. Every copy shows the same attrs, so a new grant source joins the summary, not a new strip.
+- **Copy from:** the strip under the Mundane bonus Skill, or the Background and Career copies.
+
+## Collapsible section
+- **Markup:** a `.sheet-top-collapse` checkbox, a `.sheet-top-collapse-hit` label inside the section's `h4`, and the content in a `.sheet-section-body` sibling.
+- **CSS:** one shared pair of rules under `.sheet-tab-content` (D6): checked hides the body and turns the control to "+". A new section needs no CSS. `test_collapse.js` checks it.
+- **Copy from:** any Gear section heading.
+- **Different on purpose:** the Summary tab drawers (`.sheet-summary-toggle`, checked means open), weapon mods (a worker-written attr in the row) and the top two-column block. The ancestry `attr_ancestry_<race>_traits_open` attrs mean collapsed when ticked; the names stay.
+
+## Zone, then District
+- **Markup:** a `<zone>_select` select of the eight zones and a hidden `<zone>` copy, then one `.lifestyle-district-group .district-zone-<zone>` select per zone, shown by CSS.
+- **Worker:** `recalcHomeDistrict` resolves the pair into one key (`home_district`), so a pick survives a markup change.
+- **Copy from:** the Home District (`attr_home_zone_select`), itself copied from the Primary Residence (`lifestyle_zone_select`); the safehouse rows (`safehouse_zone` with `safehouse_zone_ctrl`) are the repeating-row copy.
+- **Don't:** one flat list of districts (D2).
+
+## A value that is also a roll
+- **Markup:** a `.sheet-val-roll-static` cell holding the read-only value input and a transparent `type="roll"` button over it.
+- **Copy from:** any skill row's value cell (`attr_archery_mdr` with `roll_archery_mdr_check`). Skill rows run T checkbox, label with bubble, base (`_base_mdr`, read-only), points (`_sp_mdr`), value-roll.
+- **Don't:** an action button in this overlay; it is not recognised (roll20-buttons).
+
+## Locking a value at creation
+- **Markup:** a hidden flag input before the controls and a CSS sibling rule that dims them and sets `pointer-events: none`. Skill picks use `.sheet-pick-lock` with `[value="1"] ~ .sheet-skill-pick select`; the Character Creation Lock (`attr_char_creation_lock`) drives the flags through workers.
+- **Worker:** the flag is written by the pick's sync function on its watchers and on open (`syncMundaneBonus(false)` in `afterAllSets`).
+- **Copy from:** `attr_mundane_bonus_lockflag`, or an ancestry `_picks_lockflag`.
+
+## Ticking one unticks the others
+- **Data-driven buttons:** a `weaponToggleFamilies` entry with `kind: "exclusive"` (Quick and Focused Aim).
+- **Skill sets:** `applyExclusiveToSkillList(careerKey, skills, makeAttrName)` (the Background limiter repeats it inline, D7).
+- **Don't:** a new copy of `enforceLfLocExclusive` / `enforceLaLocExclusive` (D8 merges those two).
+- **Toggle buttons in a repeating row:** one hidden input holding a combined value with the buttons as immediate siblings, `[value="X"] + button` (`attr_attack_mode_toggle` with `sheet-roll-impale` / `sheet-roll-noimpale`). Two toggle inputs do not work.
+
+## A gear section
+- **Template:** `Documentation/Templates/GoA_Gear_Section_Template.md`. A section carries `.sheet-gear-collapsible`, which gives its rows the shared row rule (D5); write no per-section row or fieldset CSS (`test_gear_rows.js`).
+- **Worker today:** one `apply<Section>Preset` and `apply<Section>PresetStatic` per section, as the template prescribes. D4 plans one table-driven apply; until then copy the nearest section exactly.
+- **Row help:** the effect cell is a clipped preview plus the bubble (`.clothing-effect .sheet-tooltip-bubble`).
+
+## A card that a repeating row rolls
+- **Card text:** declare each `@{attr}` the roll reads as an input in the row; a display span beside it is not enough. Copy the Pharma row (`pharma_effect_full_mdr`) or MedTech (`medtech_effect_mdr`). `test_roll_refs.js` checks every repeating roll button.
+- **Nothing to roll:** send `{{norolled=1}}` to `coc-dice-roll` and put the item's effect in `result`, as the MedTech buttons do. `test_no_zero_roll.js` fails on a constant `{{diceroll=[[0]]}}`.
+- **A row that depends on an attr:** the attr holds the whole `{{prop=...}}` or nothing (`home_district_roll`).
+
+## Owned attrs of a preset
+- **Worker:** one map of attrs with their zero values (`weaponPresetAttrDefaults` and `buildWeaponPresetBlank`), used by apply, deselect and reset.
+- **Don't:** hand-kept clear lists per path.
+
+## Rows in the player's order
+- **Worker:** `getSectionIDsOrdered(section, cb)` for running totals and anything numbered (the Money Ledger).
+
+## Recording a change in the Change Log
+- **Worker:** `logChange(entries, opts)`, with labels from `changeLogLabel` and its `changeLog<Thing>Label` helpers and costs from `changeLogCostText`. Design: `Claude/career_migration_logging_spec.md`.
+
+## Headings and summaries
+- **Section heading:** `h4.sheet-section-head` with its `data-i18n`.
+- **Skill summary:** a `.sheet-skill-summary` div holding one display span (`attr_perk_skill_summary`), shared by the racial trait, Perk, Flaw, Career and ancestry summaries inside `.sheet-skill-summary-wrapper`.
+
+## Helpers
+- `tr(key)` for every display string a worker writes; `toNum(v)` for numbers rather than another `parseInt(x, 10) || 0` (D11: use them when the code is next touched, no sweep).
+- Separators in an option list: `── Label ──` (`sheet-lessons.md`). Placeholders have no fixed style yet (D10 waits on Kameron's pick).

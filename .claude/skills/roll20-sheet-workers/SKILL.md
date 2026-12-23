@@ -5,6 +5,8 @@ description: "Use when writing or debugging Roll20 character sheet workers, incl
 
 # Roll20 sheet workers
 
+`references/patterns.md` has each rule below in full: why it holds, the check that finds the fault, and the test that proves the fix. Read the section for the rule in play.
+
 ## State and init
 - A computed attr written only by a `change:` handler is stale for existing characters. Also recompute it on `sheet:opened`. Test: open a character that has the data and touch nothing.
 - Put on-open work in explicit calls from the `sheet:opened` handler. A `sheet:opened` handler registered during that dispatch never fires.

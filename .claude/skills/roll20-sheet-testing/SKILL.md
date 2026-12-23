@@ -27,10 +27,10 @@ description: "Use before delivering any change to a Roll20 character sheet, or w
 ## Sandbox test with every delivery
 Only Roll20 shows what the player sees, so each delivery names one or two manual actions with an expected result.
 - Specific: "Pick X and confirm the damage die reads 2d8", not "check the weapons tab".
-- Aim at what automation cannot see: on-open state, clipping and visibility, roll template output, values the sheet rewrites.
+- Aim at what automation cannot see: on-open state, clipping and visibility, roll template output (roll20-roll-templates has the chat check), values the sheet rewrites.
 - Include the reverse: switch away and confirm the total returns.
 - Check the steps are possible in the UI (prerequisite locks, hidden tabs).
 - Get the result before stacking the next change.
 - For layout or ordering questions, ask for a screenshot before theorising.
 - When a CSS change fails in Roll20 but passes offline, ask for a reload of the sheet and the browser tab first, then check which rules Roll20 actually loaded (a console snippet over `document.styleSheets`) before debugging the code. Roll20 can keep serving the previous stylesheet after a paste.
-- Load the Roll20 skills that match the work before starting it (CSS, buttons, i18n, testing), not only the worker skill: the rule that would have prevented a failed sandbox round is often already in one of them.
+- Load the Roll20 skills that match the work before starting it (CSS, buttons, roll templates, i18n, testing), not only the worker skill: the rule that would have prevented a failed sandbox round is often already in one of them.

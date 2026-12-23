@@ -58,8 +58,10 @@ Project sync is from GitHub only. **Excluded from the Claude Project sync: `ghos
 | Sheet worker code, attrs, repeating sections, migrations | `roll20-sheet-workers` + `goa-game-data` |
 | CSS or layout markup | `roll20-sheet-css` + `goa-game-data` |
 | Roll or action buttons | `roll20-buttons` |
+| Roll templates (chat cards): markup, rows, helpers, card CSS | `roll20-roll-templates` + `goa-game-data` |
+| Any new UI element or worker pattern | `goa-house-designs` (the design to reuse) |
 | User-visible text, `translation.json` | `roll20-i18n` |
-| Testing and delivery | `roll20-sheet-testing` + `goa-verification` |
+| Testing and delivery | `roll20-sheet-testing` + `goa-verification` (`references/delivery-checklist.md` is the order) |
 | GoA rules, DataMap schemas, Money Ledger, GoA-specific code notes and lessons | `goa-game-data` |
 | Career, spell or ancestry migration; UI restructure | `goa-migrations` |
 
@@ -89,7 +91,7 @@ Open work and history: `Documentation/Todo list.md`.
 
 ### Reuse Existing Designs (ruled 2026-12-22)
 
-- **Before building any UI element or worker pattern, search the sheet for one that already does the same job, and reuse it**: its markup, classes, CSS and worker functions. Examples: choosing one skill is the skill pick pattern (a category select and one skill select per category, as the ancestry skill picks do); help text is the themed skill-notes bubble; a skill list with duplicates is the Trained Skills strip; a value fixed at creation uses the skill pick lock. Extend the existing design (a new category, a new CSS selector) rather than writing a parallel one.
+- **Before building any UI element or worker pattern, look it up in the `goa-house-designs` skill and search the sheet for one that already does the same job, and reuse it**: its markup, classes, CSS and worker functions. Examples: choosing one skill is the skill pick pattern (a category select and one skill select per category, as the ancestry skill picks do); help text is the themed skill-notes bubble; a skill list with duplicates is the Trained Skills strip; a value fixed at creation uses the skill pick lock. Extend the existing design (a new category, a new CSS selector) rather than writing a parallel one.
 - **Never invent a new design or a shortcut version of an existing one** (one long dropdown instead of the category pair, a browser `title` instead of the bubble) because it is quicker to build. If nothing existing fits, or reusing it seems wrong, say so and ask Kameron before building. A design note in the commit body names the pattern reused.
 - Why: on 2026-12-22 the Mundane bonus Skill was first built as a single 90-skill dropdown and the Home District help as a browser tooltip, though the sheet already had the skill pick pair and the themed bubble; both were rebuilt.
 
@@ -107,10 +109,10 @@ Open work and history: `Documentation/Todo list.md`.
   the stale one; if it may be a sheet bug, raise it instead of editing either.
 - **Every delivery reports the result in a `Docs and skills:` line**, either naming what was updated or saying that the
   search found nothing. Repository docs ship with the delivery. Skills cannot be committed from here, so a skill that
-  is now wrong ships as an updated `.skill` file for Kameron to save.
+  is now wrong ships as an update for Kameron to save (see *Delivery Format*).
 - **The repository mirror of the skills stays in step with the live skills (ruled 2026-12-18).** `.claude/skills/` holds
   a copy of every skill the project loads. Whenever a skill is updated, the same delivery ships the changed files under
-  `.claude/skills/<skill>/` for Kameron to commit, beside the `.skill` file. The mirror is a copy: the live skill is
+  `.claude/skills/<skill>/` for Kameron to commit, beside the skill update. The mirror is a copy: the live skill is
   the source, and a difference between them is a defect in the mirror.
 
 ### Confirm Roll20 Behaviour Against the Roll20 Wiki
@@ -126,7 +128,7 @@ Open work and history: `Documentation/Todo list.md`.
 
 - **The zip holds only the files that change in the repository**, at their repository paths: sheet files, tests, docs, and the skill mirror files under `.claude/skills/`. Nothing else goes in it: no commit message file, no sandbox test file, no `.skill` file.
 - **Commit messages and the sandbox test go in the reply**, in code blocks, one message per logical change group. They are not downloadable files.
-- **A changed skill is sent in the chat as its own `.skill` file** (a separate file, so the save card appears), and its mirror files go in the zip. Never put a `.skill` file inside the zip.
+- **A changed skill is sent in the chat**: a change to `SKILL.md` alone as a skill proposal card, and any change to another file of the skill (a reference, a new skill with references) as its own `.skill` file of the whole folder (a separate file, so the save card appears). Its mirror files go in the zip. Never put a `.skill` file inside the zip.
 - **Leave unchanged files out of the zip.** Compare against the working tree before packaging.
 
 ### Commit Messages

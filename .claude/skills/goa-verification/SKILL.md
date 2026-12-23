@@ -6,6 +6,7 @@ description: Use when testing, validating or preparing a delivery for the Ghost 
 
 Run `bash gate.sh` (the file is committed without the execute bit) on the unmodified checkout first, then again on the changed files. State in the commit message what ran and what did not.
 
+- `references/delivery-checklist.md`: the whole delivery in order, from syncing the branch to the reply: gate, mutant loop with each set's arguments, skill packaging, zip contents, commit messages. Follow it for every delivery.
 - `references/scripts-and-practices.md`: every check script, when to run it, and the project's verification lessons. Search it for the area being changed.
 Before packaging, do the Documentation and Skills Check from the project's `Claude/Claude.md`: search the docs and the `goa-*` skills for what the change made untrue, and report it in a `Docs and skills:` line. A new or changed check script gets its row in `scripts-and-practices.md`.
 

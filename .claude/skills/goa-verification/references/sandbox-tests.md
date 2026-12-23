@@ -48,6 +48,7 @@
   character has ticked that carry that cadence. Pathfinder's test was written
   with 12 Scene talents where the correct figure for that character was 9.
 
+- **A new repeating row fires no `change:` event, so a control that depends on rows existing may not appear on +Add.** The Lifestyle Feature and Amenity location boxes 1 to 6 appear only once the count of safehouses is refreshed: on picking a safehouse's Zone, removing a safehouse, ticking a row's In box, or reopening the sheet. A test that needs box 1 says to add a safehouse and pick its Zone (Kameron's D8 sandbox, 2026-12-22).
 
 ## Roll template (chat card) changes
 Headless Chrome cannot show what Roll20 does to a card, so the gate and `compare_roll_templates.js` are necessary but not enough. A delivery that touches roll template CSS or markup names this test:

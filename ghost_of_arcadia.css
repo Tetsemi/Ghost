@@ -4017,6 +4017,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="etiquette"] ~ select.sheet-pick-etiquette,
 .ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="knowledge"] ~ select.sheet-pick-knowledge,
 .ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="language"] ~ select.sheet-pick-language,
+.ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="magic"] ~ select.sheet-pick-magic,
 .ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="perform"] ~ select.sheet-pick-perform,
 .ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="physical"] ~ select.sheet-pick-physical,
 .ui-dialog .tab-content .charsheet .sheet-skill-pick input.sheet-pick-cat[value="pilot"] ~ select.sheet-pick-pilot,
@@ -12250,7 +12251,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 .ui-dialog .tab-content .charsheet .lf-training-select-block { display: none; }
-.ui-dialog .tab-content .charsheet .lf-skill-group-block     { display: none; }
 .ui-dialog .tab-content .charsheet .lf-skill-display         { display: none; }
 
 /* Show training block when preset is a training_facility key
@@ -12277,36 +12277,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	font-size: 0.85em;
 }
 
-.ui-dialog .tab-content .charsheet .lf-training-select-block > .lf-skill-group-block {
+/* The training block is a skill pick (design reuse review D3, 2026-12-22): the shared .sheet-skill-pick rules choose which skill select
+   shows; here the shown skill select fills the space after the category select */
+.ui-dialog .tab-content .charsheet .lf-training-select-block > select.sheet-pick-skill {
 	flex: 1 1 0;
 	min-width: 0;
-	height: var(--cs_row_height);
-}
-
-.ui-dialog .tab-content .charsheet .lf-training-select-block > .lf-skill-group-block select {
-	width: 100%;
-	height: var(--cs_row_height);
-	box-sizing: border-box;
-	background-color: var(--cs_input_bg);
-	color: var(--cs_input_text);
-	border: none;
-	padding: 0 2px;
-	font-size: 0.85em;
-}
-
-/* Show correct skill group within the training block */
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="combat"]    ~ .lf-training-select-block .skill-group-combat,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="etiquette"] ~ .lf-training-select-block .skill-group-etiquette,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="knowledge"] ~ .lf-training-select-block .skill-group-knowledge,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="magic"]     ~ .lf-training-select-block .skill-group-magic,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="perform"]   ~ .lf-training-select-block .skill-group-perform,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="physical"]  ~ .lf-training-select-block .skill-group-physical,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="pilot"]     ~ .lf-training-select-block .skill-group-pilot,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="science"]   ~ .lf-training-select-block .skill-group-science,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="social"]    ~ .lf-training-select-block .skill-group-social,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="survival"]  ~ .lf-training-select-block .skill-group-survival,
-.ui-dialog .tab-content .charsheet input[name="attr_lf_training_skill_group_ctrl"][value="techcyber"] ~ .lf-training-select-block .skill-group-techcyber {
-	display: block;
+	width: auto;
 }
 
 /* Summary grid */

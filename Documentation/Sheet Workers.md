@@ -663,8 +663,8 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W238 | top | `"change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_saf…` | Safehouse tier / size / split recompute cost. | `recalcSafehouseCost`, `recalcLifestyleTotals` |
 | W239 | top | `"change:repeating_lifestylefeatures:lf_preset_select"` | Lifestyle feature preset select. | `applyFeaturePreset` |
 | W240 | top | `"change:repeating_lifestylefeatures:lf_installed"` | Feature installed toggle. | `updateLocDisplay`, `recalcLifestyleTotals` |
-| W241 | top | `"change:repeating_lifestylefeatures:lf_training_skill_group"` | Feature training skill group controller. | — |
-| W242 | top | `"change:repeating_lifestylefeatures:lf_training_skill_combat change:repeating_lifestylefeatures:lf_training…` | Feature training skill select. | `tr` |
+| W241 | top | `"change:repeating_lifestylefeatures:lf_training_skill_group"` | Feature training skill category: clears the resolved skill (the skill pick's hidden copy of the category shows the matching skill select; design reuse review D3). | — |
+| W242 | top | `"change:repeating_lifestylefeatures:lf_training_skill_combat change:repeating_lifestylefeatures:lf_training…` | Feature training skill select, one per category (Language added 2026-12-22): writes the skill's label to `lf_training_skill_mdr`. | `tr` |
 | W243 | top | `"change:repeating_lifestyleamenities:la_preset_select"` | Amenity preset select. | `applyAmenityPreset` |
 | W244 | top | `"change:repeating_lifestyleamenities:la_installed"` | Amenity installed toggle. | `updateLocDisplay`, `recalcLifestyleTotals` |
 | W245 | top | `"remove:repeating_safehouses"` | Safehouse removal recompute. | `recalcLifestyleTotals` |

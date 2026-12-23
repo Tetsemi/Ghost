@@ -5,8 +5,9 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 ## Choosing one skill: the skill pick
 - **Markup:** a hidden `.sheet-pick-lock` flag, then a `.sheet-skill-pick` block holding a hidden `.sheet-pick-cat` input with the same name as the `.sheet-pick-category` select, and one `.sheet-pick-skill .sheet-pick-<category>` select per category. CSS shows the select whose category matches.
 - **Worker:** `syncSkillPicks`, `registerSkillPickWatchers` and `skillPickCategory` for the ancestry picks; `syncMundaneBonus` for the Mundane bonus Skill, which resolves the chosen select into one hidden attr (`mundane_bonus_skill`) and holds a fixed copy once the Character Creation Lock is set.
-- **Copy from:** the Mundane bonus Skill on the Ledger tab (`attr_mundane_bonus_cat`), the newest and simplest copy.
-- **Don't:** one long dropdown of every skill. The Lifestyle training facility's `lf_training_skill_group` is an older parallel design (D3), not a model.
+- **Copy from:** the Mundane bonus Skill on the Ledger tab (`attr_mundane_bonus_cat`), the newest and simplest copy; the Lifestyle Training Facility (`attr_lf_training_skill_group`) is the copy in a repeating row, and the one with a Magic category.
+- **A new category:** add its selector to the shared show rule (`input.sheet-pick-cat[value="X"] ~ select.sheet-pick-X`), as Magic was for the Training Facility.
+- **Don't:** one long dropdown of every skill, or a worker-written copy of the category (the Training Facility had one until D3).
 
 ## Help text: the skill-notes bubble
 - **Markup:** `.sheet-skill-tooltip.has-notes` wrapping a `.skill-label` and a `.sheet-tooltip-bubble`, which holds a `.tooltip-label` heading and one `<span data-i18n>` per paragraph. Help on an input wraps the input; help on a heading moves the heading's `data-i18n` onto a `skill-label` span inside it.

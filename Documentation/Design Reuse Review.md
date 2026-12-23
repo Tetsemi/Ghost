@@ -20,7 +20,7 @@ Not covered: the roll templates, the API scripts and the translation text itself
 |---|---|---|---|---|
 | D1 | 84 browser tooltips beside the themed bubble, plus 240 untranslated "Toggle section" tooltips | No | Low | Medium: **fixed 2026-12-22** |
 | D2 | Home District is one 37-option select; the residence already uses Zone then District | No (built 2026-12-22) | Low | Small: **fixed 2026-12-22** |
-| D3 | Two designs for choosing a skill: the Lifestyle training facility and the skill pick | No | Medium | Small–medium |
+| D3 | Two designs for choosing a skill: the Lifestyle training facility and the skill pick | No | Medium | Small–medium: **fixed 2026-12-22** |
 | D4 | Every gear section has its own copy of the same preset functions and watchers | No: the gear template tells you to copy | Medium | Large |
 | D5 | The same gear row CSS rule written 18 times | No | Low | Small: **fixed 2026-12-22** |
 | D6 | One collapse design, its CSS copied per tab; the Summary tab works the opposite way | Partly | Low | Small: **fixed 2026-12-22** |
@@ -64,6 +64,8 @@ What is already consistent is listed at the end.
 - **The skill pick came second.** It was built in parallel instead of extending the Lifestyle design, but it is the one the rule now names, so it is the one to keep.
 
 **Recommendation:** move the Lifestyle training facility onto the skill pick markup and CSS, keeping its Magic category. Its attrs live in a repeating section, so either keep their names or ship a migration. That's the one decision needed before building.
+
+**Fixed 2026-12-22.** The Training Facility cell is now a skill pick: the shared `.sheet-skill-pick` markup and CSS, with a hidden `attr_lf_training_skill_group` copy of the category select in place of the worker-written `lf_training_skill_group_ctrl`. The attr names did not change, so stored picks keep working and no migration was needed. The shared show rule gained a Magic category. Volume II, Chapter 20 lets a facility train any one Skill, so a Language category (Caltheran and Language (Other)) was added; Language (Own) is left out, since every character has it trained and the facility gives nothing for a trained Skill. A headless render showed the same visible select, widths (90px and 173px) and computed styles for each category before and after. The Lifestyle-only CSS and 13 translation keys only it used were removed. `test_training_skill_pick.js` is in the gate.
 
 ## D4. Gear preset functions copied per section
 
@@ -172,6 +174,6 @@ What is already consistent is listed at the end.
 3. **D6 and D5, CSS consolidation:** low risk, no behaviour change.
 4. **D9 and the D8 Lifestyle pair:** small worker merges.
 5. **D7, exclusive skill sets:** small, but touches character creation.
-6. **D3, Lifestyle training skill choice:** needs the attr decision.
+6. **D3, Lifestyle training skill choice:** fixed 2026-12-22, attr names kept.
 7. **D4, gear presets and template:** the largest. Do it after the gear catalog update, since that rewrites the gear data anyway, but rewrite the template first so new sections stop copying.
 8. **D10, placeholders:** whenever Kameron picks a style.

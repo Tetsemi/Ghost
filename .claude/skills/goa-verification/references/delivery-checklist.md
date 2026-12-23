@@ -9,7 +9,7 @@ cd <repo> && git fetch -q && git checkout -- . && git clean -fdq "Check Scripts"
 Note the commit hash. If Kameron has not committed an earlier delivery yet, build on that delivery instead, or the new files will undo it; ask if it is unclear which is newer. Never re-fetch over working files in the middle of a delivery.
 
 ## 2. Load the skills
-The table in Claude.md, every row that matches the work: the Roll20 skills as well as the GoA ones (CSS, buttons, roll templates, i18n, testing). Before building any UI element or worker pattern, look it up in `goa-house-designs`.
+The table in Claude.md, every row that matches the work: the Roll20 skills as well as the GoA ones (CSS, buttons, roll templates, i18n, testing). Load each with the Skill tool; reading its mirror file under `.claude/skills/` is not loading it. Every delivery is testing and delivery work, so `roll20-sheet-testing` and `goa-verification` are loaded every time. Before building any UI element or worker pattern, look it up in `goa-house-designs`. Note the rows and the skills loaded: they go in the reply's `Skills loaded:` line (step 10).
 
 ## 3. Baseline
 - Run the gate on the unmodified checkout. If anything fails before you start, say so rather than carrying it.
@@ -69,6 +69,7 @@ Search `Claude/`, `Documentation/`, `README.md` and the skills for every attr, f
 - What changed and why, briefly.
 - Commit messages in code blocks: one per logical change group, behaviour separate from cleanup. Imperative subject under about 72 characters, a prose body (no bullets) that explains why and discloses any `source: {}` bump, any migration shipped or omitted with the reason, and which validators ran with their results.
 - The sandbox test: specific labels and items, the expected result, and the reverse (`sandbox-tests.md`). A card change names the console probe. A CSS change that fails only in Roll20 gets a reload, and a check of the loaded rules, before debugging.
-- `Docs and skills:` naming what was updated, or that the search found nothing.
+- `Skills loaded:` the rows of the Claude.md skills table that the work matched, and the skills loaded for them (step 2). A matching row whose skill was not loaded is named, with the reason. Ruled 2026-12-23.
+- `Docs and skills:` naming what was updated, or that the search found nothing, and the skills searched.
 - `Todo:` naming the items archived, added or updated, or "no change".
 - Where Kameron asked for one change at a time, stop and wait for his result before the next.

@@ -65,6 +65,8 @@ Project sync is from GitHub only. **Excluded from the Claude Project sync: `ghos
 | GoA rules, DataMap schemas, Money Ledger, GoA-specific code notes and lessons | `goa-game-data` |
 | Career, spell or ancestry migration; UI restructure | `goa-migrations` |
 
+**Name them in the reply (ruled 2026-12-23).** Every delivery's reply has a `Skills loaded:` line: each row above that the work matches, and the skills loaded for it with the Skill tool. A matching row whose skill was not loaded is named, with the reason; reading a mirror file under `.claude/skills/` does not count as loading. Why: on 2026-12-23 six deliveries were testing and delivery work and `roll20-sheet-testing` was loaded for none of them, which nothing in the replies showed.
+
 Open work and history: `Documentation/Todo list.md`.
 
 ### Always true, even if no skill loaded
@@ -146,6 +148,7 @@ Open work and history: `Documentation/Todo list.md`.
 - **Commit messages and the sandbox test go in the reply**, in code blocks, one message per logical change group. They are not downloadable files.
 - **A changed skill is sent in the chat**: a change to `SKILL.md` alone as a skill proposal card, and any change to another file of the skill (a reference, a new skill with references) as its own `.skill` file of the whole folder (a separate file, so the save card appears). Its mirror files go in the zip. Never put a `.skill` file inside the zip.
 - **Leave unchanged files out of the zip.** Compare against the working tree before packaging.
+- **The reply ends with three lines (the first ruled 2026-12-23):** `Skills loaded:` (the matching rows of the skills table and the skills loaded for them; see *Skills — load before the matching work*), `Docs and skills:` and `Todo:` (see *Documentation and Skills Check*).
 
 ### Commit Messages
 

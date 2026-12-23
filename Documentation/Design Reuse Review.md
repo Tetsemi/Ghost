@@ -26,7 +26,7 @@ Not covered: the roll templates, the API scripts and the translation text itself
 | D6 | One collapse design, its CSS copied per tab; the Summary tab works the opposite way | Partly | Low | Small: **fixed 2026-12-22** |
 | D7 | The exclusive skill set rule is written twice, once for Careers and once for Backgrounds | No | Medium | Small |
 | D8 | Exclusive tick boxes done four ways | Partly | Low | Small |
-| D9 | Cyberware capacity functions copied three times | No | Low | Small |
+| D9 | Cyberware capacity functions copied three times | No | Low | Small: **fixed 2026-12-22** |
 | D10 | Five placeholder styles for an empty select | No | Low | Small (needs a ruling) |
 | D11 | Parsing and translation helpers often bypassed | No | Low | Ongoing |
 
@@ -127,6 +127,8 @@ What is already consistent is listed at the end.
 - **`recalcLimbCapacityUsed`** is the same again, with the prefix passed in.
 
 **Recommendation:** one function taking the prefix, which `recalcLimbCapacityUsed` already nearly is.
+
+**Fixed 2026-12-22.** `recalcModCapacityUsed(stem)` sums the ticked slots for any item, the stem being `cyberoptics`, `cyberaudio` or a cyberlimb row's prefix plus `limb`. The three old functions stay as one-line wrappers, so none of their 12 call sites moved. A differential run of the old and new functions over 9,000 random stores across all three items gave identical writes. `test_capacity_used.js` is in the gate.
 
 ## D10. Placeholder styles
 

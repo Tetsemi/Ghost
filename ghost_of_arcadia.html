@@ -74802,21 +74802,24 @@ const applyOpticsModPreset = (n, key) => {
 	}, () => { recalcOpticsCapacityUsed(); recalcSmartlinkInstalled(); });
 };
 
-/* Recalculate total capacity used by installed optics mods */
-const recalcOpticsCapacityUsed = () => {
-	const keys = [1,2,3,4,5,6,7,8].flatMap(n => [
-		`cyberoptics_mod${n}_capreq`,
-		`cyberoptics_show_mod${n}`,
-	]);
+/* Capacity used by the installed mods of one cyberware item: the sum of <stem>_mod<n>_capreq over the eight slots whose <stem>_show_mod<n> is
+   ticked, written to <stem>_capacity_used_mdr. The stem is "cyberoptics", "cyberaudio" or a cyberlimb row's prefix plus "limb". One function
+   since design reuse review D9 (2026-12-22); the three it replaced differed only in the stem, and they stay as wrappers so no call site moved. */
+const recalcModCapacityUsed = (stem) => {
+	const slots = [1, 2, 3, 4, 5, 6, 7, 8];
+	const keys = slots.flatMap(n => [`${stem}_mod${n}_capreq`, `${stem}_show_mod${n}`]);
 	getAttrs(keys, (vals) => {
-		const used = [1,2,3,4,5,6,7,8].reduce((sum, n) => {
-			const checked = (vals[`cyberoptics_show_mod${n}`] || "0") === "1";
-			const capreq  = parseInt(vals[`cyberoptics_mod${n}_capreq`], 10) || 0;
+		const used = slots.reduce((sum, n) => {
+			const checked = (vals[`${stem}_show_mod${n}`] || "0") === "1";
+			const capreq  = parseInt(vals[`${stem}_mod${n}_capreq`], 10) || 0;
 			return sum + (checked ? capreq : 0);
 		}, 0);
-		setAttrs({ cyberoptics_capacity_used_mdr: String(used) });
+		setAttrs({ [`${stem}_capacity_used_mdr`]: String(used) });
 	});
 };
+
+/* Recalculate total capacity used by installed optics mods */
+const recalcOpticsCapacityUsed = () => recalcModCapacityUsed("cyberoptics");
 
 const applyCyberOpticsPreset = (key) => {
 				 
@@ -75180,20 +75183,8 @@ const applyLimbModPreset = (prefix, n, key) => {
 	});
 };
 
-const recalcLimbCapacityUsed = (prefix) => {
-	const keys = [1,2,3,4,5,6,7,8].flatMap(n => [
-		prefix + `limb_mod${n}_capreq`,
-		prefix + `limb_show_mod${n}`,
-	]);
-	getAttrs(keys, (vals) => {
-		const used = [1,2,3,4,5,6,7,8].reduce((sum, n) => {
-			const checked = (vals[prefix + `limb_show_mod${n}`] || "0") === "1";
-			const capreq  = parseInt(vals[prefix + `limb_mod${n}_capreq`], 10) || 0;
-			return sum + (checked ? capreq : 0);
-		}, 0);
-		setAttrs({ [prefix + "limb_capacity_used_mdr"]: String(used) });
-	});
-};
+/* Recalculate total capacity used by one cyberlimb row's installed mods */
+const recalcLimbCapacityUsed = (prefix) => recalcModCapacityUsed(prefix + "limb");
 
 const initCyberlimbPresets = () => {
 	getSectionIDs("repeating_cyberlimbs", (ids) => {
@@ -75415,20 +75406,7 @@ const applyAudioModPreset = (n, key) => {
 };
 
 /* Recalculate total capacity used by installed audio mods */
-const recalcAudioCapacityUsed = () => {
-	const keys = [1,2,3,4,5,6,7,8].flatMap(n => [
-		`cyberaudio_mod${n}_capreq`,
-		`cyberaudio_show_mod${n}`,
-	]);
-	getAttrs(keys, (vals) => {
-		const used = [1,2,3,4,5,6,7,8].reduce((sum, n) => {
-			const checked = (vals[`cyberaudio_show_mod${n}`] || "0") === "1";
-			const capreq  = parseInt(vals[`cyberaudio_mod${n}_capreq`], 10) || 0;
-			return sum + (checked ? capreq : 0);
-		}, 0);
-		setAttrs({ cyberaudio_capacity_used_mdr: String(used) });
-	});
-};
+const recalcAudioCapacityUsed = () => recalcModCapacityUsed("cyberaudio");
 
 const applyCyberAudioPreset = (key) => {
 				 

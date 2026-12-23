@@ -71,5 +71,6 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Skill summary:** a `.sheet-skill-summary` div holding one display span (`attr_perk_skill_summary`), shared by the racial trait, Perk, Flaw, Career and ancestry summaries inside `.sheet-skill-summary-wrapper`.
 
 ## Helpers
+- `recalcModCapacityUsed(stem)` for the capacity used by a cyberware item's mods (`cyberoptics`, `cyberaudio`, or a cyberlimb row's prefix plus `limb`); a new item with `<stem>_mod<n>_capreq` and `<stem>_show_mod<n>` slots calls it rather than copying the sum (D9).
 - `tr(key)` for every display string a worker writes; `toNum(v)` for numbers rather than another `parseInt(x, 10) || 0` (D11: use them when the code is next touched, no sweep).
 - Separators in an option list: `── Label ──` (`sheet-lessons.md`). Placeholders have no fixed style yet (D10 waits on Kameron's pick).

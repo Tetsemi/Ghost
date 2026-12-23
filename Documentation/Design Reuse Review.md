@@ -27,7 +27,7 @@ Not covered: the roll templates, the API scripts and the translation text itself
 | D7 | The exclusive skill set rule is written twice, once for Careers and once for Backgrounds | No | Medium | Small: **fixed 2026-12-22** |
 | D8 | Exclusive tick boxes done four ways | Partly | Low | Small: **Lifestyle pair fixed 2026-12-22** |
 | D9 | Cyberware capacity functions copied three times | No | Low | Small: **fixed 2026-12-22** |
-| D10 | Five placeholder styles for an empty select | No | Low | Small (needs a ruling) |
+| D10 | Five placeholder styles for an empty select | No | Low | Small: **fixed 2026-12-22** |
 | D11 | Parsing and translation helpers often bypassed | No | Low | Ongoing |
 
 What is already consistent is listed at the end.
@@ -149,6 +149,8 @@ What is already consistent is listed at the end.
 
 **Recommendation:** Kameron picks one style. It is a change of translation values only: no keys, attrs or markup change.
 
+**Fixed 2026-12-22.** Kameron chose the Select style: `— Select <thing> —`, keeping each placeholder's own noun (Item, Weapon, Armor, Explosive, Deck, Vehicle, Mod, Cyberware, Skill, Category and so on), and the short `— <thing> —` where a headless measurement showed the dropdown too narrow: the Lifestyle zones and districts, the ten spell-school pickers and the Spells School and Type selects, the Background lock, the Ledger XP option, MedTech and Strain (`— Item —`), the Contacts level (`— Level —`, which had no key) and the Training Facility group (`— Group —`, a key of its own because the skill pick category key is shared with wider dropdowns). The 40px cyberlimb Side shows a bare `—`. 47 translation values and the matching HTML fallback text changed, and two keys were added (`contact_level_none-u`, `lifestyle_training_category-u`); no attr changed. The Training Facility group is the one that may still lose its closing dash: its 90px dropdown leaves about 66px for text and `— Group —` is 73px, and widening it would clip Perform (Impersonation) in the skill dropdown beside it. `test_placeholders.js` is in the gate.
+
 ## D11. Helpers bypassed
 
 **Found:**
@@ -176,4 +178,4 @@ What is already consistent is listed at the end.
 5. **D7, exclusive skill sets:** small, but touches character creation.
 6. **D3, Lifestyle training skill choice:** fixed 2026-12-22, attr names kept.
 7. **D4, gear presets and template:** the largest. Do it after the gear catalog update, since that rewrites the gear data anyway, but rewrite the template first so new sections stop copying.
-8. **D10, placeholders:** whenever Kameron picks a style.
+8. **D10, placeholders:** fixed 2026-12-22.

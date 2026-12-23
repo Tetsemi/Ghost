@@ -21,6 +21,15 @@ One forbidden word in the CSS or sheet markup makes Roll20 discard the whole sty
 - A controller that must reach several repeating sections sits as a sibling of all their wrappers.
 - Toggle buttons in repeating rows: one hidden input holding a combined value, buttons as immediate siblings, `[value="X"] + button.class`.
 
+## Driving CSS from an attribute
+Source: the CSS Wizardry and Building Character Sheets wiki pages.
+- **Roll20 keeps same-named fields in step**, no sheet worker needed: two `<input>`, `<select>` or `<textarea>` elements with one `attr_` name always hold the same value. Radio buttons are the exception: only one of a set is checked. So a field can appear on two tabs, or twice in a row, under one name.
+- **A checkbox or radio is read directly** with `:checked ~` or `:checked +`, when its targets are later siblings in the same parent. No copy is needed.
+- **A select's choice or a text box's value is read through a hidden input of the same name**: Roll20 mirrors the value into the hidden input, and CSS matches its `[value="x"]`. Place it before its targets in the same parent; for tabs the wiki says immediately before the container. A controller needed in several places is declared once beside each set of targets. These copies are the documented technique (CSS Wizardry, Select Dropdown Text and Dropdown), not leftovers: do not remove them without finding the rule that reads them, which may match by class or by part of the name (`[name^="attr_bg_"][name$="_lock"]`), not the full name.
+- **An attribute-backed `<span>` in a repeating row needs a hidden input of the same name** for a roll to reference it (see roll20-buttons).
+- **`:has()` works in sheet CSS**: the wiki's Fill Radio Buttons to the Left example uses `.radiobox:has(~ .radiobox:checked)`. It can read a target's earlier or later siblings and descendants, so it can lift the before-the-target placement rule. Unconfirmed: reading a select's chosen option (`:has(option[value="x"]:checked)`); probe it in the sandbox first. Chat cards use Roll20's older CSS parser, so do not assume `:has()` works in roll template CSS.
+- A value only a sheet worker writes still needs a hidden input to hold it; `:has()` changes only where that input may sit.
+
 ## Specificity
 - Replacing several scoped copies with one shared rule lowers its specificity. A rule such as `.tier .body { display: flex }` that the copies used to outrank can now beat it: list every rule that sets the same property on the target and scope the shared rule (to a common container) until it wins.
 - When a rule does not render, find the competing rules and compute both specificities before rewriting. Make sure your search does not exclude `[attr]` selectors.

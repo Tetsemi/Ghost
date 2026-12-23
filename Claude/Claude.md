@@ -107,7 +107,10 @@ Open work and history: `Documentation/Todo list.md`.
   - a Roll20 behaviour found or relied on (an event, a default, a render quirk, an i18n or test-harness rule): the
     matching `roll20-*` skill, written as a general rule with the GoA case as its example. Added 2026-12-23, when the
     whole-section event, the +Add defaults and the placeholder keys of items 105, 106, 110 and 111 reached no Roll20
-    skill because the check named only the `goa-*` skills.
+    skill because the check named only the `goa-*` skills. A confirmed fact goes into the skill in the delivery that
+    found it, even when a related decision is still open: recording it in a Todo item does not replace the skill
+    update, and only the open decision waits (ruled 2026-12-23, when the CSS Wizardry findings on same-named fields
+    and `:has()` went into item 121 but not into `roll20-sheet-css`).
   - a check script added, or what it asserts changed: `goa-verification` (`references/scripts-and-practices.md`)
   - a tab, feature or API script added or removed: `README.md`
   - a function or watcher added or removed: `Documentation/Sheet Workers.md`

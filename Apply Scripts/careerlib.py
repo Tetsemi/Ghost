@@ -151,7 +151,9 @@ SKILL_EXCLUDE = {
     ("combat_medic", "golden_hour_doctrine"): ({"track"}, "'Track this benefit' is the verb, not the Track skill"),
     ("dreamshaper", "perfect_mask"): ({"disguise"}, "'Group Disguise' is a spell name, not a Disguise check"),
     ("gravesinger", "dead_hands"): ({"slicing"}, "'cannot ... perform Slicing' names what the servant may NOT do"),
+    ("shadowblade", "draw_and_cut"): ({"throw"}, "'Throw, Move, Strike' is a technique name, not the Throw skill (matched once the label became Throw, 2026-12-23)"),
     ("soulmender", "nerve_jolt"): ({"dodge"}, "'does not affect Dodge or resistance rolls' names what the penalty does NOT touch"),
+    ("veil_dancer", "borrowed_mass"): ({"throw"}, "'Redirecting Throw' is a technique name, not the Throw skill (matched once the label became Throw, 2026-12-23)"),
 }
 def skill_labels(html_text, translations):
     """skillDataMap key -> display name, the way the sheet shows it."""

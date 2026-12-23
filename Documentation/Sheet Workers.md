@@ -318,7 +318,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `rebuildSpellReactions` | Rebuilds the Spell Reactions summary from prepared preset spells. | — | W070, `applySpellPreset`, `initializeSheetOnOpen` |
 | `recalcArmorTotals` | Totals equipped armor (static and repeating) into Physical / Arcane soak through `armorLayerTotals` (one Underlayer and one Outerlayer, or one Full Body; Todo 50), adds the Khadra +1 and writes `armor_layer_note` when a piece is left out. | `armorLayerTotals`, `isChecked`, `tr` | W116, `initializeSheetOnOpen` |
 | `recalcAudioCapacityUsed` | Sums capacity of installed audio mods: a wrapper, `recalcModCapacityUsed("cyberaudio")`. | `recalcModCapacityUsed` | W064, W065, `applyAudioModPreset`, `initCyberAudioPresets` |
-| `recalcCtVitalityTotal` | Sums cyberware load across all sources and writes Vitality = POW - load. | — | W166, `initializeSheetOnOpen` |
+| `recalcCtVitalityTotal` | Sums cyberware load across all sources, plus 1 per implant with a Vitality Cost while the Cyber Rejection Flaw is ticked (Todo 30), and writes Vitality = POW - load. | — | W166, `initializeSheetOnOpen` |
 | `recalcCyberwareBonuses` | Sums HP / STR / unarmed bonuses across internals and limbs, seeds any unset natural score, and writes each Characteristic's modifier, augmented flag and total (natural + modifier). The one place that sums the modifier on each stat. | `readStatBases` | W053, W054, W055, W056, W057, W058, W059, `applyCyberlimbPreset`, `applyLimbModPreset`, `initCyberlimbPresets`, `initializeSheetOnOpen`, `recalcInternalBonuses`, `recalcInternalHpBonus` |
 | `recalcDebt` | Derives Debt granted, repaid, outstanding and status from the applied tier and the `debt_repayment` ledger rows. | `debtTierKey`, `toNum`, `tr` | W194, `applyDebtTier`, `initializeSheetOnOpen` |
 | `recalcDiceModifier` | Recomputes the PC dice modifier from conditions and the manual adjustment. | `finalDiceModifier` | W082, W083, W085 |
@@ -588,7 +588,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | W163 | top | `"change:repeating_vehicleweaponmanual:vweapon_name_mdr"` | Vehicle weapon name change syncs gunnery value. | `syncVehicleWeaponSkillVals` |
 | W164 | top | `"change:repeating_vehicleweapongear:vweapon_preset"` | Vehicle weapon preset select. | `applyVehicleWeaponPreset`, `syncVehicleWeaponSkillVals` |
 | W165 | top | `"change:repeating_vehiclemodgear:vmod_preset"` | Vehicle mod preset select. | `applyVehicleModPreset` |
-| W166 | top | `"change:repeating_ct:ct_vitality change:repeating_ct:ct_category change:repeating_ct:ct_neuralware_slots ch…` | Cyberware load change recalculates Vitality. | `recalcCtVitalityTotal` |
+| W166 | top | `"change:repeating_ct:ct_vitality change:repeating_ct:ct_category change:repeating_ct:ct_neuralware_slots ch…` | Cyberware load change, or the Cyber Rejection Flaw ticked or unticked (Todo 30), recalculates Vitality. | `recalcCtVitalityTotal` |
 | W167 | top | `"change:showracials change:recompute_nonce"` | Race change: language, racial summary, race state, race watchers and talent enables. | `setLanguage`, `recalcRacialTraitsSkillSummary`, `initializeRaceState`, `ensureRaceWatchers`, `updateTalentEnables` |
 | W168 | top | `"clicked:repeating_spellsmdr:spelladvanced"` | Toggles the advanced panel on a spell row. | — |
 | W169 | top | `"clicked:weaponadvanced"` | Toggles the advanced panel on weapon1. | `toggleFlag` |

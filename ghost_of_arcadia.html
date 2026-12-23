@@ -31895,6 +31895,7 @@
 									<div class="tooltip-label" data-i18n="ct_vitality_totals-u">Vitality Used</div>
 									<span data-i18n="ct_vitality_total_title-u">Total Vitality used by installed cybertech</span>
 									<span data-i18n="ct_vitality_max_title-u">Maximum Vitality available</span>
+									<span data-i18n="ct_vitality_rejection_note-u">With the Cyber Rejection Flaw, each installed implant with a Vitality Cost adds 1.</span>
 								</div>
 							</div>
 						</div>
@@ -39668,7 +39669,7 @@ const flawDataMap = {
 		cost: 5,
 		affected_stat: "vitality",
 		usage_limit: "",
-		source: { doc: "perks_and_flaws-u", version: "2.261216", date: "2026-12-16", section: "perks_and_flaws-u" }
+		source: { doc: "characters_and_city-u", version: "3.261221", date: "2026-12-21", section: "perks_and_flaws-u" }
 	},
 	distinctive_look: {
 		name: "flaw_distinctive_look-u",
@@ -71752,19 +71753,25 @@ const recalcCtVitalityTotal = () => {
 	   - repeating_internal   (new preset section — no neuralware slots)
 	   - cyberoptics_vitality / cyberaudio_vitality (static attrs)
 	   Uses a completion counter: only calls computeAndSet once all three
-	   async getSectionIDs calls have reported. */
+	   async getSectionIDs calls have reported.
+	   Cyber Rejection (Todo 30; Volume I, Perks and Flaws, optional playtest Flaw): while it is ticked, every installed
+	   implant with a positive Vitality Cost adds 1 extra Load. An implant is one row of a cyberware section or the eye or
+	   ear item; mods carry no Vitality of their own, so they never count, and zero-cost items are unaffected. */
 
 	let vitalityLoad    = 0;
+	let costedImplants  = 0;
 	let neuralwareSlots = 0;
 	let hasNeuralware   = false;
 	let pending         = 4; // four getSectionIDs calls; static attrs read inline
 
 	const computeAndSet = () => {
-		getAttrs(["pow", "cyberoptics_vitality", "cyberaudio_vitality"], (vals) => {
-			const ipow    = parseInt(vals.pow,                  10) || 0;
-			const opticsV = parseInt(vals.cyberoptics_vitality, 10) || 0;
-			const audioV  = parseInt(vals.cyberaudio_vitality,  10) || 0;
-			const total   = vitalityLoad + opticsV + audioV;
+		getAttrs(["pow", "cyberoptics_vitality", "cyberaudio_vitality", "flaw_cyber_rejection"], (vals) => {
+			const ipow      = parseInt(vals.pow,                  10) || 0;
+			const opticsV   = parseInt(vals.cyberoptics_vitality, 10) || 0;
+			const audioV    = parseInt(vals.cyberaudio_vitality,  10) || 0;
+			const costed    = costedImplants + (opticsV > 0 ? 1 : 0) + (audioV > 0 ? 1 : 0);
+			const rejection = vals.flaw_cyber_rejection === "1" ? costed : 0;
+			const total     = vitalityLoad + opticsV + audioV + rejection;
 			/* Neural Link is required for all Neuralware and is not counted against
 			   the 5-slot limit. If any neuralware is present we assume Neural Link
 			   is installed and subtract 1 from the slot count. */
@@ -71793,7 +71800,9 @@ const recalcCtVitalityTotal = () => {
 		]));
 		getAttrs(repKeys, (rows) => {
 			ids.forEach(id => {
-				vitalityLoad += parseInt(rows[`repeating_ct_${id}_ct_vitality`], 10) || 0;
+				const v = parseInt(rows[`repeating_ct_${id}_ct_vitality`], 10) || 0;
+				vitalityLoad += v;
+				if (v > 0) costedImplants += 1;
 				const category = rows[`repeating_ct_${id}_ct_category`] || "";
 				if (category === "neuralware") {
 					hasNeuralware    = true;
@@ -71816,6 +71825,7 @@ const recalcCtVitalityTotal = () => {
 				const v = parseInt(rows[`repeating_neuralware_${id}_neu_vitality`],         10) || 0;
 				const s = parseInt(rows[`repeating_neuralware_${id}_neu_neuralware_slots`], 10) || 0;
 				vitalityLoad += v;
+				if (v > 0) costedImplants += 1;
 				if (s > 0) {
 					hasNeuralware    = true;
 					neuralwareSlots += s;
@@ -71831,7 +71841,9 @@ const recalcCtVitalityTotal = () => {
 		const repKeys = ids.map(id => `repeating_internal_${id}_int_vitality`);
 		getAttrs(repKeys, (rows) => {
 			ids.forEach(id => {
-				vitalityLoad += parseInt(rows[`repeating_internal_${id}_int_vitality`], 10) || 0;
+				const v = parseInt(rows[`repeating_internal_${id}_int_vitality`], 10) || 0;
+				vitalityLoad += v;
+				if (v > 0) costedImplants += 1;
 			});
 			done();
 		});
@@ -71843,7 +71855,9 @@ const recalcCtVitalityTotal = () => {
 		const repKeys = ids.map(id => `repeating_cyberlimbs_${id}_limb_vitality`);
 		getAttrs(repKeys, (rows) => {
 			ids.forEach(id => {
-				vitalityLoad += parseInt(rows[`repeating_cyberlimbs_${id}_limb_vitality`], 10) || 0;
+				const v = parseInt(rows[`repeating_cyberlimbs_${id}_limb_vitality`], 10) || 0;
+				vitalityLoad += v;
+				if (v > 0) costedImplants += 1;
 			});
 			done();
 		});
@@ -80621,7 +80635,7 @@ on("change:repeating_vehiclemodgear:vmod_preset", (eventInfo) => {
 	});
 });
 
-on("change:repeating_ct:ct_vitality change:repeating_ct:ct_category change:repeating_ct:ct_neuralware_slots change:pow remove:repeating_ct change:repeating_neuralware:neu_vitality change:repeating_neuralware:neu_neuralware_slots remove:repeating_neuralware change:repeating_internal:int_vitality remove:repeating_internal change:repeating_cyberlimbs:limb_vitality remove:repeating_cyberlimbs change:cyberoptics_vitality change:cyberaudio_vitality",
+on("change:repeating_ct:ct_vitality change:repeating_ct:ct_category change:repeating_ct:ct_neuralware_slots change:pow remove:repeating_ct change:repeating_neuralware:neu_vitality change:repeating_neuralware:neu_neuralware_slots remove:repeating_neuralware change:repeating_internal:int_vitality remove:repeating_internal change:repeating_cyberlimbs:limb_vitality remove:repeating_cyberlimbs change:cyberoptics_vitality change:cyberaudio_vitality change:flaw_cyber_rejection",
 	recalcCtVitalityTotal
 );
 

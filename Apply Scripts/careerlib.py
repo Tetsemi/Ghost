@@ -136,7 +136,7 @@ def rules_text(x, tag_label_of):
     return f"Type: {x['activation']}{tag_part} \u2022 Cost: {cost} \u2022 Usage: {usage} \u2014 {x['description']}"
 
 # ---------------------------------------------------------------- terminology normalisation and affected_skill
-NORMALISE = [("Archanotech", "Arcanotech"), ("archanotech", "arcanotech")]   # career_patch_instructions.md "Normalization": the skill is Arcanotech
+NORMALISE = [("Archanotech", "Arcanotech"), ("archanotech", "arcanotech"), ("qualifying long rest", "qualifying Full Rest")]   # career_patch_instructions.md "Normalization": the skill is Arcanotech; there is no Long Rest, ruled 2026-12-15: it is Full Rest
 def normalise(text):
     for a, b in NORMALISE: text = text.replace(a, b)
     return text
@@ -151,7 +151,9 @@ SKILL_EXCLUDE = {
     ("combat_medic", "golden_hour_doctrine"): ({"track"}, "'Track this benefit' is the verb, not the Track skill"),
     ("dreamshaper", "perfect_mask"): ({"disguise"}, "'Group Disguise' is a spell name, not a Disguise check"),
     ("gravesinger", "dead_hands"): ({"slicing"}, "'cannot ... perform Slicing' names what the servant may NOT do"),
+    ("shadowblade", "draw_and_cut"): ({"throw"}, "'Throw, Move, Strike' is a technique name, not the Throw skill (matched once the label became Throw, 2026-12-23)"),
     ("soulmender", "nerve_jolt"): ({"dodge"}, "'does not affect Dodge or resistance rolls' names what the penalty does NOT touch"),
+    ("veil_dancer", "borrowed_mass"): ({"throw"}, "'Redirecting Throw' is a technique name, not the Throw skill (matched once the label became Throw, 2026-12-23)"),
 }
 def skill_labels(html_text, translations):
     """skillDataMap key -> display name, the way the sheet shows it."""

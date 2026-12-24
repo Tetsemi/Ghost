@@ -55,14 +55,33 @@ for(const f of FNS){
     getSectionIDs:(s,c)=>c([]),generateRowID:()=>"-n",removeRepeatingRow:()=>{},
     getTranslationByKey:k=>TRs[k]!==undefined?TRs[k]:k});
   let mod;
-  try { mod=new Function(js+"\nreturn {explosivesDataMap,conditionsDataMap,buildGrenadeSaveFailStr,buildGrenadeSavePassStr};")(); }
+  try { mod=new Function(js+"\nreturn {explosivesDataMap,conditionsDataMap,buildGrenadeSaveFailStr,buildGrenadeSavePassStr,buildGrenadeConditionStr,buildGrenadeEffectStr};")(); }
   catch(e){ bad("worker threw at load: "+e.message); }
+  /* every condition an explosive names must be a conditionsDataMap entry, so no save line ever shows a raw key
+     (Knockout Gas printed "unconscious" and Nullburst carried "magic_suppressed" until 2026-12-22) */
+  if(mod) for(const k of Object.keys(mod.explosivesDataMap)){
+    const e=mod.explosivesDataMap[k];
+    for(const f of ["condition_on_fail","condition_on_success"])
+      if(e[f] && !(mod.conditionsDataMap[e[f]]&&mod.conditionsDataMap[e[f]].name_key)) bad(`${k}: ${f} "${e[f]}" is not a conditionsDataMap entry, so it would show raw`);
+  }
+  /* a save cell that is a word or phrase starts with a capital (the PASS cell read "no effect" until 2026-12-22) */
+  if(mod) for(const k of Object.keys(mod.explosivesDataMap)){
+    const e=mod.explosivesDataMap[k]; if(!e.save_stat) continue;
+    for(const out of [mod.buildGrenadeSaveFailStr(e),mod.buildGrenadeSavePassStr(e)])
+      if(/^[a-z]/.test(out)) bad(`${k}: a save cell starts in lowercase: "${out}"`);
+  }
+  /* no display string carries a raw snake_case token (a duration key once printed as "dissolves_3min rd") */
+  if(mod) for(const k of Object.keys(mod.explosivesDataMap)){
+    const e=mod.explosivesDataMap[k];
+    for(const [fn,out] of [["condition",mod.buildGrenadeConditionStr(e)],["effect",mod.buildGrenadeEffectStr(e)]])
+      if(/[a-z0-9]+_[a-z0-9_]+/.test(out)) bad(`${k}: the ${fn} line shows a raw key: "${out}"`);
+  }
   if(mod) for(const k of Object.keys(mod.explosivesDataMap)){
     const e=mod.explosivesDataMap[k]; if(!e.save_stat) continue;
     const f=mod.buildGrenadeSaveFailStr(e), pa=mod.buildGrenadeSavePassStr(e);
     if(f===pa) bad(`${k}: FAIL and PASS cells are identical ("${f}")`);
-    if(e.save_halves_damage && !/full/.test(f)) bad(`${k}: halves-damage FAIL must report full damage, got "${f}"`);
-    if(e.save_halves_damage && !/half/.test(pa)) bad(`${k}: halves-damage PASS must report half damage, got "${pa}"`);
+    if(e.save_halves_damage && !/full/i.test(f)) bad(`${k}: halves-damage FAIL must report full damage, got "${f}"`);
+    if(e.save_halves_damage && !/half/i.test(pa)) bad(`${k}: halves-damage PASS must report half damage, got "${pa}"`);
     /* The cell shows the RESOLVED condition name, not the stored key, so
        resolve the expectation the same way rather than matching raw snake_case. */
     if(e.condition_on_fail){

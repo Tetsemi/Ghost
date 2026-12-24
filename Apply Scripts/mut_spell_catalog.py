@@ -73,7 +73,7 @@ def _(h, t): return once(h, '<option value="magic_elemental::arc_spark" disabled
 def _(h, t): return once(h, '<option value="magic_alteration::flow_state" data-i18n', '<option value="magic_alteration::flow_state" disabled data-i18n', "x"), t
 
 @mutant("the retired separator is missing", "S1")
-def _(h, t): return once(h, '<option value="" disabled data-i18n="select_sep_retired_spells-u">── Retired in the Guide update ──</option>' + NL + '\t\t\t\t\t\t\t\t\t<option value="magic_elemental::arc_spark"', '<option value="magic_elemental::arc_spark"', "x"), t
+def _(h, t): return once(h, '<option value="" disabled data-i18n="select_sep_retired_spells-u">── Retired in the Guide update ──</option>' + NL + '\t\t\t\t\t\t\t\t\t\t<option value="magic_elemental::arc_spark"', '<option value="magic_elemental::arc_spark"', "x"), t
 
 @mutant("a catalog spell is missing from its select", "S1")
 def _(h, t):

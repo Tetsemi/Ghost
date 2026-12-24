@@ -36,6 +36,10 @@ POSITION_MAP = {
                           "category", "maxRange", "barrel", "cq", "prone",
                           "cover", "ap"],
 }
+if FUNC not in POSITION_MAP:
+    print(f"{FUNC} has no position map; this prover handles: {', '.join(sorted(POSITION_MAP))}.")
+    print("It is superseded by difftest_tags.js for the converted weapon tag functions.")
+    sys.exit(0)
 POSITIONS = POSITION_MAP[FUNC]
 
 BARE = {"attacks", "damage", "malf", "name", "range"}
@@ -127,7 +131,7 @@ def inline(expr, binds, depth=0):
 def main():
     raw = open(HTML, "rb").read().decode("utf-8", "replace")
     js = re.search(r'<script type="text/worker">(.*?)</script>', raw, re.S).group(1)
-    lines = js.split("\r\n")
+    lines = js.splitlines()
 
     sites = []
     converted = 0

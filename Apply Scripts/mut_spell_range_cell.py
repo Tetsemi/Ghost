@@ -58,10 +58,10 @@ def css_fn(fn):
 
 MUTANTS = [
     ("M1/M8 the cell goes back to a readonly input", "M8",
-     html_edit(lambda h: sub1(h, T * 9 + '<div class="sheet-skill-tooltip has-notes">\n' + T * 10 + PREV + "\n" + T * 10 + BUB + "\n" + T * 9 + "</div>\n",
-                              T * 9 + '<input type="text" name="attr_spellpreset_range_mdr" class="sheet-readonly" readonly/>\n'))),
+     html_edit(lambda h: sub1(h, T * 8 + '<div class="sheet-skill-tooltip has-notes">\n' + T * 9 + PREV + "\n" + T * 9 + BUB + "\n" + T * 8 + "</div>\n",
+                              T * 8 + '<input type="text" name="attr_spellpreset_range_mdr" class="sheet-readonly" readonly/>\n'))),
     ("M3 has-notes is dropped, so nothing hovers", "M3",
-     html_edit(lambda h: sub1(h, T * 9 + '<div class="sheet-skill-tooltip has-notes">\n' + T * 10 + PREV, T * 9 + '<div class="sheet-skill-tooltip">\n' + T * 10 + PREV))),
+     html_edit(lambda h: sub1(h, T * 8 + '<div class="sheet-skill-tooltip has-notes">\n' + T * 9 + PREV, T * 8 + '<div class="sheet-skill-tooltip">\n' + T * 9 + PREV))),
     ("M4 the bubble span names another attr", "M4",
      html_edit(lambda h: sub1(h, BUB, '<div class="sheet-tooltip-bubble"><span name="attr_spellpreset_range_mdr_x"></span></div>'))),
     ("M4 the preview span is dropped", "M4",
@@ -69,7 +69,7 @@ MUTANTS = [
     ("M6 the bubble gets the skill- prefixed class", "M6",
      html_edit(lambda h: sub1(h, BUB, BUB.replace("sheet-tooltip-bubble", "sheet-skill-tooltip-bubble")))),
     ("M7 an action button is put inside the positioned wrapper", "M7",
-     html_edit(lambda h: sub1(h, T * 10 + BUB + "\n", T * 10 + BUB + "\n" + T * 10 + '<button type="action" name="act_x"></button>\n'))),
+     html_edit(lambda h: sub1(h, T * 9 + BUB + "\n", T * 9 + BUB + "\n" + T * 9 + '<button type="action" name="act_x"></button>\n'))),
     ("M9 the manual Range input becomes readonly", "M9",
      html_edit(lambda h: sub1(h, '<input type="text" name="attr_spell_range_mdr" placeholder="Short"', '<input type="text" name="attr_spell_range_mdr" readonly placeholder="Short"'))),
     ("C1 the wrapper clips (overflow: hidden)", "C1",

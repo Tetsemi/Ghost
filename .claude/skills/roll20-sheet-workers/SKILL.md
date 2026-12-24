@@ -1,0 +1,50 @@
+---
+name: "roll20-sheet-workers"
+description: "Use when writing or debugging Roll20 character sheet workers, including change events, getAttrs/setAttrs, repeating sections, sheet:opened init, or attribute renames."
+---
+
+# Roll20 sheet workers
+
+`references/patterns.md` has each rule below in full: why it holds, the check that finds the fault, and the test that proves the fix. Read the section for the rule in play.
+
+## State and init
+- A computed attr written only by a `change:` handler is stale for existing characters. Also recompute it on `sheet:opened`. Test: open a character that has the data and touch nothing.
+- Put on-open work in explicit calls from the `sheet:opened` handler. A `sheet:opened` handler registered during that dispatch never fires.
+- Init must not overwrite player-owned values (current HP, typed fields). Restore computed and mirror attrs only; seed player-owned attrs only when empty.
+- Rows added mid-session never pass through init. Seed on both the init path and the path that populates the row.
+- Roll20 does not commit the default `value` of a hidden input. Write initial values explicitly.
+- When two scopes hold the same data (static row and repeating row), compare what each init recomputes.
+
+## Events
+- Before adding `on("change:x")`, grep for that event. Fold into the existing handler; two handlers cannot see each other's writes.
+- Identify the trigger from `eventInfo.sourceAttribute` and `eventInfo.newValue`, never by comparing stored values. Guard every `.match(...)[1]`.
+- `change:` watchers may not see committed values. Aggregate or recompute in the `setAttrs` callback. Do not do the same work in both a watcher and a callback.
+- A new row does not reliably fire `change:` for its attrs, and `getSectionIDs` may not list it yet. Prefer CSS-driven default display state.
+- Text inputs, number inputs and textareas commit their value, and fire `change:`, only when they lose focus (CSS Wizardry wiki page). A test or sandbox step that types and rolls without leaving the field sees the old value.
+- An autocalc field (`disabled`, with a formula as its value) returns the formula to `getAttrs`, and a worker cannot set it. Use a `readonly` field for a value the worker writes.
+- `change:repeating_<section>`, with no attr, fires for every attr of the section, the worker's own writes included. Use it for a refresh that writes outside the section; a recalc that writes into the section goes on a list of fields. +Add fires nothing, so anything computed from a new row's defaults appears at its first edit: hang it on every field the player might touch first, and read an unset select as its default.
+
+## Repeating sections
+- `getSectionIDs` is creation order. For running totals use `_reporder_repeating_<section>` and append unlisted IDs.
+- Attribute names are lowercase.
+- A new section that parallels an old one needs every watcher and aggregate for the old one audited.
+- Parameterise parallel functions by section; do not copy them.
+
+## Writes
+- Generate the set of attrs a preset owns from one map, and use it for apply, deselect and reset. Each entry needs its own zero value (`"0"` inside dice math, `" "` for a display span).
+- Deselecting must clear derived bonuses, including hidden ones, then recalc.
+- When one attr encodes several rules, list every writer first and make all of them call one composing function.
+- When an attr's rule changes, change every writer, the on-open init included, and assert them all in a test.
+- Keep dice expressions and display strings in separate attrs.
+
+## Renames and migrations
+- Renaming an attr or DataMap key that players may have filled needs an idempotent migration in the same change, called on open. Omitting one is a decision to state.
+- Moving an `<option>` between selects moves its stored value between attrs.
+- Roll20 does not write back a select value that matches no option, so an on-open reconciler can repair it until the player touches that select. Example: renaming option `subsonic` to `subsonic_rounds` needs a map from old to new, applied on open.
+- A retired value of a CSS tab controller leaves a blank tab. Keep an alias CSS rule or ship a reconciler.
+
+## Code shape
+- The worker is one top-level scope. A `const` used above its declaration throws and takes down every watcher. `node --check` will not catch it; execute the worker.
+- Drive behavior from data fields, not from handler shape or a key matching a regex.
+- Replace long positional argument lists with one generated object.
+- API scripts are a separate server-side runtime (`on('ready')`, `findObjs`). They talk to the sheet only through attributes and chat.

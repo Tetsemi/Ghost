@@ -549,9 +549,9 @@ for (const events of [true, false]) {
 
 /* ── W. wiring ────────────────────────────────────────────────────────── */
 {
-  const after = code.match(/const afterAllSets = \(\) => \{([\s\S]*?)\n\t\};/);
+  const after = code.match(/\n(\t*)const afterAllSets = \(\) => \{([\s\S]*?)\n\1\};/);
   check("W1 afterAllSets is found", !!after);
-  const body = after ? after[1] : "";
+  const body = after ? after[2] : "";
   const rIdx = body.search(/reconcileSpellPresets\(\(\) => \{/);
   const cont = rIdx >= 0 ? body.slice(rIdx, rIdx + 400) : "";
   check("W2 afterAllSets calls reconcileSpellPresets with a continuation", rIdx >= 0);

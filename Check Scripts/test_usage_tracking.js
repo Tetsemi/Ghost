@@ -50,7 +50,7 @@ const eq = (name, got, want) => check(name, got === want, `got ${JSON.stringify(
 
 /* Tracked attrs that predate this feature and have no HTML element. Self-clearing: an entry that gains an element
    fails the check and must be removed. */
-const L_EXCEPTIONS = { used_scene_alteri_social_resonance: "pre-existing: ancestry talent with a Scene limit and no tracker element" };
+const L_EXCEPTIONS = {};
 
 /* ── Roll20 stubs ────────────────────────────────────────────────────── */
 let STORE = {};
@@ -130,7 +130,7 @@ const validateUsageData = (W) => {
   const owners = [];
   Object.entries(W.careerDataMap).forEach(([c, d]) => owners.push([c, d.talents]));
   Object.entries(W.ancestryDataMap).forEach(([r, d]) => { owners.push([r, d.talents]); owners.push([r, d.traits]); });
-  const tracked = (t) => ["long_rest", "scene", "session"].some((c) => (Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c));
+  const tracked = (t) => ["scene", "session"].some((c) => (Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c));
   owners.forEach(([owner, talents]) => {
     const groups = {};
     Object.entries(talents || {}).forEach(([k, t]) => {
@@ -155,7 +155,7 @@ check("D1 real data: usage_tracker / usage_group valid", realProblems.length ===
 const featureAttrs = [];
 const walkTalents = (owner, talents) => Object.entries(talents || {}).forEach(([k, t]) => {
   if (t.usage_tracker || t.usage_group) {
-    ["long_rest", "scene", "session"].forEach((c) => { if ((Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c)) featureAttrs.push({ attr: `used_${c}_${owner}_${k}`, rest: `${owner}_${k}`, counter: t.usage_tracker === "counter", strain: t.strain }); });
+    ["scene", "session"].forEach((c) => { if ((Array.isArray(t.usage_limit) ? t.usage_limit : [t.usage_limit]).includes(c)) featureAttrs.push({ attr: `used_${c}_${owner}_${k}`, rest: `${owner}_${k}`, counter: t.usage_tracker === "counter", strain: t.strain }); });
   }
 });
 Object.entries(RW.careerDataMap).forEach(([c, d]) => walkTalents(c, d.talents));
@@ -163,11 +163,14 @@ Object.entries(RW.ancestryDataMap).forEach(([r, d]) => { walkTalents(r, d.talent
 
 /* L. Lockstep */
 const careerKeys = Object.keys(RW.careerDataMap);
-const allTracked = ["long_rest", "scene", "session"].flatMap((c) => RW.getUsageLimitedTalentNames(c));
+const allTracked = ["scene", "session"].flatMap((c) => RW.getUsageLimitedTalentNames(c));
 const hasEl = (a) => html.includes(`name="attr_${a}"`);
 const hasShow = (rest) => html.includes(`name="attr_show_${rest}"`);
 const hasReveal = (rest) => css.includes(`name="attr_show_${rest}"][value="1"]`);
-const restOf = (a) => a.replace(/^used_(scene|session|long_rest)_/, "");
+/* An ancestry trait has no show_ input: its row is revealed by the selected ancestry */
+const traitReveal = (rest) => Object.entries(RW.ancestryDataMap).some(([r, d]) => Object.keys(d.traits || {}).some((k) => rest === `${r}_${k}`
+  && css.includes(`input[name="attr_showracials"][value="${r}"] ~ .sheet-tracker-section .sheet-${r}-${k.replace(/_/g, "-")}`)));
+const restOf = (a) => a.replace(/^used_(scene|session)_/, "");
 const stillMissing = [];
 allTracked.forEach((a) => {
   if (!hasEl(a)) { if (L_EXCEPTIONS[a]) stillMissing.push(a); else check(`L1 tracked attr has an HTML element: ${a}`, false); }
@@ -179,8 +182,8 @@ allTracked.filter((a) => careerKeys.some((c) => restOf(a).startsWith(c + "_"))).
 });
 featureAttrs.forEach((f) => {
   check(`L4 counted/grouped talent has an element: ${f.attr}`, hasEl(f.attr));
-  check(`L5 counted/grouped talent has an attr_show_ input: ${f.attr}`, hasShow(f.rest));
-  check(`L6 counted/grouped talent has a CSS reveal rule: ${f.attr}`, hasReveal(f.rest));
+  check(`L5 counted/grouped talent has an attr_show_ input: ${f.attr}`, hasShow(f.rest) || traitReveal(f.rest));
+  check(`L6 counted/grouped talent has a CSS reveal rule: ${f.attr}`, hasReveal(f.rest) || traitReveal(f.rest));
   const tag = (name, type) => new RegExp(`<input[^>]*type="${type}"[^>]*name="attr_${name}"|<input[^>]*name="attr_${name}"[^>]*type="${type}"`).test(html);
   const chk = tag(f.attr, "checkbox"), num = tag(f.attr, "number");
   const usesNum = tag(f.attr + "_uses", "number");
@@ -209,7 +212,7 @@ const seed = (o) => { STORE = Object.assign({ name: "T", strain: "20", strain_ma
 const realRandom = Math.random;
 check("C0 the box is registered on the tracker event", HANDLERS.some((h) => h.events.includes(`change:${P}`)));
 check("C0u and so is the count", HANDLERS.some((h) => h.events.includes(`change:${U}`)));
-check("C0n but the count is not a tracked box", !["long_rest", "scene", "session"].some((c) => pilotLoad.W.getUsageLimitedTalentNames(c).includes(U)));
+check("C0n but the count is not a tracked box", !["scene", "session"].some((c) => pilotLoad.W.getUsageLimitedTalentNames(c).includes(U)));
 
 Math.random = () => 0; // every die rolls 1
 seed({ [P]: "1" }); fire(P, "0", "1");
@@ -242,6 +245,9 @@ eq("C6 no previous count is the first use, already paid by the tick: nothing is 
 eq("C6m and nothing is posted", MESSAGES.length, 0);
 seed({ [P]: "1", [U]: "3" }); fire(U, undefined, "3");
 eq("C6b no previous count, a count of 3: the first use is paid, so two uses are charged", String(STORE.strain), "18");
+// a talent minimum is what still blocks: at 0 Strain without one the cost comes out of HP
+const pilotTalent = pilotLoad.W.careerDataMap.stormweaver.talents.syn_dice;
+pilotTalent.min_strain = 1;
 seed({ strain: "0", [P]: "1", [U]: "3" }); fire(U, "2", "3");
 eq("C7 a blocked step restores the previous count", STORE[U], "2");
 eq("C7k and keeps the box ticked", STORE[P], "1");
@@ -251,6 +257,9 @@ seed({ strain: "0", [P]: "1" }); fire(P, "0", "1");
 eq("C7b a blocked tick unticks the box", STORE[P], "0");
 eq("C7c and leaves the count at 0", STORE[U], "0");
 eq("C7d posting only the blocked line", MESSAGES.length, 1);
+delete pilotTalent.min_strain;
+seed({ strain: "0", hp: "10", [P]: "1" }); fire(P, "0", "1");
+eq("C7e without a minimum a tick at 0 Strain stands and HP pays the die", `${STORE[P]} ${Number(STORE.hp) < 10}`, "1 true");
 seed({ [P]: "0", [U]: "4" }); fire(P, "1", "0");
 eq("C8 unticking zeroes the count", STORE[U], "0");
 eq("C8s with no refund or charge", String(STORE.strain), "20"); eq("C8m and no chat line", MESSAGES.length, 0);
@@ -259,7 +268,7 @@ HANDLERS.filter((h) => h.events.includes("clicked:clear_scene_uses")).forEach((h
 eq("C9 Clear Scene unticks the box", STORE[P], "0");
 eq("C9u and zeroes the count", STORE[U], "0");
 eq("C9s without charging Strain", String(STORE.strain), "20");
-eq("C9m or posting a line", MESSAGES.length, 0);
+check("C9m or posting a use line: its only card is the Clear Scene confirmation", MESSAGES.length === 1 && /norolled=1/.test(MESSAGES[0]) && !/diceroll=/.test(MESSAGES[0]), JSON.stringify(MESSAGES));
 eq("C9f and clearing_tracker is released", STORE.clearing_tracker, "0");
 seed({ [P]: "1" }); fire(P, "0", "1"); fire(U, "0", "1");
 eq("C11 the sandbox delivers the silent 0 to 1 count write to the count's handler (seen 2026-12-07): one tick is still charged once", String(STORE.strain), "19");
@@ -315,15 +324,17 @@ eq("G2 unticking one clears all", STORE[air] + STORE[earth] + STORE[fire_], "000
 seed({ [air]: "1", [earth]: "1", [fire_]: "1" });
 HANDLERS.filter((h) => h.events.includes("clicked:clear_scene_uses")).forEach((h) => h.fn({}));
 eq("G3 Clear Scene clears every member", STORE[air] + STORE[earth] + STORE[fire_], "000");
-eq("G3m with no chat line", MESSAGES.length, 0); eq("G3s and no Strain", String(STORE.strain), "20");
+check("G3m with only the Clear Scene confirmation card, which rolls nothing", MESSAGES.length === 1 && /norolled=1/.test(MESSAGES[0]) && !/diceroll=/.test(MESSAGES[0]), JSON.stringify(MESSAGES)); eq("G3s and no Strain", String(STORE.strain), "20");
 const pa = A("syn_paid_a"), pb = A("syn_paid_b");
 seed({}); STORE[pa] = "1"; fire(pa, "0", "1");
 eq("G4 a paid group charges the ticked talent once", String(STORE.strain), "18"); eq("G4m with one line", MESSAGES.length, 1);
 eq("G4p and marks the other member used", STORE[pb], "1");
+SW.careerDataMap.stormweaver.talents.syn_paid_a.min_strain = 1;
 seed({ strain: "0" }); STORE[pa] = "1"; fire(pa, "0", "1");
 eq("G5 a blocked tick leaves the ticked member unticked", STORE[pa], "0");
 eq("G5p and its sibling unticked too", STORE[pb], "0");
 eq("G5s Strain stays 0", String(STORE.strain), "0");
+delete SW.careerDataMap.stormweaver.talents.syn_paid_a.min_strain;
 const alone = A("syn_alone");
 seed({}); STORE[alone] = "1"; fire(alone, "0", "1");
 eq("G6 a group of one charges as a plain checkbox", String(STORE.strain), "19"); eq("G6m once", MESSAGES.length, 1);
@@ -352,5 +363,17 @@ check("W4 the handler passes the use count, restore value and the attr holding i
 check("W6 a silent career cleanup zeroes counted talents' counts", /usage_tracker\s*===\s*"counter"\s*\)\s*\{[\s\S]{0,300}?_uses`\]\s*=\s*"0"/.test(code.slice(code.indexOf("const cleanupInactiveCareers"))));
 check("W5 propagated group writes are silent", /setAttrs\(\s*updates\s*,\s*\{\s*silent:\s*true\s*\}/.test(code));
 
+/* Full Rest: still resets the strain compound dose counters; the Long Rest tracker is gone (removed 2026-12-14) */
+{
+  seed({});
+  const sections = globalThis.getSectionIDs;
+  globalThis.getSectionIDs = (sec, cb) => cb(sec === "repeating_straingear" ? ["-a", "-b"] : []);
+  const dose = (id) => `repeating_straingear_${id}_strain_used_mdr`;
+  STORE.strain = "3"; STORE.strain_max = "20"; STORE[dose("-a")] = "2"; STORE[dose("-b")] = "1";
+  HANDLERS.filter((h) => h.events.includes("clicked:strain_full_rest")).forEach((h) => h.fn({}));
+  globalThis.getSectionIDs = sections;
+  eq("R1 Full Rest refills Strain and zeroes each dose counter", [String(STORE.strain), STORE[dose("-a")], STORE[dose("-b")]].join(), "20,0,0");
+  check("R2 no Long Rest tracker is left in the sheet or its strings", !/long_rest|Long Rest Tracker/i.test(html) && !("long_rest_limited-u" in TRANS));
+}
 if (fails.length) { say(`FAIL — ${fails.length} check(s):`); fails.forEach((f) => say("  " + f)); process.exit(1); }
 say("PASS — usage counters and shared-use groups");

@@ -39,7 +39,7 @@ html.split(/(<fieldset\b|<\/fieldset>)/).forEach((tok) => {
   else if (tok === "</fieldset>") depth = Math.max(0, depth - 1);
   else if (depth === 0) top += tok;
 });
-const SUFFIX = ["improved_label", "mdr", "mdr_checkbox", "mdr_name", "skill_mdr"];
+const SUFFIX = ["base_mdr", "mdr", "mdr_checkbox", "mdr_name", "sp_mdr"];
 const COUNT = 13;
 for (let i = 1; i <= COUNT; i++)
   for (const s of SUFFIX) {
@@ -76,7 +76,7 @@ try {
 
 const mapped = new Set(Object.keys(mod.skillDataMap).filter((k) => /^otherskill\d+$/.test(k)));
 const values = {};
-for (let i = 1; i <= COUNT; i++) values[`otherskill${i}_skill_mdr`] = String(10 + i);
+for (let i = 1; i <= COUNT; i++) values[`otherskill${i}_sp_mdr`] = String(10 + i);
 try { mod.calculateAndUpdateSkillValues("", values, { silent: true }); }
 catch (e) { bad("calculateAndUpdateSkillValues threw: " + e.message); }
 if (LAST)
@@ -92,7 +92,7 @@ try { init = mod.initNewCharacterSkills(); } catch (e) { bad("initNewCharacterSk
 if (init)
   for (let i = 1; i <= COUNT; i++) {
     if (mapped.has(`otherskill${i}`)) continue;
-    if (init[`otherskill${i}_skill_mdr`] === undefined || init[`otherskill${i}_mdr`] === undefined)
+    if (init[`otherskill${i}_sp_mdr`] === undefined || init[`otherskill${i}_mdr`] === undefined)
       bad(`initNewCharacterSkills does not seed otherskill${i}`);
   }
 

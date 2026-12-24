@@ -50,6 +50,18 @@ for (const [con, siz] of [["25", "35"], ["40", "40"], ["55", "60"], ["70", "70"]
   const x = run({ con, siz }); eq(x.thr, Math.ceil(x.max / 2), `threshold is ceil(max/2) at CON ${con} SIZ ${siz}`);
 }
 
+/* Max HP is (CON + SIZ) / 5 rounded UP, as the Core Rules state (ruled 2026-12-16; it used to round down). */
+eq(r({ con: "31", siz: "35" }), [14, 7], "CON 31 + SIZ 35 = 66: 13.2 rounds up to 14");
+eq(r({ con: "34", siz: "35" }), [14, 7], "CON 34 + SIZ 35 = 69: 13.8 rounds up to 14");
+eq(r({ con: "35", siz: "35" }), [14, 7], "CON 35 + SIZ 35 = 70: an exact 14 is not raised");
+eq(r({ con: "52", siz: "55", ct_hp_bonus_total: "2" }), [24, 12], "CON 52 + SIZ 55 = 107: 22 after rounding up, then the +2 bonus");
+
+/* Max Strain is (POW + CON) / 5 rounded UP, as the Core Rules state (ruled 2026-12-16; it used to round down). */
+const strain = (o) => { run(o); return +WRITES.strain_max; };
+eq(strain({ pow: "31", con: "35" }), 14, "POW 31 + CON 35 = 66: 13.2 Strain rounds up to 14");
+eq(strain({ pow: "34", con: "35" }), 14, "POW 34 + CON 35 = 69: 13.8 Strain rounds up to 14");
+eq(strain({ pow: "35", con: "35" }), 14, "POW 35 + CON 35 = 70: an exact 14 Strain is not raised");
+
 /* Markup. */
 const stripped = raw.replace(/<!--[\s\S]*?-->/g, "");
 const decl = (a) => (stripped.match(new RegExp(`name="attr_${a}"`, "g")) || []).length;
@@ -63,12 +75,28 @@ eq(/type="number"/.test(act) && !/readonly|sheet-readonly/.test(act), true, "the
 eq(/<input type="hidden" name="attr_major_wounds_checkbox" value="0"\/>\s*<button type="action" name="act_major_wounds"/.test(stripped), true, "the checkbox still sits immediately before its button (the CSS sibling selector needs it)");
 for (const k of ["major_wounds_threshold_title-u", "major_wounds_active_title-u"]) {
   eq(!!TRANS[k], true, `${k} exists in translation.json`);
-  eq(stripped.includes(`data-i18n-title="${k}"`), true, `${k} is used by the markup`);
+  /* In the themed bubble on its own input since 2026-12-22 (design reuse review D1), not a browser title. */
+  eq(new RegExp(`<div class="sheet-tooltip-bubble">\\s*<div class="tooltip-label" data-i18n="major-wounds-u">[^<]*</div>\\s*<span data-i18n="${k}">`).test(stripped), true, `${k} is in a themed bubble`);
+  eq(stripped.includes(`data-i18n-title="${k}"`), false, `${k} is no longer a browser title`);
 }
 const sc = js.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 eq((sc.match(/update\["major_wounds"\]\s*=/g) || []).length, 1, "one writer of the threshold");
-eq((sc.match(/major_wounds_active/g) || []).length, 0, "the count is player-owned: no worker code reads or writes it");
+/* Since 2026-12-22 the button and the count move together (Volume II: Majorly Wounded while one or more Major Wounds are active). */
+const click = () => (HANDLERS["clicked:major_wounds"] || []).forEach((h) => h({}));
+const edit = (v) => { STORE.major_wounds_active = v; (HANDLERS["change:major_wounds_active"] || []).forEach((h) => h({ sourceAttribute: "major_wounds_active", sourceType: "player", newValue: v })); };
+const both = () => [STORE.major_wounds_checkbox, STORE.major_wounds_active];
+eq(!!(HANDLERS["clicked:major_wounds"] || []).length && !!(HANDLERS["change:major_wounds_active"] || []).length, true, "the button and the count both have handlers");
+STORE = Object.assign(STORE, { major_wounds_checkbox: "0", major_wounds_active: "", dice_modifier_manual: "0", hp: "20", pulphp_max: "20", strain: "20", strain_max: "20" });
+click(); eq(both(), ["1", "1"], "turning the button on with a blank count sets the count to 1");
+eq(STORE.dice_modifier_checkbox, "-10", "and the dice modifier takes the −10");
+edit("2"); eq(both(), ["1", "2"], "raising the count keeps the button on");
+eq(STORE.dice_modifier_checkbox, "-10", "two Major Wounds still give only −10");
+click(); eq(both(), ["0", "0"], "turning the button off sets the count to 0");
+eq(STORE.dice_modifier_checkbox, "0", "and the −10 is gone");
+edit("3"); eq(both()[0], "1", "typing a count above 0 turns the button on");
+edit("0"); eq(both()[0], "0", "typing 0 turns it off");
+edit("2"); click(); click(); eq(both(), ["1", "1"], "off clears the count and on sets it back to 1");
 
 console.log = _log;
 if (fails.length) { console.log("FAIL\n  " + fails.join("\n  ")); process.exit(1); }
-console.log("PASS — Major Wound threshold is ceil(max HP / 2) including bonuses; the active-wound count is a separate player-owned input");
+console.log("PASS — Major Wound threshold is ceil(max HP / 2) including bonuses; the Major Wounds button and the active-wound count move together");

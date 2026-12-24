@@ -12,7 +12,7 @@
  *   B  buttons       six action buttons, no roll button left for them, six handlers registered once each
  *   C  casts         fixed and dice costs deduct what the card rolled, the penalty is included, no cost deducts nothing,
  *                    unreadable text deducts nothing and says so, overspend floors at 0 and applies Exhausted, a full
- *                    status list warns, a cost with no Strain left is refused with the talents' card and rolls nothing,
+ *                    status list warns, Strain that is not there is paid from HP (floor 0) and the card shows it,
  *                    a free spell still casts at 0, the same holds in both scopes, and every roll started is finished
  *   T  cards         both templates print Remaining Strain from the computed value and the note, only when sent, and the
  *                    talents' own Remaining Strain row is untouched
@@ -34,14 +34,15 @@ const fails = [];
 const check = (name, ok, detail) => { if (!ok) fails.push(`${name}${detail ? ` — ${detail}` : ""}`); };
 const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);
 
-/* the six roll-button strings as they were before this change, transcribed from the pre-change sheet */
+/* the six roll-button strings as they were before this change, transcribed from the pre-change sheet; the attack strings carry the
+   unmodified {{rating}} field added on 2026-12-22 (Todo 44: the Fumble range uses the raw rating) */
 const OLD = {
   "preset:uncontested": "&{template:coc-dice-roll} {{name=@{spellpreset_name_display_mdr} - Strain}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{diceroll=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}} {{damage=[[0 + @{spellpreset_damage_mdr}]]}} {{damage2=[[0 + @{spellpreset_damage2_mdr}]]}} {{damage2label=@{spellpreset_damage2_label_mdr}}}",
-  "preset:targeted": "&{template:coc-attack-1-noimpale} {{name=@{spellpreset_name_display_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{hard=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spellpreset_damage_mdr}]]}} {{extremedamage=[[(@{spellpreset_damage_numdice_mdr}*@{spellpreset_damage_dicesize_mdr})+@{spellpreset_damage_bonus_mdr}]]}} {{damage2=[[0 + @{spellpreset_damage2_mdr}]]}} {{extremedamage2=[[(@{spellpreset_damage2_numdice_mdr}*@{spellpreset_damage2_dicesize_mdr})+@{spellpreset_damage2_bonus_mdr}]]}} {{damage2label=@{spellpreset_damage2_label_mdr}}} {{strain=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}}",
-  "preset:contested": "&{template:coc-attack-1-noimpale} {{name=@{spellpreset_name_display_mdr} vs. @{spellpreset_vs_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{hard=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spellpreset_damage_mdr}]]}} {{extremedamage=[[(@{spellpreset_damage_numdice_mdr}*@{spellpreset_damage_dicesize_mdr})+@{spellpreset_damage_bonus_mdr}]]}} {{damage2=[[0 + @{spellpreset_damage2_mdr}]]}} {{extremedamage2=[[(@{spellpreset_damage2_numdice_mdr}*@{spellpreset_damage2_dicesize_mdr})+@{spellpreset_damage2_bonus_mdr}]]}} {{damage2label=@{spellpreset_damage2_label_mdr}}} {{strain=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}}",
+  "preset:targeted": "&{template:coc-attack-1-noimpale} {{name=@{spellpreset_name_display_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{spellpreset_skill_val_mdr}]]}} {{hard=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spellpreset_damage_mdr}]]}} {{extremedamage=[[(@{spellpreset_damage_numdice_mdr}*@{spellpreset_damage_dicesize_mdr})+@{spellpreset_damage_bonus_mdr}]]}} {{damage2=[[0 + @{spellpreset_damage2_mdr}]]}} {{extremedamage2=[[(@{spellpreset_damage2_numdice_mdr}*@{spellpreset_damage2_dicesize_mdr})+@{spellpreset_damage2_bonus_mdr}]]}} {{damage2label=@{spellpreset_damage2_label_mdr}}} {{strain=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}}",
+  "preset:contested": "&{template:coc-attack-1-noimpale} {{name=@{spellpreset_name_display_mdr} vs. @{spellpreset_vs_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{spellpreset_skill_val_mdr}]]}} {{hard=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spellpreset_skill_val_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spellpreset_damage_mdr}]]}} {{extremedamage=[[(@{spellpreset_damage_numdice_mdr}*@{spellpreset_damage_dicesize_mdr})+@{spellpreset_damage_bonus_mdr}]]}} {{damage2=[[0 + @{spellpreset_damage2_mdr}]]}} {{extremedamage2=[[(@{spellpreset_damage2_numdice_mdr}*@{spellpreset_damage2_dicesize_mdr})+@{spellpreset_damage2_bonus_mdr}]]}} {{damage2label=@{spellpreset_damage2_label_mdr}}} {{strain=[[0 + @{spellpreset_strain_mdr} + @{spellpreset_strain_penalty_mdr}]]}}",
   "manual:uncontested": "&{template:coc-dice-roll} {{name=@{spell_name_mdr} - Strain}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{diceroll=[[0 + @{spell_strain_mdr} + @{strain_penalty}]]}} {{damage=[[0 + @{spell_damage_mdr}]]}} {{damage2=[[0 + @{spell_damage2_mdr}]]}} {{damage2label=^{spell_damage2-u}}}",
-  "manual:targeted": "&{template:coc-attack-1-noimpale} {{name=@{spell_name_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spell_skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{hard=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spell_damage_mdr}]]}} {{extremedamage=[[(@{damage_numdice}*@{damage_dicesize})+@{damage_bonus}]]}} {{damage2=[[0 + @{spell_damage2_mdr}]]}} {{extremedamage2=[[(@{damage2_numdice}*@{damage2_dicesize})+@{damage2_bonus}]]}} {{damage2label=^{spell_damage2-u}}} {{strain=[[0 + @{spell_strain_mdr} + @{strain_penalty}]]}}",
-  "manual:contested": "&{template:coc-attack-1-noimpale} {{name=@{spell_name_mdr} vs. @{spell_contested_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spell_skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{hard=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spell_damage_mdr}]]}} {{extremedamage=[[(@{damage_numdice}*@{damage_dicesize})+@{damage_bonus}]]}} {{damage2=[[0 + @{spell_damage2_mdr}]]}} {{extremedamage2=[[(@{damage2_numdice}*@{damage2_dicesize})+@{damage2_bonus}]]}} {{damage2label=^{spell_damage2-u}}} {{strain=[[0 + @{spell_strain_mdr} + @{strain_penalty}]]}}"
+  "manual:targeted": "&{template:coc-attack-1-noimpale} {{name=@{spell_name_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spell_skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{spell_skill_mdr}]]}} {{hard=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spell_damage_mdr}]]}} {{extremedamage=[[(@{damage_numdice}*@{damage_dicesize})+@{damage_bonus}]]}} {{damage2=[[0 + @{spell_damage2_mdr}]]}} {{extremedamage2=[[(@{damage2_numdice}*@{damage2_dicesize})+@{damage2_bonus}]]}} {{damage2label=^{spell_damage2-u}}} {{strain=[[0 + @{spell_strain_mdr} + @{strain_penalty}]]}}",
+  "manual:contested": "&{template:coc-attack-1-noimpale} {{name=@{spell_name_mdr} vs. @{spell_contested_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spell_skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{spell_skill_mdr}]]}} {{hard=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spell_skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[0 + @{spell_damage_mdr}]]}} {{extremedamage=[[(@{damage_numdice}*@{damage_dicesize})+@{damage_bonus}]]}} {{damage2=[[0 + @{spell_damage2_mdr}]]}} {{extremedamage2=[[(@{damage2_numdice}*@{damage2_dicesize})+@{damage2_bonus}]]}} {{damage2label=^{spell_damage2-u}}} {{strain=[[0 + @{spell_strain_mdr} + @{strain_penalty}]]}}"
 };
 
 /* ── stubs ────────────────────────────────────────────────────────────── */
@@ -54,7 +55,10 @@ const fire = (token, info) => HANDLERS.filter((h) => h.events.includes(token)).f
 const setAttrs = (obj, opt, cb) => {
   const options = typeof opt === "function" ? {} : (opt || {});
   const done = typeof opt === "function" ? opt : cb;
+  /* as in Roll20, a write that changes a value fires its change event; statuses are placed by that watcher alone */
+  const changed = Object.keys(obj).filter((k) => STORE[k] !== String(obj[k]));
   Object.keys(obj).forEach((k) => { WRITES.push(k); STORE[k] = String(obj[k]); });
+  if (!options.silent) changed.forEach((k) => fire(`change:${k}`, { sourceAttribute: k }));
   if (typeof done === "function") done();
 };
 const evalInline = (expr) => {
@@ -217,20 +221,29 @@ SCOPES.forEach((s) => {
   seed(s, { strain: "2", [p + sc.strain]: "2" }); click(s, "uncontested");
   eq(label("a cost equal to what is left reaches 0 and applies Exhausted"), [STORE.strain, STORE.status1], ["0", W.getConditionLabel("exhausted")]);
   seed(s, { strain: "2", [p + sc.strain]: "1", status1: "A", status2: "B" }); click(s, "uncontested");
-  eq(label("a cast that leaves Strain above 0 applies no status"), [STORE.strain, STORE.status3 || ""], ["1", ""]);
-  seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C" }); click(s, "targeted");
-  eq(label("Exhausted goes in the one empty slot"), STORE.status4, W.getConditionLabel("exhausted"));
-  seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D" }); click(s, "targeted");
-  check(label("with all four status slots full the player is warned"), STARTED.length === 2 && STARTED[1].str.includes(TRANS["perk_roll_status_full-u"]) && STORE.strain === "0");
+  eq(label("a cast that leaves Strain above 0 is Tired at most, not Exhausted"), [STORE.strain, STORE.status3], ["1", W.getConditionLabel("tired")]);
+  seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D", status5: "E", status6: "F", status7: "G" }); click(s, "targeted");
+  eq(label("Exhausted goes in the one empty slot, the eighth"), STORE.status8, W.getConditionLabel("exhausted"));
+  seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D", status5: "E", status6: "F", status7: "G", status8: "H" }); click(s, "targeted");
+  const warned = STARTED.filter((r) => r.str.includes(TRANS["perk_roll_status_full-u"]));
+  eq(label("with all eight status slots full the player is warned for Exhausted and for Tired"), [STARTED.length, warned.length, STORE.strain], [3, 2, "0"]);
   finishedOnce(label("status full"));
-  /* refused at 0 */
-  seed(s, { strain: "0", [p + sc.strain]: "2", [p + sc.name]: "Bad }} [[name" }); click(s, "contested");
-  check(label("a cost with no Strain left is refused with the Cannot Activate card"), STARTED.length === 1 && STARTED[0].str.includes(TRANS["perk_roll_cannot_activate-u"]) && STARTED[0].str.includes(TRANS["perk_roll_not_activated-u"]));
-  check(label("and rolls no spell card, deducts nothing, writes nothing"), !/template:coc-attack/.test(STARTED[0].str) && STORE.strain === "0" && WRITES.length === 0);
-  check(label("and text typed into the row cannot break the card"), !/Bad \}\}/.test(STARTED[0].str) && !/\[\[name/.test(STARTED[0].str));
-  finishedOnce(label("refused"));
-  seed(s, { strain: "0", [p + sc.strain]: "" , [p + sc.penalty]: "1" }); click(s, "targeted");
-  check(label("the off-school penalty alone is a cost, so it is refused at 0"), STARTED.length === 1 && STARTED[0].str.includes(TRANS["perk_roll_cannot_activate-u"]));
+  seed(s, { name: "Bad }} [[name", strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D", status5: "E", status6: "F", status7: "G", status8: "H" }); click(s, "targeted");
+  check(label("and a name with braces cannot break a warning card"), STARTED.length === 3 && STARTED.every((r) => !/Bad \}\}/.test(r.str) && !/\[\[name/.test(r.str)));
+  /* Strain that is not there comes out of HP */
+  seed(s, { strain: "0", hp: "10", [p + sc.strain]: "2" }); click(s, "contested");
+  eq(label("a cast at 0 Strain is paid from HP"), [STORE.strain, STORE.hp], ["0", "8"]);
+  eq(label("and the card is given both figures"), FINISHED[0]?.computed, { spellstrain_left: 0, spellhp: 2 });
+  check(label("and asks for the From HP row"), /\{\{spellhp=\[\[0\]\]\}\}/.test(cardStrain()) && !/cannot/i.test(cardStrain()));
+  finishedOnce(label("from HP"));
+  seed(s, { strain: "1", hp: "10", [p + sc.strain]: "3" }); click(s, "targeted");
+  eq(label("only the part Strain cannot cover comes from HP"), [STORE.strain, STORE.hp, FINISHED[0]?.computed?.spellhp], ["0", "8", 2]);
+  seed(s, { strain: "0", hp: "1", [p + sc.strain]: "4" }); click(s, "uncontested");
+  eq(label("HP stops at 0 and the card shows what HP lost"), [STORE.hp, FINISHED[0]?.computed?.spellhp], ["0", 1]);
+  seed(s, { strain: "0", hp: "10", [p + sc.strain]: "", [p + sc.penalty]: "1" }); click(s, "targeted");
+  eq(label("the off-school penalty alone is paid from HP too"), STORE.hp, "9");
+  seed(s, { strain: "5", hp: "10", [p + sc.strain]: "2" }); click(s, "targeted");
+  check(label("with enough Strain HP is left alone and there is no From HP row"), STORE.hp === "10" && !WRITES.includes("hp") && !/spellhp/.test(cardStrain()));
   /* malformed source */
   seed(s); let threw = null;
   try { fire(evName(s, "targeted"), { sourceAttribute: "not_a_row_attr" }); } catch (e) { threw = e.message; }
@@ -246,7 +259,8 @@ SCOPES.forEach((s) => {
   check("T1 the attack card does too", rows.test(atk));
   check("T2 the attack card prints them after the Strain row and before Bonus/Penalty", atk.indexOf("{{/^rollTotal() strain 0}}") < atk.indexOf("{{#spellstrain_left}}") && atk.indexOf("{{/strainnote}}") < atk.indexOf("{{#bonusbtn}}"));
   check("T2 the Strain card prints them after the talents' row and before the result row", dice.indexOf("{{/remaining_strain}}") < dice.indexOf("{{#spellstrain_left}}") && dice.indexOf("{{/strainnote}}") < dice.indexOf("{{#result}}"));
-  check("T3 the talents' own Remaining Strain row is unchanged", /\{\{#remaining_strain\}\}\s*<tr>\s*<td class="template_label">Remaining Strain:<\/td>\s*<td class="template_value">\{\{remaining_strain\}\} \/ \{\{remaining_strain_max\}\}<\/td>\s*<\/tr>\s*\{\{\/remaining_strain\}\}/.test(dice));
+  [dice, atk].forEach((t, i) => check(`T5 card ${i} prints From HP (computed) under Remaining Strain`, /\{\{\/spellstrain_left\}\}\s*\{\{#spellhp\}\}[\s\S]*?data-i18n="strain_from_hp-u"[\s\S]*?\{\{computed::spellhp\}\}[\s\S]*?\{\{\/spellhp\}\}/.test(t)));
+  check("T3 the talents' own Remaining Strain row shows their figure, or the recovered one", /\{\{#remaining_strain\}\}\s*<tr>\s*<td class="template_label">Remaining Strain:<\/td>\s*<td class="template_value">\{\{#strain_recovered\}\}\{\{computed::strain_recovered\}\}\{\{\/strain_recovered\}\}\{\{\^strain_recovered\}\}\{\{remaining_strain\}\}\{\{\/strain_recovered\}\} \/ \{\{remaining_strain_max\}\}<\/td>\s*<\/tr>\s*\{\{\/remaining_strain\}\}/.test(dice));
   check("T4 the cast label comes from a translation key", /data-i18n="remaining_strain-u">Remaining Strain:/.test(dice) && /data-i18n="remaining_strain-u">Remaining Strain:/.test(atk));
 }
 
@@ -260,4 +274,4 @@ SCOPES.forEach((s) => {
 }
 
 if (fails.length) { say(`FAIL (${fails.length})\n  ` + fails.join("\n  ")); process.exit(1); }
-say("PASS — a cast deducts the Strain its card rolled, refuses a cost with no Strain left, and a spell with no cost casts as before, in both scopes.");
+say("PASS — a cast deducts the Strain its card rolled, pays what Strain cannot cover from HP, and a spell with no cost casts as before, in both scopes.");

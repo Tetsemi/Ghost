@@ -33,13 +33,14 @@ const wrapRule = css.match(/\.sheet-rolltemplate-coc-attack-1-noimpale\s+td\.she
 ok(!!wrapRule && /white-space:\s*normal/.test(wrapRule[1]), "N8 the wrap exception sets white-space: normal and outranks the nowrap rule");
 const cells = [...body.matchAll(/<td class="(template_label[^"]*)"[^>]*>([\s\S]*?)<\/td>/g)];
 const wrapCells = cells.filter(m => /template_label_wrap/.test(m[1]));
-// The per-spell roll note (test_spell_roll_note.js) is long free text too, so its one cell wraps as well.
-ok(wrapCells.length === 4 && wrapCells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3 && wrapCells.filter(m => /\{\{spellnote\}\}/.test(m[2])).length === 1,
-	"N9 exactly the three second-damage label cells and the one spell-note cell carry template_label_wrap");
+// The per-spell roll note (test_spell_roll_note.js) is long free text too, so its one cell wraps as well. The Remaining Strain label wraps because the fixed
+// 45 percent label column (Todo 36) is narrower than that label in a chat of about 240 pixels.
+ok(wrapCells.length === 5 && wrapCells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3 && wrapCells.filter(m => /\{\{spellnote\}\}/.test(m[2])).length === 1 && wrapCells.filter(m => /remaining_strain-u/.test(m[0])).length === 1,
+	"N9 exactly the three second-damage label cells, the one spell-note cell and the Remaining Strain label carry template_label_wrap");
 ok(cells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3, "N10 every second-damage label cell is one of them");
 
-// Weapons use the impale and base attack templates too: all three must hold the Value row and the labels on one line.
-for (const t of ["coc-attack-1", "coc-attack-1-impale", "coc-attack-1-noimpale"]) {
+// Weapons use the impale attack template too: both live attack cards must hold the Value row and the labels on one line.
+for (const t of ["coc-attack-1-impale", "coc-attack-1-noimpale"]) {
 	const tp = html.match(new RegExp('<rolltemplate class="sheet-rolltemplate-' + t + '">([\\s\\S]*?)</rolltemplate>'));
 	const ft = tp && tp[1].match(/<tr[\s>][\s\S]*?<\/tr>/);
 	ok(!!ft && /data-i18n="value"/.test(ft[0]), "N11 " + t + ": first <tr> is the Value row");
@@ -50,8 +51,8 @@ for (const t of ["coc-attack-1", "coc-attack-1-impale", "coc-attack-1-noimpale"]
 	ok(!!lr, "N13 " + t + ": label selector present");
 }
 const nowrapBlocks = [...css.matchAll(/([^{}]+)\{([^}]*white-space:\s*nowrap[^}]*)\}/g)].map(m => m[1]);
-ok(nowrapBlocks.filter(x => /attack-1/.test(x) && /tr:first-child/.test(x) && /attack-1-impale/.test(x) && /attack-1-noimpale/.test(x) && /rolltemplate-coc-attack-1\s+tr/.test(x)).length === 1, "N14 one first-row rule covers all three templates");
-ok(nowrapBlocks.filter(x => /attack-1-impale\s+td\.sheet-template_label/.test(x) && /attack-1-noimpale\s+td\.sheet-template_label/.test(x) && /rolltemplate-coc-attack-1\s+td\.sheet-template_label/.test(x)).length === 1, "N15 one label rule covers all three templates");
+ok(nowrapBlocks.filter(x => /attack-1/.test(x) && /tr:first-child/.test(x) && /attack-1-impale/.test(x) && /attack-1-noimpale/.test(x)).length === 1, "N14 one first-row rule covers both live attack templates");
+ok(nowrapBlocks.filter(x => /attack-1-impale\s+td\.sheet-template_label/.test(x) && /attack-1-noimpale\s+td\.sheet-template_label/.test(x)).length === 1, "N15 one label rule covers both live attack templates");
 
 console.log(fail ? "FAIL_COUNT=" + fail : "PASS");
 process.exit(fail ? 1 : 0);

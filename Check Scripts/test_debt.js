@@ -269,7 +269,8 @@ eq(mod.debtTierKey("none"), "", "debtTierKey('none')"); eq(mod.debtTierKey(undef
   /* collapsible, using the Lifestyle tab's pattern: a .sheet-lifestyle-collapsible wrapper holding the checkbox, the collapsible heading and the body */
   if (!/<div class="sheet-colrow sheet-lifestyle-collapsible">\s*<input type="checkbox" class="sheet-top-collapse" id="debt_collapse" name="attr_debt_collapse" value="1"\/>\s*<h4 class="sheet-section-head-collapsible">[\s\S]*?for="debt_collapse"[\s\S]*?<div class="sheet-section-body">/.test(raw)) bad("the Debt block is not a Lifestyle collapsible section (wrapper, checkbox, collapsible heading, section body)");
   if (!/<div class="sheet-colrow sheet-lifestyle-collapsible">\s*<input type="checkbox" class="sheet-top-collapse" id="inventory_money_ledger_collapse"/.test(raw)) bad("the Money Ledger is not a Lifestyle collapsible section");
-  if (!/sheet-lifestyle \.sheet-lifestyle-collapsible input\.sheet-top-collapse:checked\s*~ \.sheet-section-body\s*\{\s*display:\s*none/.test(css)) bad("the Lifestyle collapse rule hiding the body is missing");
+  /* One shared collapse rule since 2026-12-22 (design reuse review D6); test_collapse.js checks that it reaches every section. */
+  if (!/\.sheet-tab-content input\.sheet-top-collapse:checked ~ \.sheet-section-body\s*\{\s*display:\s*none/.test(css)) bad("the shared collapse rule hiding the body is missing");
   /* controllers precede the grid: the CSS ~ only reaches later siblings */
   if (!(raw.indexOf('name="attr_debt_blocked_css"') < raw.indexOf('class="sheet-debt-grid"'))) bad("debt_blocked_css must precede .sheet-debt-grid");
   if (!/input\[name="attr_debt_blocked_css"\]\[value="1"\]\s*~\s*\.sheet-debt-grid\s+\.sheet-debt-tier-select/.test(css)) bad("CSS rule dimming the tier select for Blood Debt is missing");

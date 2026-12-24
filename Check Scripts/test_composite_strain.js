@@ -71,8 +71,11 @@ const cdm = W.careerDataMap;
 /* ── 1. The fifteen hold the ruled amount; the stamp follows ─────────── */
 let n = 0;
 Object.entries(RULED).forEach(([ck, ts]) => {
-  eq(cdm[ck]?.source?.version, "3.261209", `${ck}: source version`);
-  eq(cdm[ck]?.source?.date, "2026-12-09", `${ck}: source date`);
+  // Combat Engineer was re-stamped by the Deadzone Entry ruling of 2026-12-19, and Mindbender and Sigilbound by their Etiquette (Specify) lists (Todo 125,
+  // 2026-12-24); the others keep the 2026-12-09 stamp
+  const later = { combat_engineer: ["3.261219", "2026-12-19"], mindbender: ["3.261224", "2026-12-24"], sigilbound: ["3.261224", "2026-12-24"] }[ck];
+  eq(cdm[ck]?.source?.version, later ? later[0] : "3.261209", `${ck}: source version`);
+  eq(cdm[ck]?.source?.date, later ? later[1] : "2026-12-09", `${ck}: source date`);
   Object.entries(ts).forEach(([tk, want]) => {
     n++;
     const t = cdm[ck]?.talents?.[tk];
@@ -118,4 +121,4 @@ HELD.forEach(([ck, tk]) => {
 
 console.log = REAL_LOG;
 if (fails.length) { console.log("FAIL — " + fails.length + " problem(s):\n  " + fails.join("\n  ")); process.exit(1); }
-console.log("PASS — composite Strain: 18 ruled costs stored and charged by the tracker box, 2 held blank on purpose, 11 career stamps at 3.261209");
+console.log("PASS — composite Strain: 18 ruled costs stored and charged by the tracker box, 2 held blank on purpose, 8 career stamps at 3.261209, Combat Engineer at 3.261219, and Mindbender and Sigilbound at 3.261224");

@@ -66,14 +66,14 @@ check("TT5 the markup blocks follow the order sequence", inSeq, byOrder.map((k, 
 const used = new Map();
 const walk = (o, where) => {
   if (!o || typeof o !== "object") return;
-  if (o.type && typeof o.type === "object" && typeof o.type.economy === "string") used.set(where, o.type.economy);
+  if (o.type && typeof o.type === "object" && o.type.economy) [].concat(o.type.economy).forEach((e, i) => used.set(i ? `${where}#${i}` : where, e));
   for (const [k, v] of Object.entries(o)) if (v && typeof v === "object") walk(v, where + "." + k);
 };
 ["careerDataMap", "ancestryDataMap", "backgroundDataMap"].forEach((m) => walk(grab(m), m));
 /* Found 2026-11-26: 58 existing talents (53 special_immediate, 4 special, 1 active) name an economy the
    map does not declare, so the Summary Type tab never lists them; its markup still carries blocks for
    all three. Not fixed here: restoring the types is a ruling. Self-clearing, like C1_EXCEPTIONS. */
-const TT6_EXCEPTIONS = new Set(["special_immediate", "special", "active"]);
+const TT6_EXCEPTIONS = new Set([]);   // special_immediate was the last: the Veyra migration of 2026-12-15 removed the talent that used it
 const stale = [...TT6_EXCEPTIONS].filter((e) => types[e] || ![...used.values()].includes(e));
 check("TT6 every declared exception is still needed (remove it from TT6_EXCEPTIONS)", stale.length === 0, stale.join(", "));
 const unknown = [...used].filter(([, e]) => !types[e] && !TT6_EXCEPTIONS.has(e)).map(([w, e]) => `${w}=${e}`);

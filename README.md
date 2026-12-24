@@ -38,18 +38,18 @@ The sheet is organised into the following tabs:
 | **Skills** | All percentile skills, grouped by category. Includes ancestry-specific etiquette skills. |
 | **Combat** | Weapons, armor, grenades, explosives, and detonators. Smartlink/SATA conditional hit bonus. |
 | **Cybertech** | Cosmeticware, neuralware, cyber optics, cyber audio, internal cyberware, and cyberlimbs with mod slots. |
-| **Gear** | Ten gear categories: bypass tools, comms, omni-devices, omnidecks, surveillance, arcane supplies, MedTech, strain compounds, pharmaceuticals, utility gear, survival gear, drones, bots, and entertainment. |
+| **Gear** | Ten gear categories: bypass tools, comms, omni-devices, omnidecks, surveillance, arcane supplies, MedTech, strain compounds, pharmaceuticals, utility gear, survival gear, drones, bots, and entertainment. Preset items show their price. |
 | **Spells** | 281 spell entries across 10 magic schools with damage, damage type, and soak ignore fields. |
 | **Vehicles** | Vehicle gear and mounted weapons with preset system. |
-| **Lifestyle** | Primary residence, safehouses, features, and amenities. District/zone cascading selects, split-rent system, DT modifier summary. |
+| **Lifestyle** | Primary residence, safehouses, features, and amenities. District/zone cascading selects, split-rent system, DT modifier summary, and a Home District that the Navigate and Streetwise roll cards name. |
 | **Ancestry** | Eight ancestries (Alteri, Draevi, Feran, Human, Khadra, Kitsu, Lyranni, Veyra) with traits and tiered talents. |
 | **Careers** | Career selection and career talent trees. |
-| **Perks / Flaws** | Perk and flaw tracker with roll support. |
+| **Perks & Flaws** | Flaws above Perks on one tab, with roll support. |
 | **Backstory** | Free-text biographical fields. |
 | **Tracker** | Condition and resource tracker with strain deduction. |
-| **Ledger** | Credits and financial tracking. |
+| **Ledger** | Credits and financial tracking, the Character Creation Lock, and the Mundane bonus trained Skill. |
 | **NPCs** | Separate NPC/Minion sheet section with condition penalty cap and impale roll support. |
-| **Summary** | Auto-generated character summary text and type display. |
+| **Choice Summary** | Auto-generated summary of Perks, Flaws, ancestry traits and talents and career talents, grouped by Type (the default, with a rules drawer per group) or, with Group by Type unticked, by Source. |
 
 ---
 
@@ -64,13 +64,15 @@ Ghost of Arcadia uses a **percentile (d100)** skill system derived from Call of 
 | **Hard** | Roll ≤ skill ÷ 2 |
 | **Success** | Roll ≤ skill value |
 | **Fail** | Roll > skill value |
-| **Fumble** | Roll of 100 (skill ≥ 50) or 96–100 (skill < 50) |
+| **Fumble** | Roll of 100 (skill ≥ 50) or 96–100 (skill < 50), judged on the skill's own value before modifiers |
 
 **Bonus/Penalty Dice:** Roll 2d10 for the tens digit, keep the most (bonus) or least (penalty) favorable result.
 
+**Modifiers:** the ±10 / ±20 modifier is held to ±20; Majorly Wounded, Bloodied (HP below half) and Tired (Strain below half) each add −10 on top; the total is never worse than −30.
+
 **Key Attributes:** STR, DEX, INT, CON, APP, POW, SIZ, EDU — range 15–90.
 
-**Derived Stats:** HP = `⌊(CON + SIZ) / 10⌋ × 2` · MP = `POW × 5` · Luck = `POW × 5` · MOV = `min(14, ⌊(DEX + Athletics) / 10⌋)`
+**Derived Stats:** HP = `⌈(CON + SIZ) / 5⌉` plus bonuses · Luck is rolled by the player and entered · MOV = `min(14, ⌊(DEX + Athletics) / 10⌋)`
 
 ---
 

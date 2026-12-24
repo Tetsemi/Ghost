@@ -2,14 +2,10 @@
 /*
  * Ghost of Arcadia — ammoDataMap wiring proof.
  *
- * `ammoDataMap` is the authoritative source for ammunition rules, but NOTHING
- * reads it: the identifier appears exactly once in the worker, its own
- * declaration. Every ammo rule the sheet implements is hardcoded, and most
- * declared rules are not implemented at all.
- *
- * This is the same position weaponModDataMap was in before it was wired up, so
- * this test plays the same role difftest_modbuttons.js did: prove whether the
- * literals and the map agree TODAY, before anything moves. Any divergence is
+ * `ammoDataMap` is the authoritative source for ammunition rules. This test was
+ * written to prove the once-hardcoded ammo logic and the map agreed before the
+ * map was wired up, and now holds the wired code to the pre-wiring behaviour.
+ * Rules the map declares and the sheet does not yet apply are listed as GAPs. Any divergence is
  * either a map error or a code error and must be adjudicated by the rules
  * author — silently adopting the map's answer would change live behaviour.
  *
@@ -233,13 +229,16 @@ const UNIMPLEMENTED = [
     why: "structural x2 vs objects and barriers is never applied" },
   { key: "breacher_slugs", field: "forces_single_target", expected: true,
     why: "no code consumes it; scatter_spray removal is not applied either" },
-  { key: "subsonic_rounds", field: "suppressed_bf_enabled", expected: true,
-    why: "no code consumes it; BF gating ignores ammo" },
   { key: "subsonic_rounds", field: "requires_suppressor", expected: true,
     why: "no code consumes it; subsonic is selectable without a suppressor fitted" },
   { key: "veil_charged_rounds", field: "on_fumble", expected: "veil_burnout",
     why: "no fumble hook exists" },
 ];
+/* Implemented through a defaulted lookup, (ammoDataMap[x || ""] || {}).field, so it is not a GAP. */
+if ((M.subsonic_rounds || {}).suppressed_bf_enabled !== true)
+  bad("DATA LOST subsonic_rounds.suppressed_bf_enabled: expected true");
+if (!/\(ammoDataMap\[[^\]]+\]\s*\|\|\s*\{\}\)\.suppressed_bf_enabled/.test(codeOnly))
+  bad("subsonic_rounds.suppressed_bf_enabled is no longer read by any code");
 const gaps = [];
 UNIMPLEMENTED.forEach((u) => {
   const got = M[u.key] ? M[u.key][u.field] : undefined;

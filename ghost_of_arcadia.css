@@ -2716,24 +2716,29 @@ select[name="attr_damage_bonus"] {
 }
 
 .ui-dialog .tab-content .charsheet .sheet-dice-modifier-tabs {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-columns: 1fr 1fr; /* +10 | +20 over -10 | -20, cells like the Dice Rolls grid (Todo 103) */
 	width: 100%;
 	box-sizing: border-box;
 	gap: 0;
 }
 
-/* Modifier Button Base Style */
+/* The heading spans both columns; the two hidden inputs make no grid cell */
+.ui-dialog .tab-content .charsheet .sheet-dice-modifier-tabs > h4 {
+	grid-column: 1 / -1;
+}
+
+/* Modifier Button Base Style: the height and border of a Dice Rolls cell */
 .ui-dialog .tab-content .charsheet .sheet-dice-modifier-tabs button[type="action"] {
-	flex: 0 0 24px;
 	font-weight: bold;
-	padding: 4px 6px;
+	padding: 2px 4px;
 	color: var(--cs_txt_primary);
 	background-color: var(--cs_ui_element_bg);
-	border: 1px solid var(--cs_ui_element_bg);
+	border: 1px solid var(--cs_separator_bg);
 	text-align: center;
 	cursor: pointer;
-	height: var(--cs_row_height);
+	height: 32px;
+	min-width: 0;
 	box-sizing: border-box;
 	margin: 0;
 }

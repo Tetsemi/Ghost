@@ -7,9 +7,10 @@
  * slots in two columns of four, for the character only (Minions keep four). The "Also active" line, the slot refill
  * and the post-to-chat button of the item's earlier proposal are dropped.
  *   D  the dice: 1D5 and 1D7 gone, the seven others and 1D3 kept
- *   L  the modifier labels
+ *   L  the modifier labels, and the buttons in the order +10, +20, -10, -20 for the two-by-two grid (Kameron, 2026-12-24)
  *   S  eight status inputs in the Statuses wrapper, in order, with their placeholders; the Minion rows keep four
- *   C  the CSS (comments stripped): the wrapper is a two-column grid of four rows filled down the columns
+ *   C  the CSS (comments stripped): the Statuses wrapper is a two-column grid of four rows filled down the columns;
+ *      the modifiers are a two-column grid under a heading that spans both, each button a Dice Rolls cell's 32px
  *   W  executing the status watcher: a condition goes in the fifth slot once the first four are taken, in the eighth
  *      once seven are, and only all eight full posts the Status Full card; clearing a condition empties its slot
  *
@@ -36,6 +37,9 @@ check("D1 the dice are 1D3, 1D4, 1D6, 1D8, 1D10, 1D12 and 1D20", JSON.stringify(
 	check(`L2 its button's fallback text is ${v}`, markup.includes(`data-i18n="dice-mod-${k}-target-u">${v}</button>`));
 });
 
+const modOrder = [...markup.matchAll(/<button type="action" name="act_(-?\d+)" data-i18n="dice-mod-/g)].map((m) => m[1]);
+check("L3 the modifier buttons run +10, +20, -10, -20", JSON.stringify(modOrder) === JSON.stringify(["10", "20", "-10", "-20"]), modOrder.join(", "));
+
 /* S */
 const wrap = (markup.match(/<div class="sheet-statuses-wrapper">([\s\S]*?)<\/div>/) || [])[1] || "";
 const slots = [...wrap.matchAll(/<input type="text" class="sheet-statuses-input" name="attr_status(\d+)" placeholder="Status (\d+)" data-i18n-placeholder="status-(\d+)-u"\/>/g)];
@@ -50,6 +54,10 @@ const rule = (sel) => { const m = css.match(new RegExp(`(?:^|\\})\\s*${sel.repla
 const g = rule(`${P}.sheet-statuses-wrapper`);
 check("C1 the Statuses wrapper is a grid of two columns and four rows, filled down the columns",
 	/display: grid;/.test(g) && /grid-template-columns: 1fr 1fr;/.test(g) && /grid-template-rows: repeat\(4, var\(--cs_row_height\)\);/.test(g) && /grid-auto-flow: column;/.test(g), g);
+const mg = rule(`${P}.sheet-dice-modifier-tabs`);
+check("C3 the modifiers are a two-column grid", /display: grid;/.test(mg) && /grid-template-columns: 1fr 1fr;/.test(mg), mg);
+check("C4 the Dice Modifiers heading spans both columns", /grid-column: 1 \/ -1;/.test(rule(`${P}.sheet-dice-modifier-tabs > h4`)));
+check("C5 a modifier button is as tall as a Dice Rolls cell", /height: 32px;/.test(rule(`${P}.sheet-dice-modifier-tabs button[type="action"]`)) && /height: 32px;/.test(rule(`${P}.sheet-dice-roll-wrapper`)));
 check("C2 a status input fills its column", /width: 100%;/.test(rule(`${P}.sheet-statuses-input`)));
 
 /* W */
@@ -86,4 +94,4 @@ if (fails.length) {
 	fails.forEach((f) => console.log("  " + f));
 	process.exit(1);
 }
-console.log("PASS test_status_slots: 1D5 and 1D7 gone, short modifier labels, eight status slots in two columns that the condition watcher fills in order");
+console.log("PASS test_status_slots: 1D5 and 1D7 gone, short modifier labels in a two-by-two grid, eight status slots in two columns that the condition watcher fills in order");

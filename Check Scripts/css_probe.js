@@ -13,6 +13,10 @@
  *   2. for each entry in PROBE.measure, the computed style of the first matching elements, optionally with a
  *      checkbox ticked while measuring (PROBE.measure[].tick), then unticked again. Nothing is saved to the character.
  *
+ * Where it looks: the page and every same-origin iframe in it. On 2026-12-24 the sandbox drew the character sheet
+ * inside an iframe, so a probe that searched only the page found no sheet element ("none found") while the chat
+ * measured fine (Todo 118). Each measured line names the document it came from.
+ *
  * Reading it: an added rule shown as absent, or a removed one as LOADED, means Roll20 is serving an older stylesheet:
  * reload the sheet (and the browser tab) and run it again. If the rules are right but the measured style is wrong,
  * the fault is in the CSS, and the selectors and values printed say where.
@@ -36,6 +40,10 @@
 		]
 	};
 
+	/* the page, then every iframe whose document the console may read (the sheet's, in the sandbox) */
+	const docs = [["page", document]];
+	document.querySelectorAll("iframe").forEach((f, i) => { try { if (f.contentDocument) docs.push([`iframe ${i}`, f.contentDocument]); } catch (e) { /* another origin's frame: skip */ } });
+
 	const rules = [];
 	const walk = (list) => {
 		for (const r of list || []) {
@@ -43,7 +51,7 @@
 			if (r.cssRules) walk(r.cssRules);
 		}
 	};
-	for (const sheet of document.styleSheets) {
+	for (const [, d] of docs) for (const sheet of d.styleSheets) {
 		try { walk(sheet.cssRules); } catch (e) { /* another origin's stylesheet: skip */ }
 	}
 
@@ -57,16 +65,21 @@
 
 	out.push("", "Measured:");
 	for (const m of PROBE.measure) {
-		const els = [...document.querySelectorAll(m.sel)].slice(0, m.max || 3);
-		if (!els.length) { out.push(`  none found: ${m.sel}`); continue; }
-		const box = m.tick ? document.querySelector(m.tick) : null;
-		const was = box ? box.checked : null;
-		if (box) box.checked = true;
-		els.forEach((el, i) => {
-			const cs = getComputedStyle(el);
-			out.push(`  ${m.sel} [${i}]${box ? " (ticked)" : ""}: ${m.props.map((p) => `${p}=${cs.getPropertyValue(p)}`).join("  ")}`);
-		});
-		if (box) box.checked = was;
+		let found = 0;
+		for (const [where, d] of docs) {
+			const els = [...d.querySelectorAll(m.sel)].slice(0, m.max || 3);
+			if (!els.length) continue;
+			found += els.length;
+			const box = m.tick ? d.querySelector(m.tick) : null;
+			const was = box ? box.checked : null;
+			if (box) box.checked = true;
+			els.forEach((el, i) => {
+				const cs = getComputedStyle(el);
+				out.push(`  [${where}] ${m.sel} [${i}]${box ? " (ticked)" : ""}: ${m.props.map((p) => `${p}=${cs.getPropertyValue(p)}`).join("  ")}`);
+			});
+			if (box) box.checked = was;
+		}
+		if (!found) out.push(`  none found in the page or its iframes: ${m.sel} (is the character sheet open?)`);
 	}
 	console.log(out.join("\n"));
 })();

@@ -11,9 +11,11 @@
  *        SHOT=out.png writes a picture of every scenario stacked on a dark background.
  *        EXTRA_CSS=file.css appends a candidate stylesheet to the sheet's CSS.
  *        MAXSPREAD=2 fails when the left edge of the value column varies by more than 2px across the scenarios.
+ *        Text takes Roll20's chat size and font from roll20_base.js (13.65px in a roll message; Todo 118).
  *        NODE_PATH must resolve puppeteer. Not in the gate: needs Google Chrome.
  */
 const fs=require("fs"),puppeteer=require("puppeteer");
+const {CHAT_BASE_CSS}=require("./roll20_base.js"); // Roll20's chat text size and font, measured in the sandbox (Todo 118)
 const htmlP=process.argv[2],cssP=process.argv[3]||htmlP.replace(/ghost_of_arcadia\.html$/,"ghost_of_arcadia.css");
 const WIDTH=+(process.env.WIDTH||290);
 const html=fs.readFileSync(htmlP,"utf8").replace(/\r/g,"");
@@ -78,7 +80,7 @@ const SCEN=[
 	const br=await puppeteer.launch({executablePath:process.env.CHROME||"/usr/bin/google-chrome",args:["--no-sandbox"]});const p=await br.newPage();
 	const rows=[];
 	for(const s of SCEN){
-		await p.setContent(`<!doctype html><style>body{margin:0;font:13px Arial,sans-serif}table{border-spacing:0}${R20}</style><style>${css}</style><body>${card(s.name,s.v)}</body>`);
+		await p.setContent(`<!doctype html><style>${CHAT_BASE_CSS}body{margin:0}table{border-spacing:0}${R20}</style><style>${css}</style><body>${card(s.name,s.v)}</body>`);
 		await p.evaluate((TR)=>{document.querySelectorAll("[data-i18n]").forEach(e=>{const v=TR[e.getAttribute("data-i18n")];if(v!==undefined)e.textContent=v;});},TR);
 		const r=await p.evaluate(()=>{
 			const t=document.querySelector("table");if(!t)return null;const tb=t.getBoundingClientRect();
@@ -103,7 +105,7 @@ const SCEN=[
 	const spread=Math.max(...lefts)-Math.min(...lefts);
 	console.log("value column left edge spread across the cards:",spread,"px");
 	if(process.env.SHOT){
-		await p.setContent(`<!doctype html><style>body{margin:0;padding:6px;background:#2e2e2e;font:13px Arial,sans-serif;width:${WIDTH}px}table{border-spacing:0}.message{margin-bottom:8px}${R20}</style><style>${css}</style><body>${SCEN.map(s=>card(s.name,s.v)).join("")}</body>`);
+		await p.setContent(`<!doctype html><style>${CHAT_BASE_CSS}body{margin:0;padding:6px;background:#2e2e2e;width:${WIDTH}px}table{border-spacing:0}.message{margin-bottom:8px}${R20}</style><style>${css}</style><body>${SCEN.map(s=>card(s.name,s.v)).join("")}</body>`);
 		await p.evaluate((TR)=>{document.querySelectorAll("[data-i18n]").forEach(e=>{const v=TR[e.getAttribute("data-i18n")];if(v!==undefined)e.textContent=v;});},TR);
 		await p.setViewport({width:WIDTH+12,height:900});await p.screenshot({path:process.env.SHOT,fullPage:true});
 	}

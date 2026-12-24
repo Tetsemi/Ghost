@@ -8,9 +8,11 @@
  *
  * Usage: node compare_roll_templates.js ghost_of_arcadia.html before.css after.css   (translation.json is read from the html's folder)
  *        ONLY=coc-1,coc-dice-roll limits the run to those cards (used when other cards were removed from the stylesheet).
+ *        Both pages take Roll20's chat size and font from roll20_base.js (Todo 118).
  *        NODE_PATH must resolve puppeteer. Exit 1 on any difference.
  */
 const fs=require("fs"),puppeteer=require("puppeteer");
+const {CHAT_BASE_CSS}=require("./roll20_base.js"); // Roll20's chat text size and font, so printed sizes match chat (Todo 118)
 const [,, htmlP, cssA, cssB]=process.argv;
 const html=fs.readFileSync(htmlP,"utf8").replace(/\r/g,"");
 const TR=JSON.parse(fs.readFileSync(htmlP.replace(/[^\/]*$/,"translation.json"),"utf8"));
@@ -29,7 +31,7 @@ const props=["color","backgroundColor","backgroundImage","borderTopColor","borde
  const br=await puppeteer.launch({executablePath:process.env.CHROME||"/usr/bin/google-chrome",args:["--no-sandbox"]});const p=await br.newPage();
  const snap=async(cssFile)=>{const css=fs.readFileSync(cssFile,"utf8").replace(/\r/g,"");const out={};
   for(const n of names){const m=all.find(a=>a[1]===n);const body=(m?render(m[2]):"")+extra;
-   await p.setContent(`<!doctype html><style>${R20}</style><style>${css}</style><body><div class="message"><div class="sheet-rolltemplate-${n}">${body}</div></div></body>`);
+   await p.setContent(`<!doctype html><style>${CHAT_BASE_CSS}${R20}</style><style>${css}</style><body><div class="message"><div class="sheet-rolltemplate-${n}">${body}</div></div></body>`);
    await p.evaluate((TR)=>{document.querySelectorAll("[data-i18n]").forEach(e=>{const v=TR[e.getAttribute("data-i18n")];if(v!==undefined)e.textContent=v;});},TR);
    out[n]=await p.evaluate((props)=>[...document.querySelectorAll(".message, .message *")].map(e=>{const cs=getComputedStyle(e);return e.tagName+"."+e.className+"|"+props.map(k=>cs[k]).join("|");}),props);}
   return out;};

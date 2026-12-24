@@ -44,6 +44,7 @@ Chat is outside the sheet, and Roll20 processes the stylesheet before it reaches
 - An asterisk inside a CSS comment makes Roll20 drop the selector after the comment. Write no `*` in CSS comments.
 - Variables declared on `:root` do not reach a card: declare them on each card's root.
 - Give cards with a label column a fixed table layout and one label width, or the values sit at a different place on every card.
+- A card's text inherits the chat's: a roll message is 13.65px with line height 17.0667px in Roll20's Proxima Nova stack (read in the sandbox, 2026-12-24). Size a card's columns for that, not for a browser's 16px.
 
 ## Testing
 Offline checks (headless Chrome, a render of every Handlebars branch) cannot see what Roll20 does to a card. After every card change, have the player roll one card of each kind affected and run a console snippet that reports each live card's computed styles, before calling the change done. Name that test in the delivery.

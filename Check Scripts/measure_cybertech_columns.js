@@ -7,10 +7,12 @@
  * column after it, which is what "Neuralware Slots" and bold "Capacity" did. Not in the gate: it needs puppeteer and Google Chrome.
  *
  * Usage: node measure_cybertech_columns.js ghost_of_arcadia.html   (css and translation.json are read from the same folder)
+ *        Text the sheet does not size takes Roll20's 13px from roll20_base.js, not Chrome's 16px (Todo 118).
  *        NODE_PATH must resolve puppeteer; CHROME=/path/to/chrome overrides /usr/bin/google-chrome. Exit 1 on any mismatch.
  */
 const fs = require("fs");
 const puppeteer = require("puppeteer");
+const { SHEET_BASE_CSS } = require("./roll20_base.js"); // Roll20's sheet text size, measured in the sandbox (Todo 118)
 const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
 const dir = htmlPath.replace(/[^\/\\]*$/, "");
 const lines = fs.readFileSync(htmlPath, "utf8").split("\n");
@@ -22,7 +24,7 @@ const tab = lines.slice(a, b).join("\n");
 (async () => {
 	const br = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 	const p = await br.newPage(); await p.setViewport({ width: 900, height: 900 });
-	await p.setContent(`<style>${css}</style><div class="ui-dialog"><div class="tab-content"><div class="charsheet" style="width:840px"><div class="sheet-bottom"><input type="hidden" class="sheet-tab-controller" name="attr_selected_tab" value="cybertech"/>${tab}</div></div></div></div>`);
+	await p.setContent(`<style>${SHEET_BASE_CSS}</style><style>${css}</style><div class="ui-dialog"><div class="tab-content"><div class="charsheet" style="width:840px"><div class="sheet-bottom"><input type="hidden" class="sheet-tab-controller" name="attr_selected_tab" value="cybertech"/>${tab}</div></div></div></div>`);
 	await p.evaluate((TR) => { document.querySelectorAll("[data-i18n]").forEach((e) => { const v = TR[e.getAttribute("data-i18n")]; if (v !== undefined) e.textContent = v; }); }, TR);
 	const res = await p.evaluate(() => {
 		const w = (el) => Math.round(el.getBoundingClientRect().width * 10) / 10;

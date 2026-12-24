@@ -105,8 +105,10 @@ for (const c of CATS) {
 	const sel = block.match(new RegExp(`<select name="attr_mundane_bonus_${c}" class="sheet-pick-skill sheet-pick-${c}">([\\s\\S]*?)</select>`))?.[1] || "";
 	const vals = [...sel.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
 	if (vals[0] !== "") fails.push(`${c}: the first option is not empty`);
-	const labels = vals.slice(1).map((k) => (TRANS[mod.skillDataMap[k]?.label] || "").toLowerCase());
-	if (JSON.stringify(labels) !== JSON.stringify(labels.slice().sort())) fails.push(`${c}: options not alphabetical`);
+	/* label order with a family's catch-all last (Etiquette (Other), Magic (Universal)), the rule test_list_order.js holds */
+	const orderKey = (k) => { const l = (TRANS[mod.skillDataMap[k]?.label] || "").toLowerCase(); return `${l.split(" (")[0]}\u0000${["etiquette_other", "magic_universal"].includes(k) ? 1 : 0}${l}`; };
+	const keyed = vals.slice(1).map(orderKey);
+	if (JSON.stringify(keyed) !== JSON.stringify(keyed.slice().sort())) fails.push(`${c}: options not in label order`);
 	vals.slice(1).forEach((k) => { offered.push(k); if (mod.skillPickCategory(k) !== c) fails.push(`${k} is offered under ${c} but belongs to ${mod.skillPickCategory(k)}`); });
 }
 const want = Object.keys(mod.skillDataMap).filter((k) => !["forbidden_lore", "language_own"].includes(k) && ![].concat(mod.skillDataMap[k].group || []).includes("magic"));

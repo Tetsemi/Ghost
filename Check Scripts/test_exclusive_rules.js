@@ -16,7 +16,9 @@
  *   X4  the career skill limiter calls it for the primary career's sets (Todo 104, 2026-12-24; it had its own copy) and no longer
  *       calls applyExclusiveToSkillList for that career; executed: a Dreamshaper with two Perform skills keeps the first in set order
  *       and unticks and locks the second (a secondary-list set), an Icon with one Perform locks the other Performs (a primary-list
- *       set), and a Mindbender writes no lock for an Etiquette its lists lack (item 125)
+ *       set), and a set skill a career's lists lack gets no lock (a synthetic career; the real lists are complete since item 125)
+ *   X5  every skill a career's exclusive set names is on that career's lists and has its checkbox and lock on the Career tab
+ *       (Todo 125, 2026-12-24: Etiquette (Specify) careers listed nine of the fourteen Etiquettes)
  *   L1  each wrapper is one call with its own section and field; executed, ticking a location box unticks the row's other six
  *       and touches no other row; unticking clears nothing
  *
@@ -71,7 +73,7 @@ const realLog = console.log;
 console.log = () => {};
 let mod;
 try {
-	mod = new Function(js + "\nreturn { exclusiveSetUpdates, registerBackgroundSkillLimiterV2, backgroundDataMap, enforceLfLocExclusive, enforceLaLocExclusive, registerCareerSkillLimiter };")();
+	mod = new Function(js + "\nreturn { exclusiveSetUpdates, registerBackgroundSkillLimiterV2, backgroundDataMap, enforceLfLocExclusive, enforceLaLocExclusive, registerCareerSkillLimiter, careerDataMap };")();
 } catch (e) { console.log = realLog; console.log("FAIL - the worker threw while loading: " + e.message); process.exit(1); }
 
 try {
@@ -106,7 +108,21 @@ try {
 	if (w.cs_icon_perform_dance_mdr_checkbox_lock !== "1" || w.cs_icon_perform_acting_mdr_checkbox_lock !== "0") bad("X4", "Icon with Acting should lock the other Performs");
 	w = limit("mindbender", ["etiquette_magi"]);
 	if (w.cs_mindbender_etiquette_military_mdr_checkbox_lock !== "1") bad("X4", "Mindbender with Etiquette (Magi) should lock the other listed Etiquettes");
-	if ("cs_mindbender_etiquette_feran_mdr_checkbox_lock" in w) bad("X4", "Mindbender wrote a lock for Etiquette (Feran), which its lists lack");
+	/* a set naming a skill the lists lack (as Faceman, Mindbender and Sigilbound did before item 125): a synthetic career */
+	mod.careerDataMap.zz_test = { primary_skills: { pa: "x" }, secondary_skills: { sa: "x", sb: "x" }, exclusive_skill_sets: [["sa", "sb", "sz"]] };
+	w = limit("zz_test", ["sa"]);
+	if (w.cs_zz_test_sb_mdr_checkbox_lock !== "1") bad("X4", "the synthetic career's listed set member was not locked");
+	if ("cs_zz_test_sz_mdr_checkbox_lock" in w) bad("X4", "a lock was written for a set skill the career's lists lack");
+	delete mod.careerDataMap.zz_test;
+
+	/* X5 */
+	for (const [ck, c] of Object.entries(mod.careerDataMap)) {
+		const listed = new Set([...Object.keys(c.primary_skills || {}), ...Object.keys(c.secondary_skills || {})]);
+		const off = (c.exclusive_skill_sets || []).flat().filter((k) => !listed.has(k));
+		if (off.length) bad("X5", `${ck}: its exclusive sets name skills its lists lack: ${off.join(", ")}`);
+		const noRow = (c.exclusive_skill_sets || []).flat().filter((k) => listed.has(k) && !(raw.includes(`name="attr_cs_${ck}_${k}_mdr_checkbox"`) && raw.includes(`name="attr_cs_${ck}_${k}_mdr_checkbox_lock"`)));
+		if (noRow.length) bad("X5", `${ck}: set skills with no Career tab checkbox and lock: ${noRow.join(", ")}`);
+	}
 
 	/* X3: a synthetic background, seven trained skills, one exclusive pair */
 	mod.backgroundDataMap.zz_test = { trained_skills: ["sa", "sb", "sc", "sd", "se", "sf", "sg"], exclusive_skill_sets: [["sa", "sb"]] };

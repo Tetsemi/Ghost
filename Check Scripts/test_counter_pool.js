@@ -64,7 +64,7 @@ Object.entries(cdm).forEach(([ck, c]) => Object.entries(c.talents || {}).forEach
 eq(withPool, ["sigilbound.warded_advance"], "the only talent with a pool");
 eq(withMax, ["sigilbound.warded_advance"], "the only talent with a ceiling");
 eq(withFree, ["combat_engineer.hijack_protocol"], "the only talent with a free first use");
-["sigilbound", "combat_engineer", "bioforged"].forEach((ck) => eq([cdm[ck].source.version, cdm[ck].source.date], ck === "combat_engineer" ? ["3.261219", "2026-12-19"] : ["3.261209", "2026-12-09"], `${ck}: source stamp`));
+["sigilbound", "combat_engineer", "bioforged"].forEach((ck) => eq([cdm[ck].source.version, cdm[ck].source.date], ck === "combat_engineer" ? ["3.261219", "2026-12-19"] : ck === "sigilbound" ? ["3.261224", "2026-12-24"] /* Etiquette (Specify) list, Todo 125 */ : ["3.261209", "2026-12-09"], `${ck}: source stamp`));
 eq(W.trackerPoolAttrs, ["used_scene_sigilbound_warded_advance"], "trackerPoolAttrs");
 eq(W.trackerChangeEvent.split(" ").includes("change:used_scene_sigilbound_warded_advance_pool"), true, "the pool attr is on the tracker event");
 

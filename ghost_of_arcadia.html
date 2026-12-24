@@ -535,8 +535,7 @@
 			<button type="action" name="act_vehicles" data-i18n="vehicles-u">Vehicles</button>			
 		</div>
 		<div class="sheet-tab-buttons">
-			<button type="action" name="act_perks" data-i18n="perks-u">Perks</button>
-			<button type="action" name="act_flaws" data-i18n="flaws-u">Flaws</button>
+			<button type="action" name="act_perks" data-i18n="perks_flaws_tab-u">Perks &amp; Flaws</button>
 			<button type="action" name="act_npcs" data-i18n="npcs-u">NPCs</button>
 			<button type="action" name="act_changelog" data-i18n="changelog-u">Change Log</button>
 		</div>
@@ -36832,394 +36831,400 @@
 
 		</div>
 
-		<!-- -------------------------- PERKS -------------------- -->
-		<div class="sheet-tab-content sheet-perks">
+		<!-- -------------------------- PERKS & FLAWS -------------------- -->
+		<!-- Perks and Flaws merged into one tab (Todo 24 step d). The tab keeps the perks value and the act_perks button; a
+		     stored flaws value shows it through the alias rule in the CSS. Flaws above Perks (ruled 2026-08-17/18); both stay
+		     visible after the Character Creation Lock (ruled 2026-12-19, confirmed for the merge 2026-12-23). The two wrappers
+		     keep the old tab classes, so every .sheet-flaws and .sheet-perks rule still styles them. -->
+		<div class="sheet-tab-content sheet-perks-flaws">
 
-			<input type="hidden" name="attr_perk_slots_full" value="0"/>
-			<h4 class="sheet-section-head" data-i18n="perks-u">Perks</h4>
-			
-			<!-- ================== PERKS: INDEX (key | cost | cadence) ================== -->
-			<!-- - perk_combat_veteran (10 XP, session) -->
-			<!-- - perk_corp_groomed (10 XP, session) -->
-			<!-- - perk_danger_sense (10 XP, session) -->
-			<!-- - perk_dirty_fighter (10 XP, session) -->
-			<!-- - perk_forgettable_presence (10 XP, session) -->
-			<!-- - perk_hard_preparation (10 XP, session) -->
-			<!-- - perk_institutional_weight (10 XP, session) -->
-			<!-- - perk_linguist (10 XP, none) -->
-			<!-- - perk_photographic_recall (10 XP, session) -->
-			<!-- - perk_resilient_frame (10 XP, scene) -->
-			<!-- - perk_scorched_soul (10 XP, session) -->
-			<!-- - perk_shadow_mark (10 XP, session) -->
-			<!-- - perk_veil_drenched_intuition (10 XP, session) -->
-			<!-- - perk_blood_born_survivor (15 XP, campaign) -->
-			<!-- - perk_final_stand (15 XP, session) -->
-			<!-- - perk_last_clear_thought (15 XP, session) -->
-			<!-- - perk_mind_leash (15 XP, session) -->
-			<!-- - perk_tactical_instinct (15 XP, session) -->
-			<!-- - perk_veil_anchor (15 XP, session) -->
-			<!-- ======================================================================= -->
+			<!-- Flaws: the former Flaws tab -->
+			<div class="sheet-flaws">
+				<input type="hidden" name="attr_flaw_slots_full" value="0"/>
+				<h4 class="sheet-section-head" data-i18n="flaws-u">Flaws</h4>
 
-			<!-- ===== 10 XP Perks ===== -->
-			<div class="sheet-perk-group">
-				<input type="hidden" name="attr_perk10_slots_full" value="0"/>
-				<h5 class="section-subhead" data-i18n="perks_10xp-u">10 XP Perks</h5>
+				<!-- ================== FLAWS: INDEX (key | cost | cadence) ================== -->
+				<!-- - flaw_addiction_minor (5 XP, none) -->
+				<!-- - flaw_burned_bridges (5 XP, session) -->
+				<!-- - flaw_compulsive_gambler (5 XP, none) -->
+				<!-- - flaw_cyber_rejection (5 XP, none) -->
+				<!-- - flaw_distinctive_look (5 XP, session) -->
+				<!-- - flaw_veil_touched (5 XP, none) -->
+				<!-- - flaw_wanted_low_priority (5 XP, session) -->
+				<!-- - flaw_addiction_major (10 XP, none) -->
+				<!-- - flaw_blood_debt (10 XP, session) -->
+				<!-- - flaw_hex_stained (10 XP, session) -->
+				<!-- - flaw_hunted (10 XP, session) -->
+				<!-- - flaw_marked_by_the_black (10 XP, session) -->
+				<!-- - flaw_mental_scar (10 XP, none) -->
+				<!-- - flaw_obligation (10 XP, session) -->
+				<!-- - flaw_soul_flare (10 XP, scene) -->
+				<!-- ======================================================================= -->
 
-				<!-- Perk: Combat Veteran | key: combat_veteran | cost: 10 XP | cadence: session | attrs: attr_perk_combat_veteran, attr_perk_combat_veteran_lockflag | i18n: perk_combat_veteran-u | perk_combat_veteran_flavor-u | perk_combat_veteran_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_combat_veteran_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_combat_veteran" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_combat_veteran-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_combat_veteran_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_combat_veteran_description-u"></span>
-				</div>
+				<!-- ===== 5 XP Flaws ===== -->
+				<div class="sheet-flaw-group">
+					<input type="hidden" name="attr_flaw5_slots_full" value="0"/>
+					<h5 class="section-subhead" data-i18n="flaws_5xp-u">5 XP Flaws</h5>
 
-				<!-- Perk: Corp Groomed | key: corp_groomed | cost: 10 XP | cadence: session | attrs: attr_perk_corp_groomed, attr_perk_corp_groomed_lockflag | i18n: perk_corp_groomed-u | perk_corp_groomed_flavor-u | perk_corp_groomed_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_corp_groomed_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_corp_groomed" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_corp_groomed-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_corp_groomed_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_corp_groomed_description-u"></span>
-				</div>
+					<!-- Flaw: Addiction Minor | key: addiction_minor | cost: 5 XP | cadence: none | attrs: attr_flaw_addiction_minor, attr_flaw_addiction_minor_lockflag | i18n: flaw_addiction_minor-u | flaw_addiction_minor_flavor-u | flaw_addiction_minor_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_addiction_minor_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_addiction_minor" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_addiction_minor-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_addiction_minor_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_addiction_minor_description-u"></span>
+					</div>
 
-				<!-- Perk: Danger Sense | key: danger_sense | cost: 10 XP | cadence: session | attrs: attr_perk_danger_sense, attr_perk_danger_sense_lockflag | i18n: perk_danger_sense-u | perk_danger_sense_flavor-u | perk_danger_sense_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_danger_sense_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_danger_sense" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_danger_sense-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_danger_sense_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_danger_sense_description-u"></span>
-				</div>
+					<!-- Flaw: Burned Bridges | key: burned_bridges | cost: 5 XP | cadence: none | attrs: attr_flaw_burned_bridges, attr_flaw_burned_bridges_lockflag | i18n: flaw_burned_bridges-u | flaw_burned_bridges_flavor-u | flaw_burned_bridges_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_burned_bridges_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_burned_bridges" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_burned_bridges-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_burned_bridges_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_burned_bridges_description-u"></span>
+					</div>
 
-				<!-- Perk: Dirty Fighter | key: dirty_fighter | cost: 10 XP | cadence: session | attrs: attr_perk_dirty_fighter, attr_perk_dirty_fighter_lockflag | i18n: perk_dirty_fighter-u | perk_dirty_fighter_flavor-u | perk_dirty_fighter_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_dirty_fighter_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_dirty_fighter" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_dirty_fighter-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_dirty_fighter_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_dirty_fighter_description-u"></span>
-				</div>
+					<!-- Flaw: Compulsive Gambler | key: compulsive_gambler | cost: 5 XP | cadence: none | attrs: attr_flaw_compulsive_gambler, attr_flaw_compulsive_gambler_lockflag | i18n: flaw_compulsive_gambler-u | flaw_compulsive_gambler_flavor-u | flaw_compulsive_gambler_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_compulsive_gambler_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_compulsive_gambler" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_compulsive_gambler-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_compulsive_gambler_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_compulsive_gambler_description-u"></span>
+					</div>
 
-				<!-- Perk: Forgettable Presence | key: forgettable_presence | cost: 10 XP | cadence: session | attrs: attr_perk_forgettable_presence, attr_perk_forgettable_presence_lockflag | i18n: perk_forgettable_presence-u | perk_forgettable_presence_flavor-u | perk_forgettable_presence_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_forgettable_presence_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_forgettable_presence" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_forgettable_presence-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_forgettable_presence_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_forgettable_presence_description-u"></span>
-				</div>
+					<!-- Flaw: Cyber Rejection | key: cyber_rejection | cost: 5 XP | cadence: none | attrs: attr_flaw_cyber_rejection, attr_flaw_cyber_rejection_lockflag | i18n: flaw_cyber_rejection-u | flaw_cyber_rejection_flavor-u | flaw_cyber_rejection_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_cyber_rejection_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_cyber_rejection" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_cyber_rejection-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_cyber_rejection_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_cyber_rejection_description-u"></span>
+					</div>
 
-				<!-- Perk: Hard Preparation | key: hard_preparation | cost: 10 XP | cadence: session | attrs: attr_perk_hard_preparation, attr_perk_hard_preparation_lockflag | i18n: perk_hard_preparation-u | perk_hard_preparation_flavor-u | perk_hard_preparation_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_hard_preparation_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_hard_preparation" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_hard_preparation-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_hard_preparation_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_hard_preparation_description-u"></span>
-				</div>
+					<!-- Flaw: Distinctive Look | key: distinctive_look | cost: 5 XP | cadence: none | attrs: attr_flaw_distinctive_look, attr_flaw_distinctive_look_lockflag | i18n: flaw_distinctive_look-u | flaw_distinctive_look_flavor-u | flaw_distinctive_look_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_distinctive_look_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_distinctive_look" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_distinctive_look-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_distinctive_look_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_distinctive_look_description-u"></span>
+					</div>
 
-				<!-- Perk: Institutional Weight | key: institutional_weight | cost: 10 XP | cadence: session | attrs: attr_perk_institutional_weight, attr_perk_institutional_weight_lockflag | i18n: perk_institutional_weight-u | perk_institutional_weight_flavor-u | perk_institutional_weight_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_show_perk_institutional_weight_institution" value="0"/>
-					<input type="hidden" name="attr_perk_institutional_weight_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_institutional_weight" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_institutional_weight-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_institutional_weight_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_institutional_weight_description-u"></span>
-					<div class="sheet-skill-choice-placeholder sheet-institution-input-wrapper">
-						<label class="sheet-institution-label" data-i18n="institution_name-u">Institution</label>
-						<input type="text" name="attr_perk_institutional_weight_institution" class="sheet-attr-input-long sheet-institution-input" data-i18n-placeholder="institution_name-u" placeholder="Institution name"/>
+					<!-- Flaw: Veil Touched | key: veil_touched | cost: 5 XP | cadence: none | attrs: attr_flaw_veil_touched, attr_flaw_veil_touched_lockflag | i18n: flaw_veil_touched-u | flaw_veil_touched_flavor-u | flaw_veil_touched_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_veil_touched_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_veil_touched" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_veil_touched-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_veil_touched_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_veil_touched_description-u"></span>
+					</div>
+
+					<!-- Flaw: Wanted Low Priority | key: wanted_low_priority | cost: 5 XP | cadence: none | attrs: attr_flaw_wanted_low_priority, attr_flaw_wanted_low_priority_lockflag | i18n: flaw_wanted_low_priority-u | flaw_wanted_low_priority_flavor-u | flaw_wanted_low_priority_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_wanted_low_priority_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_wanted_low_priority" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_wanted_low_priority-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_wanted_low_priority_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_wanted_low_priority_description-u"></span>
 					</div>
 				</div>
 
-				<!-- Perk: Linguist | key: linguist | cost: ? XP | cadence: none | attrs: attr_perk_linguist, attr_perk_linguist_lockflag | i18n: perk_linguist-u | perk_linguist_flavor-u | perk_linguist_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_linguist_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_linguist" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_linguist-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_linguist_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_linguist_description-u"></span>
-				</div>
+				<!-- ===== 10 XP Flaws ===== -->
+				<div class="sheet-flaw-group">
+					<input type="hidden" name="attr_flaw10_slots_full" value="0"/>
+					<h5 class="section-subhead" data-i18n="flaws_10xp-u">10 XP Flaws</h5>
 
-				<!-- Perk: Photographic Recall | key: photographic_recall | cost: 10 XP | cadence: session | attrs: attr_perk_photographic_recall, attr_perk_photographic_recall_lockflag | i18n: perk_photographic_recall-u | perk_photographic_recall_flavor-u | perk_photographic_recall_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_photographic_recall_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_photographic_recall" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_photographic_recall-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_photographic_recall_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_photographic_recall_description-u"></span>
-				</div>
+					<!-- Flaw: Addiction Major | key: addiction_major | cost: 10 XP | cadence: none | attrs: attr_flaw_addiction_major, attr_flaw_addiction_major_lockflag | i18n: flaw_addiction_major-u | flaw_addiction_major_flavor-u | flaw_addiction_major_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_addiction_major_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_addiction_major" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_addiction_major-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_addiction_major_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_addiction_major_description-u"></span>
+					</div>
 
-				<!-- Perk: Resilient Frame | key: resilient_frame | cost: 10 XP | cadence: scene | attrs: attr_perk_resilient_frame, attr_perk_resilient_frame_lockflag | i18n: perk_resilient_frame-u | perk_resilient_frame_flavor-u | perk_resilient_frame_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_resilient_frame_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_resilient_frame" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_resilient_frame-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_resilient_frame_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_resilient_frame_description-u"></span>
-				</div>
+					<!-- Flaw: Blood Debt | key: blood_debt | cost: 10 XP | cadence: none | attrs: attr_flaw_blood_debt, attr_flaw_blood_debt_lockflag | i18n: flaw_blood_debt-u | flaw_blood_debt_flavor-u | flaw_blood_debt_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_blood_debt_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_blood_debt" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_blood_debt-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_blood_debt_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_blood_debt_description-u"></span>
+					</div>
 
-				<!-- Perk: Scorched Soul | key: scorched_soul | cost: 10 XP | cadence: session | attrs: attr_perk_scorched_soul, attr_perk_scorched_soul_lockflag | i18n: perk_scorched_soul-u | perk_scorched_soul_flavor-u | perk_scorched_soul_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_scorched_soul_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_scorched_soul" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_scorched_soul-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_scorched_soul_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_scorched_soul_description-u"></span>
-				</div>
+					<!-- Flaw: Hex Stained | key: hex_stained | cost: 10 XP | cadence: none | attrs: attr_flaw_hex_stained, attr_flaw_hex_stained_lockflag | i18n: flaw_hex_stained-u | flaw_hex_stained_flavor-u | flaw_hex_stained_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_hex_stained_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_hex_stained" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_hex_stained-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_hex_stained_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_hex_stained_description-u"></span>
+					</div>
 
-				<!-- Perk: Shadow Mark | key: shadow_mark | cost: 10 XP | cadence: session | attrs: attr_perk_shadow_mark, attr_perk_shadow_mark_lockflag | i18n: perk_shadow_mark-u | perk_shadow_mark_flavor-u | perk_shadow_mark_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_shadow_mark_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_shadow_mark" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_shadow_mark-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_shadow_mark_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_shadow_mark_description-u"></span>
-				</div>
+					<!-- Flaw: Hunted | key: hunted | cost: 10 XP | cadence: none | attrs: attr_flaw_hunted, attr_flaw_hunted_lockflag | i18n: flaw_hunted-u | flaw_hunted_flavor-u | flaw_hunted_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_hunted_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_hunted" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_hunted-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_hunted_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_hunted_description-u"></span>
+					</div>
 
-				<!-- Perk: Veil-Drenched Intuition | key: veil_drenched_intuition | cost: 10 XP | cadence: session | attrs: attr_perk_veil_drenched_intuition, attr_perk_veil_drenched_intuition_lockflag | i18n: perk_veil_drenched_intuition-u | perk_veil_drenched_intuition_flavor-u | perk_veil_drenched_intuition_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_veil_drenched_intuition_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_veil_drenched_intuition" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_veil_drenched_intuition-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_veil_drenched_intuition_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_veil_drenched_intuition_description-u"></span>
-				</div>
-			</div>
+					<!-- Flaw: Marked By The Black | key: marked_by_the_black | cost: 10 XP | cadence: none | attrs: attr_flaw_marked_by_the_black, attr_flaw_marked_by_the_black_lockflag | i18n: flaw_marked_by_the_black-u | flaw_marked_by_the_black_flavor-u | flaw_marked_by_the_black_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_marked_by_the_black_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_marked_by_the_black" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_marked_by_the_black-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_marked_by_the_black_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_marked_by_the_black_description-u"></span>
+					</div>
 
-			<!-- ===== 15 XP Perks ===== -->
-			<div class="sheet-perk-group">
-				<input type="hidden" name="attr_perk15_slots_full" value="0"/>
-				<h5 class="section-subhead" data-i18n="perks_15xp-u">15 XP Perks</h5>
+					<!-- Flaw: Mental Scar | key: mental_scar | cost: 10 XP | cadence: none | attrs: attr_flaw_mental_scar, attr_flaw_mental_scar_lockflag | i18n: flaw_mental_scar-u | flaw_mental_scar_flavor-u | flaw_mental_scar_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_mental_scar_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_mental_scar" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_mental_scar-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_mental_scar_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_mental_scar_description-u"></span>
+					</div>
 
-				<!-- Perk: Blood-Born Survivor | key: blood_born_survivor | cost: 15 XP | cadence: campaign | attrs: attr_perk_blood_born_survivor, attr_perk_blood_born_survivor_lockflag | i18n: perk_blood_born_survivor-u | perk_blood_born_survivor_flavor-u | perk_blood_born_survivor_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_blood_born_survivor_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_blood_born_survivor" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_blood_born_survivor-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_blood_born_survivor_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_blood_born_survivor_description-u"></span>
-				</div>
+					<!-- Flaw: Obligation | key: obligation | cost: 10 XP | cadence: none | attrs: attr_flaw_obligation, attr_flaw_obligation_lockflag | i18n: flaw_obligation-u | flaw_obligation_flavor-u | flaw_obligation_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_obligation_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_obligation" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_obligation-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_obligation_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_obligation_description-u"></span>
+					</div>
 
-				<!-- Perk: Final Stand | key: final_stand | cost: 15 XP | cadence: session | attrs: attr_perk_final_stand, attr_perk_final_stand_lockflag | i18n: perk_final_stand-u | perk_final_stand_flavor-u | perk_final_stand_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_final_stand_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_final_stand" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_final_stand-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_final_stand_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_final_stand_description-u"></span>
-				</div>
-
-				<!-- Perk: Last Clear Thought | key: last_clear_thought | cost: 15 XP | cadence: session | attrs: attr_perk_last_clear_thought, attr_perk_last_clear_thought_lockflag | i18n: perk_last_clear_thought-u | perk_last_clear_thought_flavor-u | perk_last_clear_thought_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_last_clear_thought_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_last_clear_thought" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_last_clear_thought-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_last_clear_thought_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_last_clear_thought_description-u"></span>
-				</div>
-
-				<!-- Perk: Mind Leash | key: mind_leash | cost: 15 XP | cadence: session | attrs: attr_perk_mind_leash, attr_perk_mind_leash_lockflag | i18n: perk_mind_leash-u | perk_mind_leash_flavor-u | perk_mind_leash_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_mind_leash_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_mind_leash" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_mind_leash-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_mind_leash_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_mind_leash_description-u"></span>
-				</div>
-
-				<!-- Perk: Tactical Instinct | key: tactical_instinct | cost: 15 XP | cadence: session | attrs: attr_perk_tactical_instinct, attr_perk_tactical_instinct_lockflag | i18n: perk_tactical_instinct-u | perk_tactical_instinct_flavor-u | perk_tactical_instinct_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_tactical_instinct_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_tactical_instinct" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_tactical_instinct-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_tactical_instinct_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_tactical_instinct_description-u"></span>
-				</div>
-
-				<!-- Perk: Veil Anchor | key: veil_anchor | cost: 15 XP | cadence: session | attrs: attr_perk_veil_anchor, attr_perk_veil_anchor_lockflag | i18n: perk_veil_anchor-u | perk_veil_anchor_flavor-u | perk_veil_anchor_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_perk_veil_anchor_lockflag" value="0"/>
-					<input type="checkbox" name="attr_perk_veil_anchor" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="perk_veil_anchor-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="perk_veil_anchor_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="perk_veil_anchor_description-u"></span>
+					<!-- Flaw: Soul Flare | key: soul_flare | cost: 10 XP | cadence: none | attrs: attr_flaw_soul_flare, attr_flaw_soul_flare_lockflag | i18n: flaw_soul_flare-u | flaw_soul_flare_flavor-u | flaw_soul_flare_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_flaw_soul_flare_lockflag" value="0"/>
+						<input type="checkbox" name="attr_flaw_soul_flare" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="flaw_soul_flare-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="flaw_soul_flare_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="flaw_soul_flare_description-u"></span>
+					</div>
 				</div>
 			</div>
 
-		</div>
+			<!-- Perks: the former Perks tab -->
+			<div class="sheet-perks">
+				<input type="hidden" name="attr_perk_slots_full" value="0"/>
+				<h4 class="sheet-section-head" data-i18n="perks-u">Perks</h4>
+				
+				<!-- ================== PERKS: INDEX (key | cost | cadence) ================== -->
+				<!-- - perk_combat_veteran (10 XP, session) -->
+				<!-- - perk_corp_groomed (10 XP, session) -->
+				<!-- - perk_danger_sense (10 XP, session) -->
+				<!-- - perk_dirty_fighter (10 XP, session) -->
+				<!-- - perk_forgettable_presence (10 XP, session) -->
+				<!-- - perk_hard_preparation (10 XP, session) -->
+				<!-- - perk_institutional_weight (10 XP, session) -->
+				<!-- - perk_linguist (10 XP, none) -->
+				<!-- - perk_photographic_recall (10 XP, session) -->
+				<!-- - perk_resilient_frame (10 XP, scene) -->
+				<!-- - perk_scorched_soul (10 XP, session) -->
+				<!-- - perk_shadow_mark (10 XP, session) -->
+				<!-- - perk_veil_drenched_intuition (10 XP, session) -->
+				<!-- - perk_blood_born_survivor (15 XP, campaign) -->
+				<!-- - perk_final_stand (15 XP, session) -->
+				<!-- - perk_last_clear_thought (15 XP, session) -->
+				<!-- - perk_mind_leash (15 XP, session) -->
+				<!-- - perk_tactical_instinct (15 XP, session) -->
+				<!-- - perk_veil_anchor (15 XP, session) -->
+				<!-- ======================================================================= -->
 
-		<!-- -------------------------- FLAWS -------------------- -->
-		<div class="sheet-tab-content sheet-flaws">
+				<!-- ===== 10 XP Perks ===== -->
+				<div class="sheet-perk-group">
+					<input type="hidden" name="attr_perk10_slots_full" value="0"/>
+					<h5 class="section-subhead" data-i18n="perks_10xp-u">10 XP Perks</h5>
 
-			<input type="hidden" name="attr_flaw_slots_full" value="0"/>
-			<h4 class="sheet-section-head" data-i18n="flaws-u">Flaws</h4>
+					<!-- Perk: Combat Veteran | key: combat_veteran | cost: 10 XP | cadence: session | attrs: attr_perk_combat_veteran, attr_perk_combat_veteran_lockflag | i18n: perk_combat_veteran-u | perk_combat_veteran_flavor-u | perk_combat_veteran_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_combat_veteran_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_combat_veteran" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_combat_veteran-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_combat_veteran_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_combat_veteran_description-u"></span>
+					</div>
 
-			<!-- ================== FLAWS: INDEX (key | cost | cadence) ================== -->
-			<!-- - flaw_addiction_minor (5 XP, none) -->
-			<!-- - flaw_burned_bridges (5 XP, session) -->
-			<!-- - flaw_compulsive_gambler (5 XP, none) -->
-			<!-- - flaw_cyber_rejection (5 XP, none) -->
-			<!-- - flaw_distinctive_look (5 XP, session) -->
-			<!-- - flaw_veil_touched (5 XP, none) -->
-			<!-- - flaw_wanted_low_priority (5 XP, session) -->
-			<!-- - flaw_addiction_major (10 XP, none) -->
-			<!-- - flaw_blood_debt (10 XP, session) -->
-			<!-- - flaw_hex_stained (10 XP, session) -->
-			<!-- - flaw_hunted (10 XP, session) -->
-			<!-- - flaw_marked_by_the_black (10 XP, session) -->
-			<!-- - flaw_mental_scar (10 XP, none) -->
-			<!-- - flaw_obligation (10 XP, session) -->
-			<!-- - flaw_soul_flare (10 XP, scene) -->
-			<!-- ======================================================================= -->
+					<!-- Perk: Corp Groomed | key: corp_groomed | cost: 10 XP | cadence: session | attrs: attr_perk_corp_groomed, attr_perk_corp_groomed_lockflag | i18n: perk_corp_groomed-u | perk_corp_groomed_flavor-u | perk_corp_groomed_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_corp_groomed_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_corp_groomed" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_corp_groomed-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_corp_groomed_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_corp_groomed_description-u"></span>
+					</div>
 
-			<!-- ===== 5 XP Flaws ===== -->
-			<div class="sheet-flaw-group">
-				<input type="hidden" name="attr_flaw5_slots_full" value="0"/>
-				<h5 class="section-subhead" data-i18n="flaws_5xp-u">5 XP Flaws</h5>
+					<!-- Perk: Danger Sense | key: danger_sense | cost: 10 XP | cadence: session | attrs: attr_perk_danger_sense, attr_perk_danger_sense_lockflag | i18n: perk_danger_sense-u | perk_danger_sense_flavor-u | perk_danger_sense_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_danger_sense_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_danger_sense" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_danger_sense-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_danger_sense_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_danger_sense_description-u"></span>
+					</div>
 
-				<!-- Flaw: Addiction Minor | key: addiction_minor | cost: 5 XP | cadence: none | attrs: attr_flaw_addiction_minor, attr_flaw_addiction_minor_lockflag | i18n: flaw_addiction_minor-u | flaw_addiction_minor_flavor-u | flaw_addiction_minor_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_addiction_minor_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_addiction_minor" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_addiction_minor-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_addiction_minor_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_addiction_minor_description-u"></span>
+					<!-- Perk: Dirty Fighter | key: dirty_fighter | cost: 10 XP | cadence: session | attrs: attr_perk_dirty_fighter, attr_perk_dirty_fighter_lockflag | i18n: perk_dirty_fighter-u | perk_dirty_fighter_flavor-u | perk_dirty_fighter_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_dirty_fighter_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_dirty_fighter" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_dirty_fighter-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_dirty_fighter_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_dirty_fighter_description-u"></span>
+					</div>
+
+					<!-- Perk: Forgettable Presence | key: forgettable_presence | cost: 10 XP | cadence: session | attrs: attr_perk_forgettable_presence, attr_perk_forgettable_presence_lockflag | i18n: perk_forgettable_presence-u | perk_forgettable_presence_flavor-u | perk_forgettable_presence_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_forgettable_presence_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_forgettable_presence" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_forgettable_presence-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_forgettable_presence_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_forgettable_presence_description-u"></span>
+					</div>
+
+					<!-- Perk: Hard Preparation | key: hard_preparation | cost: 10 XP | cadence: session | attrs: attr_perk_hard_preparation, attr_perk_hard_preparation_lockflag | i18n: perk_hard_preparation-u | perk_hard_preparation_flavor-u | perk_hard_preparation_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_hard_preparation_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_hard_preparation" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_hard_preparation-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_hard_preparation_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_hard_preparation_description-u"></span>
+					</div>
+
+					<!-- Perk: Institutional Weight | key: institutional_weight | cost: 10 XP | cadence: session | attrs: attr_perk_institutional_weight, attr_perk_institutional_weight_lockflag | i18n: perk_institutional_weight-u | perk_institutional_weight_flavor-u | perk_institutional_weight_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_show_perk_institutional_weight_institution" value="0"/>
+						<input type="hidden" name="attr_perk_institutional_weight_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_institutional_weight" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_institutional_weight-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_institutional_weight_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_institutional_weight_description-u"></span>
+						<div class="sheet-skill-choice-placeholder sheet-institution-input-wrapper">
+							<label class="sheet-institution-label" data-i18n="institution_name-u">Institution</label>
+							<input type="text" name="attr_perk_institutional_weight_institution" class="sheet-attr-input-long sheet-institution-input" data-i18n-placeholder="institution_name-u" placeholder="Institution name"/>
+						</div>
+					</div>
+
+					<!-- Perk: Linguist | key: linguist | cost: ? XP | cadence: none | attrs: attr_perk_linguist, attr_perk_linguist_lockflag | i18n: perk_linguist-u | perk_linguist_flavor-u | perk_linguist_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_linguist_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_linguist" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_linguist-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_linguist_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_linguist_description-u"></span>
+					</div>
+
+					<!-- Perk: Photographic Recall | key: photographic_recall | cost: 10 XP | cadence: session | attrs: attr_perk_photographic_recall, attr_perk_photographic_recall_lockflag | i18n: perk_photographic_recall-u | perk_photographic_recall_flavor-u | perk_photographic_recall_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_photographic_recall_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_photographic_recall" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_photographic_recall-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_photographic_recall_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_photographic_recall_description-u"></span>
+					</div>
+
+					<!-- Perk: Resilient Frame | key: resilient_frame | cost: 10 XP | cadence: scene | attrs: attr_perk_resilient_frame, attr_perk_resilient_frame_lockflag | i18n: perk_resilient_frame-u | perk_resilient_frame_flavor-u | perk_resilient_frame_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_resilient_frame_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_resilient_frame" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_resilient_frame-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_resilient_frame_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_resilient_frame_description-u"></span>
+					</div>
+
+					<!-- Perk: Scorched Soul | key: scorched_soul | cost: 10 XP | cadence: session | attrs: attr_perk_scorched_soul, attr_perk_scorched_soul_lockflag | i18n: perk_scorched_soul-u | perk_scorched_soul_flavor-u | perk_scorched_soul_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_scorched_soul_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_scorched_soul" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_scorched_soul-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_scorched_soul_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_scorched_soul_description-u"></span>
+					</div>
+
+					<!-- Perk: Shadow Mark | key: shadow_mark | cost: 10 XP | cadence: session | attrs: attr_perk_shadow_mark, attr_perk_shadow_mark_lockflag | i18n: perk_shadow_mark-u | perk_shadow_mark_flavor-u | perk_shadow_mark_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_shadow_mark_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_shadow_mark" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_shadow_mark-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_shadow_mark_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_shadow_mark_description-u"></span>
+					</div>
+
+					<!-- Perk: Veil-Drenched Intuition | key: veil_drenched_intuition | cost: 10 XP | cadence: session | attrs: attr_perk_veil_drenched_intuition, attr_perk_veil_drenched_intuition_lockflag | i18n: perk_veil_drenched_intuition-u | perk_veil_drenched_intuition_flavor-u | perk_veil_drenched_intuition_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_veil_drenched_intuition_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_veil_drenched_intuition" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_veil_drenched_intuition-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_veil_drenched_intuition_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_veil_drenched_intuition_description-u"></span>
+					</div>
 				</div>
 
-				<!-- Flaw: Burned Bridges | key: burned_bridges | cost: 5 XP | cadence: none | attrs: attr_flaw_burned_bridges, attr_flaw_burned_bridges_lockflag | i18n: flaw_burned_bridges-u | flaw_burned_bridges_flavor-u | flaw_burned_bridges_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_burned_bridges_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_burned_bridges" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_burned_bridges-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_burned_bridges_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_burned_bridges_description-u"></span>
-				</div>
+				<!-- ===== 15 XP Perks ===== -->
+				<div class="sheet-perk-group">
+					<input type="hidden" name="attr_perk15_slots_full" value="0"/>
+					<h5 class="section-subhead" data-i18n="perks_15xp-u">15 XP Perks</h5>
 
-				<!-- Flaw: Compulsive Gambler | key: compulsive_gambler | cost: 5 XP | cadence: none | attrs: attr_flaw_compulsive_gambler, attr_flaw_compulsive_gambler_lockflag | i18n: flaw_compulsive_gambler-u | flaw_compulsive_gambler_flavor-u | flaw_compulsive_gambler_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_compulsive_gambler_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_compulsive_gambler" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_compulsive_gambler-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_compulsive_gambler_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_compulsive_gambler_description-u"></span>
-				</div>
+					<!-- Perk: Blood-Born Survivor | key: blood_born_survivor | cost: 15 XP | cadence: campaign | attrs: attr_perk_blood_born_survivor, attr_perk_blood_born_survivor_lockflag | i18n: perk_blood_born_survivor-u | perk_blood_born_survivor_flavor-u | perk_blood_born_survivor_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_blood_born_survivor_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_blood_born_survivor" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_blood_born_survivor-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_blood_born_survivor_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_blood_born_survivor_description-u"></span>
+					</div>
 
-				<!-- Flaw: Cyber Rejection | key: cyber_rejection | cost: 5 XP | cadence: none | attrs: attr_flaw_cyber_rejection, attr_flaw_cyber_rejection_lockflag | i18n: flaw_cyber_rejection-u | flaw_cyber_rejection_flavor-u | flaw_cyber_rejection_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_cyber_rejection_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_cyber_rejection" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_cyber_rejection-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_cyber_rejection_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_cyber_rejection_description-u"></span>
-				</div>
+					<!-- Perk: Final Stand | key: final_stand | cost: 15 XP | cadence: session | attrs: attr_perk_final_stand, attr_perk_final_stand_lockflag | i18n: perk_final_stand-u | perk_final_stand_flavor-u | perk_final_stand_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_final_stand_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_final_stand" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_final_stand-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_final_stand_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_final_stand_description-u"></span>
+					</div>
 
-				<!-- Flaw: Distinctive Look | key: distinctive_look | cost: 5 XP | cadence: none | attrs: attr_flaw_distinctive_look, attr_flaw_distinctive_look_lockflag | i18n: flaw_distinctive_look-u | flaw_distinctive_look_flavor-u | flaw_distinctive_look_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_distinctive_look_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_distinctive_look" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_distinctive_look-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_distinctive_look_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_distinctive_look_description-u"></span>
-				</div>
+					<!-- Perk: Last Clear Thought | key: last_clear_thought | cost: 15 XP | cadence: session | attrs: attr_perk_last_clear_thought, attr_perk_last_clear_thought_lockflag | i18n: perk_last_clear_thought-u | perk_last_clear_thought_flavor-u | perk_last_clear_thought_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_last_clear_thought_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_last_clear_thought" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_last_clear_thought-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_last_clear_thought_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_last_clear_thought_description-u"></span>
+					</div>
 
-				<!-- Flaw: Veil Touched | key: veil_touched | cost: 5 XP | cadence: none | attrs: attr_flaw_veil_touched, attr_flaw_veil_touched_lockflag | i18n: flaw_veil_touched-u | flaw_veil_touched_flavor-u | flaw_veil_touched_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_veil_touched_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_veil_touched" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_veil_touched-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_veil_touched_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_veil_touched_description-u"></span>
-				</div>
+					<!-- Perk: Mind Leash | key: mind_leash | cost: 15 XP | cadence: session | attrs: attr_perk_mind_leash, attr_perk_mind_leash_lockflag | i18n: perk_mind_leash-u | perk_mind_leash_flavor-u | perk_mind_leash_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_mind_leash_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_mind_leash" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_mind_leash-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_mind_leash_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_mind_leash_description-u"></span>
+					</div>
 
-				<!-- Flaw: Wanted Low Priority | key: wanted_low_priority | cost: 5 XP | cadence: none | attrs: attr_flaw_wanted_low_priority, attr_flaw_wanted_low_priority_lockflag | i18n: flaw_wanted_low_priority-u | flaw_wanted_low_priority_flavor-u | flaw_wanted_low_priority_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_wanted_low_priority_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_wanted_low_priority" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_wanted_low_priority-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_wanted_low_priority_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_wanted_low_priority_description-u"></span>
+					<!-- Perk: Tactical Instinct | key: tactical_instinct | cost: 15 XP | cadence: session | attrs: attr_perk_tactical_instinct, attr_perk_tactical_instinct_lockflag | i18n: perk_tactical_instinct-u | perk_tactical_instinct_flavor-u | perk_tactical_instinct_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_tactical_instinct_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_tactical_instinct" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_tactical_instinct-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_tactical_instinct_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_tactical_instinct_description-u"></span>
+					</div>
+
+					<!-- Perk: Veil Anchor | key: veil_anchor | cost: 15 XP | cadence: session | attrs: attr_perk_veil_anchor, attr_perk_veil_anchor_lockflag | i18n: perk_veil_anchor-u | perk_veil_anchor_flavor-u | perk_veil_anchor_description-u -->
+					<div class="sheet-talent-row">
+						<input type="hidden" name="attr_perk_veil_anchor_lockflag" value="0"/>
+						<input type="checkbox" name="attr_perk_veil_anchor" value="1" class="sheet-talent-checkbox"/>
+						<label class="sheet-talent-label" data-i18n="perk_veil_anchor-u"></label>
+						<span class="sheet-talent-flavor" data-i18n="perk_veil_anchor_flavor-u"></span>
+						<span class="sheet-talent-description" data-i18n="perk_veil_anchor_description-u"></span>
+					</div>
 				</div>
 			</div>
 
-			<!-- ===== 10 XP Flaws ===== -->
-			<div class="sheet-flaw-group">
-				<input type="hidden" name="attr_flaw10_slots_full" value="0"/>
-				<h5 class="section-subhead" data-i18n="flaws_10xp-u">10 XP Flaws</h5>
-
-				<!-- Flaw: Addiction Major | key: addiction_major | cost: 10 XP | cadence: none | attrs: attr_flaw_addiction_major, attr_flaw_addiction_major_lockflag | i18n: flaw_addiction_major-u | flaw_addiction_major_flavor-u | flaw_addiction_major_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_addiction_major_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_addiction_major" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_addiction_major-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_addiction_major_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_addiction_major_description-u"></span>
-				</div>
-
-				<!-- Flaw: Blood Debt | key: blood_debt | cost: 10 XP | cadence: none | attrs: attr_flaw_blood_debt, attr_flaw_blood_debt_lockflag | i18n: flaw_blood_debt-u | flaw_blood_debt_flavor-u | flaw_blood_debt_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_blood_debt_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_blood_debt" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_blood_debt-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_blood_debt_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_blood_debt_description-u"></span>
-				</div>
-
-				<!-- Flaw: Hex Stained | key: hex_stained | cost: 10 XP | cadence: none | attrs: attr_flaw_hex_stained, attr_flaw_hex_stained_lockflag | i18n: flaw_hex_stained-u | flaw_hex_stained_flavor-u | flaw_hex_stained_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_hex_stained_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_hex_stained" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_hex_stained-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_hex_stained_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_hex_stained_description-u"></span>
-				</div>
-
-				<!-- Flaw: Hunted | key: hunted | cost: 10 XP | cadence: none | attrs: attr_flaw_hunted, attr_flaw_hunted_lockflag | i18n: flaw_hunted-u | flaw_hunted_flavor-u | flaw_hunted_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_hunted_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_hunted" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_hunted-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_hunted_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_hunted_description-u"></span>
-				</div>
-
-				<!-- Flaw: Marked By The Black | key: marked_by_the_black | cost: 10 XP | cadence: none | attrs: attr_flaw_marked_by_the_black, attr_flaw_marked_by_the_black_lockflag | i18n: flaw_marked_by_the_black-u | flaw_marked_by_the_black_flavor-u | flaw_marked_by_the_black_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_marked_by_the_black_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_marked_by_the_black" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_marked_by_the_black-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_marked_by_the_black_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_marked_by_the_black_description-u"></span>
-				</div>
-
-				<!-- Flaw: Mental Scar | key: mental_scar | cost: 10 XP | cadence: none | attrs: attr_flaw_mental_scar, attr_flaw_mental_scar_lockflag | i18n: flaw_mental_scar-u | flaw_mental_scar_flavor-u | flaw_mental_scar_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_mental_scar_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_mental_scar" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_mental_scar-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_mental_scar_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_mental_scar_description-u"></span>
-				</div>
-
-				<!-- Flaw: Obligation | key: obligation | cost: 10 XP | cadence: none | attrs: attr_flaw_obligation, attr_flaw_obligation_lockflag | i18n: flaw_obligation-u | flaw_obligation_flavor-u | flaw_obligation_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_obligation_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_obligation" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_obligation-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_obligation_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_obligation_description-u"></span>
-				</div>
-
-				<!-- Flaw: Soul Flare | key: soul_flare | cost: 10 XP | cadence: none | attrs: attr_flaw_soul_flare, attr_flaw_soul_flare_lockflag | i18n: flaw_soul_flare-u | flaw_soul_flare_flavor-u | flaw_soul_flare_description-u -->
-				<div class="sheet-talent-row">
-					<input type="hidden" name="attr_flaw_soul_flare_lockflag" value="0"/>
-					<input type="checkbox" name="attr_flaw_soul_flare" value="1" class="sheet-talent-checkbox"/>
-					<label class="sheet-talent-label" data-i18n="flaw_soul_flare-u"></label>
-					<span class="sheet-talent-flavor" data-i18n="flaw_soul_flare_flavor-u"></span>
-					<span class="sheet-talent-description" data-i18n="flaw_soul_flare_description-u"></span>
-				</div>
-			</div>
 		</div>
 
 		<!-- -------------------------- NPC Companions (Converted to Grid/Flex Layout) -->
@@ -68838,7 +68843,7 @@ let MIRROR_SKILL_INDEX = null;
 
 /* Initialization Section - Start  */
 
-const tabList = ["skills", "ancestry", "background", "careers", "summary_text", "tracker", "ledger", "combat", "spells", "cybertech", "gear", "inventory", "backstory", "lifestyle", "vehicles", "npcs","perks", "flaws", "changelog" ];
+const tabList = ["skills", "ancestry", "background", "careers", "summary_text", "tracker", "ledger", "combat", "spells", "cybertech", "gear", "inventory", "backstory", "lifestyle", "vehicles", "npcs","perks", "changelog" ];
 
 const registeredRaces = new Set();
 const registeredSkillHandlers = new Set();
@@ -69149,8 +69154,9 @@ const registerFlawSummaryWatcher = () => {
 	const flawKeys   = Object.keys(flawDataMap || {});
 	const flawAttrs  = flawKeys.map((k) => `flaw_${k}`);
 	/* char_creation_lock is in the event list so the flags recompute the moment
-	   creation is locked, rather than staying stale until the next click. */
-	const flawEvents = ["clicked:flaws", "change:char_creation_lock", "change:debt_tier_applied", "change:awakened", ...flawAttrs.map((a) => `change:${a}`)].join(" ");
+	   creation is locked, rather than staying stale until the next click. The Flaws
+	   live on the merged Perks & Flaws tab, whose button is act_perks (Todo 24). */
+	const flawEvents = ["clicked:perks", "change:char_creation_lock", "change:debt_tier_applied", "change:awakened", ...flawAttrs.map((a) => `change:${a}`)].join(" ");
 
 	/* Named so afterAllSets can call it. Lockflags are stored attrs and nothing
 	   else recomputes them, so a character saved under different rules kept

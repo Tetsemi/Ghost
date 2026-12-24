@@ -44,7 +44,7 @@ The sheet is organised into the following tabs:
 | **Lifestyle** | Primary residence, safehouses, features, and amenities. District/zone cascading selects, split-rent system, DT modifier summary, and a Home District that the Navigate and Streetwise roll cards name. |
 | **Ancestry** | Eight ancestries (Alteri, Draevi, Feran, Human, Khadra, Kitsu, Lyranni, Veyra) with traits and tiered talents. |
 | **Careers** | Career selection and career talent trees. |
-| **Perks / Flaws** | Perk and flaw tracker with roll support. |
+| **Perks & Flaws** | Flaws above Perks on one tab, with roll support. |
 | **Backstory** | Free-text biographical fields. |
 | **Tracker** | Condition and resource tracker with strain deduction. |
 | **Ledger** | Credits and financial tracking, the Character Creation Lock, and the Mundane bonus trained Skill. |

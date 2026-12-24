@@ -22,18 +22,26 @@ tracked as Todo 24.
    shows and By Source (the old Summary Text, unchanged) hides; unchecked swaps
    them. `summary_type` is gone from the bar and `tabList` and shows the merged
    tab through an alias rule; `summary_type-u` is retired.
-2. **Merge Perks + Flaws** into one tab, **Flaws above Perks**, with the
-   creation lock hiding the `.sheet-perk-group` section rather than the tab
-   button. The section that stays live goes above the section that disappears,
-   so the tab shortens instead of gapping. The lock controller is a sibling of
-   every `.sheet-tab-content`, so the existing `~` reach works with one extra
-   descendant step. Retired tab value needs an alias rule. Displaying the
-   **joint two-selection cap** becomes natural here and is its own behavioural
-   commit — related to the unenforced +10 XP Flaw lockout and the orphaned
-   `flaw5Keys` / `flaw10Keys`.
+2. **Merge Perks + Flaws** into one tab, **Flaws above Perks**. Both sections
+   stay visible after the Character Creation Lock (ruled 2026-12-19, confirmed
+   for the merge 2026-12-23, replacing the earlier plan to hide the Perks
+   section at the lock). Built 2026-12-23 (Todo 24 step d, awaiting sandbox):
+   the tab keeps the `perks` value and `act_perks`, labelled by
+   `perks_flaws_tab-u`; its div is `.sheet-perks-flaws` and holds a
+   `.sheet-flaws` wrapper then a `.sheet-perks` wrapper, so the old tab CSS
+   still styles each. `act_flaws` and its `tabList` entry are gone, a stored
+   `flaws` shows the tab through an alias rule, and the Flaw summary watcher
+   listens for `clicked:perks`. Displaying the **joint two-selection cap** is
+   its own behavioural commit, not yet built.
 3. **Move Summary to row 1**, since all five of its sources are row-1 tabs.
-4. **Rebalance to 6/6/5** with `max-width: 140px` — **SUPERSEDED 2026-12-09** by
-   the author's target row set: the **top row** becomes Skills, Ancestry,
+4. **Rebalance to 6/6/5** with `max-width: 140px` — **SUPERSEDED 2026-12-23** by
+   Kameron's 6 across by 3 deep bar, grouped by type: **Play** Skills, Tracker,
+   Combat, Gear, Vehicles, Spells; **Character** Choice Summary, Ancestry,
+   Background, Careers, Perks & Flaws, Backstory; **Assets and records** Ledger,
+   Lifestyle, Possessions, Cybertech, NPCs, Change Log. The tabs used at the table
+   go on top; Choice Summary sits under Skills, and Ledger beside Lifestyle. The
+   summary label becomes "Choice Summary" (2026-12-23). Tracked as Todo 24 step
+   (e). It replaced the 2026-12-09 target row set, kept here for the record: the **top row** becomes Skills, Ancestry,
    Background, Careers, **Summary**, Tracker, Ledger, Change Log (exactly eight,
    so the 104.75px maximum is unchanged); then Combat, Spells, Cybertech, Gear,
    Possessions, Backstory, Lifestyle, Vehicles; then Perks & Flaws and NPCs. The

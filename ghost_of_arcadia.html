@@ -72635,8 +72635,11 @@ const syncLedgerCreditLocks = () => {
 /* XP -> Reputation and XP -> Faction are retired (ruled 2026-12-19): Ally tiers rise by story, not XP. The two choices stay in the select only so a row that
    already holds one can still show its label; the CSS hides them from the dropdown, the ledger handler refuses a new pick, and a row that already holds one is
    read-only history that still counts against XP remaining (the aggregates keep summing it). `ledger_retired_lock` is the per-row flag the CSS reads ("1"
-   while the row holds a retired choice). It follows the choice only, so the ledger handler recomputes it and it is recomputed once on open. */
-const RETIRED_LEDGER_CHOICES = ["xp_faction", "xp_reputation"];
+   while the row holds a retired choice). It follows the choice only, so the ledger handler recomputes it and it is recomputed once on open.
+   XP -> Allies is retired too (Kameron, 2026-12-24, Todo 114): an Ally's XP is its Cost on its Contacts row, which is what the XP -> Allies Total sums.
+   Unlike the other two, an old XP -> Allies row counts nothing: the aggregates have not summed it since 3ae5744 (2026-03-19), when the total moved to
+   Contacts, and counting it now would charge the same Ally twice. */
+const RETIRED_LEDGER_CHOICES = ["xp_allies", "xp_faction", "xp_reputation"];
 const syncLedgerRetiredLocks = () => {
 	getSectionIDs("repeating_ledger", (ids) => {
 		const keys = ids.flatMap(id => [`repeating_ledger_${id}_ledger_choice`, `repeating_ledger_${id}_ledger_retired_lock`]);
@@ -81714,7 +81717,7 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 				xp_spells: 0,
 				xp_credits: 0,
 				xp_attribute: 0,		/* Focused Training: XP equal to the attribute's natural value, +5 to it (Volume II, Downtime; Todo 79) */
-				xp_reputation: 0,		/* retired choices: still summed so an old row keeps counting against XP remaining */
+				xp_reputation: 0,		/* retired choices: still summed so an old row keeps counting against XP remaining (xp_allies, also retired, is not: see RETIRED_LEDGER_CHOICES) */
 				xp_faction: 0,
 //              xp_flaws: 0,
 //              xp_perks: 0,

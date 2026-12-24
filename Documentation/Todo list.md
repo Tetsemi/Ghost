@@ -75,7 +75,6 @@ Chapters 1 to 3 (setting) and 6 (Backgrounds) have no open items of their own: B
 
 ### Chapter 12 — Cyberware
 
-- **112.** **Cyberware Load above natural POW, and spells over Arcane Capacity (found 2026-12-23, building item 30).** Volume II, Chapter 12: an implant may not raise Load above natural POW (repair, removal and equal-or-lower replacement stay allowed), and when Capacity falls the character immediately unprepares enough spells to fit; restored Capacity does not reprepare them. The sheet floors Vitality at 0 and blocks nothing, and a drop in Arcane Capacity unprepares nothing. Cyber Rejection's surcharge (item 30) can now push Load over POW too. Needs a ruling on how the sheet should respond: a warning on the Cybertech tab, a refusal, or a flag on the Spells tab. **Ruled by Kameron 2026-12-24:** a warning for Cyberware; Spells already warn (Prep Spell Cost turns light red over Arcane Capacity, `spellcost_overflow`), so they need nothing. **Built 2026-12-24, awaiting sandbox test:** Vitality Used on the Cybertech tab turns the same light red while Load is above natural POW (`ct_vitality_over`, written by `recalcCtVitalityTotal`), reusing the Spell Tracker's overflow warning; the help bubble says why; nothing is refused. `test_cyber_load_warning.js` is in the gate.
 - **62.** **Cyberware.** Prices, Vitality, category swaps (Kinetic Reflex Suite to Neuralware, Voice Modulator to Internal), CortexNode Mk2 and Mk3 ratings, rebuilt optics, audio and limb enhancements, Neuralware limit 5. V2 12.
 
 ### Chapter 13 — Entertainment and Neural Media
@@ -136,7 +135,6 @@ Chapters 1 to 3 (setting) and 6 (Backgrounds) have no open items of their own: B
 
 ### Chapter 19 — Downtime
 
-- **114.** **The Ledger's XP -> Allies reason counts nothing (found 2026-12-23, building item 79).** The Ledger handler sums only the reasons in its `aggregates` table, and `xp_allies` is not one, so an XP Ledger row set to XP -> Allies adds nothing anywhere; `xpledger_allies_cost` (XP -> Allies Total) is written only from the Contacts section, summing each Ally's Cost. A player who records an Ally on the Ledger sees no effect. Decide: retire the Ledger option (as XP -> Reputation and XP -> Faction were, with the retired-lock pattern), or count Ledger rows too and say how they relate to Contacts. **Dated 2026-12-24:** it broke in `3ae5744` (2026-03-19, "Added contacts and allies update"), which removed `xp_allies` from the Ledger's sums and made the XP -> Allies Total the sum of Ally Costs in Contacts; the Ledger option stayed. **Ruled by Kameron 2026-12-24:** Contacts only; retire the Ledger option. **Built 2026-12-24, awaiting sandbox test:** XP -> Allies joins `RETIRED_LEDGER_CHOICES`, hidden from the dropdown, refused on a new row, and labelled "(retired)"; an old row is flagged read-only and, unlike the other two retired choices, counts nothing, as it has not since March (counting it would charge an Ally twice). A player who bought an Ally on the Ledger records its Cost on the Ally's Contacts row. `test_retired_ledger.js` covers it.
 
 ### Chapter 20 — Lifestyles, with Wards and Districts
 

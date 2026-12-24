@@ -5144,11 +5144,27 @@ select[name="attr_damage_bonus"] {
 	font-size: 90%;
 }
 
-/* Skill choice row (Todo 127): one checkbox, the family label and a select of the exclusive set's skills */
+/* Skill choice row (Todo 127): one checkbox, the family label and a select of the exclusive set's skills. The label takes a
+   fixed width so every row's select starts in the same place, right after it, and the select takes the rest of the row:
+   an explicit width, because Roll20's own select width otherwise wins and leaves it narrow at the far right (Kameron's
+   sandbox screenshot, 2026-12-24). */
+.ui-dialog .tab-content .charsheet .sheet-skill-choice {
+	justify-content: flex-start;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-skill-choice > label {
+	flex: 0 0 6em;
+	width: 6em;
+	margin: 0;
+	white-space: nowrap;
+}
+
 .ui-dialog .tab-content .charsheet .sheet-skill-choice-select {
 	flex: 1 1 auto;
-	min-width: 0;
-	margin-right: 4px;
+	width: auto;
+	min-width: 13em;
+	max-width: none;
+	margin: 0 4px 0 0;
 	font-size: 90%;
 	background-color: var(--cs_input_bg);
 	color: var(--cs_input_text);

@@ -9,6 +9,9 @@
  *   M  markup, for every career set (kept to the career's listed skills): one .sheet-skill-choice row with the box, its lock,
  *      the family label and a select whose options are the set's skills in label order after the placeholder; the members
  *      keep their tick and lock as hidden fields inside it and have no visible checkbox anywhere
+ *   C  the CSS (comments stripped): the row's label has a fixed width so every select starts after it, and the select has
+ *      an explicit width and takes the rest of the row (Roll20's own select width left it narrow at the far right in the
+ *      sandbox, 2026-12-24)
  *   W  executing the worker:
  *      W1 ticking the box with nothing chosen ticks nothing; choosing a skill ticks it; choosing another moves the tick;
  *         unticking the box clears it
@@ -78,6 +81,18 @@ for (const ch of choices) {
 		check(`M5 ${ch.choice}: ${k} keeps its tick and lock as hidden fields in the row`, row.includes(`<input type="hidden" name="attr_${ch.skillBox(k)}" value="0"/>`) && row.includes(`<input type="hidden" name="attr_${ch.skillBox(k)}_lock" value="0"/>`));
 		check(`M6 ${ch.choice}: ${k} has no visible checkbox`, !markup.includes(`<input type="checkbox" name="attr_${ch.skillBox(k)}"`));
 	});
+}
+
+/* C */
+{
+	const cssPath = nodePath.join(nodePath.dirname(htmlPath), "ghost_of_arcadia.css");
+	const css = fs.readFileSync(cssPath, "utf8").replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+	const rule = (sel) => { const m = css.match(new RegExp(`(?:^|\\})\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`)); return m ? m[1] : ""; };
+	const P = ".ui-dialog .tab-content .charsheet ";
+	const lb = rule(`${P}.sheet-skill-choice > label`), se = rule(`${P}.sheet-skill-choice-select`);
+	check("C1 the row's label has a fixed width", /flex: 0 0 6em;/.test(lb) && /width: 6em;/.test(lb), lb);
+	check("C2 the select fills the rest of the row with an explicit width", /flex: 1 1 auto;/.test(se) && /width: auto;/.test(se) && /min-width: 13em;/.test(se), se);
+	check("C3 the row starts its items at the left", /justify-content: flex-start;/.test(rule(`${P}.sheet-skill-choice`)));
 }
 
 /* W */

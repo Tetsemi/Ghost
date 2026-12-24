@@ -58,6 +58,12 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Worker:** the flag is written by the pick's sync function on its watchers and on open (`syncMundaneBonus(false)` in `afterAllSets`).
 - **Copy from:** `attr_mundane_bonus_lockflag`, or an ancestry `_picks_lockflag`.
 
+## A total over its limit: the overflow warning
+- **Markup:** a hidden `.sheet-overflow-mirror` input holding "0" or "1", directly before the `.sheet-overflow-sensitive` field it colours, both in the same parent. The shared rule (`input.sheet-overflow-mirror[value="1"] ~ input.sheet-overflow-sensitive`) gives the field `--cs_budget_over_bg`, the light red of an overspent budget; a field whose own rule sets a background keeps its normal look until the flag is "1", as long as that rule is weaker than the shared one.
+- **Worker:** the function that writes the total writes the flag beside it, and runs on open, so the flag never goes stale.
+- **Copy from:** Prep Spell Cost against Arcane Capacity (`attr_spellcost_overflow`), or Vitality Used against natural POW (`attr_ct_vitality_over`, Todo 112).
+- **Don't:** a new colour, a text badge or a `title` for an over-limit total, or a refusal where the ruling is a warning. The stronger red with white text (`--cs_state_bloodied_bg`) is a different design, for a Characteristic outside its ancestry limits and for bloodied HP.
+
 ## Ticking one unticks the others
 - **Data-driven buttons:** a `weaponToggleFamilies` entry with `kind: "exclusive"` (Quick and Focused Aim).
 - **Skill sets:** shown to the player as a skill choice row (see *One skill out of an exclusive set*); `exclusiveSetUpdates(sets, values, cbName, lockName)`, the pure rule (D7), still holds the per-skill ticks underneath: `registerCareerSkillLimiter` calls it directly for the primary career's sets, keeping only the skills on the career's lists and writing normally so the T boxes hear an untick (Todo 104, 2026-12-24; it held its own copy); secondary careers' primary lists go through `applyExclusiveToSkillList(careerKey, skills, makeAttrName)`, which filters to one list and writes silently; the Background limiter calls it directly before its 5-skill cap. Every set lies within one list, as the book prints each choice as one "(Specify)" entry.

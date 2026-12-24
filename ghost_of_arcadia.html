@@ -31978,11 +31978,14 @@
 									<span data-i18n="ct_vitality_total_title-u">Total Vitality used by installed cybertech</span>
 									<span data-i18n="ct_vitality_max_title-u">Maximum Vitality available</span>
 									<span data-i18n="ct_vitality_rejection_note-u">With the Cyber Rejection Flaw, each installed implant with a Vitality Cost adds 1.</span>
+									<span data-i18n="ct_vitality_over_note-u">Red when Vitality Used is above natural POW: no new implant may raise it further, though repair, removal and an equal or lower replacement are still allowed.</span>
 								</div>
 							</div>
 						</div>
 						<div class="flex-cell ct-vitality-used">
-							<input type="text" name="attr_ct_vitality_total" class="sheet-ct-vitality-total-field sheet-readonly"/>
+							<!-- Over natural POW (Todo 112): the Spell Tracker's overflow warning, a hidden flag just before the field -->
+							<input type="hidden" class="sheet-overflow-mirror" name="attr_ct_vitality_over" value="0"/>
+							<input type="text" name="attr_ct_vitality_total" class="sheet-ct-vitality-total-field sheet-overflow-sensitive sheet-readonly"/>
 						</div>
 						<div class="flex-cell ct-vitality-sep">/</div>
 						<div class="flex-cell ct-vitality-max">
@@ -72055,8 +72058,11 @@ const recalcCtVitalityTotal = () => {
 	let pending         = 4; // four getSectionIDs calls; static attrs read inline
 
 	const computeAndSet = () => {
-		getAttrs(["pow", "cyberoptics_vitality", "cyberaudio_vitality", "flaw_cyber_rejection"], (vals) => {
+		getAttrs(["pow", "pow_base", "ct_pow_bonus_total", "cyberoptics_vitality", "cyberaudio_vitality", "flaw_cyber_rejection"], (vals) => {
 			const ipow      = parseInt(vals.pow,                  10) || 0;
+			/* natural POW, the limit on Load (Volume II, Chapter 12; Todo 112): pow_base, or the total less its modifier for a
+			   character saved before POW had a natural score (as readStatBases derives it) */
+			const natPow    = parseInt(vals.pow_base, 10) || Math.max(0, ipow - (parseInt(vals.ct_pow_bonus_total, 10) || 0));
 			const opticsV   = parseInt(vals.cyberoptics_vitality, 10) || 0;
 			const audioV    = parseInt(vals.cyberaudio_vitality,  10) || 0;
 			const costed    = costedImplants + (opticsV > 0 ? 1 : 0) + (audioV > 0 ? 1 : 0);
@@ -72070,6 +72076,7 @@ const recalcCtVitalityTotal = () => {
 				ct_neuralware_slots_used: slots,
 				ct_neuralware_slots_max:  5,
 				ct_vitality_total:        total,
+				ct_vitality_over:         total > natPow ? "1" : "0",	/* warning only: the sheet blocks nothing (Kameron, 2026-12-24) */
 				vitality:                 Math.max(0, ipow - total),
 			});
 		});
@@ -81023,7 +81030,7 @@ on("change:repeating_vehiclemodgear:vmod_preset", (eventInfo) => {
 	});
 });
 
-on("change:repeating_ct:ct_vitality change:repeating_ct:ct_category change:repeating_ct:ct_neuralware_slots change:pow remove:repeating_ct change:repeating_neuralware:neu_vitality change:repeating_neuralware:neu_neuralware_slots remove:repeating_neuralware change:repeating_internal:int_vitality remove:repeating_internal change:repeating_cyberlimbs:limb_vitality remove:repeating_cyberlimbs change:cyberoptics_vitality change:cyberaudio_vitality change:flaw_cyber_rejection",
+on("change:repeating_ct:ct_vitality change:repeating_ct:ct_category change:repeating_ct:ct_neuralware_slots change:pow change:pow_base remove:repeating_ct change:repeating_neuralware:neu_vitality change:repeating_neuralware:neu_neuralware_slots remove:repeating_neuralware change:repeating_internal:int_vitality remove:repeating_internal change:repeating_cyberlimbs:limb_vitality remove:repeating_cyberlimbs change:cyberoptics_vitality change:cyberaudio_vitality change:flaw_cyber_rejection",
 	recalcCtVitalityTotal
 );
 

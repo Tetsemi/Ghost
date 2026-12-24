@@ -41,7 +41,8 @@ tracked as Todo 24.
    Lifestyle, Possessions, Cybertech, NPCs, Change Log. The tabs used at the table
    go on top; Choice Summary sits under Skills, and Ledger beside Lifestyle. The
    summary label becomes "Choice Summary" (2026-12-23). Tracked as Todo 24 step
-   (e). It replaced the 2026-12-09 target row set, kept here for the record: the **top row** becomes Skills, Ancestry,
+   (e); built 2026-12-24, awaiting sandbox: three `.sheet-tab-row` bars, each
+   button at most `calc(100% / 6)` wide. It replaced the 2026-12-09 target row set, kept here for the record: the **top row** becomes Skills, Ancestry,
    Background, Careers, **Summary**, Tracker, Ledger, Change Log (exactly eight,
    so the 104.75px maximum is unchanged); then Combat, Spells, Cybertech, Gear,
    Possessions, Backstory, Lifestyle, Vehicles; then Perks & Flaws and NPCs. The

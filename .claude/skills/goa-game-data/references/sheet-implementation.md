@@ -40,26 +40,26 @@ snapshot only for the reasoning behind the restructure.
 
 ### Tab Bar Geometry
 
-`.sheet-tab-buttons button` is `flex: 1 1 100px; min-width: 100px;
-max-width: 104.75px`. That maximum is `--cs_sheet_width` (840px) ÷ 8, which is
-why the rows hold eight buttons — eight exactly fills the bar, and a shorter row
-leaves ragged whitespace on the right because the container is
-`justify-content: flex-start`.
+The main bar is three rows of six (Kameron, 2026-12-23; built for Todo 24 step
+e), each its own `<div class="sheet-tab-buttons sheet-tab-row">`: **Play**
+Skills, Tracker, Combat, Gear, Vehicles, Spells; **Character** Choice Summary,
+Ancestry, Background, Careers, Perks & Flaws, Backstory; **Assets and records**
+Ledger, Lifestyle, Possessions (`act_inventory`), Cybertech, NPCs, Change Log.
+Every row stays a later sibling of the tab and Awakened controllers, so the
+`~ .sheet-tab-buttons button[name="act_x"]` rules still reach every button.
 
-**Any change to the buttons-per-row count needs that maximum changed to match**:
-7 per row → 120px, 6 per row → 140px.
+`.sheet-tab-row button` is `max-width: calc(100% / 6)`, a sixth of the row
+(139.66px of the 838px bar). The shared `.sheet-tab-buttons button` rule keeps
+`flex: 1 1 100px; min-width: 100px; max-width: 104.75px`, because the career
+and tracker sub-tab bars use the same class; change the row rule, not the
+shared one, for the main bar. The container is `justify-content: flex-start`,
+so a row with a hidden button gets shorter on the right instead of spreading.
 
-Two tab buttons hide at runtime, so a row can shorten without warning:
-
-- `act_perks` hides when `attr_char_creation_lock` is checked. **Flaws stays
-  visible on purpose** — Core Rules Step 9: Perks cannot be purchased after
-  creation, while Flaws can be acquired through play and grant no retroactive
-  XP. The worker freezes `xpledger_flaws_gain` at the lock.
-- `act_spells` hides when `attr_awakened_css` is `"0"`.
-
-A locked Mundane character therefore sees two fewer buttons than the markup
-declares. Where a hiding button sits in its row is a layout decision, not an
-arbitrary one.
+One tab button hides at runtime: `act_spells`, when `attr_awakened_css` is
+`"0"`. It sits last in the Play row so the hide only trims the row's end. No
+button hides at the Character Creation Lock: Perks and Flaws stay visible
+(ruled 2026-12-19). Where a hiding button sits in its row is a layout decision,
+not an arbitrary one.
 
 ### Theme System
 

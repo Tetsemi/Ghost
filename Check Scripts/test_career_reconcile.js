@@ -1606,8 +1606,10 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
      Background row when it moves the retired Background XP Start into an XP Gained ledger row (test_background_xp.js); it touches no career talent either. syncPrimarySpellXp (2026-12-09) logs one Spell row when it corrects a stale stored primary Spell XP
      (test_spell_xp_rule.js); no career talent either. migrateTalentSkillRefund (2026-12-09) logs one Ancestry row when it zeroes a stored skill_points_talent_refund (test_talent_refund_retired.js); no career talent either. updateTalentEnables (2026-12-13) unticks ANCESTRY talents only and writes its own rows
      (test_ancestry_reconcile.js). syncSkillPicks (2026-12-13) logs Ancestry rows for skill picks and never unticks a talent (test_skill_picks.js).
-     initVehicleModPresets (2026-12-21) logs one Vehicle row per retired vehicle mod it clears (test_retired_vehicle_mods.js); no career talent. */
-  const ALLOWED = { initVehicleModPresets: "retired vehicle mod clearer", registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger", reconcileSpellPresets: "spell reconciler", migrateBackgroundXp: "background XP migration", syncPrimarySpellXp: "primary Spell XP sync", migrateTalentSkillRefund: "talent skill refund retirement", updateTalentEnables: "ancestry reconciler", syncSkillPicks: "skill pick logger" };
+     initVehicleModPresets (2026-12-21) logs one Vehicle row per retired vehicle mod it clears (test_retired_vehicle_mods.js); no career talent.
+     reconcileRetiredCareerSkills (2026-12-23) clears career SKILL ticks a rules change took off a career's list, silently, and writes its own
+     Career row (test_skill_group_move.js); it unticks no career talent. */
+  const ALLOWED = { initVehicleModPresets: "retired vehicle mod clearer", registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger", reconcileSpellPresets: "spell reconciler", migrateBackgroundXp: "background XP migration", syncPrimarySpellXp: "primary Spell XP sync", migrateTalentSkillRefund: "talent skill refund retirement", updateTalentEnables: "ancestry reconciler", syncSkillPicks: "skill pick logger", reconcileRetiredCareerSkills: "retired career skill clearer" };
   const tops = [...code.matchAll(/^const (\w+) = /gm)].map(m => [m.index, m[1]]);
   const callers = new Set();
   for (const m of code.matchAll(/(?<![\w.])logChange\(/g)) {

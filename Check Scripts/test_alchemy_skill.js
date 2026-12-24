@@ -8,7 +8,7 @@
  *   D  skillDataMap.alchemy: base 1, group science, its label and notes keys, a First Edition source stamp
  *   T  translation.json: "Science (Alchemy)", its roll label, and the book's description
  *   R  the Skills tab row: checkbox, notes bubble, base, SP, total and a roll titled @{alchemy_txt}, sorted by label
- *      between Occult Lore and Science (Anthropology)
+ *      between Occult Lore and Science (Biology)
  *   P  every Science skill pick list offers it
  *   B  the Academic background ("Science (choose one)") and the Combat Medic career ("Science (Specify)") list it, in
  *      their exclusive Science sets, with a checkbox row each
@@ -67,7 +67,7 @@ check("T3 the book's description", /^Covers magical compounds, elixirs, catalyst
 const labels = [...markup.matchAll(/class="skill-label" data-i18n="([a-z0-9_]+)-u"/g)].map((m) => m[1]);
 const at = labels.indexOf("alchemy");
 check("R1 the Skills tab has one Alchemy row", labels.filter((l) => l === "alchemy").length === 1);
-check("R2 sorted by label after Occult Lore and before Science (Anthropology)", labels[at - 1] === "occult_lore" && labels[at + 1] === "anthropology", `${labels[at - 1]} / ${labels[at + 1]}`);
+check("R2 sorted by label after Occult Lore and before Science (Biology)", labels[at - 1] === "occult_lore" && labels[at + 1] === "biology", `${labels[at - 1]} / ${labels[at + 1]}`);
 ["attr_alchemy_mdr_checkbox", "attr_alchemy_base_mdr", "attr_alchemy_sp_mdr", "attr_alchemy_mdr"].forEach((n) =>
 	check(`R3 the row declares ${n}`, markup.includes(`name="${n}"`)));
 check("R4 the notes bubble reads the description", markup.includes('<span data-i18n="alchemy_desc-u"></span>'));

@@ -39,7 +39,9 @@ Object.entries(mod.retiredAmmoKeyMap).forEach(([o, n]) => {
 /* 2b. It must actually be CALLED on open. Removing the afterAllSets call
    previously left this whole test green, because the test invokes the function
    directly — a test that only proves the function works, not that it runs. */
-if (!/afterAllSets[\s\S]{0,4000}?reconcileAmmoTypes\s*\(\s*\)\s*;/.test(js))
+/* The window is the length of the on-open sequence before the call, not a rule: it grew past 4,000 characters on
+   2026-12-23 (Todo 65 added two one-time migrations above it), so it is 8,000. */
+if (!/afterAllSets[\s\S]{0,8000}?reconcileAmmoTypes\s*\(\s*\)\s*;/.test(js))
   fails.push("reconcileAmmoTypes is not called from afterAllSets — stored rows never migrate");
 
 /* 3. Reconcile across all three scopes. */

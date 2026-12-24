@@ -242,6 +242,11 @@ Open work and history: `Documentation/Todo list.md`.
   the sheet; the December 8 ancestry chapter already uses it.
 - The eight ancestries are: alteri, draevi, feran, human, khadra, kitsu,
   lyranni, veyra.
+- **Ancestry, not Racial or Race (Kameron, 2026-12-23, Todo 117).** Text a player
+  reads says Ancestry. Keys and attr names keep their legacy names
+  (`racial_traits_skill_summary-u`, `showracials`), per *Legacy Internal Names*.
+  `Check Scripts/test_terminology.js` fails on Racial or Race in a translation
+  value or in the HTML's text.
 
 ### Rest Terminology — Full Rest, not Long Rest
 

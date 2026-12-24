@@ -16,7 +16,7 @@ tracked as Todo 24.
    group (author ruling Q9: one group independent of Talent Type, each pick's XP
    and full effect, no invented types), the last section, Flaws then Perks,
    built by `buildPerksFlawsSummary` after the Perk and Flaw summaries write.
-   Built 2026-12-23 (Todo 24 steps b and c, awaiting sandbox): one tab,
+   Done 2026-12-23 (Todo 24 steps b and c, sandbox passed): one tab,
    `summary_text`, labelled "Choice Summary" (renamed from "Choices Summary" 2026-12-23), with a "Group by Type" checkbox
    in the Show prerequisites design, checked by default (Kameron), so By Type
    shows and By Source (the old Summary Text, unchanged) hides; unchecked swaps
@@ -25,7 +25,7 @@ tracked as Todo 24.
 2. **Merge Perks + Flaws** into one tab, **Flaws above Perks**. Both sections
    stay visible after the Character Creation Lock (ruled 2026-12-19, confirmed
    for the merge 2026-12-23, replacing the earlier plan to hide the Perks
-   section at the lock). Built 2026-12-23 (Todo 24 step d, awaiting sandbox):
+   section at the lock). Done 2026-12-24 (Todo 24 step d, sandbox passed):
    the tab keeps the `perks` value and `act_perks`, labelled by
    `perks_flaws_tab-u`; its div is `.sheet-perks-flaws` and holds a
    `.sheet-flaws` wrapper then a `.sheet-perks` wrapper, so the old tab CSS
@@ -41,7 +41,7 @@ tracked as Todo 24.
    Lifestyle, Possessions, Cybertech, NPCs, Change Log. The tabs used at the table
    go on top; Choice Summary sits under Skills, and Ledger beside Lifestyle. The
    summary label becomes "Choice Summary" (2026-12-23). Tracked as Todo 24 step
-   (e); built 2026-12-24, awaiting sandbox: three `.sheet-tab-row` bars, each
+   (e); done 2026-12-24 (sandbox passed; Todo 24 archived): three `.sheet-tab-row` bars, each
    button at most `calc(100% / 6)` wide. It replaced the 2026-12-09 target row set, kept here for the record: the **top row** becomes Skills, Ancestry,
    Background, Careers, **Summary**, Tracker, Ledger, Change Log (exactly eight,
    so the 104.75px maximum is unchanged); then Combat, Spells, Cybertech, Gear,

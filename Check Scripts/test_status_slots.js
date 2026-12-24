@@ -12,6 +12,7 @@
  *   C  the CSS (comments stripped): the Statuses wrapper is a two-column grid of four rows filled down the columns;
  *      the modifiers are a two-column grid under a heading that spans both, each button a Dice Rolls cell's 32px;
  *      the four blocks carry the .sheet-section border (1px var(--cs_dc_color)) inside their widths (item 124)
+ *      and their row draws no frame of its own, which set them 1px inside the top row's boxes (Todo 126)
  *   W  executing the status watcher: a condition goes in the fifth slot once the first four are taken, in the eighth
  *      once seven are, and only all eight full posts the Status Full card; clearing a condition empties its slot
  *
@@ -63,6 +64,8 @@ check("C5 a modifier button is as tall as a Dice Rolls cell", /height: 32px;/.te
 	const r = rule(`${P}.${c}`);
 	check(`C6 .${c} has the section border the top row's boxes have`, /border: 1px solid var\(--cs_dc_color\);/.test(r) && /box-sizing: border-box;/.test(r), r);
 });
+const m3 = rule(`${P}.sheet-middle-3col`);
+check("C7 the middle row draws no frame of its own, so its blocks line up with the top row's boxes (Todo 126)", !!m3 && !/(^|;)\s*border(-left|-right|-top)?:/.test(m3) && !/padding: [1-9]/.test(m3), m3);
 check("C2 a status input fills its column", /width: 100%;/.test(rule(`${P}.sheet-statuses-input`)));
 
 /* W */

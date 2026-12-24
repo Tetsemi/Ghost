@@ -13,6 +13,10 @@
  *   X2  the Background limiter and applyExclusiveToSkillList both call it, and neither holds its own copy of the rule
  *   X3  executed Background limiter: with both members of an exclusive pair and three other skills ticked, the second member is
  *       unticked and locked, and the cap counts four ticked, so the other unticked skills stay unlocked
+ *   X4  the career skill limiter calls it for the primary career's sets (Todo 104, 2026-12-24; it had its own copy) and no longer
+ *       calls applyExclusiveToSkillList for that career; executed: a Dreamshaper with two Perform skills keeps the first in set order
+ *       and unticks and locks the second (a secondary-list set), an Icon with one Perform locks the other Performs (a primary-list
+ *       set), and a Mindbender writes no lock for an Etiquette its lists lack (item 125)
  *   L1  each wrapper is one call with its own section and field; executed, ticking a location box unticks the row's other six
  *       and touches no other row; unticking clears nothing
  *
@@ -40,6 +44,15 @@ if (!/exclusiveSetUpdates\(/.test(bg)) bad("X2", "the Background limiter does no
 if (RULE.test(bg)) bad("X2", "the Background limiter still holds its own copy of the exclusive rule");
 if (!/exclusiveSetUpdates\(/.test(ap)) bad("X2", "applyExclusiveToSkillList does not call exclusiveSetUpdates");
 if (RULE.test(ap)) bad("X2", "applyExclusiveToSkillList still holds its own copy of the exclusive rule");
+{
+	const lim = body("registerCareerSkillLimiter");
+	const cut = lim.indexOf('getSectionIDs("repeating_secondarycareer"');
+	const primary = cut > -1 ? lim.slice(0, cut) : "";
+	if (cut < 0) bad("X4", "the secondary career part of the career limiter was not found");
+	if (!/exclusiveSetUpdates\(listedSets,/.test(primary)) bad("X4", "the career limiter does not apply exclusiveSetUpdates to the primary career's sets");
+	if (/checkedSkill/.test(primary)) bad("X4", "the career limiter still holds its own copy of the exclusive rule");
+	if (/applyExclusiveToSkillList\(/.test(primary)) bad("X4", "the primary career still runs applyExclusiveToSkillList as well");
+}
 if (!/const enforceLfLocExclusive = \(eventInfo\) => enforceLocExclusive\("repeating_lifestylefeatures", "lf_loc", eventInfo\);/.test(code))
 	bad("L1", "enforceLfLocExclusive is not a one-line wrapper of enforceLocExclusive");
 if (!/const enforceLaLocExclusive = \(eventInfo\) => enforceLocExclusive\("repeating_lifestyleamenities", "la_loc", eventInfo\);/.test(code))
@@ -58,7 +71,7 @@ const realLog = console.log;
 console.log = () => {};
 let mod;
 try {
-	mod = new Function(js + "\nreturn { exclusiveSetUpdates, registerBackgroundSkillLimiterV2, backgroundDataMap, enforceLfLocExclusive, enforceLaLocExclusive };")();
+	mod = new Function(js + "\nreturn { exclusiveSetUpdates, registerBackgroundSkillLimiterV2, backgroundDataMap, enforceLfLocExclusive, enforceLaLocExclusive, registerCareerSkillLimiter };")();
 } catch (e) { console.log = realLog; console.log("FAIL - the worker threw while loading: " + e.message); process.exit(1); }
 
 try {
@@ -75,6 +88,25 @@ try {
 	if (!r.locked.has("lk_a") || !r.locked.has("lk_c") || r.locked.has("lk_b")) bad("X1", "the locks it reports are wrong");
 	r = mod.exclusiveSetUpdates(sets, {}, cb, lk);
 	if (r.update.lk_a !== "0" || r.update.lk_b !== "0" || r.update.lk_c !== "0" || r.locked.size) bad("X1", `none ticked: ${JSON.stringify(r.update)}`);
+
+	/* X4 (executed): getAttrs and setAttrs here run their callbacks at once, so the store holds the result when the call returns */
+	const limit = (career, ticks) => {
+		STORE = { primary_career: career }; WRITES = [];
+		ticks.forEach((k) => (STORE[`cs_${career}_${k}_mdr_checkbox`] = "1"));
+		const sw = globalThis.setAttrs;
+		globalThis.setAttrs = (o, opt, cb) => { Object.assign(STORE, o); sw(o, opt, cb); };
+		mod.registerCareerSkillLimiter();
+		globalThis.setAttrs = sw;
+		return STORE;
+	};
+	let w = limit("dreamshaper", ["perform_dance", "perform_vocal"]);
+	if (w.cs_dreamshaper_perform_dance_mdr_checkbox !== "1" || w.cs_dreamshaper_perform_vocal_mdr_checkbox !== "0" || w.cs_dreamshaper_perform_vocal_mdr_checkbox_lock !== "1" || w.cs_dreamshaper_perform_dance_mdr_checkbox_lock !== "0")
+		bad("X4", `Dreamshaper with Dance and Vocal should keep Dance and untick and lock Vocal: ${JSON.stringify({ d: w.cs_dreamshaper_perform_dance_mdr_checkbox, v: w.cs_dreamshaper_perform_vocal_mdr_checkbox, vl: w.cs_dreamshaper_perform_vocal_mdr_checkbox_lock })}`);
+	w = limit("icon", ["perform_acting"]);
+	if (w.cs_icon_perform_dance_mdr_checkbox_lock !== "1" || w.cs_icon_perform_acting_mdr_checkbox_lock !== "0") bad("X4", "Icon with Acting should lock the other Performs");
+	w = limit("mindbender", ["etiquette_magi"]);
+	if (w.cs_mindbender_etiquette_military_mdr_checkbox_lock !== "1") bad("X4", "Mindbender with Etiquette (Magi) should lock the other listed Etiquettes");
+	if ("cs_mindbender_etiquette_feran_mdr_checkbox_lock" in w) bad("X4", "Mindbender wrote a lock for Etiquette (Feran), which its lists lack");
 
 	/* X3: a synthetic background, seven trained skills, one exclusive pair */
 	mod.backgroundDataMap.zz_test = { trained_skills: ["sa", "sb", "sc", "sd", "se", "sf", "sg"], exclusive_skill_sets: [["sa", "sb"]] };
@@ -111,4 +143,4 @@ try {
 
 console.log = realLog;
 if (fails.length) { fails.forEach((f) => console.log("FAIL - " + f)); process.exit(1); }
-console.log("PASS - one exclusive skill set rule for Careers and Backgrounds, one location rule for the Lifestyle rows");
+console.log("PASS - one exclusive skill set rule for Careers (the career limiter included) and Backgrounds, one location rule for the Lifestyle rows");

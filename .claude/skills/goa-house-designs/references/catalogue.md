@@ -54,7 +54,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 
 ## Ticking one unticks the others
 - **Data-driven buttons:** a `weaponToggleFamilies` entry with `kind: "exclusive"` (Quick and Focused Aim).
-- **Skill sets:** `exclusiveSetUpdates(sets, values, cbName, lockName)`, the pure rule (D7): Careers call it through `applyExclusiveToSkillList(careerKey, skills, makeAttrName)`, and the Background limiter calls it directly before its 5-skill cap. `registerCareerSkillLimiter` still holds an older inline copy for the primary career, not yet folded in.
+- **Skill sets:** `exclusiveSetUpdates(sets, values, cbName, lockName)`, the pure rule (D7): `registerCareerSkillLimiter` calls it directly for the primary career's sets, keeping only the skills on the career's lists and writing normally so the T boxes hear an untick (Todo 104, 2026-12-24; it held its own copy); secondary careers' primary lists go through `applyExclusiveToSkillList(careerKey, skills, makeAttrName)`, which filters to one list and writes silently; the Background limiter calls it directly before its 5-skill cap. Every set lies within one list, as the book prints each choice as one "(Specify)" entry.
 - **Location boxes in a repeating row:** `enforceLocExclusive(section, field, eventInfo)` (D8), as the Lifestyle feature and amenity rows use it.
 - **Toggle buttons in a repeating row:** one hidden input holding a combined value with the buttons as immediate siblings, `[value="X"] + button` (`attr_attack_mode_toggle` with `sheet-roll-impale` / `sheet-roll-noimpale`). Two toggle inputs do not work.
 

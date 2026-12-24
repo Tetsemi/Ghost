@@ -71027,17 +71027,13 @@ const registerCareerSkillLimiter = () => {
 			const secAttrs = getCareerSkillAttrs(primaryCareer, "secondary");
 			const lockAttrs = getLockAttrs(secAttrs);
 			const exclusiveSets = careerDataMap[primaryCareer]?.exclusive_skill_sets || [];
-			const exclusiveSkills = new Set(exclusiveSets.flat());
-
-			// NEW: Apply exclusive-set behavior to PRIMARY skills (if defined)
-			if (exclusiveSets.length) {
-				const priSkills = Object.keys(careerDataMap[primaryCareer]?.primary_skills || {});
-				applyExclusiveToSkillList(
-					primaryCareer,
-					priSkills,
-					(skill) => `cs_${primaryCareer}_${skill}_mdr_checkbox`
-				);
-			}
+			/* The exclusive sets as they apply here: only skills on the career's lists (a set may name a skill a list
+			   lacks, item 125, which has no checkbox), and only sets left with two or more. Every set lies within one
+			   list (Icon and Pathfinder primary, the rest secondary), as the book prints each as one "(Specify)" entry. */
+			const listedSkills = new Set([...Object.keys(careerDataMap[primaryCareer]?.primary_skills || {}), ...Object.keys(careerDataMap[primaryCareer]?.secondary_skills || {})]);
+			const listedSets = exclusiveSets.map(set => set.filter(skill => listedSkills.has(skill))).filter(set => set.length > 1);
+			const exclusiveSkills = new Set(listedSets.flat());
+			const skillBox = (skill) => `cs_${primaryCareer}_${skill}_mdr_checkbox`;
 
 			getAttrs([...priAttrs, ...secAttrs, ...lockAttrs], values => {
 				const updates = {};
@@ -71046,20 +71042,9 @@ const registerCareerSkillLimiter = () => {
 				if (debug_on) console.log("  → Primary Attrs:", priAttrs);
 				if (debug_on) console.log("  → Secondary Attrs:", secAttrs);
 
-				// === Enforce Exclusive Skill Set Logic Only (SECONDARY skills) ===
-				exclusiveSets.forEach(set => {
-					const checkedSkill = set.find(skill => values[`cs_${primaryCareer}_${skill}_mdr_checkbox`] === "1");
-					set.forEach(skill => {
-						const checkbox = `cs_${primaryCareer}_${skill}_mdr_checkbox`;
-						const lock = `${checkbox}_lock`;
-						if (checkedSkill && skill !== checkedSkill) {
-							updates[checkbox] = "0";
-							updates[lock] = "1";
-						} else {
-							updates[lock] = "0";
-						}
-					});
-				});
+				// === Exclusive skill sets, primary and secondary: the shared rule (Todo 104, 2026-12-24; it had its own copy) ===
+				// Ordinary writes, so the T boxes and summaries hear an untick.
+				Object.assign(updates, exclusiveSetUpdates(listedSets, values, skillBox, (skill) => `${skillBox(skill)}_lock`).update);
 
 		// === Unlock all non-exclusive secondary skills ===
 				secAttrs.forEach(attr => {

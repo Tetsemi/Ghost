@@ -28,7 +28,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 ## Switching a block on or off, or between two views: the Show prerequisites toggle
 - **Markup:** a visually hidden checkbox (`.sheet-prereq-toggle`) directly followed by a `.sheet-talent-toolbar` holding a `.sheet-prereq-toggle-label` for it; the shared CSS draws the tick with `+` (so nothing may sit between the two) and right-aligns the toolbar. The checkbox comes before every block it controls, as their sibling, and a `:checked ~` (or `:not(:checked) ~`) rule shows or hides them. A view that should start on carries `checked`, which Roll20 takes as the default.
 - **CSS:** none for the control itself; one hide rule per block, scoped to the tab.
-- **Copy from:** an ancestry tier's `attr_show_<race>_talent_prereqs_t<N>`, or the Choices Summary grouping (`attr_summary_group_by_type`, checked shows By Type, unchecked By Source; Todo 24). The career trees have their own copy (`.sheet-career-prereq-toggle`).
+- **Copy from:** an ancestry tier's `attr_show_<race>_talent_prereqs_t<N>`, or the Choice Summary grouping (`attr_summary_group_by_type`, checked shows By Type, unchecked By Source; Todo 24). The career trees have their own copy (`.sheet-career-prereq-toggle`).
 - **Don't:** a select or a worker-written attr for a two-way view; the checkbox needs no worker.
 
 ## Zone, then District

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
- * Ghost of Arcadia — Summary Text and Summary Type merged into one Choices Summary tab (Todo 24 steps b and c, 2026-12-23).
+ * Ghost of Arcadia — Summary Text and Summary Type merged into one Choice Summary tab (Todo 24 steps b and c, 2026-12-23).
  *
  * The UI restructure ruled (2026-08-17/18) one Summary tab with a Source/Type grouping toggle, the "?" rules drawer kept,
- * and alias CSS rules for the retired stored tab value; the label "Choices Summary" was ruled 2026-12-09. Kameron chose
+ * and alias CSS rules for the retired stored tab value; the label "Choices Summary" was ruled 2026-12-09 and changed to "Choice Summary" by Kameron on 2026-12-23. Kameron chose
  * the Show prerequisites toggle design for the switch, By Type as the default, and the By Source view as it was
  * (2026-12-23). The tab keeps the summary_text value and class; a character whose selected_tab still holds summary_type
  * must open on it, not on a blank page, because nothing writes that attr back.
@@ -38,7 +38,7 @@ check("B3 tabList has summary_text", tabList.includes('"summary_text"'));
 check("B4 tabList no longer has summary_type", !tabList.includes('"summary_type"'));
 
 /* M */
-check("M1 one Choices Summary tab", (markup.match(/class="sheet-tab-content sheet-summary-text"/g) || []).length === 1);
+check("M1 one Choice Summary tab", (markup.match(/class="sheet-tab-content sheet-summary-text"/g) || []).length === 1);
 check("M2 no Summary Type tab", !/class="sheet-tab-content sheet-summary-type"/.test(markup));
 const start = markup.indexOf('<div class="sheet-tab-content sheet-summary-text">');
 const end = markup.indexOf('<div class="sheet-tab-content', start + 10);
@@ -67,7 +67,7 @@ const type = tab.slice(tab.indexOf('<div class="sheet-summary-type">'));
 /* C */
 const P = ".ui-dialog .tab-content .charsheet ";
 check("C1 summary_type shows the merged tab", css.includes(`${P}.sheet-tab-controller[value="summary_type"] ~ .sheet-summary-text`));
-check("C2 summary_type lights the Choices Summary button", css.includes(`${P}.sheet-tab-controller[value="summary_type"] ~ .sheet-tab-buttons button[name="act_summary_text"]`));
+check("C2 summary_type lights the Choice Summary button", css.includes(`${P}.sheet-tab-controller[value="summary_type"] ~ .sheet-tab-buttons button[name="act_summary_text"]`));
 check("C3 no rule shows the old Summary Type tab or button", !/sheet-tab-controller\[value="summary_type"\] ~ \.sheet-summary-type/.test(css) && !css.includes('act_summary_type'));
 const hide = css.match(/([^{}]*)\{ display: none; \}/g) || [];
 const hidden = (sel) => hide.some((r) => r.split("{")[0].split(",").map((s) => s.trim()).includes(sel));
@@ -75,7 +75,7 @@ check("C4 checked hides By Source", hidden(`${P}.sheet-summary-text .sheet-summa
 check("C5 unchecked hides By Type", hidden(`${P}.sheet-summary-text .sheet-summary-group-toggle:not(:checked) ~ .sheet-summary-type`));
 
 /* T */
-check("T1 the tab reads Choices Summary", TR["summary_text-u"] === "Choices Summary");
+check("T1 the tab reads Choice Summary", TR["summary_text-u"] === "Choice Summary");
 check("T2 the toggle reads Group by Type", TR["summary_group_by_type-u"] === "Group by Type");
 check("T3 summary_type-u is retired with its button", !("summary_type-u" in TR) && !html.includes("summary_type-u"));
 
@@ -84,4 +84,4 @@ if (fails.length) {
 	fails.forEach((f) => console.log("  " + f));
 	process.exit(1);
 }
-console.log("PASS test_summary_merge: one Choices Summary tab groups by Type by default, switches to Source, and opens for a stored summary_type");
+console.log("PASS test_summary_merge: one Choice Summary tab groups by Type by default, switches to Source, and opens for a stored summary_type");

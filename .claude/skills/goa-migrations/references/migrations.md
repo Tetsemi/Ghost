@@ -17,7 +17,7 @@ tracked as Todo 24.
    and full effect, no invented types), the last section, Flaws then Perks,
    built by `buildPerksFlawsSummary` after the Perk and Flaw summaries write.
    Built 2026-12-23 (Todo 24 steps b and c, awaiting sandbox): one tab,
-   `summary_text`, labelled "Choices Summary", with a "Group by Type" checkbox
+   `summary_text`, labelled "Choice Summary" (renamed from "Choices Summary" 2026-12-23), with a "Group by Type" checkbox
    in the Show prerequisites design, checked by default (Kameron), so By Type
    shows and By Source (the old Summary Text, unchanged) hides; unchecked swaps
    them. `summary_type` is gone from the bar and `tabList` and shows the merged

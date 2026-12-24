@@ -1608,8 +1608,10 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
      (test_ancestry_reconcile.js). syncSkillPicks (2026-12-13) logs Ancestry rows for skill picks and never unticks a talent (test_skill_picks.js).
      initVehicleModPresets (2026-12-21) logs one Vehicle row per retired vehicle mod it clears (test_retired_vehicle_mods.js); no career talent.
      reconcileRetiredCareerSkills (2026-12-23) clears career SKILL ticks a rules change took off a career's list, silently, and writes its own
-     Career row (test_skill_group_move.js); it unticks no career talent. */
-  const ALLOWED = { initVehicleModPresets: "retired vehicle mod clearer", registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger", reconcileSpellPresets: "spell reconciler", migrateBackgroundXp: "background XP migration", syncPrimarySpellXp: "primary Spell XP sync", migrateTalentSkillRefund: "talent skill refund retirement", updateTalentEnables: "ancestry reconciler", syncSkillPicks: "skill pick logger", reconcileRetiredCareerSkills: "retired career skill clearer" };
+     Career row (test_skill_group_move.js); it unticks no career talent.
+     registerSkillChoiceWatcher (2026-12-24, Todo 127) logs the Background skill ticks a player makes through a skill choice
+     row (test_skill_choices.js W6); career skill ticks it writes are not logged, and it unticks no career talent. */
+  const ALLOWED = { initVehicleModPresets: "retired vehicle mod clearer", registerSkillChoiceWatcher: "skill choice rows", registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger", reconcileSpellPresets: "spell reconciler", migrateBackgroundXp: "background XP migration", syncPrimarySpellXp: "primary Spell XP sync", migrateTalentSkillRefund: "talent skill refund retirement", updateTalentEnables: "ancestry reconciler", syncSkillPicks: "skill pick logger", reconcileRetiredCareerSkills: "retired career skill clearer" };
   const tops = [...code.matchAll(/^const (\w+) = /gm)].map(m => [m.index, m[1]]);
   const callers = new Set();
   for (const m of code.matchAll(/(?<![\w.])logChange\(/g)) {

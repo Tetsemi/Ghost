@@ -5152,7 +5152,8 @@ select[name="attr_damage_bonus"] {
 	justify-content: flex-start;
 }
 
-.ui-dialog .tab-content .charsheet .sheet-skill-choice > label {
+.ui-dialog .tab-content .charsheet .sheet-skill-choice > label,
+.ui-dialog .tab-content .charsheet .sheet-skill-choice > .sheet-bg-skill-label {
 	flex: 0 0 6em;
 	width: 6em;
 	margin: 0;
@@ -5170,6 +5171,19 @@ select[name="attr_damage_bonus"] {
 	color: var(--cs_input_text);
 	border: 1px solid var(--cs_input_border);
 	box-sizing: border-box;
+}
+
+/* The Background tab's trained skill column is narrower than a career column, so there the select takes its own line
+   under the label, indented to the label, at the column's full width */
+.ui-dialog .tab-content .charsheet .sheet-bg-skill-row.sheet-skill-choice {
+	flex-wrap: wrap;
+	row-gap: 2px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-bg-skill-row.sheet-skill-choice .sheet-skill-choice-select {
+	flex: 1 1 100%;
+	min-width: 0;
+	margin: 0 4px 0 26px;
 }
 
 /* Lock behavior (already defined in your CSS) remains unchanged */

@@ -2,16 +2,17 @@
 /*
  * Ghost of Arcadia — exclusive skill sets shown as one choice row (Todo 127, 2026-12-24).
  *
- * Kameron's design: where a career offers one skill out of a set (Etiquette, Perform, Survival, Science), the Career tab
- * shows one row: a checkbox, the family label and a select whose first option is the skill pick placeholder, instead of a
+ * Kameron's design: where a career or background offers one skill out of a set (Etiquette, Perform, Survival, Science,
+ * Firearms, Pilot, Tradecraft), the Career or Background tab shows one row: a checkbox, the family label and a select whose first option is the skill pick placeholder, instead of a
  * row per skill held by locks. Ruled the same day: the box and select stay changeable after the Character Creation Lock.
  * The per-skill ticks stay the record every other part of the sheet reads; the row is a view of them.
- *   M  markup, for every career set (kept to the career's listed skills): one .sheet-skill-choice row with the box, its lock,
- *      the family label and a select whose options are the set's skills in label order after the placeholder; the members
- *      keep their tick and lock as hidden fields inside it and have no visible checkbox anywhere
+ *   M  markup, for every career and background set (kept to the listed or trained skills): one .sheet-skill-choice row
+ *      with the box after its lock, the family label and a select whose options are the set's skills in label order after
+ *      the placeholder; the members keep their tick and lock as hidden fields inside it, after the select (the Background
+ *      lock rule reaches later siblings), and have no visible checkbox in that career's or background's block
  *   C  the CSS (comments stripped): the row's label has a fixed width so every select starts after it, and the select has
  *      an explicit width and takes the rest of the row (Roll20's own select width left it narrow at the far right in the
- *      sandbox, 2026-12-24)
+ *      sandbox, 2026-12-24); on the narrower Background column the select wraps to its own line at full width
  *   W  executing the worker:
  *      W1 ticking the box with nothing chosen ticks nothing; choosing a skill ticks it; choosing another moves the tick;
  *         unticking the box clears it
@@ -20,6 +21,9 @@
  *      W4 on open, a box left ticked on a skill whose tick something else cleared is unticked
  *      W5 the limiter locks a secondary career's choice box when another secondary skill is the one chosen, and unlocks it
  *         when the row holds the choice; a primary career's choice box never locks
+ *      W6 backgrounds: a choice ticks bg_<skill>, every background row that lists the skill follows it, the tick is logged
+ *         once, By Player, by the row (the tick handler skips it), the Background limiter locks the box once five other
+ *         skills are ticked, and a locked row ticks nothing
  *
  * Usage: node test_skill_choices.js ghost_of_arcadia.html
  */
@@ -54,7 +58,7 @@ Object.assign(globalThis, {
 	startRoll() {}, finishRoll() {},
 });
 let W;
-try { W = new Function(js + "\n;return { careerDataMap, careerSkillChoices, allSkillChoices, reconcileSkillChoices, registerCareerSkillLimiter };")(); }
+try { W = new Function(js + "\n;return { careerDataMap, careerSkillChoices, backgroundSkillChoices, allSkillChoices, reconcileSkillChoices, registerCareerSkillLimiter, registerBackgroundSkillLimiterV2, registerChangeLogWatchers };")(); }
 catch (e) { console.log = quiet.log; console.log(`FAIL test_skill_choices: the worker has no skill choice functions (${e.message})`); process.exit(1); }
 const drain = () => { let n = 0; while (q.length && n < 200000) { q.shift()(); n++; } };
 
@@ -63,23 +67,37 @@ const lab = (k) => TR[`${k}-u`] || k;
 const famOf = (k) => lab(k).split(" (")[0];
 const labelOrder = (keys) => { const other = keys.filter((k) => k.endsWith("_other")); return [...keys.filter((k) => !other.includes(k)).sort((a, b) => famOf(a).localeCompare(famOf(b)) || lab(a).localeCompare(lab(b))), ...other]; };
 const choices = W.allSkillChoices();
-check("M0 the career sets were found", choices.length >= 12, String(choices.length));
+check("M0 the sets were found: 12 career, 14 background", choices.filter((c) => c.kind === "career").length === 12 && choices.filter((c) => c.kind === "background").length === 14, `${choices.filter((c) => c.kind === "career").length} / ${choices.filter((c) => c.kind === "background").length}`);
+const blockOf = (ch) => {
+	if (ch.kind !== "background") return markup;
+	const a = markup.indexOf(`<div class="sheet-bgblock sheet-bg-${ch.owner} sheet-bgblock-v2">`);
+	const b = markup.indexOf('<div class="sheet-bgblock ', a + 10);
+	return markup.slice(a, b < 0 ? undefined : b);
+};
+/* the whole row element around position i: from its opening div to the div that closes it */
+const rowAt = (block, i) => {
+	const start = block.lastIndexOf("<div", block.lastIndexOf('sheet-skill-choice">', i));
+	if (start < 0) return "";
+	const re = /<div\b|<\/div>/g; re.lastIndex = start; let d = 0, m;
+	while ((m = re.exec(block))) { d += m[0] === "</div>" ? -1 : 1; if (d === 0) return block.slice(start, m.index + 6); }
+	return "";
+};
 for (const ch of choices) {
-	const career = ch.box.match(/^cs_(.+?)_[a-z]+_choice_mdr_checkbox$/)?.[1];
-	const fam = ch.choice.replace(`cs_${career}_`, "").replace(/_choice$/, "");
-	const i = markup.indexOf(`<input type="checkbox" name="attr_${ch.box}" value="1"/>`);
-	const start = markup.lastIndexOf('<div class="sheet-career-skill-wrapper sheet-skill-choice">', i);
-	const row = i < 0 || start < 0 ? "" : markup.slice(start, markup.indexOf("\n\t", markup.indexOf("</select>", i)) + 1 + markup.slice(markup.indexOf("</select>", i)).search(/<\/div>/));
-	check(`M1 ${ch.choice}: a choice row with its box after its lock`, !!row && row.includes(`<input type="hidden" name="attr_${ch.box}_lock" value="0"/>\n`) && row.indexOf(`attr_${ch.box}_lock`) < row.indexOf(`name="attr_${ch.box}"`));
-	check(`M2 ${ch.choice}: labelled ${lab(fam)}`, row.includes(`<label><span data-i18n="${fam}-u">${lab(fam)}</span></label>`) && !!TR[`${fam}-u`]);
+	const fam = ch.choice.replace(ch.kind === "career" ? `cs_${ch.owner}_` : `bg_${ch.owner}_`, "").replace(/_choice$/, "");
+	const block = blockOf(ch);
+	const i = block.indexOf(`<input type="checkbox" name="attr_${ch.box}" value="1"/>`);
+	const row = i < 0 ? "" : rowAt(block, i);
+	check(`M1 ${ch.choice}: a choice row with its box after its lock`, !!row && row.includes(`<input type="hidden" name="attr_${ch.lock}" value="0"/>`) && row.indexOf(`attr_${ch.lock}"`) < row.indexOf(`name="attr_${ch.box}"`));
+	check(`M2 ${ch.choice}: labelled ${lab(fam)}`, row.includes(`<span data-i18n="${fam}-u">`) && !!TR[`${fam}-u`]);
 	const sel = (row.match(new RegExp(`<select name="attr_${ch.choice}" class="sheet-skill-choice-select">([\\s\\S]*?)</select>`)) || [])[1] || "";
 	const opts = [...sel.matchAll(/<option value="([^"]*)"( data-i18n="([^"]+)")?[^>]*>/g)].map((m) => [m[1], m[3]]);
 	check(`M3 ${ch.choice}: the placeholder first, selected`, opts[0] && opts[0][0] === "" && opts[0][1] === "skill_pick_skill-u" && /<option value="" data-i18n="skill_pick_skill-u" selected>/.test(sel));
 	const want = labelOrder(ch.skills);
 	check(`M4 ${ch.choice}: the set's skills in label order`, JSON.stringify(opts.slice(1).map((o) => o[0])) === JSON.stringify(want) && opts.slice(1).every((o) => o[1] === `${o[0]}-u`), opts.slice(1).map((o) => o[0]).join(","));
+	const after = row.slice(row.indexOf("</select>"));
 	ch.skills.forEach((k) => {
-		check(`M5 ${ch.choice}: ${k} keeps its tick and lock as hidden fields in the row`, row.includes(`<input type="hidden" name="attr_${ch.skillBox(k)}" value="0"/>`) && row.includes(`<input type="hidden" name="attr_${ch.skillBox(k)}_lock" value="0"/>`));
-		check(`M6 ${ch.choice}: ${k} has no visible checkbox`, !markup.includes(`<input type="checkbox" name="attr_${ch.skillBox(k)}"`));
+		check(`M5 ${ch.choice}: ${k} keeps its tick and lock as hidden fields after the select`, after.includes(`<input type="hidden" name="attr_${ch.skillBox(k)}" value="0"/>`) && after.includes(`<input type="hidden" name="attr_${ch.skillLock(k)}" value="0"/>`));
+		check(`M6 ${ch.choice}: ${k} has no visible checkbox in its block`, !block.includes(`<input type="checkbox" name="attr_${ch.skillBox(k)}"`));
 	});
 }
 
@@ -89,10 +107,12 @@ for (const ch of choices) {
 	const css = fs.readFileSync(cssPath, "utf8").replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 	const rule = (sel) => { const m = css.match(new RegExp(`(?:^|\\})\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`)); return m ? m[1] : ""; };
 	const P = ".ui-dialog .tab-content .charsheet ";
-	const lb = rule(`${P}.sheet-skill-choice > label`), se = rule(`${P}.sheet-skill-choice-select`);
+	const lb = rule(`${P}.sheet-skill-choice > label, ${P}.sheet-skill-choice > .sheet-bg-skill-label`), se = rule(`${P}.sheet-skill-choice-select`);
 	check("C1 the row's label has a fixed width", /flex: 0 0 6em;/.test(lb) && /width: 6em;/.test(lb), lb);
 	check("C2 the select fills the rest of the row with an explicit width", /flex: 1 1 auto;/.test(se) && /width: auto;/.test(se) && /min-width: 13em;/.test(se), se);
 	check("C3 the row starts its items at the left", /justify-content: flex-start;/.test(rule(`${P}.sheet-skill-choice`)));
+	const bw = rule(`${P}.sheet-bg-skill-row.sheet-skill-choice .sheet-skill-choice-select`);
+	check("C4 on the narrower Background column the select takes its own line at full width", /flex: 1 1 100%;/.test(bw) && /min-width: 0;/.test(bw) && /flex-wrap: wrap;/.test(rule(`${P}.sheet-bg-skill-row.sheet-skill-choice`)), bw);
 }
 
 /* W */
@@ -132,10 +152,37 @@ if (mb) {
 	check("W5c a primary career's choice box does not lock", S[`${mb.box}_lock`] === "0", S[`${mb.box}_lock`]);
 }
 
+/* W6: backgrounds */
+{
+	const fr = W.backgroundSkillChoices("fringer")[0], no = W.backgroundSkillChoices("nomad")[0];
+	check("W6a the Fringer and Nomad Survival rows were found", !!fr && !!no && fr.choice === "bg_fringer_survival_choice" && no.choice === "bg_nomad_survival_choice");
+	if (fr && no) {
+		W.registerChangeLogWatchers();
+		const player = (k, v) => { S[k] = v; dispatch(k, v, "player"); drain(); };
+		const logged = () => Object.keys(S).filter((k) => /^repeating_changelog_.+_log_subject$/.test(k)).map((k) => [S[k], S[k.replace(/_log_subject$/, "_log_by")]]);
+		S = { background_choice: "fringer", background_locked_choice: "fringer" };
+		player(fr.box, "1"); player(fr.choice, "survival_wilderness");
+		check("W6b choosing Wilderness ticks bg_survival_wilderness", S.bg_survival_wilderness_mdr_checkbox === "1");
+		check("W6c the Nomad row, which lists the same skill, follows it", S[no.box] === "1" && S[no.choice] === "survival_wilderness");
+		const rows = logged().filter(([subj]) => /Wilderness/.test(subj));
+		check("W6d the tick is logged once, By Player", rows.length === 1 && rows[0][1] === TR["changelog_by_player-u"], JSON.stringify(logged()));
+		W.registerBackgroundSkillLimiterV2();
+		const others = ["athletics", "coordination", "insight", "navigate", "perception"];
+		S = { background_choice: "fringer" }; others.forEach((k) => (S[`bg_${k}_mdr_checkbox`] = "1"));
+		dispatch("background_choice", "fringer"); drain();
+		check("W6e with five other skills ticked the Background limiter locks the row's box", S[fr.lock] === "1", String(S[fr.lock]));
+		S[fr.box] = "1"; player(fr.choice, "survival_urban");
+		check("W6f a locked row ticks nothing", S.bg_survival_urban_mdr_checkbox !== "1");
+		S = { background_choice: "fringer" }; others.slice(0, 4).forEach((k) => (S[`bg_${k}_mdr_checkbox`] = "1"));
+		dispatch("background_choice", "fringer"); drain();
+		check("W6g with four ticked the row's box is unlocked", S[fr.lock] === "0", String(S[fr.lock]));
+	}
+}
+
 console.log = quiet.log; console.warn = quiet.warn;
 if (fails.length) {
 	console.log(`FAIL test_skill_choices: ${fails.length} problem(s)`);
 	fails.slice(0, 40).forEach((f) => console.log("  " + f));
 	process.exit(1);
 }
-console.log(`PASS test_skill_choices: ${choices.length} career sets shown as one choice row each, kept in step with their per-skill ticks both ways, migrated on open, and locked only when another secondary skill is chosen`);
+console.log(`PASS test_skill_choices: ${choices.length} career and background sets shown as one choice row each, kept in step with their per-skill ticks both ways, migrated on open, locked only when every member is, and logged as the player's on the Background tab`);

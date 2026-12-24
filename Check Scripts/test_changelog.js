@@ -281,7 +281,8 @@ spRemoved({});
 check("SP7 an empty removal does not throw and the manual spell section is not logged", !HANDLERS.some((h) => h.events.includes("remove:repeating_spellsmdr")));
 
 /* ── B. Background tab: every control is logged ──────────────────────── */
-const bgSkillAttrs = [...new Set([...html.matchAll(/name="attr_(bg_[a-z0-9_]+_mdr_checkbox)"/g)].map((m) => m[1]))];
+/* The skill choice rows' own boxes (bg_<background>_<family>_choice_mdr_checkbox, Todo 127) are not trained skills: the row's watcher logs the tick it writes (test_skill_choices.js W6). */
+const bgSkillAttrs = [...new Set([...html.matchAll(/name="attr_(bg_[a-z0-9_]+_mdr_checkbox)"/g)].map((m) => m[1]))].filter((a) => !/_choice_mdr_checkbox$/.test(a));
 const bgItemVals = [...html.matchAll(/name="attr_background_starting_item_choice"[^>]*value="([^"]+)"/g)].map((m) => m[1]);
 const bgContactVals = [...html.matchAll(/name="attr_background_contact_choice"[^>]*value="([^"]+)"/g)].map((m) => m[1]);
 /* 64 distinct background skill checkboxes since Science (Alchemy) joined the Academic list (Todo 65, 2026-12-23). */

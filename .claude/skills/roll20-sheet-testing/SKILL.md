@@ -23,6 +23,7 @@ description: "Use before delivering any change to a Roll20 character sheet, or w
 ## CSS show/hide is behavior
 - A string check that a selector exists does not prove it matches. After adding or moving anything shown or hidden by CSS, load the real markup and stylesheet in headless Chrome and assert `getComputedStyle(el).display` for each controller value.
 - A worker test suite and gate can pass with the feature invisible: markup moved out of a `~` selector's reach, or new rules inserted inside an existing comment.
+- Turn transitions off (`* { transition: none !important }`) before reading computed colours or sizes in a headless render. Read straight after a value changes, `getComputedStyle` returns the value mid-transition: the GoA tab bar's background transition made a lit tab button read as unlit.
 - Test hover by asking the browser what is under the pointer (`document.elementFromPoint`), not by forcing the bubble visible: a target that never receives the hover looks right in a forced render.
 - An offline render of the raw markup is not Roll20's page: repeating rows sit in a fieldset there and in a `.repcontainer` in Roll20 (see roll20-sheet-css).
 - Nor does it have Roll20's styles, so text the sheet does not size itself inherits the browser default of 16px, larger than in Roll20. Before measuring wrapping or clipping offline, set the page's base font size to Roll20's, or measure in the sandbox. Example (GoA, 2026-12-23): four skill names looked two lines high in a bare 16px render and sit on one line in Roll20.

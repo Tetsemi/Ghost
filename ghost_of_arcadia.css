@@ -2892,7 +2892,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="background"] ~ .sheet-background,
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="careers"] ~ .sheet-careers,
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="summary_text"] ~ .sheet-summary-text,
-.ui-dialog .tab-content .charsheet .sheet-tab-controller[value="summary_type"] ~ .sheet-summary-type,
+.ui-dialog .tab-content .charsheet .sheet-tab-controller[value="summary_type"] ~ .sheet-summary-text, /* alias: Summary Type merged into Choices Summary (Todo 24) */
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="ledger"] ~ .sheet-ledger,
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="tracker"] ~ .sheet-tracker,
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="combat"] ~ .sheet-combat,
@@ -2941,7 +2941,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="background"] ~ .sheet-tab-buttons button[name="act_background"],
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="careers"] ~ .sheet-tab-buttons button[name="act_careers"],
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="summary_text"] ~ .sheet-tab-buttons button[name="act_summary_text"],
-.ui-dialog .tab-content .charsheet .sheet-tab-controller[value="summary_type"] ~ .sheet-tab-buttons button[name="act_summary_type"],
+.ui-dialog .tab-content .charsheet .sheet-tab-controller[value="summary_type"] ~ .sheet-tab-buttons button[name="act_summary_text"], /* alias (Todo 24) */
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="ledger"] ~ .sheet-tab-buttons button[name="act_ledger"],
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="tracker"] ~ .sheet-tab-buttons button[name="act_tracker"],
 .ui-dialog .tab-content .charsheet .sheet-tab-controller[value="combat"] ~ .sheet-tab-buttons button[name="act_combat"],
@@ -10684,6 +10684,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	font-size: 100%;
 	line-height: 1.4;
 	padding: 4px;
+}
+
+/* Grouping toggle (Todo 24): the Show prerequisites design; checked shows By Type, unchecked By Source */
+.ui-dialog .tab-content .charsheet .sheet-summary-text .sheet-summary-group-toggle:checked ~ .sheet-summary-by-source,
+.ui-dialog .tab-content .charsheet .sheet-summary-text .sheet-summary-group-toggle:not(:checked) ~ .sheet-summary-type {
+	display: none;
 }
 
 /* ------------------------ Summary Text - End---------------------------------------------------- */

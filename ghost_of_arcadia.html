@@ -520,8 +520,7 @@
 			<button type="action" name="act_ancestry" data-i18n="ancestry-u">Ancestry</button>
 			<button type="action" name="act_background" data-i18n="background-u">Background</button>
 			<button type="action" name="act_careers" data-i18n="careers-u">Careers</button>
-			<button type="action" name="act_summary_text" data-i18n="summary_text-u">Summary Text</button>
-			<button type="action" name="act_summary_type" data-i18n="summary_type-u">Summary Type</button>			
+			<button type="action" name="act_summary_text" data-i18n="summary_text-u">Choices Summary</button>
 			<button type="action" name="act_tracker" data-i18n="tracker-u">Tracker</button>
 			<button type="action" name="act_ledger" data-i18n="ledger-u">Ledger</button>
 		</div>
@@ -31495,435 +31494,446 @@
 			</div>
 		</div>
 
-		<!-- -------------------------- Summary Text ------------------------- -->
+		<!-- -------------------------- Choices Summary ------------------------- -->
+		<!-- Summary Text and Summary Type merged into one tab (Todo 24 step b, ruled 2026-08-17/18). The tab keeps the
+		     summary_text value and class; a stored summary_type value shows it through the alias rule in the CSS (step c). -->
 		<div class="sheet-tab-content sheet-summary-text">
-			<h4 class="sheet-section-head" data-i18n="summary_text-u">Summary Text</h4>
+			<h4 class="sheet-section-head" data-i18n="summary_text-u">Choices Summary</h4>
 
-			<div class="sheet-section sheet-summary-collapsible">
-				<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-perks" name="attr_summary_perks_open" value="1"/>
+			<!-- Grouping: the Show prerequisites toggle design. Checked (the default, Kameron 2026-12-23) groups by Type,
+			     unchecked by Source. The controller stays before both groups so ~ reaches them. -->
+			<input type="checkbox" id="summary_group_by_type" class="sheet-prereq-toggle sheet-summary-group-toggle" name="attr_summary_group_by_type" value="1" checked/>
 
-				<h4 class="sheet-summary-header sheet-section-head">
-					<span data-i18n="perks_summary_header-u">Chosen Perks Summary</span>
-					<label class="sheet-top-collapse-hit" for="sheet-summary-perks"></label>
-				</h4>
+			<div class="sheet-talent-toolbar">
+				<label class="sheet-prereq-toggle-label" for="summary_group_by_type">
+					<span data-i18n="summary_group_by_type-u">Group by Type</span>
+				</label>
+			</div>
 
-				<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
-					<span name="attr_perk_summary"></span>
+			<!-- By Source: the former Summary Text tab -->
+			<div class="sheet-summary-by-source">
+				<div class="sheet-section sheet-summary-collapsible">
+					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-perks" name="attr_summary_perks_open" value="1"/>
+
+					<h4 class="sheet-summary-header sheet-section-head">
+						<span data-i18n="perks_summary_header-u">Chosen Perks Summary</span>
+						<label class="sheet-top-collapse-hit" for="sheet-summary-perks"></label>
+					</h4>
+
+					<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
+						<span name="attr_perk_summary"></span>
+					</div>
+				</div>
+
+				<div class="sheet-section sheet-summary-collapsible">
+					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-flaws" name="attr_summary_flaws_open" value="1"/>
+
+					<h4 class="sheet-summary-header sheet-section-head">
+						<span data-i18n="flaws_summary_header-u">Chosen Flaws Summary</span>
+						<label class="sheet-top-collapse-hit" for="sheet-summary-flaws"></label>
+					</h4>
+
+					<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
+						<span name="attr_flaw_summary"></span>
+					</div>
+				</div>
+
+				<div class="sheet-section sheet-summary-collapsible">
+					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-ancestry_traits" name="attr_summary_ancestry_traits_open" value="1"/>
+
+					<h4 class="sheet-summary-header sheet-section-head">
+						<span data-i18n="ancestry_traits_summary-u">Ancestry Traits Summary</span>
+						<label class="sheet-top-collapse-hit" for="sheet-summary-ancestry_traits"></label>
+					</h4>
+
+					<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
+						<span name="attr_trait_summary"></span>
+					</div>
+				</div>
+
+				<div class="sheet-section sheet-summary-collapsible">
+					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-chosen_talents" name="attr_summary_chosen_talents_open" value="1"/>
+
+					<h4 class="sheet-summary-header sheet-section-head">
+						<span data-i18n="chosen_talents_summary-u">Ancestory Talents Summary</span>
+						<label class="sheet-top-collapse-hit" for="sheet-summary-chosen_talents"></label>
+					</h4>
+
+					<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
+						<span name="attr_talent_summary"></span>
+					</div>
+				</div>
+
+				<div class="sheet-section sheet-summary-collapsible">
+					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-primary_career_talents" name="attr_summary_primary_career_talents_open" value="1"/>
+
+					<h4 class="sheet-summary-header sheet-section-head">
+						<span data-i18n="primary_career_talents_summary-u">Primary Career Talents Summary</span>
+						<label class="sheet-top-collapse-hit" for="sheet-summary-primary_career_talents"></label>
+					</h4>
+
+					<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
+						<span name="attr_primary_career_talent_summary"></span>
+					</div>
+				</div>
+
+				<div class="sheet-section sheet-summary-collapsible">
+					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-secondary_career_talents" name="attr_summary_secondary_career_talents_open" value="1"/>
+
+					<h4 class="sheet-summary-header sheet-section-head">
+						<span data-i18n="secondary_career_talents_summary-u">Secondary Career Talents Summary</span>
+						<label class="sheet-top-collapse-hit" for="sheet-summary-secondary_career_talents"></label>
+					</h4>
+
+					<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
+						<span name="attr_secondary_career_talent_summary"></span>
+					</div>
 				</div>
 			</div>
 
-			<div class="sheet-section sheet-summary-collapsible">
-				<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-flaws" name="attr_summary_flaws_open" value="1"/>
+			<!-- By Type: the former Summary Type tab -->
+			<div class="sheet-summary-type">
+				<!-- Talents by Type Summary -->
+				<div class="sheet-section">
 
-				<h4 class="sheet-summary-header sheet-section-head">
-					<span data-i18n="flaws_summary_header-u">Chosen Flaws Summary</span>
-					<label class="sheet-top-collapse-hit" for="sheet-summary-flaws"></label>
-				</h4>
+					<!-- Reaction -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-reaction" name="attr_summary_type_reaction_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_reaction-u">Reaction</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-reaction"></label>
+						</h4>
 
-				<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
-					<span name="attr_flaw_summary"></span>
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_reaction"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-reaction-text" name="attr_summary_type_reaction_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-reaction-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_reaction_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Special Immediate -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-special-immediate" name="attr_summary_type_special_immediate_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_special_immediate-u">Special Immediate</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-special-immediate"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_special_immediate"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-special-immediate-text" name="attr_summary_type_special_immediate_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-special-immediate-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_special_immediate_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Special -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-special" name="attr_summary_type_special_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_special-u">Special</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-special"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_special"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-special-text" name="attr_summary_type_special_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-special-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_special_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Action -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-action" name="attr_summary_type_action_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_action-u">Action</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-action"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_action"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-action-text" name="attr_summary_type_action_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-action-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_action_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Maneuver -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-maneuver" name="attr_summary_type_maneuver_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_maneuver-u">Maneuver</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-maneuver"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_maneuver"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-maneuver-text" name="attr_summary_type_maneuver_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-maneuver-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_maneuver_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Free Action -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-free-action" name="attr_summary_type_free_action_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_free_action-u">Free Action</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-free-action"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_free_action"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-free-action-text" name="attr_summary_type_free_action_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-free-action-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_free_action_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Active -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-active" name="attr_summary_type_active_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_active-u">Active</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-active"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_active"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-active-text" name="attr_summary_type_active_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-active-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_active_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Passive / Maneuver -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-passive-maneuver" name="attr_summary_type_passive_maneuver_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_passive_maneuver-u">Passive / Maneuver</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-passive-maneuver"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_passive_maneuver"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-passive-maneuver-text" name="attr_summary_type_passive_maneuver_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-passive-maneuver-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_passive_maneuver_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Passive -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-passive" name="attr_summary_type_passive_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_passive-u">Passive</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-passive"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_passive"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-passive-text" name="attr_summary_type_passive_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-passive-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_passive_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Downtime Creation -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-downtime-creation" name="attr_summary_type_downtime_creation_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_downtime_creation-u">Downtime Creation</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-downtime-creation"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_downtime_creation"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-downtime-creation-text" name="attr_summary_type_downtime_creation_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-downtime-creation-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_downtime_creation_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- 1 Minute -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-one-minute" name="attr_summary_type_one_minute_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_one_minute-u">1 Minute</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-one-minute"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_one_minute"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-one-minute-text" name="attr_summary_type_one_minute_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-one-minute-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_one_minute_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Full Scene -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-full-scene" name="attr_summary_type_full_scene_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_full_scene-u">Full Scene</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-full-scene"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_full_scene"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-full-scene-text" name="attr_summary_type_full_scene_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-full-scene-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_full_scene_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Downtime Activity -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-downtime-activity" name="attr_summary_type_downtime_activity_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="type_downtime_activity-u">Downtime Activity</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-downtime-activity"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_downtime_activity"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-downtime-activity-text" name="attr_summary_type_downtime_activity_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-downtime-activity-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_downtime_activity_text"></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Perks and Flaws: one group, independent of Talent Type (author ruling Q9, 2026-12-21; Todo 22) -->
+					<div class="sheet-section sheet-summary-collapsible">
+						<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-perks-flaws" name="attr_summary_type_perks_flaws_open" value="1"/>
+						<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+							<span data-i18n="summary_type_perks_flaws-u">Perks &amp; Flaws</span>
+							<label class="sheet-top-collapse-hit" for="sheet-summary-type-perks-flaws"></label>
+						</h4>
+
+						<div class="sheet-summary-row">
+							<div class="sheet-summary-body">
+								<span name="attr_summary_type_perks_flaws"></span>
+							</div>
+
+							<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-perks-flaws-text" name="attr_summary_type_perks_flaws_text_open" value="1"/>
+							<label class="sheet-summary-drawer-handle" for="sheet-summary-type-perks-flaws-text">
+								<span>?</span>
+							</label>
+
+							<div class="sheet-summary-drawer">
+								<span name="attr_summary_type_perks_flaws_text"></span>
+							</div>
+						</div>
+					</div>
+
 				</div>
 			</div>
-
-			<div class="sheet-section sheet-summary-collapsible">
-				<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-ancestry_traits" name="attr_summary_ancestry_traits_open" value="1"/>
-
-				<h4 class="sheet-summary-header sheet-section-head">
-					<span data-i18n="ancestry_traits_summary-u">Ancestry Traits Summary</span>
-					<label class="sheet-top-collapse-hit" for="sheet-summary-ancestry_traits"></label>
-				</h4>
-
-				<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
-					<span name="attr_trait_summary"></span>
-				</div>
-			</div>
-
-			<div class="sheet-section sheet-summary-collapsible">
-				<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-chosen_talents" name="attr_summary_chosen_talents_open" value="1"/>
-
-				<h4 class="sheet-summary-header sheet-section-head">
-					<span data-i18n="chosen_talents_summary-u">Ancestory Talents Summary</span>
-					<label class="sheet-top-collapse-hit" for="sheet-summary-chosen_talents"></label>
-				</h4>
-
-				<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
-					<span name="attr_talent_summary"></span>
-				</div>
-			</div>
-
-			<div class="sheet-section sheet-summary-collapsible">
-				<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-primary_career_talents" name="attr_summary_primary_career_talents_open" value="1"/>
-
-				<h4 class="sheet-summary-header sheet-section-head">
-					<span data-i18n="primary_career_talents_summary-u">Primary Career Talents Summary</span>
-					<label class="sheet-top-collapse-hit" for="sheet-summary-primary_career_talents"></label>
-				</h4>
-
-				<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
-					<span name="attr_primary_career_talent_summary"></span>
-				</div>
-			</div>
-
-			<div class="sheet-section sheet-summary-collapsible">
-				<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-secondary_career_talents" name="attr_summary_secondary_career_talents_open" value="1"/>
-
-				<h4 class="sheet-summary-header sheet-section-head">
-					<span data-i18n="secondary_career_talents_summary-u">Secondary Career Talents Summary</span>
-					<label class="sheet-top-collapse-hit" for="sheet-summary-secondary_career_talents"></label>
-				</h4>
-
-				<div class="sheet-section-body sheet-summary-body sheet-talent-summary">
-					<span name="attr_secondary_career_talent_summary"></span>
-				</div>
-			</div>
-
-		</div>
-
-		<!-- -------------------------- Summary Type ------------------------- -->
-		<div class="sheet-tab-content sheet-summary-type">
-			<h4 class="sheet-section-head" data-i18n="summary_type-u">Summary Type</h4>
-
-			<!-- Talents by Type Summary -->
-			<div class="sheet-section">
-
-				<!-- Reaction -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-reaction" name="attr_summary_type_reaction_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_reaction-u">Reaction</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-reaction"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_reaction"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-reaction-text" name="attr_summary_type_reaction_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-reaction-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_reaction_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Special Immediate -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-special-immediate" name="attr_summary_type_special_immediate_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_special_immediate-u">Special Immediate</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-special-immediate"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_special_immediate"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-special-immediate-text" name="attr_summary_type_special_immediate_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-special-immediate-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_special_immediate_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Special -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-special" name="attr_summary_type_special_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_special-u">Special</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-special"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_special"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-special-text" name="attr_summary_type_special_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-special-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_special_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Action -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-action" name="attr_summary_type_action_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_action-u">Action</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-action"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_action"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-action-text" name="attr_summary_type_action_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-action-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_action_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Maneuver -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-maneuver" name="attr_summary_type_maneuver_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_maneuver-u">Maneuver</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-maneuver"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_maneuver"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-maneuver-text" name="attr_summary_type_maneuver_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-maneuver-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_maneuver_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Free Action -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-free-action" name="attr_summary_type_free_action_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_free_action-u">Free Action</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-free-action"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_free_action"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-free-action-text" name="attr_summary_type_free_action_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-free-action-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_free_action_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Active -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-active" name="attr_summary_type_active_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_active-u">Active</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-active"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_active"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-active-text" name="attr_summary_type_active_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-active-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_active_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Passive / Maneuver -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-passive-maneuver" name="attr_summary_type_passive_maneuver_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_passive_maneuver-u">Passive / Maneuver</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-passive-maneuver"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_passive_maneuver"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-passive-maneuver-text" name="attr_summary_type_passive_maneuver_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-passive-maneuver-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_passive_maneuver_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Passive -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-passive" name="attr_summary_type_passive_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_passive-u">Passive</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-passive"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_passive"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-passive-text" name="attr_summary_type_passive_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-passive-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_passive_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Downtime Creation -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-downtime-creation" name="attr_summary_type_downtime_creation_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_downtime_creation-u">Downtime Creation</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-downtime-creation"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_downtime_creation"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-downtime-creation-text" name="attr_summary_type_downtime_creation_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-downtime-creation-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_downtime_creation_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- 1 Minute -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-one-minute" name="attr_summary_type_one_minute_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_one_minute-u">1 Minute</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-one-minute"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_one_minute"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-one-minute-text" name="attr_summary_type_one_minute_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-one-minute-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_one_minute_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Full Scene -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-full-scene" name="attr_summary_type_full_scene_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_full_scene-u">Full Scene</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-full-scene"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_full_scene"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-full-scene-text" name="attr_summary_type_full_scene_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-full-scene-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_full_scene_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Downtime Activity -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-downtime-activity" name="attr_summary_type_downtime_activity_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="type_downtime_activity-u">Downtime Activity</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-downtime-activity"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_downtime_activity"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-downtime-activity-text" name="attr_summary_type_downtime_activity_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-downtime-activity-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_downtime_activity_text"></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Perks and Flaws: one group, independent of Talent Type (author ruling Q9, 2026-12-21; Todo 22) -->
-				<div class="sheet-section sheet-summary-collapsible">
-					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-perks-flaws" name="attr_summary_type_perks_flaws_open" value="1"/>
-					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
-						<span data-i18n="summary_type_perks_flaws-u">Perks &amp; Flaws</span>
-						<label class="sheet-top-collapse-hit" for="sheet-summary-type-perks-flaws"></label>
-					</h4>
-
-					<div class="sheet-summary-row">
-						<div class="sheet-summary-body">
-							<span name="attr_summary_type_perks_flaws"></span>
-						</div>
-
-						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-perks-flaws-text" name="attr_summary_type_perks_flaws_text_open" value="1"/>
-						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-perks-flaws-text">
-							<span>?</span>
-						</label>
-
-						<div class="sheet-summary-drawer">
-							<span name="attr_summary_type_perks_flaws_text"></span>
-						</div>
-					</div>
-				</div>
-
-			</div>
-
 		</div>
 
 		<!-- -------------------------- Cybertech ------------------------- -->
@@ -68828,7 +68838,7 @@ let MIRROR_SKILL_INDEX = null;
 
 /* Initialization Section - Start  */
 
-const tabList = ["skills", "ancestry", "background", "careers", "summary_text", "summary_type", "tracker", "ledger", "combat", "spells", "cybertech", "gear", "inventory", "backstory", "lifestyle", "vehicles", "npcs","perks", "flaws", "changelog" ];
+const tabList = ["skills", "ancestry", "background", "careers", "summary_text", "tracker", "ledger", "combat", "spells", "cybertech", "gear", "inventory", "backstory", "lifestyle", "vehicles", "npcs","perks", "flaws", "changelog" ];
 
 const registeredRaces = new Set();
 const registeredSkillHandlers = new Set();

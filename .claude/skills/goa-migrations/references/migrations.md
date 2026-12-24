@@ -16,6 +16,12 @@ tracked as Todo 24.
    group (author ruling Q9: one group independent of Talent Type, each pick's XP
    and full effect, no invented types), the last section, Flaws then Perks,
    built by `buildPerksFlawsSummary` after the Perk and Flaw summaries write.
+   Built 2026-12-23 (Todo 24 steps b and c, awaiting sandbox): one tab,
+   `summary_text`, labelled "Choices Summary", with a "Group by Type" checkbox
+   in the Show prerequisites design, checked by default (Kameron), so By Type
+   shows and By Source (the old Summary Text, unchanged) hides; unchecked swaps
+   them. `summary_type` is gone from the bar and `tabList` and shows the merged
+   tab through an alias rule; `summary_type-u` is retired.
 2. **Merge Perks + Flaws** into one tab, **Flaws above Perks**, with the
    creation lock hiding the `.sheet-perk-group` section rather than the tab
    button. The section that stays live goes above the section that disappears,

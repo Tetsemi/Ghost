@@ -49,7 +49,7 @@ The sheet is organised into the following tabs:
 | **Tracker** | Condition and resource tracker with strain deduction. |
 | **Ledger** | Credits and financial tracking, the Character Creation Lock, and the Mundane bonus trained Skill. |
 | **NPCs** | Separate NPC/Minion sheet section with condition penalty cap and impale roll support. |
-| **Summary** | Auto-generated character summary text and type display. |
+| **Choices Summary** | Auto-generated summary of Perks, Flaws, ancestry traits and talents and career talents, grouped by Type (the default, with a rules drawer per group) or, with Group by Type unticked, by Source. |
 
 ---
 

@@ -5,7 +5,7 @@
  * The author ruled (Q9, 2026-12-21) one dedicated Perks and Flaws group in the character summary, independent of Talent
  * Type, showing each pick's XP cost or award and its complete effect, with no activation type invented. Kameron placed it
  * last on Summary Type and ordered it Flaws first, then Perks, each by name (2026-12-23).
- *   M  markup: the section is the tab's last, in the type sections' design (collapsible header, body span, "?" drawer)
+ *   M  markup: the section is the By Type group's last, in the type sections' design (collapsible header, body span, "?" drawer)
  *   T  translations: the header and the Flaw, Perk and XP words
  *   W  executing the worker: a Flaw and a Perk list as "Name (Flaw, +N XP)" then "Name (Perk, N XP)", the drawer holds
  *      each pick's full rules text in the same order, the Institutional Weight institution is added, a Flaw the Mundane
@@ -23,8 +23,8 @@ const fails = [];
 const check = (n, ok, d) => { if (!ok) fails.push(`${n}${d ? ` — ${d}` : ""}`); };
 
 /* M */
-const tab = (markup.match(/<div class="sheet-tab-content sheet-summary-type">([\s\S]*?)<!-- -------------------------- Cybertech/) || [])[1] || "";
-check("M1 the Summary Type tab was found", tab.length > 1000);
+const tab = (markup.match(/<div class="sheet-summary-type">([\s\S]*?)<!-- -------------------------- Cybertech/) || [])[1] || "";
+check("M1 the By Type group of the summary was found", tab.length > 1000);
 const sections = [...tab.matchAll(/<div class="sheet-section sheet-summary-collapsible">\n\t+<input type="checkbox" class="sheet-summary-toggle" id="([^"]+)"/g)].map((m) => m[1]);
 check("M2 the Perks and Flaws section is the tab's last", sections[sections.length - 1] === "sheet-summary-type-perks-flaws", sections.slice(-2).join(", "));
 ["attr_summary_type_perks_flaws_open", "attr_summary_type_perks_flaws\"", "attr_summary_type_perks_flaws_text_open", "attr_summary_type_perks_flaws_text\""].forEach((n) =>

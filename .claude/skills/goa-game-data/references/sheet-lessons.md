@@ -180,7 +180,7 @@ The ten words: `data:`, `eval`, `cookie`, `window`, `parent`, `this`,
 
 ### Roll20 CSS Sibling Selector Rules
 - **CSS `~` only selects siblings with the exact same parent.** Confirm in the HTML that the controller input and the target container share the **same immediate parent element** before writing the rule.
-- **Roll20 renders `<fieldset class="repeating_X">` as `<div class="repcontainer" data-groupname="repeating_X">`.** Never use `.repeating_X` as a CSS selector — it matches nothing.
+- **Roll20 renders `<fieldset class="repeating_X">` as `<div class="repcontainer" data-groupname="repeating_X">`.** Never use `.repeating_X` as a CSS selector — it reaches no row. The fieldset stays in the page as a hidden template (`display: none`, sandbox 2026-12-24); the rows are in the `.repcontainer`.
 - **A CSS controller input that must reach multiple repeating sections must be placed as a sibling of all their parent wrappers, not inside any one of them.** Then use `input ~ .sheet-colrow .repcontainer[data-groupname="repeating_X"] .target-class`.
 
 ### Roll20 Repeating Section Row Add Behavior

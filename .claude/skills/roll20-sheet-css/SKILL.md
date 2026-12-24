@@ -17,7 +17,7 @@ One forbidden word in the CSS or sheet markup makes Roll20 discard the whole sty
 - Custom classes take the `sheet-` prefix.
 - `~` only reaches siblings with the same parent. Confirm the controller and target share a parent in the markup.
 - Moving or re-nesting markup can silently break existing `~` and `+` rules. Re-check every selector that reaches the moved element.
-- `<fieldset class="repeating_x">` renders as `.repcontainer[data-groupname="repeating_x"]`. `.repeating_x` matches nothing, and the fieldset itself is not on the page (a sandbox probe found none). An offline render of the raw markup does match `.repeating_x` and does contain the fieldset, so a before/after comparison there counts rows Roll20 never styles that way; target repeating rows through a wrapper class both share (the section's container) or the `.repcontainer` selector.
+- `<fieldset class="repeating_x">` renders as `.repcontainer[data-groupname="repeating_x"]`. `.repeating_x` matches no row: Roll20 keeps the fieldset itself in the page as a hidden template (`display: none`) and draws the rows in the `.repcontainer` beside it (sandbox probe of the sheet's iframe, 2026-12-24; an earlier probe that searched only the top page found no fieldset at all). An offline render of the raw markup does match `.repeating_x` and does contain the fieldset, so a before/after comparison there counts rows Roll20 never styles that way; target repeating rows through a wrapper class both share (the section's container) or the `.repcontainer` selector.
 - A controller that must reach several repeating sections sits as a sibling of all their wrappers.
 - Toggle buttons in repeating rows: one hidden input holding a combined value, buttons as immediate siblings, `[value="X"] + button.class`.
 

@@ -415,16 +415,15 @@
 
 	<!-- Middle Section -->
 	<div class="sheet-middle">
-		<!-- Combined 3-Column Layout: Dice Rolls (34%), Modifiers (16%), Wounds (25%), Statuses (25%) -->
+		<!-- Combined Layout: Dice Rolls (30%), Modifiers (14%), Wounds (25%), Statuses (31%). Todo 103, 2026-12-24: 1D5 and 1D7 removed
+		     (the First Edition rolls neither), the modifier labels shortened, and the Statuses doubled to eight slots. -->
 		<div class="sheet-middle-3col">
 			<div class="sheet-dice">
 				<h4 class="sheet-section-head" data-i18n="dicerolls-u">Dice Rolls</h4>
 				<div class="sheet-dice-roll-grid">
 					<div class="sheet-dice-roll-wrapper"><span>1D3</span><button type="roll" name="roll_1D3" value="&{template:coc-dice-roll} {{name=Rolling 1D3}} {{modifier=[[0 + @{dice_modifier_manual}]]}} {{diceroll=[[{0d0, 1D3+@{dice_modifier_manual}}kh1]]}}"></button></div>
 					<div class="sheet-dice-roll-wrapper"><span>1D4</span><button type="roll" name="roll_1D4" value="&{template:coc-dice-roll} {{name=Rolling 1D4}} {{modifier=[[0 + @{dice_modifier_manual}]]}} {{diceroll=[[{0d0, 1D4+@{dice_modifier_manual}}kh1]]}}"></button></div>
-					<div class="sheet-dice-roll-wrapper"><span>1D5</span><button type="roll" name="roll_1D5" value="&{template:coc-dice-roll} {{name=Rolling 1D5}} {{modifier=[[0 + @{dice_modifier_manual}]]}} {{diceroll=[[{0d0, 1D5+@{dice_modifier_manual}}kh1]]}}"></button></div>
 					<div class="sheet-dice-roll-wrapper"><span>1D6</span><button type="roll" name="roll_1D6" value="&{template:coc-dice-roll} {{name=Rolling 1D6}} {{modifier=[[0 + @{dice_modifier_manual}]]}} {{diceroll=[[{0d0, 1D6+@{dice_modifier_manual}}kh1]]}}"></button></div>
-					<div class="sheet-dice-roll-wrapper"><span>1D7</span><button type="roll" name="roll_1D7" value="&{template:coc-dice-roll} {{name=Rolling 1D7}} {{modifier=[[0 + @{dice_modifier_manual}]]}} {{diceroll=[[{0d0, 1D7+@{dice_modifier_manual}}kh1]]}}"></button></div>
 					<div class="sheet-dice-roll-wrapper"><span>1D8</span><button type="roll" name="roll_1D8" value="&{template:coc-dice-roll} {{name=Rolling 1D8}} {{modifier=[[0 + @{dice_modifier_manual}]]}} {{diceroll=[[{0d0, 1D8+@{dice_modifier_manual}}kh1]]}}"></button></div>
 					<div class="sheet-dice-roll-wrapper"><span>1D10</span><button type="roll" name="roll_1D10" value="&{template:coc-dice-roll} {{name=Rolling 1D10}} {{modifier=[[0 + @{dice_modifier_manual}]]}} {{diceroll=[[{0d0, 1D10+@{dice_modifier_manual}}kh1]]}}"></button></div>
 					<div class="sheet-dice-roll-wrapper"><span>1D12</span><button type="roll" name="roll_1D12" value="&{template:coc-dice-roll} {{name=Rolling 1D12}} {{modifier=[[0 + @{dice_modifier_manual}]]}} {{diceroll=[[{0d0, 1D12+@{dice_modifier_manual}}kh1]]}}"></button></div>
@@ -445,10 +444,10 @@
 					<input type="hidden" name="attr_dice_modifier_manual" value="0"/>
 
 					<!-- Dice Modifiers -->
-					<button type="action" name="act_20" data-i18n="dice-mod-plus20-target-u">+20 target number</button>
-					<button type="action" name="act_10" data-i18n="dice-mod-plus10-target-u">+10 target number</button>
-					<button type="action" name="act_-10" data-i18n="dice-mod-minus10-target-u">-10 target number</button>
-					<button type="action" name="act_-20" data-i18n="dice-mod-minus20-target-u">-20 target number</button>
+					<button type="action" name="act_20" data-i18n="dice-mod-plus20-target-u">+20</button>
+					<button type="action" name="act_10" data-i18n="dice-mod-plus10-target-u">+10</button>
+					<button type="action" name="act_-10" data-i18n="dice-mod-minus10-target-u">-10</button>
+					<button type="action" name="act_-20" data-i18n="dice-mod-minus20-target-u">-20</button>
 
 				</div>
 			</div>
@@ -497,6 +496,10 @@
 					<input type="text" class="sheet-statuses-input" name="attr_status2" placeholder="Status 2" data-i18n-placeholder="status-2-u"/>
 					<input type="text" class="sheet-statuses-input" name="attr_status3" placeholder="Status 3" data-i18n-placeholder="status-3-u"/>
 					<input type="text" class="sheet-statuses-input" name="attr_status4" placeholder="Status 4" data-i18n-placeholder="status-4-u"/>
+					<input type="text" class="sheet-statuses-input" name="attr_status5" placeholder="Status 5" data-i18n-placeholder="status-5-u"/>
+					<input type="text" class="sheet-statuses-input" name="attr_status6" placeholder="Status 6" data-i18n-placeholder="status-6-u"/>
+					<input type="text" class="sheet-statuses-input" name="attr_status7" placeholder="Status 7" data-i18n-placeholder="status-7-u"/>
+					<input type="text" class="sheet-statuses-input" name="attr_status8" placeholder="Status 8" data-i18n-placeholder="status-8-u"/>
 				</div>
 			</div>
 		</div>
@@ -80273,11 +80276,14 @@ on(trackerChangeEvent, (eventInfo) => {
 	});
 });
 
+/* The character's eight status slots, filled in this order (two columns of four; four until Todo 103, 2026-12-24). */
+const STATUS_SLOT_KEYS = ["status1", "status2", "status3", "status4", "status5", "status6", "status7", "status8"];
+
 /* The only writer of the character's status slots: Bloodied from HP, Exhausted and Tired from Strain. Spends change
    only Strain and HP and leave the statuses to this. Both attrs can change together, so every run works from the
    whole current state; only the attr that changed reports a full status list. */
 on("change:strain change:hp change:pulphp_max", (eventInfo) => {
-	getAttrs(["strain", "strain_max", "hp", "pulphp_max", "name", "status1", "status2", "status3", "status4"], (vals) => {
+	getAttrs(["strain", "strain_max", "hp", "pulphp_max", "name", ...STATUS_SLOT_KEYS], (vals) => {
 		const curStrain      = parseInt(vals.strain, 10) || 0;
 		const maxStrain      = parseInt(vals.strain_max, 10) || 0;
 		const hp             = parseInt(vals.hp, 10);
@@ -80291,7 +80297,7 @@ on("change:strain change:hp change:pulphp_max", (eventInfo) => {
 		const isTired        = hasStrain && maxStrain > 0 && curStrain < maxStrain / 2;
 		const exhaustedLabel = getConditionLabel("exhausted");
 		const tiredLabel     = getConditionLabel("tired");
-		const statusKeys     = ["status1", "status2", "status3", "status4"];
+		const statusKeys     = STATUS_SLOT_KEYS;
 		const updates        = {};
 
 		const hasExhausted = statusKeys.some(k => (vals[k] || "").trim() === exhaustedLabel);

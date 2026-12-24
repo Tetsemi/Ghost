@@ -544,8 +544,12 @@ check("N2 each card name is the row's label", !wrong.length, `${wrong.length} of
 	const a = code.indexOf('on("change:strain change:hp change:pulphp_max"');
 	const b = a < 0 ? -1 : code.indexOf("\n});\n", a);
 	check("W1 the status watcher was found", a >= 0 && b > a);
-	const outside = (code.slice(0, a) + code.slice(b)).match(/(?<![A-Za-z_])status(?:[1-4](?![0-9])|\$\{)/g) || [];
+	/* the slot list itself (eight slots since Todo 103, 2026-12-24) is declared just above the watcher, and only the watcher may use it */
+	const decl = /const STATUS_SLOT_KEYS = \[[^\]]*\];/;
+	const rest = (code.slice(0, a) + code.slice(b)).replace(decl, "");
+	const outside = rest.match(/(?<![A-Za-z_])status(?:[1-8](?![0-9])|\$\{)/g) || [];
 	eq("W2 nothing but the status watcher names a status slot", outside, []);
+	check("W3 only the status watcher uses STATUS_SLOT_KEYS", decl.test(code) && !/STATUS_SLOT_KEYS/.test(rest));
 }
 {
 	const tpl = (html.match(/<rolltemplate class="sheet-rolltemplate-coc-dice-roll">([\s\S]*?)<\/rolltemplate>/) || [])[1] || "";

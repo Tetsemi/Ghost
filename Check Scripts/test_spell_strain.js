@@ -222,13 +222,13 @@ SCOPES.forEach((s) => {
   eq(label("a cost equal to what is left reaches 0 and applies Exhausted"), [STORE.strain, STORE.status1], ["0", W.getConditionLabel("exhausted")]);
   seed(s, { strain: "2", [p + sc.strain]: "1", status1: "A", status2: "B" }); click(s, "uncontested");
   eq(label("a cast that leaves Strain above 0 is Tired at most, not Exhausted"), [STORE.strain, STORE.status3], ["1", W.getConditionLabel("tired")]);
-  seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C" }); click(s, "targeted");
-  eq(label("Exhausted goes in the one empty slot"), STORE.status4, W.getConditionLabel("exhausted"));
-  seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D" }); click(s, "targeted");
+  seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D", status5: "E", status6: "F", status7: "G" }); click(s, "targeted");
+  eq(label("Exhausted goes in the one empty slot, the eighth"), STORE.status8, W.getConditionLabel("exhausted"));
+  seed(s, { strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D", status5: "E", status6: "F", status7: "G", status8: "H" }); click(s, "targeted");
   const warned = STARTED.filter((r) => r.str.includes(TRANS["perk_roll_status_full-u"]));
-  eq(label("with all four status slots full the player is warned for Exhausted and for Tired"), [STARTED.length, warned.length, STORE.strain], [3, 2, "0"]);
+  eq(label("with all eight status slots full the player is warned for Exhausted and for Tired"), [STARTED.length, warned.length, STORE.strain], [3, 2, "0"]);
   finishedOnce(label("status full"));
-  seed(s, { name: "Bad }} [[name", strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D" }); click(s, "targeted");
+  seed(s, { name: "Bad }} [[name", strain: "1", [p + sc.strain]: "1", status1: "A", status2: "B", status3: "C", status4: "D", status5: "E", status6: "F", status7: "G", status8: "H" }); click(s, "targeted");
   check(label("and a name with braces cannot break a warning card"), STARTED.length === 3 && STARTED.every((r) => !/Bad \}\}/.test(r.str) && !/\[\[name/.test(r.str)));
   /* Strain that is not there comes out of HP */
   seed(s, { strain: "0", hp: "10", [p + sc.strain]: "2" }); click(s, "contested");

@@ -2609,7 +2609,7 @@ select[name="attr_damage_bonus"] {
 /* ----------------------- Dice, Wounds, and Statuses ---------------------- */
 /* Dice Rolls (40%) */
 .ui-dialog .tab-content .charsheet .sheet-dice {
-	flex: 0 0 34%;
+	flex: 0 0 30%;
 	min-width: 0;
 	background-color: var(--cs_ui_element_bg);
 	margin: 0;
@@ -2707,7 +2707,7 @@ select[name="attr_damage_bonus"] {
 
 /* ----------------------- Dice Modifiers ---------------------- */
 .ui-dialog .tab-content .charsheet .sheet-dice_modifiers {
-	flex: 0 0 16%;
+	flex: 0 0 14%; /* keeps the Dice Modifiers heading on one line */
 	min-width: 0;
 	background-color: var(--cs_ui_element_bg);
 	margin: 0;
@@ -2843,7 +2843,7 @@ select[name="attr_damage_bonus"] {
 /* ---------------------------- Statuses Start ---------------------------------------- */
 
 .ui-dialog .tab-content .charsheet .sheet-statuses {
-	flex: 0 0 25%;
+	flex: 0 0 31%;
 	text-align: center;
 	background-color: var(--cs_ui_element_bg);
 	margin: 0;
@@ -2851,7 +2851,13 @@ select[name="attr_damage_bonus"] {
 }
 
 .ui-dialog .tab-content .charsheet .sheet-statuses-wrapper {
-	height: var(--cs_row_height);
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	grid-template-rows: repeat(4, var(--cs_row_height));
+	grid-auto-flow: column; /* Status 1 to 4 down the left column, 5 to 8 down the right (Todo 103) */
+	column-gap: 4px;
+	padding: 0 4px;
+	box-sizing: border-box;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-statuses-wrapper input {
@@ -2865,6 +2871,9 @@ select[name="attr_damage_bonus"] {
 
 /* Explicit class rule — mirrors ancestor selector above */
 .ui-dialog .tab-content .charsheet .sheet-statuses-input {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
 	height: 100%;
 	background-color: var(--cs_input_bg);
 	border: 1px solid var(--cs_input_border);

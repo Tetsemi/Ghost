@@ -29,6 +29,7 @@ description: "Use when writing or debugging Roll20 character sheet workers, incl
 - Attribute names are lowercase.
 - A new section that parallels an old one needs every watcher and aggregate for the old one audited.
 - Parameterise parallel functions by section; do not copy them.
+- A row value made from a sheet-wide value and the row's own (one cap over both) is written per row, and a row nothing has computed holds only its hidden default. Store the row's difference from the sheet-wide value, so a row with nothing of its own is exactly the default 0, add both in the roll, and refresh every row from the function that writes the sheet-wide value.
 
 ## Writes
 - Generate the set of attrs a preset owns from one map, and use it for apply, deselect and reset. Each entry needs its own zero value (`"0"` inside dice math, `" "` for a display span).

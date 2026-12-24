@@ -117,6 +117,12 @@ Guard every `.match(...)[1]`, on attr values as well as `sourceAttribute`: an un
 
 Init runs on open. A repeating row added during the session never passes through it, so an attr seeded only at init stays unset until the next reload (blank when the row is added, right after reopening). Seed on both paths, the init and the one that fills the row, guarded on empty.
 
+## A row value that depends on a sheet-wide value
+
+When a roll needs one value made from a sheet-wide attr and a row's own attr together, such as a single cap over both, a roll string cannot do it cleanly and the worker has to write it per row. A row nothing has computed yet holds only its hidden input's HTML default: a new row (+Add fires nothing), a row an init skipped, a row on a character made before the change. Store the row's part as its difference from the sheet-wide value and add the two in the roll string. Choose the form so that a row with nothing of its own has a difference of exactly 0, the default, and an uncomputed row then rolls right. Then make it complete: every writer of the row's input recomputes in its `setAttrs` callback (a `change:` watcher on a value the worker writes misses a write that leaves the value unchanged or is silent); the function that writes the sheet-wide value also writes every row's difference, so a sheet-wide change reaches every row; the on-open sequence calls that function; and the preset blank sets the difference to its zero with the input.
+
+- **Example (GoA Todo 102, 2026-12-24):** weapon aim, range and Smartlink go inside the ±20 with the ±10/±20 buttons, before the condition penalties. `recalcDiceModifier` writes `dice_modifier_checkbox` and each weapon's `weapon_capped_hit_mdr` (its whole modifier less `dice_modifier_checkbox`); the attack rolls add `@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}`. A weapon with no gear has a capped hit of 0. `test_weapon_modifier_pool.js` fires every writer and checks the capped hit.
+
 ## Two scopes holding the same data
 
 When a static row and a repeating section hold the same data under different names, each with its own init, a self-heal can exist in one and not the other with nothing visible. List the functions each init calls and compare the sets; each difference is either a deliberate delegation or a gap. A trace line that appears once per repeating row and never for the static row can point to a missing call, not just missing logging.

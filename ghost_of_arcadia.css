@@ -3275,12 +3275,14 @@ select[name="attr_damage_bonus"] {
 	margin: 0;
 	padding: 4px 0 4px 8px;
 	min-height: 100px;
-	flex: 1;
+	flex: 1 0 auto;
 }
 
-/* First summary in each column gets priority growth */
+/* First summary in each column gets priority growth. Both rules keep flex-basis auto and no shrink (Todo 116, 2026-12-23):
+   with flex: 1 / flex: 3 the basis was 0 and min-height: 100px replaced the content minimum, so a column sized itself
+   from 100px boxes and a long summary (the Ancestry Traits list) ran out of its box into the next heading. */
 .ui-dialog .tab-content .charsheet .sheet-skill-column .sheet-skill-summary:first-of-type {
-	flex: 3;
+	flex: 3 0 auto;
 }
 
 /* Preserve newlines + tabs, allow wrapping, and keep it block-level */

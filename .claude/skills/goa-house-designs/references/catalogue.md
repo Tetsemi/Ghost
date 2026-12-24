@@ -31,6 +31,11 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Copy from:** an ancestry tier's `attr_show_<race>_talent_prereqs_t<N>`, or the Choice Summary grouping (`attr_summary_group_by_type`, checked shows By Type, unchecked By Source; Todo 24). The career trees have their own copy (`.sheet-career-prereq-toggle`).
 - **Don't:** a select or a worker-written attr for a two-way view; the checkbox needs no worker.
 
+## Driving CSS from a select or a worker-written value: the hidden same-name copy
+- **Markup:** a hidden `<input>` with the same `name` as the select or field, placed before its targets in the same parent; Roll20 keeps the two in step with no worker. A controller needed in more than one place is declared once beside each set of targets.
+- **Standard (Kameron, 2026-12-24, closing Todo 121):** this is the design to use and to keep. Existing copies stay as they are, untagged. Use `:has()` instead only where it would remove lines of code; the Roll20 mechanics are in roll20-sheet-css, *Driving CSS from an attribute*.
+- **Don't:** remove a copy without finding the rule that reads it (it may match by class or part of the name), or rewrite working copies to `:has()` for its own sake.
+
 ## Zone, then District
 - **Markup:** a `<zone>_select` select of the eight zones and a hidden `<zone>` copy, then one `.lifestyle-district-group .district-zone-<zone>` select per zone, shown by CSS.
 - **Worker:** `recalcHomeDistrict` resolves the pair into one key (`home_district`), so a pick survives a markup change.

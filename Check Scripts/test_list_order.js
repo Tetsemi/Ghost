@@ -13,6 +13,7 @@
  *   S  each Skills tab section (a .sheet-skill-grid), by its skill rows
  *   C  each career skill column (Primary Skills, Secondary Skills)
  *   B  each background skill column
+ *      (in C and B a skill choice row has no label and is placed by its family placeholder, "— Etiquette —", Todo 127)
  *   O  each select whose options are skills, split at disabled separator options; the empty placeholder is skipped
  *
  * Usage: node test_list_order.js ghost_of_arcadia.html
@@ -25,7 +26,8 @@ const markup = html.slice(0, html.indexOf('<script type="text/worker">')).replac
 const worker = html.slice(html.indexOf('<script type="text/worker">'));
 const CATCH_ALL_LAST = new Set(["magic_universal-u", "etiquette_other-u"]);
 const fails = [];
-const label = (k) => TR[k] || k;
+/* a skill choice row has no label: its family placeholder ("— Etiquette —", Todo 127) places it, by the family name */
+const label = (k) => (TR[k] || k).replace(/^— (.*) —$/, "$1");
 const sortKey = (k) => { const l = label(k); return [l.split(" (")[0].toLowerCase(), CATCH_ALL_LAST.has(k) ? 1 : 0, l.toLowerCase(), k]; };
 const cmp = (a, b) => { const x = sortKey(a), y = sortKey(b); for (let i = 0; i < x.length; i++) { if (x[i] < y[i]) return -1; if (x[i] > y[i]) return 1; } return 0; };
 let lists = 0;
@@ -49,12 +51,12 @@ grids.forEach((g, i) => checkList(`Skills tab section ${i + 1}`, [...g.matchAll(
 markup.split('<h3 class="sheet-career-skill-header">').slice(1).forEach((c, i) => {
 	const body = c.split('<div class="sheet-career-skill-col">')[0];
 	const owner = (body.match(/name="attr_cs_([a-z_]+?)_[a-z0-9_]+_mdr_checkbox"/) || [])[1] || `column ${i + 1}`;
-	checkList(`career column ${i + 1} (${owner})`, [...body.matchAll(/<label><span data-i18n="([a-z0-9_]+-u)"/g)].map((m) => m[1]));
+	checkList(`career column ${i + 1} (${owner})`, [...body.matchAll(/<label><span data-i18n="([a-z0-9_]+-u)"|<select name="attr_cs_[a-z0-9_]+_choice" class="sheet-skill-choice-select">\s*<option value="" data-i18n="(skill_choice_[a-z0-9_]+-u)"/g)].map((m) => m[1] || m[2]));
 });
 /* B */
 markup.split('<div class="sheet-bg-v2-col-body">').slice(1).forEach((c, i) => {
 	const body = c.split('<div class="sheet-bg-v2-col ')[0];
-	checkList(`background column ${i + 1}`, [...body.matchAll(/<div class="sheet-bg-skill-label"><span data-i18n="([a-z0-9_]+-u)"/g)].map((m) => m[1]));
+	checkList(`background column ${i + 1}`, [...body.matchAll(/<div class="sheet-bg-skill-label"><span data-i18n="([a-z0-9_]+-u)"|<select name="attr_bg_[a-z0-9_]+_choice" class="sheet-skill-choice-select">\s*<option value="" data-i18n="(skill_choice_[a-z0-9_]+-u)"/g)].map((m) => m[1] || m[2]));
 });
 /* O: selects whose options are mostly skill labels */
 let selects = 0;

@@ -3,16 +3,18 @@
  * Ghost of Arcadia — exclusive skill sets shown as one choice row (Todo 127, 2026-12-24).
  *
  * Kameron's design: where a career or background offers one skill out of a set (Etiquette, Perform, Survival, Science,
- * Firearms, Pilot, Tradecraft), the Career or Background tab shows one row: a checkbox, the family label and a select whose first option is the skill pick placeholder, instead of a
- * row per skill held by locks. Ruled the same day: the box and select stay changeable after the Character Creation Lock.
+ * Firearms, Pilot, Tradecraft), the Career or Background tab shows one row: a checkbox and a select whose first option
+ * names the family (— Etiquette —), instead of a row per skill held by locks. Ruled the same day: the box and select stay
+ * changeable after the Character Creation Lock; the select takes the skill pick's fixed width; the row has no label and
+ * sits where its family sorts (the family placeholder tells two empty rows apart).
  * The per-skill ticks stay the record every other part of the sheet reads; the row is a view of them.
  *   M  markup, for every career and background set (kept to the listed or trained skills): one .sheet-skill-choice row
- *      with the box after its lock, the family label and a select whose options are the set's skills in label order after
- *      the placeholder; the members keep their tick and lock as hidden fields inside it, after the select (the Background
+ *      with the box after its lock, no label, and a select whose options are the set's skills in label order after the
+ *      family placeholder (skill_choice_<family>-u, selected); the members keep their tick and lock as hidden fields inside it, after the select (the Background
  *      lock rule reaches later siblings), and have no visible checkbox in that career's or background's block
- *   C  the CSS (comments stripped): the row's label has a fixed width so every select starts after it, and the select has
- *      an explicit width and takes the rest of the row (Roll20's own select width left it narrow at the far right in the
- *      sandbox, 2026-12-24); on the narrower Background column the select wraps to its own line at full width
+ *   C  the CSS (comments stripped): the select shares the skill pick's fixed width rule (Kameron, 2026-12-24: size it to
+ *      the widest entry as the Ancestry skill picks do, not to the space left), never stretches, and shrinks only to the
+ *      column; the row starts at the left; a locked row dims and freezes its select on both tabs
  *   W  executing the worker:
  *      W1 ticking the box with nothing chosen ticks nothing; choosing a skill ticks it; choosing another moves the tick;
  *         unticking the box clears it
@@ -88,10 +90,10 @@ for (const ch of choices) {
 	const i = block.indexOf(`<input type="checkbox" name="attr_${ch.box}" value="1"/>`);
 	const row = i < 0 ? "" : rowAt(block, i);
 	check(`M1 ${ch.choice}: a choice row with its box after its lock`, !!row && row.includes(`<input type="hidden" name="attr_${ch.lock}" value="0"/>`) && row.indexOf(`attr_${ch.lock}"`) < row.indexOf(`name="attr_${ch.box}"`));
-	check(`M2 ${ch.choice}: labelled ${lab(fam)}`, row.includes(`<span data-i18n="${fam}-u">`) && !!TR[`${fam}-u`]);
+	check(`M2 ${ch.choice}: no label; the family names the empty select`, !/<label\b|sheet-bg-skill-label/.test(row) && TR[`skill_choice_${fam}-u`] === `— ${fam[0].toUpperCase()}${fam.slice(1)} —`, TR[`skill_choice_${fam}-u`]);
 	const sel = (row.match(new RegExp(`<select name="attr_${ch.choice}" class="sheet-skill-choice-select">([\\s\\S]*?)</select>`)) || [])[1] || "";
 	const opts = [...sel.matchAll(/<option value="([^"]*)"( data-i18n="([^"]+)")?[^>]*>/g)].map((m) => [m[1], m[3]]);
-	check(`M3 ${ch.choice}: the placeholder first, selected`, opts[0] && opts[0][0] === "" && opts[0][1] === "skill_pick_skill-u" && /<option value="" data-i18n="skill_pick_skill-u" selected>/.test(sel));
+	check(`M3 ${ch.choice}: the family placeholder first, selected`, opts[0] && opts[0][0] === "" && opts[0][1] === `skill_choice_${fam}-u` && new RegExp(`<option value="" data-i18n="skill_choice_${fam}-u" selected>`).test(sel));
 	const want = labelOrder(ch.skills);
 	check(`M4 ${ch.choice}: the set's skills in label order`, JSON.stringify(opts.slice(1).map((o) => o[0])) === JSON.stringify(want) && opts.slice(1).every((o) => o[1] === `${o[0]}-u`), opts.slice(1).map((o) => o[0]).join(","));
 	const after = row.slice(row.indexOf("</select>"));
@@ -107,12 +109,14 @@ for (const ch of choices) {
 	const css = fs.readFileSync(cssPath, "utf8").replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 	const rule = (sel) => { const m = css.match(new RegExp(`(?:^|\\})\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`)); return m ? m[1] : ""; };
 	const P = ".ui-dialog .tab-content .charsheet ";
-	const lb = rule(`${P}.sheet-skill-choice > label, ${P}.sheet-skill-choice > .sheet-bg-skill-label`), se = rule(`${P}.sheet-skill-choice-select`);
-	check("C1 the row's label has a fixed width", /flex: 0 0 6em;/.test(lb) && /width: 6em;/.test(lb), lb);
-	check("C2 the select fills the rest of the row with an explicit width", /flex: 1 1 auto;/.test(se) && /width: auto;/.test(se) && /min-width: 13em;/.test(se), se);
+	const se = rule(`${P}.sheet-skill-choice-select`);
+	const pick = rule(`${P}.sheet-skill-pick select, ${P}.sheet-skill-choice-select`);
+	check("C1 the select shares the skill pick's fixed width rule", /width: 220px;/.test(pick) && /margin: 0;/.test(pick), pick || "no shared rule");
+	check("C2 the select never stretches and shrinks only to the column", /flex: 0 1 auto;/.test(se) && /min-width: 0;/.test(se) && !/width: auto|flex: 1/.test(se), se);
 	check("C3 the row starts its items at the left", /justify-content: flex-start;/.test(rule(`${P}.sheet-skill-choice`)));
-	const bw = rule(`${P}.sheet-bg-skill-row.sheet-skill-choice .sheet-skill-choice-select`);
-	check("C4 on the narrower Background column the select takes its own line at full width", /flex: 1 1 100%;/.test(bw) && /min-width: 0;/.test(bw) && /flex-wrap: wrap;/.test(rule(`${P}.sheet-bg-skill-row.sheet-skill-choice`)), bw);
+	const lk = rule(`${P}input[type="hidden"][name$="_choice_mdr_checkbox_lock"][value="1"] + input[type="checkbox"] + .sheet-skill-choice-select, ${P}.sheet-bg-skill-row input[type="hidden"][name^="attr_bg_"][name$="_choice_lock"][value="1"] ~ .sheet-skill-choice-select`);
+	check("C4 a locked row dims and freezes its select on both tabs", /pointer-events: none;/.test(lk) && /opacity: 0.5;/.test(lk), lk || "no lock rule");
+	check("C5 no rule styles a choice row label any more", !/\.sheet-skill-choice > (label|\.sheet-bg-skill-label)/.test(css));
 }
 
 /* W */

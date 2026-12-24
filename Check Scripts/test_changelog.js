@@ -284,7 +284,8 @@ check("SP7 an empty removal does not throw and the manual spell section is not l
 const bgSkillAttrs = [...new Set([...html.matchAll(/name="attr_(bg_[a-z0-9_]+_mdr_checkbox)"/g)].map((m) => m[1]))];
 const bgItemVals = [...html.matchAll(/name="attr_background_starting_item_choice"[^>]*value="([^"]+)"/g)].map((m) => m[1]);
 const bgContactVals = [...html.matchAll(/name="attr_background_contact_choice"[^>]*value="([^"]+)"/g)].map((m) => m[1]);
-check("B0 the markup scan found the controls", bgSkillAttrs.length === 63 && bgItemVals.length === 39 && bgContactVals.length === 39,
+/* 64 distinct background skill checkboxes since Science (Alchemy) joined the Academic list (Todo 65, 2026-12-23). */
+check("B0 the markup scan found the controls", bgSkillAttrs.length === 64 && bgItemVals.length === 39 && bgContactVals.length === 39,
   `${bgSkillAttrs.length}/${bgItemVals.length}/${bgContactVals.length}`);
 const regCount = (tok) => tokensAll.filter((t) => t === tok).length;
 const bgAttrs = [...bgSkillAttrs, "background_starting_item_choice", "background_contact_choice", "background_locked_choice"];

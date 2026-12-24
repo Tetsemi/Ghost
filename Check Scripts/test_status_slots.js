@@ -10,7 +10,8 @@
  *   L  the modifier labels, and the buttons in the order +10, +20, -10, -20 for the two-by-two grid (Kameron, 2026-12-24)
  *   S  eight status inputs in the Statuses wrapper, in order, with their placeholders; the Minion rows keep four
  *   C  the CSS (comments stripped): the Statuses wrapper is a two-column grid of four rows filled down the columns;
- *      the modifiers are a two-column grid under a heading that spans both, each button a Dice Rolls cell's 32px
+ *      the modifiers are a two-column grid under a heading that spans both, each button a Dice Rolls cell's 32px;
+ *      the four blocks carry the .sheet-section border (1px var(--cs_dc_color)) inside their widths (item 124)
  *   W  executing the status watcher: a condition goes in the fifth slot once the first four are taken, in the eighth
  *      once seven are, and only all eight full posts the Status Full card; clearing a condition empties its slot
  *
@@ -58,6 +59,10 @@ const mg = rule(`${P}.sheet-dice-modifier-tabs`);
 check("C3 the modifiers are a two-column grid", /display: grid;/.test(mg) && /grid-template-columns: 1fr 1fr;/.test(mg), mg);
 check("C4 the Dice Modifiers heading spans both columns", /grid-column: 1 \/ -1;/.test(rule(`${P}.sheet-dice-modifier-tabs > h4`)));
 check("C5 a modifier button is as tall as a Dice Rolls cell", /height: 32px;/.test(rule(`${P}.sheet-dice-modifier-tabs button[type="action"]`)) && /height: 32px;/.test(rule(`${P}.sheet-dice-roll-wrapper`)));
+["sheet-dice", "sheet-dice_modifiers", "sheet-wounds", "sheet-statuses"].forEach((c) => {
+	const r = rule(`${P}.${c}`);
+	check(`C6 .${c} has the section border the top row's boxes have`, /border: 1px solid var\(--cs_dc_color\);/.test(r) && /box-sizing: border-box;/.test(r), r);
+});
 check("C2 a status input fills its column", /width: 100%;/.test(rule(`${P}.sheet-statuses-input`)));
 
 /* W */

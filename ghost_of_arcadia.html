@@ -31898,6 +31898,30 @@
 					</div>
 				</div>
 
+				<!-- Perks and Flaws: one group, independent of Talent Type (author ruling Q9, 2026-12-21; Todo 22) -->
+				<div class="sheet-section sheet-summary-collapsible">
+					<input type="checkbox" class="sheet-summary-toggle" id="sheet-summary-type-perks-flaws" name="attr_summary_type_perks_flaws_open" value="1"/>
+					<h4 class="sheet-summary-header sheet-section-head sheet-summary-type-header">
+						<span data-i18n="summary_type_perks_flaws-u">Perks &amp; Flaws</span>
+						<label class="sheet-top-collapse-hit" for="sheet-summary-type-perks-flaws"></label>
+					</h4>
+
+					<div class="sheet-summary-row">
+						<div class="sheet-summary-body">
+							<span name="attr_summary_type_perks_flaws"></span>
+						</div>
+
+						<input type="checkbox" class="sheet-summary-toggle sheet-summary-drawer-toggle" id="sheet-summary-type-perks-flaws-text" name="attr_summary_type_perks_flaws_text_open" value="1"/>
+						<label class="sheet-summary-drawer-handle" for="sheet-summary-type-perks-flaws-text">
+							<span>?</span>
+						</label>
+
+						<div class="sheet-summary-drawer">
+							<span name="attr_summary_type_perks_flaws_text"></span>
+						</div>
+					</div>
+				</div>
+
 			</div>
 
 		</div>
@@ -69058,7 +69082,7 @@ const registerPerkSummaryWatcher = () => {
 			});
 			u.perk_skill_summary = sections.length ? sections.join("\n\n") : " ";
 
-			setAttrs(u);
+			setAttrs(u, {}, buildPerksFlawsSummary);		/* the Perks and Flaws group of Summary Type (Todo 22) */
 		});
 	};
 	on(perkEvents, recalcPerkSummary);
@@ -69219,7 +69243,7 @@ const registerFlawSummaryWatcher = () => {
 			});
 			u.flaw_skill_summary = sections.length ? sections.join("\n\n") : " ";
 
-			setAttrs(u);
+			setAttrs(u, {}, buildPerksFlawsSummary);		/* the Perks and Flaws group of Summary Type (Todo 22) */
 		});
 	};
 	on(flawEvents, recalcFlawSummary);
@@ -73131,6 +73155,36 @@ const buildTalentTypeSummary = () => {
 					setAttrs(out);
 				});
 			});
+		});
+	});
+};
+
+/* Perks and Flaws group of the Summary Type tab (Todo 22; author ruling Q9, 2026-12-21: one dedicated group, independent
+   of Talent Type, showing each pick's XP and its complete effect, with no activation type invented). Flaws first, then
+   Perks, each by name (Kameron, 2026-12-23, the order item 24 rules for the merged tab); a Flaw's XP reads as earned (+),
+   a Perk's as spent. The "?" drawer holds each pick's full rules text. recalcPerkSummary and recalcFlawSummary call it
+   after their own writes, so a Flaw the Mundane rule has just cleared is already gone; both run on open. */
+const buildPerksFlawsSummary = () => {
+	const perkKeys = Object.keys(perkDataMap || {});
+	const flawKeys = Object.keys(flawDataMap || {});
+	getAttrs([...perkKeys.map((k) => `perk_${k}`), ...flawKeys.map((k) => `flaw_${k}`), "perk_institutional_weight_institution"], (v) => {
+		const col = new Intl.Collator(undefined, { sensitivity: "base" });
+		const xp = tr("summary_pf_xp-u");
+		const entries = (keys, map, prefix, kind, sign) => keys.filter((k) => v[`${prefix}_${k}`] === "1").map((k) => {
+			const def = map[k] || {};
+			const name = tr(def.name || "");
+			let rules = tr(def.description || "");
+			if (prefix === "perk" && k === "institutional_weight") {
+				const inst = (v.perk_institutional_weight_institution || "").trim();
+				if (inst) rules += ` (${inst})`;
+			}
+			const label = `${name} (${tr(kind)}, ${sign}${Number(def.cost) || 0} ${xp})`;
+			return { name, label, rules };
+		}).sort((a, b) => col.compare(a.name, b.name));
+		const picks = [...entries(flawKeys, flawDataMap, "flaw", "summary_pf_flaw-u", "+"), ...entries(perkKeys, perkDataMap, "perk", "summary_pf_perk-u", "")];
+		setAttrs({
+			summary_type_perks_flaws: picks.length ? `• ${picks.map((p) => p.label).join("\n• ")}` : " ",
+			summary_type_perks_flaws_text: picks.length ? picks.map((p) => `• ${p.label}\n${p.rules}`).join("\n\n") : " "
 		});
 	});
 };

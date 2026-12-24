@@ -12,6 +12,10 @@ tracked as Todo 24.
    Source/Type grouping toggle. Both are readonly spans over the same selected
    talent set; zero attr risk. Keep the `?` rules drawer from Summary Type. The
    retired `summary_text` / `summary_type` tab values need alias CSS rules.
+   Prerequisite done 2026-12-23 (Todo 22): Summary Type has its Perks and Flaws
+   group (author ruling Q9: one group independent of Talent Type, each pick's XP
+   and full effect, no invented types), the last section, Flaws then Perks,
+   built by `buildPerksFlawsSummary` after the Perk and Flaw summaries write.
 2. **Merge Perks + Flaws** into one tab, **Flaws above Perks**, with the
    creation lock hiding the `.sheet-perk-group` section rather than the tab
    button. The section that stays live goes above the section that disappears,

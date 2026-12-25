@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+/* Foundational XP (Todo 80 and 93; Volume I, Chapter 4, Steps 3, 5 and 9; ruled by Kameron 2026-12-21). A character stamped foundational_xp_rules "1"
+ * (new characters only) receives 30 Foundational XP, shown on the Ledger and counted in XP Pool Remaining, and buys spells with it through the
+ * Ledger's XP -> Spells rows; its Arcane career grants no Spell XP and its first Career no free Career Talent. An older character keeps the 30 Spell
+ * XP, the -5 credit and its totals.
+ *   F1  careerSpellXp: 30 for an older Arcane primary, 0 for a stamped one, 0 for a secondary career
+ *   F2  executed: the primary career watcher writes no -5 credit and no Spell XP on a stamped character, and both on an older one
+ *   F3  executed: syncPrimarySpellXp, on open, gives a stamped Arcane character 0 Spell XP
+ *   F4  executed: recalcXpPool counts the 30 Foundational XP on a stamped character (shown on its own line) and not on an older one
+ *   F5  executed: XP -> Spells rows reach the Spells tab (recalcSpellXp) and leave the pool, so a stamped character buys spells with Foundational XP
+ *   F6  wiring: the stamp, the on-open call, the Ledger line and its controller, the CSS and the translation
+ * Usage: node test_foundational_xp.js ghost_of_arcadia.html */
+const fs = require("fs");
+const path = require("path");
+const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
+const dir = path.dirname(htmlPath);
+const html = fs.readFileSync(htmlPath, "utf8").replace(/\r/g, "");
+const css = fs.readFileSync(path.join(dir, "ghost_of_arcadia.css"), "utf8").replace(/\r/g, "");
+const TR = JSON.parse(fs.readFileSync(path.join(dir, "translation.json"), "utf8"));
+const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+const code = worker.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const say = console.log.bind(console); console.log = () => {};
+const fails = [];
+const eq = (g, w, what) => { if (JSON.stringify(g) !== JSON.stringify(w)) fails.push(`${what}: got ${JSON.stringify(g)} want ${JSON.stringify(w)}`); };
+
+let S = {};
+let ROWS = {};
+const H = {};
+Object.assign(globalThis, {
+	on: (evs, fn) => String(evs).split(/\s+/).filter(Boolean).forEach((e) => { (H[e] = H[e] || []).push(fn); }),
+	getAttrs: (ks, cb) => cb(Object.fromEntries(ks.map((k) => [k, S[k] !== undefined ? S[k] : ""]))),
+	setAttrs: (o, a, b) => { for (const k in o) S[k] = String(o[k]); const done = typeof a === "function" ? a : b; if (done) done(); },
+	getSectionIDs: (s, cb) => cb((ROWS[s] || []).slice()), getSectionIDsOrdered: (s, cb) => cb((ROWS[s] || []).slice()),
+	removeRepeatingRow() {}, generateRowID: () => "-x",
+	getTranslationByKey: (k) => TR[k] || k, getTranslationLanguage: () => "en", setTranslation() {}, startRoll() {}, finishRoll() {},
+});
+let m;
+try {
+	m = new Function(worker + "\nregisterPrimaryCareerXPWatcher();\nreturn { careerSpellXp, syncPrimarySpellXp, recalcSpellXp, careerDataMap,"
+		+ " recalcXpPool: typeof recalcXpPool === 'undefined' ? null : recalcXpPool, FOUNDATIONAL_XP: typeof FOUNDATIONAL_XP === 'undefined' ? null : FOUNDATIONAL_XP };")();
+} catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
+if (!m.recalcXpPool || m.FOUNDATIONAL_XP !== 30) { say("FAIL — recalcXpPool or FOUNDATIONAL_XP (30) is missing"); process.exit(1); }
+
+const arcane = Object.entries(m.careerDataMap).find(([, c]) => c.career_type === "arcane" && c.talents)[0];
+const [talent, tdata] = Object.entries(m.careerDataMap[arcane].talents).find(([, t]) => (parseInt(t.cost, 10) || 0) > 0);
+const cost = parseInt(tdata.cost, 10);
+const stamped = { foundational_xp_rules: "1" };
+
+/* ── F1 ── */
+eq([m.careerSpellXp(arcane, "primary", {}), m.careerSpellXp(arcane, "primary", stamped), m.careerSpellXp(arcane, "secondary", {})], [30, 0, 0],
+	`F1 ${arcane}: 30 Spell XP for an older primary, none for a stamped one or a secondary`);
+
+/* ── F2 ── */
+const primary = (st) => {
+	S = Object.assign({ primary_career: arcane, char_creation_lock: "0", edu: "60", [`${arcane}_${talent}`]: "1" }, st);
+	(H["change:primary_career"] || []).forEach((h) => h({ sourceAttribute: "primary_career", newValue: arcane }));
+	return [S.primary_career_xp_spent, S.primary_career_spell_xp_total];
+};
+if (!(H["change:primary_career"] || []).length) fails.push("F2 no change:primary_career handler");
+eq(primary(stamped), [String(cost), "0"], `F2 a stamped ${arcane} with ${talent} (${cost} XP) pays the full cost and gets no Spell XP`);
+eq(primary({}), [String(cost - 5), "30"], `F2 an older ${arcane} keeps the -5 credit and the 30 Spell XP`);
+
+/* ── F3 ── */
+S = { primary_career: arcane, foundational_xp_rules: "1" }; m.syncPrimarySpellXp();
+eq(S.primary_career_spell_xp_total, "0", "F3 on open, a stamped Arcane character's Spell XP is 0");
+S = { primary_career: arcane }; m.syncPrimarySpellXp();
+eq(S.primary_career_spell_xp_total, "30", "F3 an older Arcane character's is 30");
+
+/* ── F4 ── */
+S = Object.assign({ xpledger_flaws_gain: "10", xpledger_perks_cost: "5", xpledger_spells_cost: "20" }, stamped); m.recalcXpPool();
+eq([S.foundational_xp, S.foundational_xp_show, S.xp_remaining], ["30", "1", "15"], "F4 stamped: 30 Foundational + 10 Flaw XP - 5 Perk - 20 Spells leaves 15, on its own line");
+S = { xpledger_gained_xp: "30", xpledger_flaws_gain: "10", xpledger_perks_cost: "5", xpledger_spells_cost: "20" }; m.recalcXpPool();
+eq([S.foundational_xp, S.foundational_xp_show, S.xp_remaining], ["0", "0", "15"], "F4 an older character's pool is unchanged (its 30 is an XP Gained row), with no Foundational line");
+
+/* ── F5 ── */
+ROWS = { repeating_spellsmdr: ["-a"] };
+S = { primary_career_spell_xp_total: "0", xpledger_spells_cost: "20", "repeating_spellsmdr_-a_xp_cost_mdr": "15" }; m.recalcSpellXp();
+eq([S.spell_xp_spent, S.spell_xp_remaining], ["15", "5"], "F5 20 XP -> Spells on the Ledger pays for a 15 XP spell and leaves 5 Spell XP");
+ROWS = {};
+
+/* ── F6 ── */
+eq(/updates\.foundational_xp_rules = "1"/.test(code.match(/const initNewCharacterSkills = [\s\S]*?\n\};/)[0]), true, "F6 initNewCharacterSkills stamps foundational_xp_rules");
+eq(/\brecalcXpPool\(\)/.test((code.match(/const afterAllSets = \(\) => \{([\s\S]*?)\n\t\t\};/) || [])[1] || ""), true, "F6 afterAllSets calls recalcXpPool");
+eq(/<div class="sheet-ledger-xp">\s*<!--[^>]*-->\s*<input type="hidden" class="sheet-foundational-show" name="attr_foundational_xp_show" value="0"\/>\s*<div class="sheet-ledger-row sheet-foundational-row">\s*<div class="sheet-ledger-label" data-i18n="foundational_xp_total-u">Foundational XP<\/div>\s*<input [^>]*name="attr_foundational_xp"\/>/.test(html), true,
+	"F6 the XP Point Tracker opens with the Foundational XP line, its controller directly before it");
+eq(/input\.sheet-foundational-show:not\(\[value="1"\]\) ~ \.sheet-foundational-row \{\s*display: none;/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), true, "F6 the CSS hides the line unless the controller is 1");
+eq(TR["foundational_xp_total-u"], "Foundational XP", "F6 the line's translation");
+
+if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
+say(`PASS — Foundational XP: 30 on its own line for a stamped character, no Spell XP grant, no free talent (${arcane}, ${talent}); older characters unchanged`);

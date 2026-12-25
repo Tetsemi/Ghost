@@ -392,7 +392,7 @@ career_key: {
 
 Same as core except:
 - `career_type: "arcane"`, `career_type_name: "Arcane"`
-- no spell XP field: `career_type: "arcane"` is what grants the 30 Spell XP, through `careerSpellXp` in the worker (2026-12-09)
+- no spell XP field: `career_type: "arcane"` is what grants the 30 Spell XP, through `careerSpellXp` in the worker (2026-12-09), to a character made before 2026-12-25; a newer one (stamped `foundational_xp_rules`) buys spells with Foundational XP instead (Todo 93)
 - `entry_requirements: { all: [{ type: "awakened" }] }` (Awakened required)
 
 ### Specialist careers

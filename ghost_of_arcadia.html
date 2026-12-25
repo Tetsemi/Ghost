@@ -18,6 +18,7 @@
 	<input type="hidden" name="attr_skill_pool_split" value="" />
 	<input type="hidden" name="attr_skill_pool_levels" value="" />
 	<input type="hidden" name="attr_linguist_skill" value="" />
+	<input type="hidden" name="attr_foundational_xp_rules" value="" />
 
 	<!-- Theme Picker + Version Row -->
 	<div class="sheet-sheetmeta-row">
@@ -31470,6 +31471,12 @@
 			<div class="sheet-section sheet-ledger-section">
 				<h4 class="sheet-section-head" data-i18n="xp_point_tracker-u">XP Point Tracker</h4>
 				<div class="sheet-ledger-xp">
+					<!-- Foundational XP (Todo 93): "1" on a character stamped foundational_xp_rules shows its 30 Foundational XP line -->
+					<input type="hidden" class="sheet-foundational-show" name="attr_foundational_xp_show" value="0"/>
+					<div class="sheet-ledger-row sheet-foundational-row">
+						<div class="sheet-ledger-label" data-i18n="foundational_xp_total-u">Foundational XP</div>
+						<input class="sheet-attr-input-small sheet-xp-gain sheet-readonly" type="text" name="attr_foundational_xp"/>
+					</div>
 					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="xp_gained_total-u">XP Gained Total</div>
 						<input class="sheet-attr-input-small sheet-xp-gain sheet-readonly" type="text" name="attr_xpledger_gained_xp"/>
@@ -70311,6 +70318,7 @@ const initNewCharacterSkills = () => {
 	updates.language_own_rules = "1";  // stamp: this character's Language (Own) begins at EDU; older characters have none and keep the 75 start
 	updates.skill_pool_rules = SKILL_POOL_RULES_CURRENT;  // stamp: this character takes the author's Step 7 pool formula
 	updates.skill_pool_split = "1";  // stamp: this character's Career and Background and Personal pools are kept apart before the lock (Todo 40)
+	updates.foundational_xp_rules = "1";  // stamp: 30 Foundational XP, no Arcane Spell XP grant, no free Career Talent (Todo 80 and 93)
 	if (debug_on) console.log("[New Character Skill Init]", updates);
 	return updates;
 };
@@ -70349,14 +70357,21 @@ const migrateSkillPoints = (done) => {
    It is derived on every call and never read back from the stored attr: the old code kept the stored figure whenever it was non-zero, so a character
    that switched its primary from Arcane to Core kept the 30 (found 2026-12-09). */
 const SPELL_XP_ARCANE_PRIMARY = 30;
-const careerSpellXp = (careerKey, slot) => (slot === "primary" && careerDataMap[careerKey]?.career_type === "arcane") ? SPELL_XP_ARCANE_PRIMARY : 0;
+/* Foundational XP (Volume I, Chapter 4, Step 9; Steps 3 and 5; ruled by Kameron 2026-12-21, Todo 80 and 93). A character stamped foundational_xp_rules
+   "1" (initNewCharacterSkills: new characters only) follows the First Edition: every character receives 30 Foundational XP, shown on the Ledger and
+   counted in XP Pool Remaining, and buys creation purchases with it, spells included (through the Ledger's XP -> Spells rows); so its Arcane career
+   grants no Spell XP, and its first Career grants no free Career Talent (no -5 credit). An older character keeps the 30 Spell XP grant, the -5
+   credit and whatever XP Gained rows it holds. */
+const FOUNDATIONAL_XP = 30;
+const foundationalXpRules = (v) => !!v && v.foundational_xp_rules === "1";
+const careerSpellXp = (careerKey, slot, v) => (slot === "primary" && careerDataMap[careerKey]?.career_type === "arcane" && !foundationalXpRules(v)) ? SPELL_XP_ARCANE_PRIMARY : 0;
 
 /* Brings the stored primary Spell XP into line with the rule above. Called on open, so a character that already holds a stale figure is corrected, and
    from the primary-career watcher when no career is selected. A change from a stored figure is logged; a blank store is just filled. The write is not
    silent: recalcSpellXp's watcher on primary_career_spell_xp_total recomputes Spell XP Remaining from it. */
 const syncPrimarySpellXp = () => {
-	getAttrs(["primary_career", "primary_career_spell_xp_total"], (v) => {
-		const want = careerSpellXp(v.primary_career, "primary");
+	getAttrs(["primary_career", "primary_career_spell_xp_total", "foundational_xp_rules"], (v) => {
+		const want = careerSpellXp(v.primary_career, "primary", v);
 		const had = parseInt(v.primary_career_spell_xp_total, 10);
 		if (had === want) return;
 		setAttrs({ primary_career_spell_xp_total: want }, () => {
@@ -70424,7 +70439,8 @@ const registerPrimaryCareerXPWatcher = () => {
 				"secondary_career_xp_total",
 				"char_creation_lock",
 				"showracials",
-				"skill_pool_rules"
+				"skill_pool_rules",
+				"foundational_xp_rules"
 			];
 
 			getAttrs(allKeysToGet, function (values) {
@@ -70454,9 +70470,10 @@ const registerPrimaryCareerXPWatcher = () => {
 					if (debug_on) console.log(`[Primary Career] +${ancestrySkillPointBonus[race]} ${race} bonus applied to skill points`);
 				}
 
-				const spellXpTotal = careerSpellXp(selectedCareer, "primary");
+				const spellXpTotal = careerSpellXp(selectedCareer, "primary", values);
 
-				let talentXpSpent = -5;
+				/* -5: an older character's free first Career Talent; the First Edition grants none (Todo 80) */
+				let talentXpSpent = foundationalXpRules(values) ? 0 : -5;
 				for (const [key, talent] of Object.entries(career.talents || {})) {
 					const attrName = `${selectedCareer}_${key}`;
 					if (values[attrName] === "1") {
@@ -70579,7 +70596,7 @@ const registerSecondaryCareerXPWatcher = () => {
 					}
 
 					const skillToXP = parseInt(values[`${prefix}secondary_career_skill_to_xp`], 10) || 0;
-					const spellXpTotal = careerSpellXp(selectedCareer, "secondary");
+					const spellXpTotal = careerSpellXp(selectedCareer, "secondary", values);
 					const xpTotal = rowXP - skillToXP;
 					totalSecondaryXP += rowXP;
 					totalSecondaryXPAdjusted += xpTotal;
@@ -73165,6 +73182,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 			reconcileSkillPickGroups();		/* one-time pick migration: a pick stored under a category its Skill has left moves with it (Todo 65, 2026-12-23) */
 			syncSkillPicks();					/* on-open refresh: the pick lock flag follows the talent and the creation lock and is written only by their change events */
 			syncPrimarySpellXp();				/* on-open refresh: the primary watcher runs only on edits, so a stale stored 30 survived a switch from Arcane to Core */
+			recalcXpPool();					/* on-open refresh: the Foundational XP line (Todo 93) follows a stamp written silently */
 			initArmorPresets();
 			initCosmeticwarePresets();
 			initCyberAudioPresets();
@@ -81766,9 +81784,12 @@ const migrateBackgroundXp = () => {
 	});
 };
 
-on("change:background_xp change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change:xp_spent_career_specialist change:xpledger_spells_cost change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain change:xpledger_credits_cost change:xpledger_allies_cost change:xpledger_attribute_cost change:xpledger_reputation_cost change:xpledger_faction_cost change:xpledger_flaws_gain change:xpledger_perks_cost change:perk_linguist", function () {
-	if (debug_on_trace) console.log ("[change:background_xp] Start");
+/* XP Pool Remaining. On a character stamped foundational_xp_rules the 30 Foundational XP (Volume I, Step 9) is its own Ledger line and part of the
+   pool (Todo 93); the Flaw XP stays on its own line. Named so the on-open sequence can write the Foundational line, since the stamp is set silently. */
+const recalcXpPool = () => {
+	if (debug_on_trace) console.log ("[recalcXpPool] Start");
 	getAttrs([
+		"foundational_xp_rules",
 		"background_xp",
 		"xpledger_gained_xp",
 		"xp_spent_talent",
@@ -81803,13 +81824,17 @@ on("change:background_xp change:xpledger_gained_xp change:xp_spent_talent change
 		const flawsGain = toInt(values["xpledger_flaws_gain"]);
 		const perksCost = toInt(values["xpledger_perks_cost"]);
 
-		const xpRemaining = backgroundXP + ledgerGainedXP - xpSpentTalent - xpSpentCareerTalent - xpSpentCareerSpecialist - spellsCost - skillPointGain - skillPointGainRoll - creditsCost - alliesCost - attributeCost - reputationCost - factionCost + flawsGain - perksCost;
+		const foundationalXP = foundationalXpRules(values) ? FOUNDATIONAL_XP : 0;
+		const xpRemaining = foundationalXP + backgroundXP + ledgerGainedXP - xpSpentTalent - xpSpentCareerTalent - xpSpentCareerSpecialist - spellsCost - skillPointGain - skillPointGainRoll - creditsCost - alliesCost - attributeCost - reputationCost - factionCost + flawsGain - perksCost;
 
 		setAttrs({
+			foundational_xp: String(foundationalXP),
+			foundational_xp_show: foundationalXP ? "1" : "0",
 			xp_remaining: xpRemaining
 		});
 	});
-});
+};
+on("change:background_xp change:foundational_xp_rules change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change:xp_spent_career_specialist change:xpledger_spells_cost change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain change:xpledger_credits_cost change:xpledger_allies_cost change:xpledger_attribute_cost change:xpledger_reputation_cost change:xpledger_faction_cost change:xpledger_flaws_gain change:xpledger_perks_cost change:perk_linguist", recalcXpPool);
 
 on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choice change:repeating_ledger:ledger_choice_value change:repeating_ledger:ledger_choice_value_skill remove:repeating_ledger", function (eventInfo) {
 	if (debug_on_trace) console.log("[change:repeating_ledger:ledger_choice] Start");

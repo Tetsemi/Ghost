@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+/* A safehouse's District (Todo 136). Executes the worker.
+ *   S1  picking a safehouse District writes safehouse_district_mdr and safehouse_district_note_mdr (the attrs the row and recalcSafehouseCost
+ *       use), and the row's rent takes the district's cost_mod; nothing is written to the old <row>_district_mdr names
+ *   S2  a new Zone clears the District, its resolved key and note, and the rent returns to the tier price
+ *   S3  on open, a District picked before the fix (only in its zone's select) is restored, with its note and rent
+ * Usage: node test_safehouse_district.js ghost_of_arcadia.html */
+const fs = require("fs");
+const path = require("path");
+const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
+const html = fs.readFileSync(htmlPath, "utf8").replace(/\r/g, "");
+const TR = JSON.parse(fs.readFileSync(path.join(path.dirname(htmlPath), "translation.json"), "utf8"));
+const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+const say = console.log.bind(console); console.log = () => {};
+const fails = [];
+const eq = (g, w, what) => { if (JSON.stringify(g) !== JSON.stringify(w)) fails.push(`${what}: got ${JSON.stringify(g)} want ${JSON.stringify(w)}`); };
+
+let S = {};
+const H = {};
+const ROW = "-r1";
+const fire = (attr, sourceType = "player") => {
+	const m = attr.match(/^repeating_([a-z]+)_[^_]+_(.+)$/);
+	const evs = m ? [`change:repeating_${m[1]}:${m[2]}`, `change:repeating_${m[1]}`] : [`change:${attr}`];
+	for (const e of evs) for (const h of H[e] || []) h({ sourceAttribute: attr, newValue: S[attr], sourceType });
+};
+Object.assign(globalThis, {
+	on: (evs, fn) => String(evs).split(/\s+/).filter(Boolean).forEach((e) => { (H[e] = H[e] || []).push(fn); }),
+	getAttrs: (ks, cb) => cb(Object.fromEntries(ks.map((k) => [k, S[k] !== undefined ? S[k] : ""]))),
+	setAttrs: (o, a, b) => {
+		const silent = a && typeof a === "object" && a.silent;
+		const changed = Object.keys(o).filter((k) => S[k] !== String(o[k]));
+		for (const k in o) S[k] = String(o[k]);
+		if (!silent) changed.forEach((k) => fire(k, "sheetworker"));
+		const done = typeof a === "function" ? a : b; if (done) done();
+	},
+	getSectionIDs: (s, cb) => cb(s === "repeating_safehouses" ? [ROW] : []), getSectionIDsOrdered: (s, cb) => cb([]),
+	removeRepeatingRow() {}, generateRowID: () => "-x",
+	getTranslationByKey: (k) => TR[k] || false, getTranslationLanguage: () => "en", setTranslation() {}, startRoll() {}, finishRoll() {},
+});
+let m;
+try {
+	m = new Function(worker + "\nreturn { districtDataMap, lifestyleTierDataMap, initLifestylePresets, lsFmtCr };")();
+} catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
+
+const p = `repeating_safehouses_${ROW}_`;
+const tierIdx = { squatter: 0, low: 1, middle: 2, high: 3, luxury: 4, protected_enclave: 5 };
+/* a district that offers the safehouse default tier (Low) and changes its rent */
+const [dk, dd] = Object.entries(m.districtDataMap).find(([, d]) => d.cost_mod && d.tiers[tierIdx.low]);
+const base = m.lifestyleTierDataMap.low.cost.apartment;
+const priced = m.lsFmtCr(Math.floor(base * (1 + dd.cost_mod / 100)));
+
+/* ── S1 ── */
+S = { [p + "safehouse_zone"]: dd.zone, [p + "safehouse_zone_ctrl"]: dd.zone, [p + `safehouse_district_${dd.zone}`]: dk };
+fire(p + `safehouse_district_${dd.zone}`);
+eq(S[p + "safehouse_district_mdr"], dk, `S1 ${dk} is the row's resolved District`);
+eq(S[p + "safehouse_district_note_mdr"], TR[dd.note_key], "S1 the row shows the District's note");
+eq(S[p + "safehouse_cost_mdr"], priced, `S1 a Low apartment in ${dk} costs ${priced} (cost_mod ${dd.cost_mod}%)`);
+eq([p + "district_mdr", p + "district_note_mdr", p + "dt_district_mdr"].filter((k) => k in S), [], "S1 nothing is written to the names the row never reads");
+
+/* ── S2 ── */
+const other = m.districtDataMap[Object.keys(m.districtDataMap).find((k) => m.districtDataMap[k].zone !== dd.zone)].zone;
+S[p + "safehouse_zone"] = other;
+fire(p + "safehouse_zone");
+eq([S[p + `safehouse_district_${dd.zone}`], S[p + "safehouse_district_mdr"], S[p + "safehouse_district_note_mdr"], S[p + "safehouse_zone_ctrl"]], ["", "", " ", other],
+	"S2 a new Zone clears the District, its key and note");
+eq(S[p + "safehouse_cost_mdr"], m.lsFmtCr(base), "S2 the rent returns to the tier price");
+
+/* ── S3 ── */
+S = { [p + "safehouse_zone"]: dd.zone, [p + `safehouse_district_${dd.zone}`]: dk, [p + "district_mdr"]: dk };
+m.initLifestylePresets();
+eq([S[p + "safehouse_district_mdr"], S[p + "safehouse_district_note_mdr"], S[p + "safehouse_cost_mdr"]], [dk, TR[dd.note_key], priced],
+	"S3 on open, a District picked before the fix is restored with its note and rent");
+
+if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
+say(`PASS — a safehouse District prices the row and shows its note, a new Zone clears it, and an older pick is restored on open (${dk})`);

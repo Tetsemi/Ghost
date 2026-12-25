@@ -79471,6 +79471,9 @@ const lsFmtCr = (n) => {
 	return Number(n).toLocaleString() + " Cr";
 };
 
+/* The zones of districtDataMap, for the per-zone District selects of the residence and the safehouse rows */
+const LS_ZONES = [...new Set(Object.values(districtDataMap).map((d) => d.zone))].sort();
+
 /* ── districtNote(districtKey): the District Quick Reference note (its tiers and exceptions, Todo 99), or " " ── */
 const districtNote = (districtKey) => {
 	const data = districtKey ? districtDataMap[districtKey] : null;
@@ -79478,15 +79481,21 @@ const districtNote = (districtKey) => {
 };
 
 /* ── applyDistrictPreset(prefix, districtKey) ───────────────────────── */
-/*    prefix = "lifestyle_" for primary, or "repeating_safehouses_ID_" for safehouse */
+/*    prefix = "lifestyle_" for primary, or "repeating_safehouses_ID_" for safehouse. A safehouse row's attrs carry the safehouse_ prefix
+      (safehouse_district_mdr, which recalcSafehouseCost reads, and safehouse_district_note_mdr, which the row shows); until item 136 the
+      safehouse path wrote <row>_district_mdr and <row>_district_note_mdr, which nothing reads, so a safehouse District never priced or
+      showed. A safehouse has no Event modifier of its own on the sheet, so none is written for it. */
 const applyDistrictPreset = (prefix, districtKey) => {
 	const data = districtKey ? districtDataMap[districtKey] : null;
 	const dtMod = data ? data.dt_mod : 0;
 	const note  = districtNote(districtKey);
-	const updates = {
-		[prefix + "district_mdr"]:      districtKey || "",
-		[prefix + "dt_district_mdr"]:   dtMod,
-		[prefix + "district_note_mdr"]: note,
+	const updates = prefix === "lifestyle_" ? {
+		lifestyle_district_mdr:      districtKey || "",
+		lifestyle_dt_district_mdr:   dtMod,
+		lifestyle_district_note_mdr: note,
+	} : {
+		[prefix + "safehouse_district_mdr"]:      districtKey || "",
+		[prefix + "safehouse_district_note_mdr"]: note,
 	};
 	setAttrs(updates, {}, () => {
 		if (prefix === "lifestyle_") {
@@ -79568,6 +79577,22 @@ const recalcSafehouseCost = (prefix, cb) => {
 	});
 };
 
+/* ── reconcileSafehouseLocation(prefix, callback) ───────────────────── */
+/*    On open (item 136): a District picked before the fix sits only in its zone's select, with safehouse_district_mdr empty, so the
+      resolved key is restored from that select; the note is rewritten from the District, then the row is priced. */
+const reconcileSafehouseLocation = (prefix, cb) => {
+	getAttrs([prefix + "safehouse_zone", prefix + "safehouse_district_mdr", ...LS_ZONES.map((z) => `${prefix}safehouse_district_${z}`)], (v) => {
+		const zone = (v[prefix + "safehouse_zone"] || "").trim();
+		let district = (v[prefix + "safehouse_district_mdr"] || "").trim();
+		if (!district && zone) district = (v[`${prefix}safehouse_district_${zone}`] || "").trim();
+		const known = !!districtDataMap[district];
+		setAttrs({
+			[prefix + "safehouse_district_mdr"]:      known ? district : "",
+			[prefix + "safehouse_district_note_mdr"]: districtNote(known ? district : ""),
+		}, { silent: true }, () => recalcSafehouseCost(prefix, cb));
+	});
+};
+
 /* ── applyFeaturePreset(prefix, key) ────────────────────────────────── */
 const applyFeaturePreset = (prefix, key) => {
 	const data = key ? lifestyleFeatureDataMap[key] : null;
@@ -79641,12 +79666,12 @@ const initLifestylePresets = () => {
 		if (v["lifestyle_tier"]) applyLifestyleTierPreset();
 	});
 
-	/* Safehouses: re-derive per-row cost */
+	/* Safehouses: restore each row's District (item 136) and note, then re-derive its cost */
 	getSectionIDs("repeating_safehouses", (ids) => {
 		if (!ids.length) return;
 		ids.forEach(id => {
 			const p = `repeating_safehouses_${id}_`;
-			recalcSafehouseCost(p);
+			reconcileSafehouseLocation(p);
 		});
 	});
 
@@ -82825,7 +82850,14 @@ on("change:repeating_safehouses:safehouse_zone", (eventInfo) => {
 	if (!m) return;
 	const p = `repeating_safehouses_${m[1]}_`;
 	getAttrs([p + "safehouse_zone"], (v) => {
-		setAttrs({ [p + "safehouse_zone_ctrl"]: v[p + "safehouse_zone"] || "" });
+		/* A new Zone clears the District, as the residence's does (item 136): the old zone's District no longer applies */
+		const clears = Object.fromEntries(LS_ZONES.map((z) => [`${p}safehouse_district_${z}`, ""]));
+		setAttrs({
+			[p + "safehouse_zone_ctrl"]: v[p + "safehouse_zone"] || "",
+			...clears,
+			[p + "safehouse_district_mdr"]: "",
+			[p + "safehouse_district_note_mdr"]: " ",
+		}, { silent: true }, () => recalcSafehouseCost(p, () => recalcLifestyleTotals()));
 	});
 });
 

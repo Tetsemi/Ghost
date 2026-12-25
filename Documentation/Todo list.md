@@ -17,7 +17,6 @@ Chapters 1 to 3 (setting) and 6 (Backgrounds) have no open items of their own: B
 ### Chapter 4 — Character Creation
 
 - **95.** **Build / Damage Bonus above 524.** The sheet implements the eight printed bands plus one extension band (445–524, +6 / 5d6); above 524 it writes nothing. Adversary-only edge, noted not fixed (Core Rules review, 2026-08-07).
-- **135.** **Career Spell XP fields after Foundational XP (ruled by Kameron 2026-12-25, after the sandbox test of item 134).** Secondary Career XP on the Spells tab reads 0 for every character, since no secondary career grants Spell XP: remove it for all. The Career tab's Total Spell XP column does nothing on a character stamped `foundational_xp_rules`: remove it for new characters. **Built 2026-12-25, awaiting the sandbox test:** the Spells tab's Secondary Career XP row and its translation are gone (the attr stays, still written by the worker); the Career tab's tracker opens with a third copy of the `foundational_xp_show` controller, which hides the Total Spell XP header, the primary row's cell and every secondary row's cell, and drops that column from the grid so the rest stay aligned. An older character keeps the column. `test_foundational_xp.js` F8.
 
 ### Chapter 5 — Ancestries
 

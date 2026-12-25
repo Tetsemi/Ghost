@@ -63,6 +63,7 @@ Search `Claude/`, `Documentation/`, `README.md` and the skills for every attr, f
 ## 9. Package
 - `git status --porcelain` and `git diff --stat` against the starting commit. Attribute every changed line; a four-line change diffs as four lines.
 - The zip holds only changed files, at their repository paths: sheet files, tests, docs, mirror files. No commit message file, no sandbox test file, no `.skill` file.
+- **More than one commit message means more than one zip** (ruled by Kameron 2026-12-25, after one zip came with two messages and nothing said which file went where): one zip per commit, numbered in the order to apply (`goa-commit-1-<what>.zip`, `goa-commit-2-<what>.zip`), each holding that commit's files as they stand after it. A file two commits change goes in both zips, at its state after each. Build each stage on its own from the starting commit and run the gate on it, then check that the starting commit plus every zip in order equals the final tree. The reply puts each commit message under the name of its zip.
 - **Send it.** The zip and every `.skill` file go to Kameron as files in the chat. Mentioning them is not sending them.
 
 ## 10. The reply

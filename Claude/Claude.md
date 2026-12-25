@@ -151,6 +151,7 @@ Open work and history: `Documentation/Todo list.md`.
 - **Commit messages and the sandbox test go in the reply**, in code blocks, one message per logical change group. They are not downloadable files.
 - **A changed skill is sent in the chat**: a change to `SKILL.md` alone as a skill proposal card, and any change to another file of the skill (a reference, a new skill with references) as its own `.skill` file of the whole folder (a separate file, so the save card appears). Its mirror files go in the zip. Never put a `.skill` file inside the zip.
 - **Leave unchanged files out of the zip.** Compare against the working tree before packaging.
+- **One zip per commit (ruled 2026-12-25).** A delivery with more than one commit message ships one zip per commit, numbered in the order to apply, each holding that commit's files as they stand after it (a file two commits change goes in both, at its state after each), and the reply puts each message under its zip's name. Why: a delivery of 2026-12-25 came as one zip with two messages and no way to tell which file belonged to which commit. `references/delivery-checklist.md` in the `goa-verification` skill has the steps.
 - **The reply ends with three lines (the first ruled 2026-12-23):** `Skills loaded:` (the matching rows of the skills table and the skills loaded for them; see *Skills — load before the matching work*), `Docs and skills:` and `Todo:` (see *Documentation and Skills Check*).
 
 ### Commit Messages

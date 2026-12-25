@@ -12375,9 +12375,21 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	padding: 0; margin: 0; gap: 0;
 }
 
+/* The note under a safehouse row (Todo 136). Every .repitem is a flex row, so its children (the main row and this note) sit side by side: the
+   safehouse items wrap, and the note takes the full width on a line of its own. While there is no note (the worker writes " ", the default is
+   empty) the row is hidden, so a safehouse without a District keeps its single line. */
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_safehouses"] .repitem {
+	flex-wrap: wrap;
+}
 .ui-dialog .tab-content .charsheet .ls-safehouse-note-row {
+	flex: 1 1 100%;
+	box-sizing: border-box;
 	padding: 2px 4px 2px 12px;
 	min-height: 14px;
+}
+.ui-dialog .tab-content .charsheet input.sheet-ls-sh-note-ctrl[value=""] + .ls-safehouse-note-row,
+.ui-dialog .tab-content .charsheet input.sheet-ls-sh-note-ctrl[value=" "] + .ls-safehouse-note-row {
+	display: none;
 }
 
 /* ── Feature & Amenity row headers ── */

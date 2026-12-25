@@ -4,6 +4,8 @@
  *       use), and the row's rent takes the district's cost_mod; nothing is written to the old <row>_district_mdr names
  *   S2  a new Zone clears the District, its resolved key and note, and the rent returns to the tier price
  *   S3  on open, a District picked before the fix (only in its zone's select) is restored, with its note and rent
+ *   S4  the note's layout (Kameron's sandbox, 2026-12-25): every .repitem is a flex row, so the safehouse items wrap and the note row takes the
+ *       full width on its own line; a hidden copy of the note directly before the note row hides it while the note is empty or " "
  * Usage: node test_safehouse_district.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -71,5 +73,15 @@ m.initLifestylePresets();
 eq([S[p + "safehouse_district_mdr"], S[p + "safehouse_district_note_mdr"], S[p + "safehouse_cost_mdr"]], [dk, TR[dd.note_key], priced],
 	"S3 on open, a District picked before the fix is restored with its note and rent");
 
+/* ── S4 ── */
+const css = fs.readFileSync(path.join(path.dirname(htmlPath), "ghost_of_arcadia.css"), "utf8").replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+const fieldset = html.match(/<fieldset class="repeating_safehouses">([\s\S]*?)<\/fieldset>/)?.[1].replace(/<!--[\s\S]*?-->/g, "") || "";
+eq(/<\/div>\s*<input type="hidden" class="sheet-ls-sh-note-ctrl" name="attr_safehouse_district_note_mdr" value=""\/>\s*<div class="ls-safehouse-note-row">\s*<span class="ls-note-text" name="attr_safehouse_district_note_mdr"><\/span>\s*<\/div>\s*$/.test(fieldset), true,
+	"S4 the note's hidden copy sits directly before the note row, after the main row, and the note row holds only the note");
+eq(/\.repcontainer\[data-groupname="repeating_safehouses"\] \.repitem \{\s*flex-wrap: wrap;/.test(css), true, "S4 the safehouse items wrap");
+eq(/\.ls-safehouse-note-row \{\s*flex: 1 1 100%;/.test(css), true, "S4 the note row takes the full width");
+eq(/input\.sheet-ls-sh-note-ctrl\[value=""\] \+ \.ls-safehouse-note-row,\s*[^{]*input\.sheet-ls-sh-note-ctrl\[value=" "\] \+ \.ls-safehouse-note-row \{\s*display: none;/.test(css), true,
+	"S4 an empty note hides its row");
+
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
-say(`PASS — a safehouse District prices the row and shows its note, a new Zone clears it, and an older pick is restored on open (${dk})`);
+say(`PASS — a safehouse District prices the row and shows its note, a new Zone clears it, and an older pick is restored on open (${dk}); the note has a line of its own`);

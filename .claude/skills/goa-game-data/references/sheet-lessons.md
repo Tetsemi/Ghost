@@ -196,6 +196,7 @@ The ten words: `data:`, `eval`, `cookie`, `window`, `parent`, `this`,
 
 ### Every `.repitem` is a flex container
 - The sheet's global CSS sets `.repitem` to `display: flex`, so a repeating row's wrapper shrinks to its contents. A row meant to span its section needs `flex: 1 1 100%; width: 100%` on the wrapper. Found 2026-12-15, when the Alteri Mask rows stopped about 200px short of the section edge.
+- A repeating row with a second child (a note line under the main row) gets the two side by side, the second vertically centred over the first, unless the section's items wrap (`flex-wrap: wrap` on its `.repitem`) and the second child takes `flex: 1 1 100%`. Found 2026-12-25 (Todo 136): the safehouse note row had held nothing since April, so it took no width until the District fix filled it, and then printed across the row. Before making a field show for the first time, check this lesson, and render it with its real text.
 
 ### Rules text that states a talent-modified value follows the talent
 - If on-sheet rules text states a number, cost, time or capacity that a talent changes, show a version of that text per talent state, switched by the same controller as any derived summary. Static text beside a derived line contradicts it: a capstone Alteri read "two prepared Masks" and "ten minutes of practice" under a header saying 8 and no practice (2026-12-15). Reference: `alteri_mask_rules_1a-u` to `_3c-u` and `.sheet-amask-rv`. Merged wording changes the author's text, so it is shown for approval before it is built.

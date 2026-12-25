@@ -10,7 +10,8 @@
  *   L3  executed: the pools pay points past 75 from Personal or the Ledger points, not Career and Background, and the T box carries the
  *       Personal-only mark; there is no Linguist pool
  *   L4  data and markup: pickable false keeps it out of the skill picks and the Mundane bonus; the row's five cells carry the hide class after
- *       their controller; the CSS hides them unless the controller is "1"; the translations; Linguist's description is the book's
+ *       their controller; the CSS hides them unless the controller is "1"; the translations; Linguist's description is the book's; the Ledger's
+ *       Linguist points row reads "Perk->Linguist" from a key of its own (Todo 132)
  * Usage: node test_linguist_language.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -85,6 +86,9 @@ eq(/input\.sheet-linguist-show:not\(\[value="1"\]\) ~ \.sheet-linguist-cell \{\s
 eq([!!TR["language_linguist-u"], !!TR["language_linguist_desc-u"]], [true, true], "L4 the row's translations exist");
 eq(/It is trained, with a minimum rating of 75%\. Keep any higher rating\. Restricted languages need approval\. Gain no additional Skill Points\.$/.test(TR["perk_linguist_description-u"] || ""), true,
 	"L4 Linguist's description is the book's");
+
+eq([/<div class="sheet-ledger-label" data-i18n="perk_linguist_sp-u">Perk->Linguist<\/div>\s*<input [^>]*name="attr_perk_linguist_sp"\/>/.test(html), TR["perk_linguist_sp-u"]], [true, "Perk->Linguist"],
+	"L4 the Ledger's Linguist points row has a label key of its own, \"Perk->Linguist\", fallback and translation alike (Todo 132)");
 
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
 say("PASS — the Linguist language: the row, its grant, name, Bs 75 and no points on a split character; the 75-point grant kept on an older one");

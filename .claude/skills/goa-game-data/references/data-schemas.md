@@ -400,7 +400,7 @@ retirement of the free-form Cash field (shipped 2026-12-09).
 ---
 
 ### Lifestyle DataMaps
-- **`districtDataMap` `tiers` array is index-ordered `[squatter, low, middle, high, luxury, enclave]`.** Never reorder it. `2` = restricted (GM adjudicates — do not block selection, show note text).
+- **`districtDataMap` `tiers` array is index-ordered `[squatter, low, middle, high, luxury, enclave]`.** Never reorder it. `2` = restricted (GM adjudicates — do not block selection, show note text). Since 2026-12-25 (Todo 137, ruled by Kameron) the array drives the Lifestyle filter: Tier first, then only the Zones with a District offering it (1 or 2), then only those Districts, on the residence and the safehouse rows; Streets is offered by no District, so its Zone and District hide, and a safehouse cannot be Streets (Volume II, Lifestyles). A Tier change and every open clear a Zone or District the Tier does not offer. `LS_TIER_INDEX`, `districtOffersTier` and `zoneOffersTier` read it. The markup lists were built from the array and are kept in step with it by hand: a change to `tiers` must change the matching Zone and District copies, and `test_lifestyle_tiers.js` names each copy that disagrees.
 - **`cost_mod` is an integer percentage point offset, not a multiplier.** Apply as `Math.floor(base_cost * (1 + cost_mod / 100))`.
 - **`lifestyleTierDataMap` `slots` and `cost` use `null` for unavailable size/tier combos.** Guard and reset size to `apartment`.
 - **`lifestyleFeatureDataMap` covers both `"feature"` and `"amenity"` types.** Only `"feature"` entries contribute to the mechanical slots-used count for the DT modifier summary; both consume a slot from the residence total.

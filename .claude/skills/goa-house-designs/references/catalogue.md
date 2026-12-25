@@ -47,6 +47,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Markup:** a `<zone>_select` select of the eight zones and a hidden `<zone>` copy, then one `.lifestyle-district-group .district-zone-<zone>` select per zone, shown by CSS.
 - **Worker:** `recalcHomeDistrict` resolves the pair into one key (`home_district`), so a pick survives a markup change.
 - **Copy from:** the Home District (`attr_home_zone_select`), itself copied from the Primary Residence (`lifestyle_zone_select`); the safehouse rows (`safehouse_zone` with `safehouse_zone_ctrl`) are the repeating-row copy.
+- **Filtered by a first choice (Tier, Todo 137):** a hidden copy of the Tier select (`sheet-ls-tier-ctrl`) before the Zone and District cells, and in each cell one copy of its select per Tier (`.sheet-ls-tier-group .sheet-ls-tier-<tier>`) listing only what that Tier offers, all under the one attr name, so no new attrs and no migration; the CSS shows the Tier's copy with `input.sheet-ls-tier-ctrl[value="<tier>"] ~ * .sheet-ls-tier-<tier>`. The worker clears a stored choice the new Tier does not offer (`reconcileLifestyleLocation`, `reconcileSafehouseLocation`), on a Tier change and on open. The residence and safehouses use it; the Home District does not, being where the character operates.
 - **Don't:** one flat list of districts (D2).
 
 ## A value that is also a roll

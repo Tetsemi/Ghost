@@ -12274,6 +12274,27 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	padding: 0 2px;
 }
 
+/* Tier, then Zone, then District (Todo 137), residence and safehouse rows: a hidden copy of the Tier (sheet-ls-tier-ctrl) sits before the
+   Zone and District cells, and each holds one copy of its list per Tier (sheet-ls-tier-group), listing only the Zones with a District that
+   offers that Tier and only those Districts. The copies share their attr names, so Roll20 keeps them in step. Streets offers no District,
+   so its Zone and District cells hide (the residence; a safehouse cannot be Streets). */
+.ui-dialog .tab-content .charsheet .sheet-ls-tier-group {
+	display: none;
+	width: 100%;
+	height: 100%;
+}
+.ui-dialog .tab-content .charsheet input.sheet-ls-tier-ctrl[value="squatter"] ~ * .sheet-ls-tier-squatter,
+.ui-dialog .tab-content .charsheet input.sheet-ls-tier-ctrl[value="low"] ~ * .sheet-ls-tier-low,
+.ui-dialog .tab-content .charsheet input.sheet-ls-tier-ctrl[value="middle"] ~ * .sheet-ls-tier-middle,
+.ui-dialog .tab-content .charsheet input.sheet-ls-tier-ctrl[value="high"] ~ * .sheet-ls-tier-high,
+.ui-dialog .tab-content .charsheet input.sheet-ls-tier-ctrl[value="luxury"] ~ * .sheet-ls-tier-luxury,
+.ui-dialog .tab-content .charsheet input.sheet-ls-tier-ctrl[value="protected_enclave"] ~ * .sheet-ls-tier-protected_enclave {
+	display: block;
+}
+.ui-dialog .tab-content .charsheet input.sheet-ls-tier-ctrl[value="streets"] ~ .sheet-ls-location {
+	visibility: hidden;
+}
+
 /* District group show/hide — primary residence */
 .ui-dialog .tab-content .charsheet .lifestyle-district-group {
 	display: none;

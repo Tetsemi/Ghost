@@ -41,7 +41,7 @@ The sheet is organised into the following tabs:
 | **Gear** | Ten gear categories: bypass tools, comms, omni-devices, omnidecks, surveillance, arcane supplies, MedTech, strain compounds, pharmaceuticals, utility gear, survival gear, drones, bots, and entertainment. Preset items show their price. |
 | **Spells** | 281 spell entries across 10 magic schools with damage, damage type, and soak ignore fields. |
 | **Vehicles** | Vehicle gear and mounted weapons with preset system. |
-| **Lifestyle** | Primary residence, safehouses, features, and amenities. District/zone cascading selects, split-rent system, DT modifier summary, and a Home District that the Navigate and Streetwise roll cards name. |
+| **Lifestyle** | Primary residence, safehouses, features, and amenities. Tier, zone and district cascading selects (each list offers only what the chosen Tier allows), split-rent system, DT modifier summary, and a Home District that the Navigate and Streetwise roll cards name. |
 | **Ancestry** | Eight ancestries (Alteri, Draevi, Feran, Human, Khadra, Kitsu, Lyranni, Veyra) with traits and tiered talents. |
 | **Careers** | Career selection and career talent trees. |
 | **Perks & Flaws** | Flaws above Perks on one tab, with roll support. |

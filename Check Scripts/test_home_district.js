@@ -12,6 +12,7 @@
  *
  * The choice is Zone then District, the residence's own selects copied with only the attr names changed (design
  * reuse review D2, 2026-12-22); home_district stays the resolved key, so a pick from the one-list build still works.
+ * The residence filters by Tier since Todo 137; the Home District does not, so its lists are the residence's copies together.
  *
  * Executes the worker and fires the real zone and district watchers and the on-open initLifestylePresets.
  *
@@ -72,15 +73,24 @@ eq([STORE.home_district, STORE.home_district_roll], ["", ""], "on open, an unkno
 
 /* Markup. */
 const stripped = raw.replace(/<!--[\s\S]*?-->/g, "");
-/* The residence's Zone select and per-zone District selects, copied with only the attr names changed. */
-const norm = (x) => x.replace(/\s+/g, " ").trim();
-const resZone = stripped.match(/<select name="attr_lifestyle_zone_select">([\s\S]*?)<\/select>/)?.[1] || "";
-const homeZone = stripped.match(/<select name="attr_home_zone_select">([\s\S]*?)<\/select>/)?.[1] || "";
-eq(homeZone !== "" && norm(homeZone) === norm(resZone), true, "the zone select is the residence's, option for option");
+/* The residence's Zone select and per-zone District selects, copied with only the attr names changed. Since Todo 137 the residence holds one
+   copy of each per Tier, each listing only what that Tier offers, while the Home District (where the character operates, not where they live)
+   lists everything: so each Home list holds exactly the options of the residence's copies together, and each copy keeps its order. */
+const optionsOf = (sel) => [...sel.matchAll(/<option[^>]*>[^<]*<\/option>/g)].map((o) => o[0].replace(/\s+/g, " "));
+const sameUnion = (home, copies) => {
+	if (!home.length || !copies.length) return false;
+	const union = new Set(copies.flat());
+	if (union.size !== new Set(home).size || ![...union].every((o) => home.includes(o))) return false;
+	return copies.every((c) => c.every((o, i) => i === 0 || home.indexOf(o) > home.indexOf(c[i - 1])));
+};
+const resZones = [...stripped.matchAll(/<select name="attr_lifestyle_zone_select">([\s\S]*?)<\/select>/g)].map((m) => optionsOf(m[1]));
+const homeZone = optionsOf(stripped.match(/<select name="attr_home_zone_select">([\s\S]*?)<\/select>/)?.[1] || "");
+eq(sameUnion(homeZone, resZones), true, "the zone select holds every zone the residence's Tier copies offer, in their order");
 for (const z of ZONES) {
-	const r = stripped.match(new RegExp(`<div class="lifestyle-district-group district-zone-${z}">\\s*<select name="attr_lifestyle_district_${z}">([\\s\\S]*?)</select>`))?.[1] || "";
-	const h = stripped.match(new RegExp(`<div class="lifestyle-district-group district-zone-${z}">\\s*<select name="attr_home_district_${z}">([\\s\\S]*?)</select>`))?.[1] || "";
-	if (!h || norm(h) !== norm(r)) fails.push(`${z}: the Home District select is not the residence's`);
+	const group = stripped.match(new RegExp(`<div class="lifestyle-district-group district-zone-${z}">((?:(?!lifestyle-district-group)[\\s\\S])*?attr_lifestyle_district_${z}[\\s\\S]*?)(?=<div class="lifestyle-district-group|<!-- Resolved)`))?.[1] || "";
+	const copies = [...group.matchAll(new RegExp(`<select name="attr_lifestyle_district_${z}">([\\s\\S]*?)</select>`, "g"))].map((m) => optionsOf(m[1]));
+	const h = optionsOf(stripped.match(new RegExp(`<div class="lifestyle-district-group district-zone-${z}">\\s*<select name="attr_home_district_${z}">([\\s\\S]*?)</select>`))?.[1] || "");
+	if (!sameUnion(h, copies)) fails.push(`${z}: the Home District select is not the residence's Tier copies together`);
 }
 const homeRow = stripped.match(/<input type="hidden" name="attr_home_zone" value=""\/>[\s\S]*?name="attr_home_district_roll"/)?.[0] || "";
 eq(/^<input type="hidden" name="attr_home_zone" value=""\/>\s*<div class="ls-control-cell ls-zone-cell">[\s\S]*<div class="ls-control-cell ls-district-cell">/.test(homeRow), true, "the hidden zone controller precedes the zone and district cells, as the residence's does");

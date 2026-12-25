@@ -335,8 +335,17 @@ def main():
             tag_attrs = m.group(2) + m.group(4)
             t = re.search(r'type="(\w+)"', tag_attrs)
             val = re.search(r'value="([^"]*)"', tag_attrs)
-            els.setdefault(a, []).append((t.group(1) if t else m.group(1),
-                                          val.group(1) if val else None))
+            default = val.group(1) if val else None
+            if m.group(1) == "select":
+                # A select marked with a selected option defaults to it: a hidden copy of such a select that drives
+                # CSS (the Lifestyle Tier, Todo 137) matches it there, not in a value= on the select tag. A select with
+                # no selected option is left as before (a first option such as "cr", Choose Ancestry, means "none").
+                body = seg[m.end():seg.find("</select>", m.end())]
+                sel = [o for o in re.findall(r'<option\b([^>]*)>', body) if re.search(r'\bselected\b', o)]
+                ov = re.search(r'value="([^"]*)"', sel[0]) if sel else None
+                default = ov.group(1) if ov else None
+            # No value= and value="" are the same default: an empty attr.
+            els.setdefault(a, []).append((t.group(1) if t else m.group(1), default or ""))
         for a, lst in els.items():
             if len(lst) < 2:
                 continue
@@ -383,6 +392,14 @@ def main():
         "xpledger_spells_cost": "display mirror on two tabs",
     }
     D2_EXCEPTIONS = {("(top-level)", a): "mirror: " + why for a, why in D2_MIRROR.items()}
+    # Tier copies (Todo 137): the residence and each safehouse row hold one copy of the Zone select and of
+    # each zone's District select per Lifestyle Tier, listing only what that Tier offers; CSS shows one at a
+    # time, and Roll20 keeps same-named selects in step, so editing the shown copy is the only edit.
+    LS_TIER_COPY_ZONES = ["arcology", "ashfall", "bay", "core", "fringe", "midline", "periphery", "prestige"]
+    for _scope, _prefix, _zone in (("(top-level)", "lifestyle_district_", "lifestyle_zone_select"),
+                                   ("repeating_safehouses", "safehouse_district_", "safehouse_zone")):
+        for _a in [_zone] + [_prefix + z for z in LS_TIER_COPY_ZONES]:
+            D2_EXCEPTIONS[(_scope, _a)] = "Tier copies, one shown at a time (Todo 137)"
 
     # Same-value checkbox repeats that are deliberate. bg_*_mdr_checkbox: one skill
     # offered by several background panels shares one stored choice (only one panel

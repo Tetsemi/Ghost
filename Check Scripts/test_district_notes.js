@@ -88,7 +88,7 @@ m.applyDistrictPreset("lifestyle_", "halcyon_quay");
 eq(S.lifestyle_district_note_mdr, TR["district_halcyon_quay_note-u"], "D3 picking Halcyon Quay writes its note");
 m.applyDistrictPreset("lifestyle_", "");
 eq(S.lifestyle_district_note_mdr, " ", "D3 no District: the note is blank");
-S = { lifestyle_district_mdr: "the_stacks", lifestyle_district_note_mdr: "Unstable infrastructure. GM may impose environmental conditions." };
+S = { lifestyle_tier: "low", lifestyle_zone_select: "fringe", lifestyle_district_mdr: "the_stacks", lifestyle_district_note_mdr: "Unstable infrastructure. GM may impose environmental conditions." };
 m.initLifestylePresets();
 eq(S.lifestyle_district_note_mdr, TR["district_the_stacks_note-u"], "D3 on open, a stored character's old note is replaced by its District's");
 

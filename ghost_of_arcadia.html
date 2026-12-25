@@ -8537,6 +8537,8 @@
 				<!-- Career Tracker Header -->
 
 				<div class="sheet-career-tracker">
+					<!-- Foundational XP (Todo 135): a character on the First Edition's XP gets no career Spell XP, so the Total Spell XP column hides while this is "1" -->
+					<input type="hidden" class="sheet-foundational-show" name="attr_foundational_xp_show" value="0"/>
 
 					<div class="sheet-career-grid sheet-career-header">
 						<div data-i18n="career_column_career-u">Career</div>
@@ -8544,7 +8546,7 @@
 						<div data-i18n="career_column_skill_to_xp-u">Skill→XP</div>
 						<div data-i18n="career_column_xp_spent-u">Career XP Spent</div>
 						<div data-i18n="career_column_xp_total-u">Career XP Total</div>
-						<div data-i18n="career_column_total_spell_xp-u">Total Spell XP</div>
+						<div class="sheet-career-spell-xp" data-i18n="career_column_total_spell_xp-u">Total Spell XP</div>
 						<div data-i18n="primary_arcane_career-u">Primary Arcane School</div>
 					</div>
 
@@ -8580,7 +8582,7 @@
 						<input class="sheet-readonly" type="text" name="placeholder" placeholder="N/A" data-i18n-placeholder="na-u"/>
 						<input class="sheet-readonly" type="text" name="attr_primary_career_xp_spent"/>
 						<input class="sheet-readonly" type="text" name="attr_primary_career_xp_total"/>
-						<input class="sheet-readonly" type="text" name="attr_primary_career_spell_xp_total"/>
+						<input class="sheet-readonly sheet-career-spell-xp" type="text" name="attr_primary_career_spell_xp_total"/>
 						<select name="attr_primary_arcane_career" class="sheet-career-select">
 							<option value="@{none}" data-i18n="career_select_arcane_header-u"> -- Primary Arcane Career -- </option>
 							<option value="@{magic_technomancy_mdr}" data-i18n="career_codeweaver-u">Codeweaver</option>
@@ -8636,7 +8638,7 @@
 							<input class="sheet-readonly sheet-career-na" type="text" name="placeholder" placeholder="N/A" data-i18n-placeholder="na-u"/>
 							<input class="sheet-readonly" type="text" name="attr_secondary_career_xp_spent"/>
 							<input class="sheet-readonly" type="text" name="attr_secondary_career_xp_total"/>
-							<input class="sheet-readonly" type="text" name="attr_secondary_career_spell_xp_total"/>
+							<input class="sheet-readonly sheet-career-spell-xp" type="text" name="attr_secondary_career_spell_xp_total"/>
 						</div>
 					</fieldset>
 				</div>
@@ -23889,15 +23891,12 @@
 						</div>
 						<div class="sheet-spell-separator"></div>
 
-						<!-- Foundational XP (Todo 134): a character on the First Edition's XP gets no career Spell XP, so both fields hide while this is "1" -->
+						<!-- Foundational XP (Todo 134): a character on the First Edition's XP gets no career Spell XP, so Primary Career XP hides while this is "1".
+							 Secondary Career XP is gone for every character: no secondary career grants Spell XP (Todo 135) -->
 						<input type="hidden" class="sheet-foundational-show" name="attr_foundational_xp_show" value="0"/>
 						<div class="sheet-spell-row sheet-career-spell-xp">
 							<label data-i18n="primary_career_xp-u">Primary Career XP</label>
 							<input class="sheet-attr-input-small sheet-spell-xp-primary sheet-readonly" type="text" name="attr_primary_career_spell_xp_total" placeholder="30"/>
-						</div>
-						<div class="sheet-spell-row sheet-career-spell-xp">
-							<label data-i18n="secondary_career_xp-u">Secondary Career XP</label>
-							<input class="sheet-attr-input-small sheet-spell-xp-secondary sheet-readonly" type="text" name="attr_secondary_career_spell_xp_total" placeholder="0"/>
 						</div>
 						<div class="sheet-spell-row">
 							<label data-i18n="xp_to_spells-u">XP -> Spells</label>

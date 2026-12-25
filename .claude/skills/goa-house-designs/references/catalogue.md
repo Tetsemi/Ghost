@@ -40,7 +40,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 ## Driving CSS from a select or a worker-written value: the hidden same-name copy
 - **Markup:** a hidden `<input>` with the same `name` as the select or field, placed before its targets in the same parent; Roll20 keeps the two in step with no worker. A controller needed in more than one place is declared once beside each set of targets.
 - **Standard (Kameron, 2026-12-24, closing Todo 121):** this is the design to use and to keep. Existing copies stay as they are, untagged. Use `:has()` instead only where it would remove lines of code; the Roll20 mechanics are in roll20-sheet-css, *Driving CSS from an attribute*.
-- **Also:** one worker-written controller declared in two places: `attr_foundational_xp_show` before the Foundational XP line on the Ledger and in the Spells tab's Spell Tracker row, where it hides Primary Career XP and Secondary Career XP (Todo 93 and 134).
+- **Also:** one worker-written controller declared in three places: `attr_foundational_xp_show` before the Foundational XP line on the Ledger, in the Spells tab's Spell Tracker row (hiding Primary Career XP, Todo 134), and as the first child of the Career tab's `.sheet-career-tracker` (hiding the Total Spell XP column and dropping it from the grid, Todo 135). There the targets include the secondary career rows, which Roll20 draws inside a `.repcontainer` beside the controller, so the rule has a descendant form (`~ * .sheet-career-spell-xp`) beside the sibling one.
 - **Don't:** remove a copy without finding the rule that reads it (it may match by class or part of the name), or rewrite working copies to `:has()` for its own sake.
 
 ## Zone, then District

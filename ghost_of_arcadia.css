@@ -8796,7 +8796,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	padding: 2px;
 }
 .ui-dialog .tab-content .charsheet .sheet-spell-row .sheet-spell-xp-primary,
-.ui-dialog .tab-content .charsheet .sheet-spell-row .sheet-spell-xp-secondary,
 .ui-dialog .tab-content .charsheet .sheet-spell-row .sheet-strain-max,
 .ui-dialog .tab-content .charsheet .sheet-spell-row .sheet-spell-capacity,
 /* Base style for the overflow-sensitive input */
@@ -10770,9 +10769,16 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: none;
 }
 
-/* ...and the Spells tab's career Spell XP fields hide while it is "1", since such a character gets no career Spell XP (Todo 134) */
-.ui-dialog .tab-content .charsheet input.sheet-foundational-show[value="1"] ~ .sheet-career-spell-xp {
+/* ...and the career Spell XP cells hide while it is "1", since such a character gets no career Spell XP: Primary Career XP on the Spells tab
+   (Todo 134) and the Career tab's Total Spell XP column (Todo 135), in its header, the primary row and the secondary rows (which Roll20 draws
+   in a .repcontainer, a sibling of the controller, hence the descendant form). The Career grid drops that column so the cells stay aligned. */
+.ui-dialog .tab-content .charsheet input.sheet-foundational-show[value="1"] ~ .sheet-career-spell-xp,
+.ui-dialog .tab-content .charsheet input.sheet-foundational-show[value="1"] ~ * .sheet-career-spell-xp {
 	display: none;
+}
+.ui-dialog .tab-content .charsheet input.sheet-foundational-show[value="1"] ~ .sheet-career-grid,
+.ui-dialog .tab-content .charsheet input.sheet-foundational-show[value="1"] ~ * .sheet-career-grid {
+	grid-template-columns: 1.5fr repeat(4, 1fr) 1.5fr;
 }
 
 /* Step 7 pools (Todo 40): their Remaining line shows only while skill_pool_split_show is "1" (a split character before the lock); each

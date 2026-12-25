@@ -11,7 +11,8 @@
  *   F6  wiring: the stamp, the on-open call, the Ledger line and its controller, the CSS and the translation
  *   F7  executed: recalcXpPool turns XP Pool Remaining red on a stamped character before the lock while it is not 0 (Todo 133), and never on an
  *       older or a locked one; it listens to the lock, and the flag sits directly before the field
- *   F8  wiring: the Spells tab hides Primary Career XP and Secondary Career XP while foundational_xp_show is "1" (Todo 134)
+ *   F8  wiring: the Spells tab hides Primary Career XP while foundational_xp_show is "1" (Todo 134) and has no Secondary Career XP for anyone;
+ *       the Career tab hides its Total Spell XP column (header, primary row, secondary rows) and drops it from the grid (Todo 135)
  * Usage: node test_foundational_xp.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -101,12 +102,24 @@ eq(/<input type="hidden" class="sheet-overflow-mirror" name="attr_xp_remaining_o
 	"F7 the warning flag sits directly before XP Pool Remaining, which is overflow-sensitive");
 
 /* ── F8 ── */
+const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "");
 const tracker = (html.match(/<div class="sheet-spell-tracker-grid-row">([\s\S]*?)\n\t\t\t\t\t<\/div>/) || [])[1] || "";
 const ctl = tracker.search(/<input type="hidden" class="sheet-foundational-show" name="attr_foundational_xp_show"/);
 const rows = [...tracker.matchAll(/<div class="sheet-spell-row sheet-career-spell-xp">\s*<label[^>]*>[^<]*<\/label>\s*<input [^>]*name="attr_(\w+)"/g)];
-eq(rows.map((r) => r[1]), ["primary_career_spell_xp_total", "secondary_career_spell_xp_total"], "F8 the Spells tab's two career Spell XP rows carry sheet-career-spell-xp");
-eq(ctl >= 0 && rows.length && ctl < rows[0].index, true, "F8 the controller sits in the Spell Tracker row before them");
-eq(/input\.sheet-foundational-show\[value="1"\] ~ \.sheet-career-spell-xp \{\s*display: none;/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), true, "F8 the CSS hides them while the controller is 1");
+eq(rows.map((r) => r[1]), ["primary_career_spell_xp_total"], "F8 the Spells tab's Primary Career XP row carries sheet-career-spell-xp");
+eq(ctl >= 0 && rows.length && ctl < rows[0].index, true, "F8 the controller sits in the Spell Tracker row before it");
+eq(/secondary_career_spell_xp_total|secondary_career_xp-u/.test(tracker), false, "F8 the Spells tab has no Secondary Career XP (Todo 135)");
+eq(/input\.sheet-foundational-show\[value="1"\] ~ \.sheet-career-spell-xp,\s*[^{]*input\.sheet-foundational-show\[value="1"\] ~ \* \.sheet-career-spell-xp \{\s*display: none;/.test(strip(css)), true,
+	"F8 the CSS hides the cells while the controller is 1, as siblings and as descendants of siblings");
+const career = (html.match(/<div class="sheet-career-tracker">([\s\S]*?)<\/fieldset>/) || [])[1] || "";
+const cctl = career.search(/<input type="hidden" class="sheet-foundational-show" name="attr_foundational_xp_show" value="0"\/>/);
+eq(cctl >= 0 && cctl < career.indexOf('class="sheet-career-grid'), true, "F8 the Career tracker opens with the controller, before the header");
+eq([/<div class="sheet-career-spell-xp" data-i18n="career_column_total_spell_xp-u">/.test(career),
+	/class="sheet-readonly sheet-career-spell-xp" type="text" name="attr_primary_career_spell_xp_total"/.test(career),
+	/class="sheet-readonly sheet-career-spell-xp" type="text" name="attr_secondary_career_spell_xp_total"/.test(career)], [true, true, true],
+	"F8 the Career tab's Total Spell XP header and both cells carry sheet-career-spell-xp");
+eq(/input\.sheet-foundational-show\[value="1"\] ~ \* \.sheet-career-grid \{\s*grid-template-columns: 1\.5fr repeat\(4, 1fr\) 1\.5fr;/.test(strip(css)), true,
+	"F8 the Career grid drops a column while the controller is 1");
 
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
-say(`PASS — Foundational XP: 30 on its own line for a stamped character, no Spell XP grant, no free talent (${arcane}, ${talent}); older characters unchanged; the lock warning and the Spells tab's career Spell XP hidden`);
+say(`PASS — Foundational XP: 30 on its own line for a stamped character, no Spell XP grant, no free talent (${arcane}, ${talent}); older characters unchanged; the lock warning and the career Spell XP cells hidden`);

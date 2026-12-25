@@ -58,6 +58,12 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Worker:** the flag is written by the pick's sync function on its watchers and on open (`syncMundaneBonus(false)` in `afterAllSets`).
 - **Copy from:** `attr_mundane_bonus_lockflag`, or an ancestry `_picks_lockflag`.
 
+## The character's ancestry colours in any sheet theme
+- **Markup:** the top-level `.sheet-ancestry-mark-controller` (a hidden `attr_showracials`, just after the theme controller) and, for a mark on one element, a hidden flag directly before it (`.sheet-personal-only` before the T box's `.sheet-trained-box`).
+- **CSS:** one block per ancestry on the controller (`--cs_anc_mark_fill` from the ancestry's `dc_color`, `--cs_anc_mark_dark` and `--cs_anc_mark_light` from its text colours), and one `--cs_anc_mark_ring` per sheet theme block picking dark or light, whichever stands out on that theme. Both sit on the same elements as the theme variables, because a custom property's `var()` resolves on the element that declares it. Give each `var()` a theme fallback for a character with no ancestry.
+- **Copy from:** the Personal-only T box (Todo 130).
+- **Don't:** per-ancestry colour rules on the element itself, or a new palette: the ancestry palettes in `:root` are the source.
+
 ## A lock that waits for a condition
 - **Worker:** the function that knows the condition checks a player's tick in the box's own `change:` event (`eventInfo.sourceAttribute`, `newValue` "1", `sourceType` not "sheetworker") and writes the box back to "0" while the condition fails. Every other watcher of the box sees an ordinary untick, as if the player had done it.
 - **Markup:** the reason is the help bubble on the box's label (the skill-notes bubble), and the figures the player must fix carry the overflow warning.

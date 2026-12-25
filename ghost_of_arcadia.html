@@ -1,5 +1,7 @@
 <!-- Hidden Theme Controller (before sheetmeta so themes apply to both) -->
 <input type="hidden" class="sheet-theme-controller" name="attr_theme" value="cyberpunk"/>
+<!-- Ancestry controller (Todo 130): the character's ancestry palette for marks shown in any theme, such as the Personal-only T box -->
+<input type="hidden" class="sheet-ancestry-mark-controller" name="attr_showracials"/>
 <!-- Hidden Theme Controller -->
 
 <div class="sheet-sheetmeta">
@@ -590,7 +592,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_archery_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_archery_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_archery_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="archery-u"></span>
@@ -606,7 +608,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_archery_mdr" readonly/>
 								<button type="roll" name="roll_archery_mdr_check" value="&{template:coc-1} {{name=@{archery_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{archery_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{archery_mdr}]]}} {{hard=[[{1, floor((@{archery_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{archery_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_dodge_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_dodge_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_dodge_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="dodge-u"></span>
@@ -622,7 +624,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_dodge_mdr" readonly/>
 								<button type="roll" name="roll_dodge_mdr_check" value="&{template:coc-1} {{name=@{dodge_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{dodge_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{dodge_mdr}]]}} {{hard=[[{1, floor((@{dodge_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{dodge_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_firearms_handgun_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_firearms_handgun_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_firearms_handgun_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="firearms_handgun-u"></span>
@@ -638,7 +640,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_firearms_handgun_mdr" readonly/>
 								<button type="roll" name="roll_firearms_handgun_mdr_check" value="&{template:coc-1} {{name=@{firearms_hg_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{firearms_handgun_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{firearms_handgun_mdr}]]}} {{hard=[[{1, floor((@{firearms_handgun_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{firearms_handgun_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_firearms_rifle_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_firearms_rifle_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_firearms_rifle_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="firearms_rifle-u"></span>
@@ -654,7 +656,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_firearms_rifle_mdr" readonly/>
 								<button type="roll" name="roll_firearms_rifle_mdr_check" value="&{template:coc-1} {{name=@{firearms_rifle_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{firearms_rifle_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{firearms_rifle_mdr}]]}} {{hard=[[{1, floor((@{firearms_rifle_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{firearms_rifle_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_firearms_shotgun_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_firearms_shotgun_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_firearms_shotgun_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="firearms_shotgun-u"></span>
@@ -670,7 +672,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_firearms_shotgun_mdr" readonly/>
 								<button type="roll" name="roll_firearms_shotgun_mdr_check" value="&{template:coc-1} {{name=@{firearms_shotgun_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{firearms_shotgun_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{firearms_shotgun_mdr}]]}} {{hard=[[{1, floor((@{firearms_shotgun_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{firearms_shotgun_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_firearms_smg_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_firearms_smg_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_firearms_smg_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="firearms_smg-u"></span>
@@ -686,7 +688,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_firearms_smg_mdr" readonly/>
 								<button type="roll" name="roll_firearms_smg_mdr_check" value="&{template:coc-1} {{name=@{firearms_smg_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{firearms_smg_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{firearms_smg_mdr}]]}} {{hard=[[{1, floor((@{firearms_smg_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{firearms_smg_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_gunnery_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_gunnery_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_gunnery_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="gunnery-u"></span>
@@ -702,7 +704,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_gunnery_mdr" readonly/>
 								<button type="roll" name="roll_gunnery_mdr_check" value="&{template:coc-1} {{name=@{gunnery_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{gunnery_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{gunnery_mdr}]]}} {{hard=[[{1, floor((@{gunnery_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{gunnery_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_heavy_weapons_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_heavy_weapons_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_heavy_weapons_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="heavy_weapons-u"></span>
@@ -718,7 +720,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_heavy_weapons_mdr" readonly/>
 								<button type="roll" name="roll_heavy_weapons_mdr_check" value="&{template:coc-1} {{name=@{heavy_weapons_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{heavy_weapons_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{heavy_weapons_mdr}]]}} {{hard=[[{1, floor((@{heavy_weapons_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{heavy_weapons_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_melee_weapons_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_melee_weapons_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_melee_weapons_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="melee_weapons-u"></span>
@@ -734,7 +736,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_melee_weapons_mdr" readonly/>
 								<button type="roll" name="roll_melee_weapons_mdr_check" value="&{template:coc-1} {{name=@{melee_weapons_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{melee_weapons_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{melee_weapons_mdr}]]}} {{hard=[[{1, floor((@{melee_weapons_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{melee_weapons_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_throw_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_throw_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_throw_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="throw-u"></span>
@@ -750,7 +752,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_throw_mdr" readonly/>
 								<button type="roll" name="roll_throw_mdr_check" value="&{template:coc-1} {{name=@{throw_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{throw_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{throw_mdr}]]}} {{hard=[[{1, floor((@{throw_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{throw_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_unarmed_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_unarmed_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_unarmed_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="unarmed-u"></span>
@@ -785,7 +787,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_language_own_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_language_own_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_language_own_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<div class="skill-label"><span name="attr_language_own_txt"></span></div>
@@ -801,7 +803,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_language_own_mdr" readonly/>
 								<button type="roll" name="roll_language_own_mdr_check" value="&{template:coc-1} {{name=@{language_own_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{language_own_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{language_own_mdr}]]}} {{hard=[[{1, floor((@{language_own_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{language_own_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_language_caltheran_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_language_caltheran_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_language_caltheran_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<div class="skill-label"><span name="attr_language_caltheran_txt"></span></div>
@@ -836,7 +838,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_magic_alteration_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_alteration_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_alteration_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_alteration-u"></span>
@@ -852,7 +854,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_magic_alteration_mdr" readonly/>
 								<button type="roll" name="roll_magic_alteration_mdr_check" value="&{template:coc-1} {{name=@{magic_alteration_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{magic_alteration_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{magic_alteration_mdr}]]}} {{hard=[[{1, floor((@{magic_alteration_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{magic_alteration_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_magic_elemental_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_elemental_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_elemental_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_elemental-u"></span>
@@ -868,7 +870,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_magic_elemental_mdr" readonly/>
 								<button type="roll" name="roll_magic_elemental_mdr_check" value="&{template:coc-1} {{name=@{magic_elemental_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{magic_elemental_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{magic_elemental_mdr}]]}} {{hard=[[{1, floor((@{magic_elemental_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{magic_elemental_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_magic_enchantment_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_enchantment_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_enchantment_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_enchantment-u"></span>
@@ -884,7 +886,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_magic_enchantment_mdr" readonly/>
 								<button type="roll" name="roll_magic_enchantment_mdr_check" value="&{template:coc-1} {{name=@{magic_enchantment_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{magic_enchantment_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{magic_enchantment_mdr}]]}} {{hard=[[{1, floor((@{magic_enchantment_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{magic_enchantment_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_magic_illusion_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_illusion_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_illusion_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_illusion-u"></span>
@@ -900,7 +902,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_magic_illusion_mdr" readonly/>
 								<button type="roll" name="roll_magic_illusion_mdr_check" value="&{template:coc-1} {{name=@{magic_illusion_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{magic_illusion_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{magic_illusion_mdr}]]}} {{hard=[[{1, floor((@{magic_illusion_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{magic_illusion_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_magic_necromancy_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_necromancy_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_necromancy_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_necromancy-u"></span>
@@ -916,7 +918,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_magic_necromancy_mdr" readonly/>
 								<button type="roll" name="roll_magic_necromancy_mdr_check" value="&{template:coc-1} {{name=@{magic_necromancy_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{magic_necromancy_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{magic_necromancy_mdr}]]}} {{hard=[[{1, floor((@{magic_necromancy_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{magic_necromancy_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_magic_restoration_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_restoration_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_restoration_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_restoration-u"></span>
@@ -932,7 +934,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_magic_restoration_mdr" readonly/>
 								<button type="roll" name="roll_magic_restoration_mdr_check" value="&{template:coc-1} {{name=@{magic_restoration_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{magic_restoration_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{magic_restoration_mdr}]]}} {{hard=[[{1, floor((@{magic_restoration_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{magic_restoration_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_magic_summoning_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_summoning_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_summoning_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_summoning-u"></span>
@@ -948,7 +950,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_magic_summoning_mdr" readonly/>
 								<button type="roll" name="roll_magic_summoning_mdr_check" value="&{template:coc-1} {{name=@{magic_summoning_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{magic_summoning_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{magic_summoning_mdr}]]}} {{hard=[[{1, floor((@{magic_summoning_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{magic_summoning_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_magic_technomancy_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_technomancy_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_technomancy_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_technomancy-u"></span>
@@ -964,7 +966,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_magic_technomancy_mdr" readonly/>
 								<button type="roll" name="roll_magic_technomancy_mdr_check" value="&{template:coc-1} {{name=@{magic_technomancy_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{magic_technomancy_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{magic_technomancy_mdr}]]}} {{hard=[[{1, floor((@{magic_technomancy_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{magic_technomancy_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_magic_warding_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_warding_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_warding_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_warding-u"></span>
@@ -980,7 +982,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_magic_warding_mdr" readonly/>
 								<button type="roll" name="roll_magic_warding_mdr_check" value="&{template:coc-1} {{name=@{magic_warding_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{magic_warding_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{magic_warding_mdr}]]}} {{hard=[[{1, floor((@{magic_warding_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{magic_warding_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_magic_universal_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_magic_universal_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_magic_universal_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="magic_universal-u"></span>
@@ -1015,7 +1017,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_perform_acting_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_perform_acting_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_perform_acting_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="perform_acting-u"></span>
@@ -1031,7 +1033,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_perform_acting_mdr" readonly/>
 								<button type="roll" name="roll_perform_acting_mdr_check" value="&{template:coc-1} {{name=@{perform_acting_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{perform_acting_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{perform_acting_mdr}]]}} {{hard=[[{1, floor((@{perform_acting_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{perform_acting_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_perform_dance_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_perform_dance_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_perform_dance_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="perform_dance-u"></span>
@@ -1047,7 +1049,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_perform_dance_mdr" readonly/>
 								<button type="roll" name="roll_perform_dance_mdr_check" value="&{template:coc-1} {{name=@{perform_dance_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{perform_dance_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{perform_dance_mdr}]]}} {{hard=[[{1, floor((@{perform_dance_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{perform_dance_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_perform_impersonation_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_perform_impersonation_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_perform_impersonation_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="perform_impersonation-u"></span>
@@ -1063,7 +1065,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_perform_impersonation_mdr" readonly/>
 								<button type="roll" name="roll_perform_impersonation_mdr_check" value="&{template:coc-1} {{name=@{perform_impersonation_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{perform_impersonation_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{perform_impersonation_mdr}]]}} {{hard=[[{1, floor((@{perform_impersonation_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{perform_impersonation_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_perform_instrument_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_perform_instrument_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_perform_instrument_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="perform_instrument-u"></span>
@@ -1079,7 +1081,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_perform_instrument_mdr" readonly/>
 								<button type="roll" name="roll_perform_instrument_mdr_check" value="&{template:coc-1} {{name=@{perform_instrument_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{perform_instrument_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{perform_instrument_mdr}]]}} {{hard=[[{1, floor((@{perform_instrument_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{perform_instrument_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_perform_ritual_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_perform_ritual_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_perform_ritual_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="perform_ritual-u"></span>
@@ -1095,7 +1097,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_perform_ritual_mdr" readonly/>
 								<button type="roll" name="roll_perform_ritual_mdr_check" value="&{template:coc-1} {{name=@{perform_ritual_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{perform_ritual_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{perform_ritual_mdr}]]}} {{hard=[[{1, floor((@{perform_ritual_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{perform_ritual_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_perform_vocal_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_perform_vocal_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_perform_vocal_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="perform_vocal-u"></span>
@@ -1131,7 +1133,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_athletics_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_athletics_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_athletics_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="athletics-u"></span>
@@ -1147,7 +1149,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_athletics_mdr" readonly/>
 								<button type="roll" name="roll_athletics_mdr_check" value="&{template:coc-1} {{name=@{athletics_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{athletics_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{athletics_mdr}]]}} {{hard=[[{1, floor((@{athletics_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{athletics_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_coordination_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_coordination_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_coordination_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="coordination-u"></span>
@@ -1163,7 +1165,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_coordination_mdr" readonly/>
 								<button type="roll" name="roll_coordination_mdr_check" value="&{template:coc-1} {{name=@{coordination_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{coordination_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{coordination_mdr}]]}} {{hard=[[{1, floor((@{coordination_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{coordination_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_swim_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_swim_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_swim_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="swim-u"></span>
@@ -1199,7 +1201,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_drive_auto_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_drive_auto_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_drive_auto_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="drive_auto-u"></span>
@@ -1215,7 +1217,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_drive_auto_mdr" readonly/>
 								<button type="roll" name="roll_drive_auto_mdr_check" value="&{template:coc-1} {{name=@{drive_auto_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{drive_auto_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{drive_auto_mdr}]]}} {{hard=[[{1, floor((@{drive_auto_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{drive_auto_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_drone_operation_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_drone_operation_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_drone_operation_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="drone_operation-u"></span>
@@ -1231,7 +1233,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_drone_operation_mdr" readonly/>
 								<button type="roll" name="roll_drone_operation_mdr_check" value="&{template:coc-1} {{name=@{drone_operation_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{drone_operation_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{drone_operation_mdr}]]}} {{hard=[[{1, floor((@{drone_operation_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{drone_operation_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_pilot_aircraft_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_pilot_aircraft_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_pilot_aircraft_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="pilot_aircraft-u"></span>
@@ -1247,7 +1249,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_pilot_aircraft_mdr" readonly/>
 								<button type="roll" name="roll_pilot_aircraft_mdr_check" value="&{template:coc-1} {{name=@{pilot_aircraft_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{pilot_aircraft_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{pilot_aircraft_mdr}]]}} {{hard=[[{1, floor((@{pilot_aircraft_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{pilot_aircraft_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_pilot_mech_walker_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_pilot_mech_walker_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_pilot_mech_walker_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="pilot_mech_walker-u"></span>
@@ -1263,7 +1265,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_pilot_mech_walker_mdr" readonly/>
 								<button type="roll" name="roll_pilot_mech_walker_mdr_check" value="&{template:coc-1} {{name=@{pilot_mech_walker_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{pilot_mech_walker_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{pilot_mech_walker_mdr}]]}} {{hard=[[{1, floor((@{pilot_mech_walker_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{pilot_mech_walker_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_pilot_watercraft_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_pilot_watercraft_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_pilot_watercraft_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="pilot_watercraft-u"></span>
@@ -1298,7 +1300,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_anthropology_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_anthropology_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_anthropology_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="anthropology-u"></span>
@@ -1314,7 +1316,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_anthropology_mdr" readonly/>
 								<button type="roll" name="roll_anthropology_mdr_check" value="&{template:coc-1} {{name=@{anthropology_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{anthropology_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{anthropology_mdr}]]}} {{hard=[[{1, floor((@{anthropology_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{anthropology_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_arcana_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_arcana_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_arcana_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="arcana-u"></span>
@@ -1330,7 +1332,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_arcana_mdr" readonly/>
 								<button type="roll" name="roll_arcana_mdr_check" value="&{template:coc-1} {{name=@{arcana_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{arcana_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{arcana_mdr}]]}} {{hard=[[{1, floor((@{arcana_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{arcana_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_archaeology_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_archaeology_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_archaeology_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="archaeology-u"></span>
@@ -1346,7 +1348,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_archaeology_mdr" readonly/>
 								<button type="roll" name="roll_archaeology_mdr_check" value="&{template:coc-1} {{name=@{archaeology_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{archaeology_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{archaeology_mdr}]]}} {{hard=[[{1, floor((@{archaeology_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{archaeology_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_architecture_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_architecture_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_architecture_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="architecture-u"></span>
@@ -1362,7 +1364,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_architecture_mdr" readonly/>
 								<button type="roll" name="roll_architecture_mdr_check" value="&{template:coc-1} {{name=@{architecture_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{architecture_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{architecture_mdr}]]}} {{hard=[[{1, floor((@{architecture_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{architecture_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_forbidden_lore_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_forbidden_lore_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_forbidden_lore_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="forbidden_lore-u"></span>
@@ -1378,7 +1380,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_forbidden_lore_mdr" readonly/>
 								<button type="roll" name="roll_forbidden_lore_mdr_check" value="&{template:coc-1} {{name=@{forbidden_lore_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{forbidden_lore_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{forbidden_lore_mdr}]]}} {{hard=[[{1, floor((@{forbidden_lore_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{forbidden_lore_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_history_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_history_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_history_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="history-u"></span>
@@ -1394,7 +1396,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_history_mdr" readonly/>
 								<button type="roll" name="roll_history_mdr_check" value="&{template:coc-1} {{name=@{history_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{history_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{history_mdr}]]}} {{hard=[[{1, floor((@{history_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{history_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_investigation_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_investigation_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_investigation_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="investigation-u"></span>
@@ -1410,7 +1412,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_investigation_mdr" readonly/>
 								<button type="roll" name="roll_investigation_mdr_check" value="&{template:coc-1} {{name=@{investigation_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{investigation_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{investigation_mdr}]]}} {{hard=[[{1, floor((@{investigation_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{investigation_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_law_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_law_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_law_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="law-u"></span>
@@ -1426,7 +1428,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_law_mdr" readonly/>
 								<button type="roll" name="roll_law_mdr_check" value="&{template:coc-1} {{name=@{law_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{law_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{law_mdr}]]}} {{hard=[[{1, floor((@{law_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{law_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_medicine_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_medicine_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_medicine_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="medicine-u"></span>
@@ -1442,7 +1444,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_medicine_mdr" readonly/>
 								<button type="roll" name="roll_medicine_mdr_check" value="&{template:coc-1} {{name=@{medicine_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{medicine_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{medicine_mdr}]]}} {{hard=[[{1, floor((@{medicine_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{medicine_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_natural_world_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_natural_world_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_natural_world_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="natural_world-u"></span>
@@ -1458,7 +1460,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_natural_world_mdr" readonly/>
 								<button type="roll" name="roll_natural_world_mdr_check" value="&{template:coc-1} {{name=@{natural_world_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{natural_world_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{natural_world_mdr}]]}} {{hard=[[{1, floor((@{natural_world_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{natural_world_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_occult_lore_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_occult_lore_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_occult_lore_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="occult_lore-u"></span>
@@ -1474,7 +1476,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_occult_lore_mdr" readonly/>
 								<button type="roll" name="roll_occult_lore_mdr_check" value="&{template:coc-1} {{name=@{occult_lore_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{occult_lore_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{occult_lore_mdr}]]}} {{hard=[[{1, floor((@{occult_lore_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{occult_lore_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_alchemy_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_alchemy_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_alchemy_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="alchemy-u"></span>
@@ -1490,7 +1492,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_alchemy_mdr" readonly/>
 								<button type="roll" name="roll_alchemy_mdr_check" value="&{template:coc-1} {{name=@{alchemy_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{alchemy_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{alchemy_mdr}]]}} {{hard=[[{1, floor((@{alchemy_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{alchemy_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_biology_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_biology_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_biology_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="biology-u"></span>
@@ -1506,7 +1508,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_biology_mdr" readonly/>
 								<button type="roll" name="roll_biology_mdr_check" value="&{template:coc-1} {{name=@{biology_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{biology_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{biology_mdr}]]}} {{hard=[[{1, floor((@{biology_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{biology_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_chemistry_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_chemistry_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_chemistry_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="chemistry-u"></span>
@@ -1522,7 +1524,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_chemistry_mdr" readonly/>
 								<button type="roll" name="roll_chemistry_mdr_check" value="&{template:coc-1} {{name=@{chemistry_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{chemistry_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{chemistry_mdr}]]}} {{hard=[[{1, floor((@{chemistry_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{chemistry_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_engineering_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_engineering_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_engineering_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="engineering-u"></span>
@@ -1538,7 +1540,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_engineering_mdr" readonly/>
 								<button type="roll" name="roll_engineering_mdr_check" value="&{template:coc-1} {{name=@{engineering_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{engineering_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{engineering_mdr}]]}} {{hard=[[{1, floor((@{engineering_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{engineering_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_physics_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_physics_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_physics_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="physics-u"></span>
@@ -1554,7 +1556,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_physics_mdr" readonly/>
 								<button type="roll" name="roll_physics_mdr_check" value="&{template:coc-1} {{name=@{physics_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{physics_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{physics_mdr}]]}} {{hard=[[{1, floor((@{physics_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{physics_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_spirit_lore_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_spirit_lore_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_spirit_lore_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="spirit_lore-u"></span>
@@ -1570,7 +1572,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_spirit_lore_mdr" readonly/>
 								<button type="roll" name="roll_spirit_lore_mdr_check" value="&{template:coc-1} {{name=@{spirit_lore_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{spirit_lore_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{spirit_lore_mdr}]]}} {{hard=[[{1, floor((@{spirit_lore_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{spirit_lore_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_veil_lore_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_veil_lore_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_veil_lore_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="veil_lore-u"></span>
@@ -1605,7 +1607,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_etiquette_alteri_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_alteri_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_alteri_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_alteri-u"></span>
@@ -1621,7 +1623,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_alteri_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_alteri_mdr_check" value="&{template:coc-1} {{name=@{etiquette_alteri_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_alteri_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_alteri_mdr}]]}} {{hard=[[{1, floor((@{etiquette_alteri_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_alteri_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_draevi_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_draevi_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_draevi_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_draevi-u"></span>
@@ -1637,7 +1639,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_draevi_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_draevi_mdr_check" value="&{template:coc-1} {{name=@{etiquette_draevi_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_draevi_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_draevi_mdr}]]}} {{hard=[[{1, floor((@{etiquette_draevi_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_draevi_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_feran_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_feran_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_feran_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_feran-u"></span>
@@ -1653,7 +1655,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_feran_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_feran_mdr_check" value="&{template:coc-1} {{name=@{etiquette_feran_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_feran_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_feran_mdr}]]}} {{hard=[[{1, floor((@{etiquette_feran_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_feran_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_human_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_human_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_human_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_human-u"></span>
@@ -1669,7 +1671,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_human_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_human_mdr_check" value="&{template:coc-1} {{name=@{etiquette_human_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_human_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_human_mdr}]]}} {{hard=[[{1, floor((@{etiquette_human_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_human_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_khadra_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_khadra_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_khadra_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_khadra-u"></span>
@@ -1685,7 +1687,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_khadra_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_khadra_mdr_check" value="&{template:coc-1} {{name=@{etiquette_khadra_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_khadra_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_khadra_mdr}]]}} {{hard=[[{1, floor((@{etiquette_khadra_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_khadra_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_kitsu_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_kitsu_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_kitsu_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_kitsu-u"></span>
@@ -1701,7 +1703,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_kitsu_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_kitsu_mdr_check" value="&{template:coc-1} {{name=@{etiquette_kitsu_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_kitsu_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_kitsu_mdr}]]}} {{hard=[[{1, floor((@{etiquette_kitsu_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_kitsu_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_lyranni_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_lyranni_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_lyranni_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_lyranni-u"></span>
@@ -1717,7 +1719,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_lyranni_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_lyranni_mdr_check" value="&{template:coc-1} {{name=@{etiquette_lyranni_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_lyranni_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_lyranni_mdr}]]}} {{hard=[[{1, floor((@{etiquette_lyranni_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_lyranni_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_veyra_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_veyra_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_veyra_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_veyra-u"></span>
@@ -1744,7 +1746,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_etiquette_corporate_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_corporate_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_corporate_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_corporate-u"></span>
@@ -1760,7 +1762,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_corporate_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_corporate_mdr_check" value="&{template:coc-1} {{name=@{etiquette_corporate_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_corporate_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_corporate_mdr}]]}} {{hard=[[{1, floor((@{etiquette_corporate_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_corporate_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_high_society_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_high_society_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_high_society_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_high_society-u"></span>
@@ -1776,7 +1778,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_high_society_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_high_society_mdr_check" value="&{template:coc-1} {{name=@{etiquette_high_society_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_high_society_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_high_society_mdr}]]}} {{hard=[[{1, floor((@{etiquette_high_society_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_high_society_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_magi_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_magi_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_magi_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_magi-u"></span>
@@ -1792,7 +1794,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_magi_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_magi_mdr_check" value="&{template:coc-1} {{name=@{etiquette_magi_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_magi_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_magi_mdr}]]}} {{hard=[[{1, floor((@{etiquette_magi_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_magi_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_military_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_military_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_military_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_military-u"></span>
@@ -1808,7 +1810,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_military_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_military_mdr_check" value="&{template:coc-1} {{name=@{etiquette_military_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_military_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_military_mdr}]]}} {{hard=[[{1, floor((@{etiquette_military_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_military_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_underworld_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_underworld_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_underworld_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_underworld-u"></span>
@@ -1824,7 +1826,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_etiquette_underworld_mdr" readonly/>
 								<button type="roll" name="roll_etiquette_underworld_mdr_check" value="&{template:coc-1} {{name=@{etiquette_underworld_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{etiquette_underworld_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{etiquette_underworld_mdr}]]}} {{hard=[[{1, floor((@{etiquette_underworld_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{etiquette_underworld_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_etiquette_other_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_etiquette_other_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_etiquette_other_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="etiquette_other-u"></span>
@@ -1860,7 +1862,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_bureaucracy_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_bureaucracy_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_bureaucracy_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="bureaucracy-u"></span>
@@ -1876,7 +1878,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_bureaucracy_mdr" readonly/>
 								<button type="roll" name="roll_bureaucracy_mdr_check" value="&{template:coc-1} {{name=@{bureaucracy_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{bureaucracy_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{bureaucracy_mdr}]]}} {{hard=[[{1, floor((@{bureaucracy_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{bureaucracy_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_charm_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_charm_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_charm_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="charm-u"></span>
@@ -1892,7 +1894,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_charm_mdr" readonly/>
 								<button type="roll" name="roll_charm_mdr_check" value="&{template:coc-1} {{name=@{charm_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{charm_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{charm_mdr}]]}} {{hard=[[{1, floor((@{charm_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{charm_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_deception_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_deception_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_deception_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="deception-u"></span>
@@ -1908,7 +1910,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_deception_mdr" readonly/>
 								<button type="roll" name="roll_deception_mdr_check" value="&{template:coc-1} {{name=@{deception_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{deception_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{deception_mdr}]]}} {{hard=[[{1, floor((@{deception_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{deception_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_disguise_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_disguise_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_disguise_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="disguise-u"></span>
@@ -1924,7 +1926,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_disguise_mdr" readonly/>
 								<button type="roll" name="roll_disguise_mdr_check" value="&{template:coc-1} {{name=@{disguise_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{disguise_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{disguise_mdr}]]}} {{hard=[[{1, floor((@{disguise_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{disguise_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_interrogation_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_interrogation_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_interrogation_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="interrogation-u"></span>
@@ -1940,7 +1942,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_interrogation_mdr" readonly/>
 								<button type="roll" name="roll_interrogation_mdr_check" value="&{template:coc-1} {{name=@{interrogation_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{interrogation_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{interrogation_mdr}]]}} {{hard=[[{1, floor((@{interrogation_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{interrogation_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_intimidate_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_intimidate_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_intimidate_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="intimidate-u"></span>
@@ -1956,7 +1958,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_intimidate_mdr" readonly/>
 								<button type="roll" name="roll_intimidate_mdr_check" value="&{template:coc-1} {{name=@{intimidate_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{intimidate_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{intimidate_mdr}]]}} {{hard=[[{1, floor((@{intimidate_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{intimidate_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_leadership_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_leadership_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_leadership_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="leadership-u"></span>
@@ -1972,7 +1974,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_leadership_mdr" readonly/>
 								<button type="roll" name="roll_leadership_mdr_check" value="&{template:coc-1} {{name=@{leadership_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{leadership_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{leadership_mdr}]]}} {{hard=[[{1, floor((@{leadership_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{leadership_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_persuade_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_persuade_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_persuade_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="persuade-u"></span>
@@ -1988,7 +1990,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_persuade_mdr" readonly/>
 								<button type="roll" name="roll_persuade_mdr_check" value="&{template:coc-1} {{name=@{persuade_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{persuade_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{persuade_mdr}]]}} {{hard=[[{1, floor((@{persuade_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{persuade_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_streetwise_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_streetwise_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_streetwise_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="streetwise-u"></span>
@@ -2023,7 +2025,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_animal_handling_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_animal_handling_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_animal_handling_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="animal_handling-u"></span>
@@ -2039,7 +2041,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_animal_handling_mdr" readonly/>
 								<button type="roll" name="roll_animal_handling_mdr_check" value="&{template:coc-1} {{name=@{animal_handling_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{animal_handling_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{animal_handling_mdr}]]}} {{hard=[[{1, floor((@{animal_handling_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{animal_handling_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_first_aid_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_first_aid_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_first_aid_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="first_aid-u"></span>
@@ -2055,7 +2057,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_first_aid_mdr" readonly/>
 								<button type="roll" name="roll_first_aid_mdr_check" value="&{template:coc-1} {{name=@{first_aid_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{first_aid_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{first_aid_mdr}]]}} {{hard=[[{1, floor((@{first_aid_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{first_aid_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_insight_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_insight_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_insight_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="insight-u"></span>
@@ -2071,7 +2073,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_insight_mdr" readonly/>
 								<button type="roll" name="roll_insight_mdr_check" value="&{template:coc-1} {{name=@{insight_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{insight_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{insight_mdr}]]}} {{hard=[[{1, floor((@{insight_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{insight_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_listen_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_listen_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_listen_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="listen-u"></span>
@@ -2087,7 +2089,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_listen_mdr" readonly/>
 								<button type="roll" name="roll_listen_mdr_check" value="&{template:coc-1} {{name=@{listen_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{listen_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{listen_mdr}]]}} {{hard=[[{1, floor((@{listen_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{listen_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_navigate_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_navigate_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_navigate_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="navigate-u"></span>
@@ -2103,7 +2105,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_navigate_mdr" readonly/>
 								<button type="roll" name="roll_navigate_mdr_check" value="&{template:coc-1} {{name=@{navigate_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{navigate_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{navigate_mdr}]]}} {{hard=[[{1, floor((@{navigate_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{navigate_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} @{home_district_roll} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_perception_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_perception_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_perception_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="perception-u"></span>
@@ -2119,7 +2121,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_perception_mdr" readonly/>
 								<button type="roll" name="roll_perception_mdr_check" value="&{template:coc-1} {{name=@{perception_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{perception_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{perception_mdr}]]}} {{hard=[[{1, floor((@{perception_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{perception_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_sleight_of_hand_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_sleight_of_hand_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_sleight_of_hand_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="sleight_of_hand-u"></span>
@@ -2135,7 +2137,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_sleight_of_hand_mdr" readonly/>
 								<button type="roll" name="roll_sleight_of_hand_mdr_check" value="&{template:coc-1} {{name=@{sleight_of_hand_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{sleight_of_hand_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{sleight_of_hand_mdr}]]}} {{hard=[[{1, floor((@{sleight_of_hand_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{sleight_of_hand_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_stealth_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_stealth_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_stealth_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="stealth-u"></span>
@@ -2151,7 +2153,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_stealth_mdr" readonly/>
 								<button type="roll" name="roll_stealth_mdr_check" value="&{template:coc-1} {{name=@{stealth_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{stealth_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{stealth_mdr}]]}} {{hard=[[{1, floor((@{stealth_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{stealth_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_survival_urban_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_survival_urban_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_survival_urban_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="survival_urban-u"></span>
@@ -2167,7 +2169,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_survival_urban_mdr" readonly/>
 								<button type="roll" name="roll_survival_urban_mdr_check" value="&{template:coc-1} {{name=@{survival_urban_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{survival_urban_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{survival_urban_mdr}]]}} {{hard=[[{1, floor((@{survival_urban_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{survival_urban_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_survival_veil_touched_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_survival_veil_touched_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_survival_veil_touched_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="survival_veil_touched-u"></span>
@@ -2183,7 +2185,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_survival_veil_touched_mdr" readonly/>
 								<button type="roll" name="roll_survival_veil_touched_mdr_check" value="&{template:coc-1} {{name=@{survival_veil_touched_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{survival_veil_touched_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{survival_veil_touched_mdr}]]}} {{hard=[[{1, floor((@{survival_veil_touched_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{survival_veil_touched_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_survival_wilderness_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_survival_wilderness_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_survival_wilderness_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="survival_wilderness-u"></span>
@@ -2199,7 +2201,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_survival_wilderness_mdr" readonly/>
 								<button type="roll" name="roll_survival_wilderness_mdr_check" value="&{template:coc-1} {{name=@{survival_wilderness_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{survival_wilderness_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{survival_wilderness_mdr}]]}} {{hard=[[{1, floor((@{survival_wilderness_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{survival_wilderness_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_track_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_track_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_track_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="track-u"></span>
@@ -2234,7 +2236,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_arcanotech_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_arcanotech_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_arcanotech_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="arcanotech-u"></span>
@@ -2250,7 +2252,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_arcanotech_mdr" readonly/>
 								<button type="roll" name="roll_arcanotech_mdr_check" value="&{template:coc-1} {{name=@{arcanotech_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{arcanotech_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{arcanotech_mdr}]]}} {{hard=[[{1, floor((@{arcanotech_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{arcanotech_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_computer_use_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_computer_use_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_computer_use_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="computer_use-u"></span>
@@ -2266,7 +2268,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_computer_use_mdr" readonly/>
 								<button type="roll" name="roll_computer_use_mdr_check" value="&{template:coc-1} {{name=@{computer_use_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{computer_use_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{computer_use_mdr}]]}} {{hard=[[{1, floor((@{computer_use_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{computer_use_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_cybernetics_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_cybernetics_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_cybernetics_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="cybernetics-u"></span>
@@ -2282,7 +2284,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_cybernetics_mdr" readonly/>
 								<button type="roll" name="roll_cybernetics_mdr_check" value="&{template:coc-1} {{name=@{cybernetics_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{cybernetics_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{cybernetics_mdr}]]}} {{hard=[[{1, floor((@{cybernetics_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{cybernetics_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_demolitions_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_demolitions_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_demolitions_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="demolitions-u"></span>
@@ -2298,7 +2300,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_demolitions_mdr" readonly/>
 								<button type="roll" name="roll_demolitions_mdr_check" value="&{template:coc-1} {{name=@{demolitions_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{demolitions_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{demolitions_mdr}]]}} {{hard=[[{1, floor((@{demolitions_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{demolitions_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_electronics_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_electronics_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_electronics_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="electronics-u"></span>
@@ -2314,7 +2316,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_electronics_mdr" readonly/>
 								<button type="roll" name="roll_electronics_mdr_check" value="&{template:coc-1} {{name=@{electronics_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{electronics_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{electronics_mdr}]]}} {{hard=[[{1, floor((@{electronics_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{electronics_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_forgery_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_forgery_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_forgery_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="forgery-u"></span>
@@ -2330,7 +2332,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_forgery_mdr" readonly/>
 								<button type="roll" name="roll_forgery_mdr_check" value="&{template:coc-1} {{name=@{forgery_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{forgery_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{forgery_mdr}]]}} {{hard=[[{1, floor((@{forgery_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{forgery_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_mechanics_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_mechanics_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_mechanics_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="mechanics-u"></span>
@@ -2346,7 +2348,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_mechanics_mdr" readonly/>
 								<button type="roll" name="roll_mechanics_mdr_check" value="&{template:coc-1} {{name=@{mechanics_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{mechanics_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{mechanics_mdr}]]}} {{hard=[[{1, floor((@{mechanics_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{mechanics_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_security_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_security_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_security_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="security-u"></span>
@@ -2362,7 +2364,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_security_mdr" readonly/>
 								<button type="roll" name="roll_security_mdr_check" value="&{template:coc-1} {{name=@{security_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{security_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{security_mdr}]]}} {{hard=[[{1, floor((@{security_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{security_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_slicing_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_slicing_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_slicing_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="slicing-u"></span>
@@ -2397,7 +2399,7 @@
 							<div class="sheet-skill-col" data-i18n="skill_display-u">Val</div>
 						</div>
 						<div class="sheet-skill-grid">
-							<div><input type="checkbox" name="attr_tradecraft_creative_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_tradecraft_creative_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_tradecraft_creative_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="tradecraft_creative-u"></span>
@@ -2413,7 +2415,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_tradecraft_creative_mdr" readonly/>
 								<button type="roll" name="roll_tradecraft_creative_mdr_check" value="&{template:coc-1} {{name=@{tradecraft_creative_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{tradecraft_creative_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{tradecraft_creative_mdr}]]}} {{hard=[[{1, floor((@{tradecraft_creative_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{tradecraft_creative_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_tradecraft_labor_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_tradecraft_labor_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_tradecraft_labor_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="tradecraft_labor-u"></span>
@@ -2429,7 +2431,7 @@
 								<input class="sheet-skill-input" type="text" name="attr_tradecraft_labor_mdr" readonly/>
 								<button type="roll" name="roll_tradecraft_labor_mdr_check" value="&{template:coc-1} {{name=@{tradecraft_labor_txt}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{tradecraft_labor_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{tradecraft_labor_mdr}]]}} {{hard=[[{1, floor((@{tradecraft_labor_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{tradecraft_labor_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
-							<div><input type="checkbox" name="attr_tradecraft_media_mdr_checkbox" value="1"/></div>
+							<div><input type="hidden" class="sheet-personal-only" name="attr_tradecraft_media_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_tradecraft_media_mdr_checkbox" value="1"/></div>
 							<div class="skill-label-wrapper">
 								<div class="sheet-skill-tooltip has-notes">
 									<span class="skill-label" data-i18n="tradecraft_media-u"></span>
@@ -83254,7 +83256,8 @@ const allocateSkillPools = (items, pools) => {
    the T boxes silently), and on open. On a split character before the lock it also: writes each pool's remaining points, coloured with the
    overflow warning while not 0; refunds points a skill can no longer be paid for when it loses training (the points move to another pool that
    can pay them, and only what none can pay is cut, Kameron 2026-12-24), against the levels it stored last time (skill_pool_levels); and refuses
-   the Character Creation Lock until every pool reads 0, unspent or overspent (unspent points would be lost). */
+   the Character Creation Lock until every pool reads 0, unspent or overspent (unspent points would be lost). On every character it also writes
+   each skill's Personal-only mark (Todo 130). */
 const recalcSkillPointsRemaining = (eventInfo) => {
 	if (debug_on_trace) console.log("[recalcSkillPointsRemaining] Start");
 	getSectionIDs("repeating_secondarycareer", (secIds) => getSectionIDs("repeating_skillsmdr", (rowIds) => getAttrs(["primary_career"], (pc) => {
@@ -83266,12 +83269,15 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 			"primary_career_skill_points", "personal_skill_points", "total_skill_points_spent", "xpledger_skill_point_gain",
 			"xpledger_skill_point_roll_gain_skill", "perk_linguist_sp", "char_creation_lock", "skill_pool_split", "skill_pool_levels",
 			...secAttrs, ...secSkillXPAttrs,
-			...SKILL_CAP_KEYS.flatMap((k) => [`${k}_sp_mdr`, `${k}_mdr_checkbox`, `bg_${k}_mdr_checkbox`, `cs_${career}_${k}_mdr_checkbox`]),
+			...SKILL_CAP_KEYS.flatMap((k) => [`${k}_sp_mdr`, `${k}_mdr_checkbox`, `bg_${k}_mdr_checkbox`, `cs_${career}_${k}_mdr_checkbox`, `${k}_personal_only`]),
 			...SKILL_CAP_KEYS.filter((k) => /^otherskill\d+$/.test(k)).map((k) => `${k}_mdr_name`),
 			...rowIds.flatMap((id) => [`repeating_skillsmdr_${id}_skill_sp_mdr`, `repeating_skillsmdr_${id}_checkbox_mdr`, `repeating_skillsmdr_${id}_skill_mdr_name`])
 		];
 		getAttrs(keys, (values) => {
 			const num = (a) => parseInt(values[a], 10) || 0;
+			/* Trained by the Background or the primary Career: what opens the Career and Background pool */
+			const cbTrained = (k) => /^otherskill\d+$/.test(k) ? values[`${k}_mdr_checkbox`] === "1"
+				: (values[`bg_${k}_mdr_checkbox`] === "1" || (careerSkills.has(k) && values[`cs_${career}_${k}_mdr_checkbox`] === "1"));
 			const primary    = num("primary_career_skill_points");
 			const personal   = num("personal_skill_points");
 			const spent      = num("total_skill_points_spent");
@@ -83282,6 +83288,14 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 			const remaining  = primary + personal + secondary + ledgerGain - ledgerLost - spent + linguist;
 			const updates = { total_skill_points_remain: remaining, secondary_career_skill_points: secondary, xpledger_skill_point_lost: ledgerLost };
 
+			/* The Personal-only mark (Todo 130), on every character: a skill whose T box is ticked though neither the Background nor the primary Career
+			   trains it (an Ancestry skill pick, the Mundane bonus, a hand tick) can be paid only from Personal and the Ledger points, so its T box takes
+			   the character's ancestry colours. The Other slots are left out: their ticked T box opens the Career and Background pool. */
+			SKILL_CAP_KEYS.filter((k) => !/^otherskill\d+$/.test(k)).forEach((k) => {
+				const mark = values[`${k}_mdr_checkbox`] === "1" && !cbTrained(k) ? "1" : "0";
+				if ((values[`${k}_personal_only`] || "0") !== mark) updates[`${k}_personal_only`] = mark;
+			});
+
 			const lockTick = !!eventInfo && eventInfo.sourceAttribute === "char_creation_lock" && eventInfo.newValue === "1" && eventInfo.sourceType !== "sheetworker";
 			const split = values.skill_pool_split === "1" && (values.char_creation_lock !== "1" || lockTick);
 			const pools = { cb: primary, personal, linguist, ledger: secondary + ledgerGain - ledgerLost };
@@ -83291,8 +83305,7 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 
 			const items = [
 				...SKILL_CAP_KEYS.map((k) => ({ id: k, spAttr: `${k}_sp_mdr`, d: num(`${k}_sp_mdr`), lang: SKILL_LANGUAGE_KEYS.has(k),
-					level: skillPoolLevel(k, values[`${k}_mdr_checkbox`] === "1",
-						/^otherskill\d+$/.test(k) ? values[`${k}_mdr_checkbox`] === "1" : (values[`bg_${k}_mdr_checkbox`] === "1" || (careerSkills.has(k) && values[`cs_${career}_${k}_mdr_checkbox`] === "1")), true) })),
+					level: skillPoolLevel(k, values[`${k}_mdr_checkbox`] === "1", cbTrained(k), true) })),
 				...rowIds.map((id) => ({ id: `row:${id}`, spAttr: `repeating_skillsmdr_${id}_skill_sp_mdr`, d: num(`repeating_skillsmdr_${id}_skill_sp_mdr`), lang: false,
 					level: values[`repeating_skillsmdr_${id}_checkbox_mdr`] === "1" ? 3 : 1 }))
 			];

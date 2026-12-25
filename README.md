@@ -35,7 +35,7 @@ The sheet is organised into the following tabs:
 
 | Tab | Contents |
 |---|---|
-| **Skills** | All percentile skills, grouped by category. Includes ancestry-specific etiquette skills. On a new character before the Character Creation Lock, the Step 7 pools' Remaining figures show above the skill columns. |
+| **Skills** | All percentile skills, grouped by category. Includes ancestry-specific etiquette skills. On a new character before the Character Creation Lock, the Step 7 pools' Remaining figures show above the skill columns. A skill trained by neither the Background nor the Career (an ancestry pick, the Mundane bonus, a hand tick) has its T box in the character's ancestry colours, since only Personal points can go on it. |
 | **Combat** | Weapons, armor, grenades, explosives, and detonators. Smartlink/SATA conditional hit bonus. |
 | **Cybertech** | Cosmeticware, neuralware, cyber optics, cyber audio, internal cyberware, and cyberlimbs with mod slots. |
 | **Gear** | Ten gear categories: bypass tools, comms, omni-devices, omnidecks, surveillance, arcane supplies, MedTech, strain compounds, pharmaceuticals, utility gear, survival gear, drones, bots, and entertainment. Preset items show their price. |

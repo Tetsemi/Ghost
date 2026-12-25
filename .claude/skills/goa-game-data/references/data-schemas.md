@@ -146,12 +146,12 @@ district_key: {
 	tiers:    [0, 1, 2, 0, 0, 0],        // [squatter, low, middle, high, luxury, enclave] — 0=unavailable, 1=available, 2=restricted
 	cost_mod: -15,                        // integer %; 0=Base, 25=+25%, -30=-30%
 	dt_mod:   -5,                         // integer DT modifier
-	note_key: "district_key_note-u",      // restriction note — "" if none
-	source: { doc: "lifestyles-u", version: "1.260416", date: "2026-04-16", section: "lifestyles-u" },
+	note_key: "district_key_note-u",      // the District Quick Reference note: "Tiers: <available tiers>. <exceptions>"
+	source: { doc: "ghost_guide_to_new_arcadia-u", version: "1.261121", date: "2026-11-21", section: "district_quick_reference-u" },
 },
 ```
 
-`tiers` index map: `[0]`=squatter, `[1]`=low, `[2]`=middle, `[3]`=high, `[4]`=luxury, `[5]`=enclave. Value `2` = restricted (note shown, player can still select, GM adjudicates). `cost_mod` applies as `floor(base_cost × (1 + cost_mod / 100))`. Entries with no note use `note_key: ""`.
+`tiers` index map: `[0]`=squatter, `[1]`=low, `[2]`=middle, `[3]`=high, `[4]`=luxury, `[5]`=enclave. Value `2` = restricted (note shown, player can still select, GM adjudicates). `cost_mod` applies as `floor(base_cost × (1 + cost_mod / 100))`. Since 2026-12-25 (Todo 99 (a) and (b)) every entry cites the *Ghost Guide to New Arcadia*'s District Quick Reference v1.0 (`Source/GoA-New-Arcadia-District-Quick-Reference-v1.0.csv`, the controlling district data by the author's ruling of 2026-12-21) and its note is that location's row: `Tiers:` and the available tiers as printed, with their qualifiers, then the exceptions word for word. The exceptions are applied by hand (the author); the split rents and Event rules of item 99 (c) and (d) are not built. `test_district_notes.js` compares all 36 with the CSV.
 
 **`lifestyleTierDataMap`** — one entry per tier. Keys: `high`, `low`, `luxury`, `middle`, `protected_enclave`, `squatter`, `streets`.
 
@@ -406,7 +406,7 @@ retirement of the free-form Cash field (shipped 2026-12-09).
 - **`lifestyleFeatureDataMap` covers both `"feature"` and `"amenity"` types.** Only `"feature"` entries contribute to the mechanical slots-used count for the DT modifier summary; both consume a slot from the residence total.
 - **The zone → district cascading select pattern mirrors the weapon skill-class → preset pattern.** A hidden controller input plus eight `input[value="ZONE"] ~ .district-zone-ZONE` rules. Inside `repeating_safehouses`, scope with `.repcontainer[data-groupname="repeating_safehouses"]`.
 - **Safehouse split ÷ N:** guard divide-by-zero — treat split ≤ 0 as 1.
-- **`districtDataMap` `note_key: ""` means no note** — guard and write `" "` to clear.
+- **`districtDataMap` `note_key: ""` means no note** — guard and write `" "` to clear (`districtNote`). The note is stored text, so `initLifestylePresets` rewrites the primary residence's on open; a note text change reaches stored characters only through that refresh.
 - **`applyDistrictPreset` must call `applyLifestyleTierPreset` (not `recalcLifestyleTotals`) for the primary residence.** `recalcLifestyleTotals` reads the already-computed final cost; only `applyLifestyleTierPreset` applies the district `cost_mod`.
 - **Zone change must clear all district attrs before recomputing cost** — all eight zone-specific selects, `lifestyle_district_mdr`, the note display and the DT modifier, in a single `setAttrs`, with `applyLifestyleTierPreset` in its callback.
 - **Home District (Todo 75, 2026-12-22) is chosen Zone then District, with the residence's own selects copied (`home_zone_select`, the hidden `home_zone` CSS controller, one `home_district_<zone>` select per zone; the residence CSS rule gained the `home_zone` selectors). It does not follow the residence district.** The first build was one 36-option list, replaced the same day (design reuse review D2); `home_district` stays the resolved key, so an earlier pick still works and is shown in the selects on open. The Bonus Die on Navigate and Streetwise applies only while the character operates there, so the sheet does not add it: `recalcHomeDistrict` writes the whole `{{homedistrict=<District>: Bonus Die while there}}` property into `home_district_roll`, the two roll strings carry `@{home_district_roll}`, and `coc-1` prints the row under `{{#homedistrict}}`. The property is written whole because an empty property (`{{homedistrict=}}`) still prints its row. Refreshed on open from `initLifestylePresets`. `test_home_district.js` checks it.

@@ -10,7 +10,8 @@
  *   S4  refunds: a career skill that loses its tick keeps the points Personal can pay and loses only the rest; an untrained Magic Skill loses all;
  *       each refund is logged; a second run changes nothing
  *   S5  the lock: refused (unticked) while any pool is not 0, unspent or overspent; kept when every pool reads 0, and the rows then hide
- *   S6  wiring: the stamp, the on-open call, mirrorSkills calls it, the markup rows and flags, the help bubble, the CSS rules and translations
+ *   S6  wiring: the stamp, the on-open call, mirrorSkills calls it, the markup rows and flags (on the Ledger, and again on the Skills tab,
+ *       Todo 131), the help bubble, the CSS rules and translations
  * Usage: node test_skill_pools.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -144,6 +145,14 @@ eq(/<input type="hidden" class="sheet-pool-split-show" name="attr_skill_pool_spl
 	const re = new RegExp(`<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_${k}_over" value="0"/>\\s*<input class="[^"]*sheet-overflow-sensitive[^"]*" type="text" name="attr_skill_pool_${k}_remain"/>`);
 	eq(re.test(ledger), true, `S6 the ${k} row: the overflow flag directly before its Remaining field`);
 });
+{	/* Todo 131: the same line on the Skills tab, between the Skills heading and the skill columns, under the same names and controller */
+	const skills = html.slice(html.indexOf('<div class="sheet-tab-content sheet-skills">'), html.indexOf('<div class="sheet-skill-columns">'));
+	const names = (seg) => [...seg.matchAll(/name="(attr_skill_pool_[a-z_]+)"/g)].map((x) => x[1]).join(",");
+	const ledgerLine = ledger.slice(ledger.indexOf('class="sheet-pool-split-show"') - 40);
+	eq(/<h4 class="sheet-section-head" data-i18n="investigatorskills-u">Skills<\/h4>[\s\S]*<input type="hidden" class="sheet-pool-split-show" name="attr_skill_pool_split_show" value="0"\/>\s*<div class="sheet-ledger-skill-points sheet-pool-split">/.test(skills), true,
+		"S6 the Skills tab has the pool line, its controller directly before it, between the heading and the skill columns");
+	eq(names(skills), names(ledgerLine), "S6 the Skills tab line uses the Ledger line's attr names, in the same order");
+}
 eq(/data-i18n="char_creation_lock_title-u"/.test(html) && !!TR["char_creation_lock_title-u"], true, "S6 the lock's help bubble and its text");
 const live = css.replace(/\/\*[\s\S]*?\*\//g, "");
 eq(/\.sheet-ledger-skill-points\.sheet-pool-split \{\s*display: none;/.test(live) && /input\.sheet-pool-split-show\[value="1"\] ~ \.sheet-ledger-skill-points\.sheet-pool-split \{\s*display: flex;/.test(live), true, "S6 the CSS hides the line unless the flag is 1");

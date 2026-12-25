@@ -35,7 +35,7 @@ The sheet is organised into the following tabs:
 
 | Tab | Contents |
 |---|---|
-| **Skills** | All percentile skills, grouped by category. Includes ancestry-specific etiquette skills. |
+| **Skills** | All percentile skills, grouped by category. Includes ancestry-specific etiquette skills. On a new character before the Character Creation Lock, the Step 7 pools' Remaining figures show above the skill columns. |
 | **Combat** | Weapons, armor, grenades, explosives, and detonators. Smartlink/SATA conditional hit bonus. |
 | **Cybertech** | Cosmeticware, neuralware, cyber optics, cyber audio, internal cyberware, and cyberlimbs with mod slots. |
 | **Gear** | Ten gear categories: bypass tools, comms, omni-devices, omnidecks, surveillance, arcane supplies, MedTech, strain compounds, pharmaceuticals, utility gear, survival gear, drones, bots, and entertainment. Preset items show their price. |

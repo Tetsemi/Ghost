@@ -68,7 +68,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Markup:** a hidden `.sheet-overflow-mirror` input holding "0" or "1", directly before the `.sheet-overflow-sensitive` field it colours, both in the same parent. The shared rule (`input.sheet-overflow-mirror[value="1"] ~ input.sheet-overflow-sensitive`) gives the field `--cs_budget_over_bg`, the light red of an overspent budget; a field whose own rule sets a background keeps its normal look until the flag is "1", as long as that rule is weaker than the shared one.
 - **Worker:** the function that writes the total writes the flag beside it, and runs on open, so the flag never goes stale.
 - **Copy from:** Prep Spell Cost against Arcane Capacity (`attr_spellcost_overflow`), or Vitality Used against natural POW (`attr_ct_vitality_over`, Todo 112).
-- **Also:** the Step 7 pools' Remaining fields on the Ledger (`attr_skill_pool_cb_over` and the other three, Todo 40), red while a pool is unspent or overspent; each sits in a `.sheet-ledger-row` and keeps the `sheet-skill-remain` colour until its flag is "1".
+- **Also:** the Step 7 pools' Remaining fields on the Ledger and again on the Skills tab (`attr_skill_pool_cb_over` and the other three, Todo 40 and 131), red while a pool is unspent or overspent; each sits in a `.sheet-ledger-row` and keeps the `sheet-skill-remain` colour until its flag is "1".
 - **Don't:** a new colour, a text badge or a `title` for an over-limit total, or a refusal where the ruling is a warning. The stronger red with white text (`--cs_state_bloodied_bg`) is a different design, for a Characteristic outside its ancestry limits and for bloodied HP.
 
 ## Ticking one unticks the others

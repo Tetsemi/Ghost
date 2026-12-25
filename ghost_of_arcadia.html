@@ -17,6 +17,7 @@
 	<input type="hidden" name="attr_language_own_base_frozen" value="" />
 	<input type="hidden" name="attr_skill_pool_split" value="" />
 	<input type="hidden" name="attr_skill_pool_levels" value="" />
+	<input type="hidden" name="attr_linguist_skill" value="" />
 
 	<!-- Theme Picker + Version Row -->
 	<div class="sheet-sheetmeta-row">
@@ -571,11 +572,6 @@
 						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_personal_remain"/>
 					</div>
 					<div class="sheet-ledger-row">
-						<div class="sheet-ledger-label" data-i18n="skill_pool_linguist_remaining-u">Linguist Remaining</div>
-						<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_linguist_over" value="0"/>
-						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_linguist_remain"/>
-					</div>
-					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="skill_pool_ledger_remaining-u">XP->Skill Points Remaining</div>
 						<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_ledger_over" value="0"/>
 						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_ledger_remain"/>
@@ -826,6 +822,16 @@
 							<div class="sheet-val-roll-static">
 								<input class="sheet-skill-input" type="text" name="attr_otherskill3_mdr" readonly/>
 								<button type="roll" name="roll_otherskill3_mdr_check" value="&{template:coc-1} {{name=@{otherskill3_mdr_name} Roll}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{otherskill3_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{otherskill3_mdr}]]}} {{hard=[[{1, floor((@{otherskill3_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{otherskill3_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
+							</div>
+							<!-- Language (Linguist) (Todo 129): shown while the Linguist Perk is ticked on a split character; the Language (Other) row's markup -->
+							<input type="hidden" class="sheet-linguist-show" name="attr_language_linguist_show" value="0"/>
+							<div class="sheet-linguist-cell"><input type="hidden" class="sheet-personal-only" name="attr_language_linguist_personal_only" value="0"/><input type="checkbox" class="sheet-trained-box" name="attr_language_linguist_mdr_checkbox" value="1"/></div>
+							<div class="skill-label-wrapper sheet-linguist-cell"><input class="sheet-skill-name-input" type="text" name="attr_language_linguist_mdr_name"/></div>
+							<div class="sheet-linguist-cell"><input class="sheet-skill-input sheet-skill-bs" type="text" name="attr_language_linguist_base_mdr" readonly/></div>
+							<div class="sheet-linguist-cell"><input class="skill-input" type="text" name="attr_language_linguist_sp_mdr"/></div>
+							<div class="sheet-val-roll-static sheet-linguist-cell">
+								<input class="sheet-skill-input" type="text" name="attr_language_linguist_mdr" readonly/>
+								<button type="roll" name="roll_language_linguist_mdr_check" value="&{template:coc-1} {{name=@{language_linguist_mdr_name} Roll}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{1, @{language_linguist_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{language_linguist_mdr}]]}} {{hard=[[{1, floor((@{language_linguist_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{1, floor((@{language_linguist_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 							</div>
 						</div>
 						<div class="sheet-skill-spacer"></div>
@@ -31453,11 +31459,6 @@
 						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_personal_remain"/>
 					</div>
 					<div class="sheet-ledger-row">
-						<div class="sheet-ledger-label" data-i18n="skill_pool_linguist_remaining-u">Linguist Remaining</div>
-						<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_linguist_over" value="0"/>
-						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_linguist_remain"/>
-					</div>
-					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="skill_pool_ledger_remaining-u">XP->Skill Points Remaining</div>
 						<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_ledger_over" value="0"/>
 						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_ledger_remain"/>
@@ -38586,6 +38587,16 @@ const skillDataMap = {
 		group:	"language",
 		notes:	"otherskill3_desc-u",
 		source: { doc: "welcome_to_new_arcadia-u", version: "2.251129", date: "2025-11-29", section: "skills-u" }
+	},
+	language_linguist: {	// the Linguist Perk's language (Todo 129): shown, trained and Bs 75 while Linguist is ticked on a character stamped skill_pool_split
+		label:	"language_linguist-u",
+		base:	0,
+		pickable: false,	// only the Linguist Perk trains it: never offered by a skill pick or the Mundane bonus
+		skill:	"language_linguist_skill_mdr",
+		bonus:	"language_linguist_mdr",
+		group:	"language",
+		notes:	"language_linguist_desc-u",
+		source: { doc: "characters_and_city-u", version: "3.261221", date: "2026-12-21", section: "perks_and_flaws-u" }
 	},
 /* Magic */
 	magic_alteration: {
@@ -69106,7 +69117,7 @@ const registerPerkSummaryWatcher = () => {
 	   else recomputes them, so a character saved under different rules kept
 	   stale flags until an entry was checked and unchecked. */
 	recalcPerkSummary = () => {
-		getAttrs([...perkAttrs, ...extraPerkAttrs, "flaw_selected_count", "char_creation_lock"], (v) => {
+		getAttrs([...perkAttrs, ...extraPerkAttrs, "flaw_selected_count", "char_creation_lock", "skill_pool_split", "linguist_skill", "language_linguist_mdr_name"], (v) => {
 			const u = {};
 			u["show_perk_institutional_weight_institution"] = "0";
 			let xpSpent    = 0;
@@ -69156,7 +69167,7 @@ const registerPerkSummaryWatcher = () => {
 					addToSkill(display, nameTxt);
 				});
 
-				if (k === "linguist") linguistSP = 75;
+				if (k === "linguist" && v.skill_pool_split !== "1") linguistSP = 75;	/* an older character's grant; a split character gets the Linguist row (Todo 129) */
 			});
 
 			/* Core Rules Step 9: "You may select up to two total Perks and Flaws
@@ -69184,6 +69195,16 @@ const registerPerkSummaryWatcher = () => {
 			if (!creationLocked) u.xpledger_perks_cost = String(xpSpent);
 			u.perk_summary        = lines.length ? lines.join("\n\n") : " ";
 			u.perk_linguist_sp    = String(linguistSP);
+			/* Linguist row (Todo 129): shown and trained while the Perk is ticked; the name is filled with "Linguist" only when blank, and cleared on
+			   unticking only if it still reads "Linguist" */
+			const linguistOn   = linguistLanguageActive(v);
+			const linguistName = tr("perk_linguist-u");
+			const typedName    = (v.language_linguist_mdr_name || "").trim();
+			u.language_linguist_show = linguistOn ? "1" : "0";
+			u.linguist_skill         = linguistOn ? "language_linguist" : "";
+			if (linguistOn && typedName === "") u.language_linguist_mdr_name = linguistName;
+			if (!linguistOn && typedName === linguistName) u.language_linguist_mdr_name = "";
+			const linguistGrantChanged = (v.linguist_skill || "") !== u.linguist_skill;
 
 			// Build grouped-by-skill (and group) summary for perks
 			const col = new Intl.Collator(undefined, { sensitivity: "base" });
@@ -69194,7 +69215,10 @@ const registerPerkSummaryWatcher = () => {
 			});
 			u.perk_skill_summary = sections.length ? sections.join("\n\n") : " ";
 
-			setAttrs(u, {}, buildPerksFlawsSummary);		/* the Perks and Flaws group of Summary Type (Todo 22) */
+			setAttrs(u, {}, () => {
+				buildPerksFlawsSummary();		/* the Perks and Flaws group of Summary Type (Todo 22) */
+				if (linguistGrantChanged) mirrorSkills(["language_linguist"]);	/* the T box follows the Linguist grant (Todo 129) */
+			});
 		});
 	};
 	on(perkEvents, recalcPerkSummary);
@@ -69620,6 +69644,14 @@ const SKILL_MAX = 99;
    this change keeps the base it showed then. Unlocking clears the stored bases, and the next lock captures them again. */
 const SKILL_FROZEN_BASE_ATTRS = { dodge: "dodge_base_frozen", language_caltheran: "language_caltheran_base_frozen", language_own: "language_own_base_frozen" };
 
+/* Linguist (Volume I, Chapter 4; ruled by Kameron 2026-12-24, Todo 129): "Choose one additional language. It is trained, with a minimum rating of
+   75%. ... Gain no additional Skill Points." On a character stamped skill_pool_split "1" the Perk shows the Language (Linguist) row, trains it
+   (linguist_skill is a grant source, so the T box mirror ticks it), fills its name with "Linguist" for the player to overwrite, and gives it Bs 75;
+   it gives no points (perk_linguist_sp 0). An older character keeps the 75-point grant. Points past 75 come from Personal or the Ledger points,
+   since a Perk is not Career or Background training. */
+const LINGUIST_LANGUAGE_BASE = 75;
+const linguistLanguageActive = (v) => v.perk_linguist === "1" && v.skill_pool_split === "1";
+
 const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 	if (debug_on_trace) console.log ("[calculateAndUpdateSkillValues] Start");
 
@@ -69657,10 +69689,12 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 	const edu = parseInt(values.edu, 10) || 0;
 	const ownFromEdu = values.language_own_rules === "1";
 	const locked = values.char_creation_lock === "1";
+	const linguistRow = linguistLanguageActive(values);
 	const valueOf = {};
 	allSkills.forEach(skill => {
 		let bs = skill === "language_own" && ownFromEdu ? edu
 			: skill === "language_caltheran" ? Math.min(75, edu)
+			: skill === "language_linguist" ? (linguistRow ? LINGUIST_LANGUAGE_BASE : 0)	/* Linguist: the language is trained at a minimum of 75%, with no points (Todo 129) */
 			: skill === "dodge" ? Math.floor((parseInt(values.dex, 10) || 0) / 2)	/* Dodge: Base is half DEX (rules text), so it is Bs and counts toward the caps; frozen at the lock below */
 			: (baseSkillLookup[skill] || 0);
 		const frozenAttr = SKILL_FROZEN_BASE_ATTRS[skill];
@@ -76174,7 +76208,8 @@ const skillPickTalents = () => Object.entries(ancestryDataMap).flatMap(([race, d
    Career, so the T box mirror and the duplicates summary read them. */
 const grantedSkillAttrs = () => [
 	...skillPickTalents().filter(({ talent }) => talent.skill_picks.grant).flatMap(({ base, talent }) => skillPickAttrs(base, talent)),
-	"mundane_bonus_skill"
+	"mundane_bonus_skill",
+	"linguist_skill"	/* the Linguist Perk's language (Todo 129) */
 ];
 
 /* Mundane bonus trained Skill (Todo 76; Volume I, Chapter 4, Step 3). A Mundane character trains one more Skill, not a
@@ -76185,7 +76220,7 @@ const grantedSkillAttrs = () => [
 const MUNDANE_BONUS_EXCLUDED = ["forbidden_lore", "language_own"];
 const mundaneBonusEligible = (key) => {
 	const row = skillDataMap[key];
-	return !!row && !MUNDANE_BONUS_EXCLUDED.includes(key) && ![].concat(row.group || []).includes("magic");
+	return !!row && row.pickable !== false && !MUNDANE_BONUS_EXCLUDED.includes(key) && ![].concat(row.group || []).includes("magic");
 };
 const MUNDANE_BONUS_CATEGORIES = ["combat", ...SKILL_PICK_CATEGORIES];
 const syncMundaneBonus = (mirror) => {
@@ -76537,6 +76572,8 @@ function registerSkillHandler(racePrefix, triggerSkillsArg = [], talentSources =
 		"dex",
 		"edu",
 		"language_own_rules",
+		"perk_linguist",		// the Linguist language's Bs (Todo 129)
+		"skill_pool_split",
 		"char_creation_lock",	// ticking or unticking the lock captures or clears the Attribute-derived bases (SKILL_FROZEN_BASE_ATTRS)
 		...magicSchools,
 		"recompute_nonce" // nudge to recompute on sheet:opened
@@ -76585,6 +76622,8 @@ function registerSkillHandler(racePrefix, triggerSkillsArg = [], talentSources =
 		"dice_modifier_checkbox",
 		"edu",
 		"language_own_rules",
+		"perk_linguist",
+		"skill_pool_split",
 		"char_creation_lock",
 		...Object.values(SKILL_FROZEN_BASE_ATTRS),
 		...magicSchools,
@@ -83217,15 +83256,15 @@ on(SKILL_CAP_ATTRS.map(a => `change:${a}`).join(" "), capSkill);
 
 /* Step 7 skill point pools (Volume I, Chapter 4; ruled by Kameron 2026-12-21 and 2026-12-24, Todo 40). The Career and Background pool
    ((EDU x 3) + 80, primary_career_skill_points) pays only skills the Background or the primary Career trains; the Personal pool (INT x 2) pays
-   any skill but an untrained Magic Skill; nothing pays Forbidden Lore before the lock (every character not yet locked). The Linguist points pay
-   only languages, and the Ledger's XP -> Skill Points and the other later sources only trained skills. The player puts points on skills, not on
+   any skill but an untrained Magic Skill; nothing pays Forbidden Lore before the lock (every character not yet locked). The Ledger's XP -> Skill
+   Points and the other later sources pay only trained skills. (The Linguist points of an older character are not split; a split character's
+   Linguist Perk gives its language Bs 75 instead, Todo 129.) The player puts points on skills, not on
    pools: allocateSkillPools works out the split that suits the player (the most restricted pool first), so a Personal point is told from a
    Career or Background point by where it can go. The split applies to a character stamped skill_pool_split "1" (initNewCharacterSkills: new
    characters only, since Roll20 cannot mark old sheets) and only before the lock; an older character keeps the one Remaining figure.
    skillPoolLevel: 0 no pool pays it, 1 Personal only, 2 trained (Personal and the Ledger points), 3 trained by the Career or Background (every
    pool). An Other slot or custom row with its T box ticked counts as 3. Language (Own) is trained by the rules. */
 const SKILL_MAGIC_KEYS    = new Set(Object.keys(skillDataMap).filter(k => [].concat(skillDataMap[k].group || []).includes("magic")));
-const SKILL_LANGUAGE_KEYS = new Set(Object.keys(skillDataMap).filter(k => [].concat(skillDataMap[k].group || []).includes("language")));
 const skillPoolLevel = (key, trained, cbTrained, split) => {
 	if (key === "forbidden_lore") return 0;
 	if (!split) return 1;
@@ -83233,10 +83272,9 @@ const skillPoolLevel = (key, trained, cbTrained, split) => {
 	if (cbTrained) return 3;
 	return (trained || key === "language_own") ? 2 : 1;
 };
-/* items: [{ d: points on the skill, level, lang }]; pools: { cb, personal, linguist, ledger }. Pays each pool in turn, the most restricted first:
-   the Linguist points (languages, the least widely payable first), then Career and Background (level 3), the Ledger points (level 2 and up) and
-   Personal (level 1 and up). The eligible sets nest (3 within 2 within 1) apart from the languages, so paying in this order leaves nothing
-   unpaid that another split could pay. Returns what each pool paid and the points nothing paid. */
+/* items: [{ d: points on the skill, level }]; pools: { cb, personal, ledger }. Pays each pool in turn, the most restricted first: Career and
+   Background (level 3), the Ledger points (level 2 and up) and Personal (level 1 and up). The eligible sets nest (3 within 2 within 1), so
+   paying in this order leaves nothing unpaid that another split could pay. Returns what each pool paid and the points nothing paid. */
 const allocateSkillPools = (items, pools) => {
 	const left = items.map((it) => Math.max(0, it.d));
 	const pay = (budget, eligible) => {
@@ -83245,11 +83283,10 @@ const allocateSkillPools = (items, pools) => {
 		return used;
 	};
 	const idx = items.map((_, i) => i);
-	const linguist = pay(Math.max(0, pools.linguist), idx.filter((i) => items[i].lang && items[i].level >= 1).sort((a, b) => items[a].level - items[b].level));
 	const cb       = pay(Math.max(0, pools.cb), idx.filter((i) => items[i].level === 3));
 	const ledger   = pay(Math.max(0, pools.ledger), idx.filter((i) => items[i].level >= 2));
 	const personal = pay(Math.max(0, pools.personal), idx.filter((i) => items[i].level >= 1));
-	return { linguist, cb, ledger, personal, unpaid: left.reduce((a, b) => a + b, 0) };
+	return { cb, ledger, personal, unpaid: left.reduce((a, b) => a + b, 0) };
 };
 
 /* Skill Points Remaining, and the Step 7 pool split. Runs on every pool, SP box, T box and training change, after mirrorSkills (which writes
@@ -83298,15 +83335,15 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 
 			const lockTick = !!eventInfo && eventInfo.sourceAttribute === "char_creation_lock" && eventInfo.newValue === "1" && eventInfo.sourceType !== "sheetworker";
 			const split = values.skill_pool_split === "1" && (values.char_creation_lock !== "1" || lockTick);
-			const pools = { cb: primary, personal, linguist, ledger: secondary + ledgerGain - ledgerLost };
-			const blank = { skill_pool_split_show: "0", skill_pool_cb_remain: "", skill_pool_personal_remain: "", skill_pool_linguist_remain: "", skill_pool_ledger_remain: "",
-				skill_pool_cb_over: "0", skill_pool_personal_over: "0", skill_pool_linguist_over: "0", skill_pool_ledger_over: "0" };
+			const pools = { cb: primary, personal, ledger: secondary + ledgerGain - ledgerLost };
+			const blank = { skill_pool_split_show: "0", skill_pool_cb_remain: "", skill_pool_personal_remain: "", skill_pool_ledger_remain: "",
+				skill_pool_cb_over: "0", skill_pool_personal_over: "0", skill_pool_ledger_over: "0" };
 			if (!split) { setAttrs(Object.assign(updates, blank)); return; }
 
 			const items = [
-				...SKILL_CAP_KEYS.map((k) => ({ id: k, spAttr: `${k}_sp_mdr`, d: num(`${k}_sp_mdr`), lang: SKILL_LANGUAGE_KEYS.has(k),
+				...SKILL_CAP_KEYS.map((k) => ({ id: k, spAttr: `${k}_sp_mdr`, d: num(`${k}_sp_mdr`),
 					level: skillPoolLevel(k, values[`${k}_mdr_checkbox`] === "1", cbTrained(k), true) })),
-				...rowIds.map((id) => ({ id: `row:${id}`, spAttr: `repeating_skillsmdr_${id}_skill_sp_mdr`, d: num(`repeating_skillsmdr_${id}_skill_sp_mdr`), lang: false,
+				...rowIds.map((id) => ({ id: `row:${id}`, spAttr: `repeating_skillsmdr_${id}_skill_sp_mdr`, d: num(`repeating_skillsmdr_${id}_skill_sp_mdr`),
 					level: values[`repeating_skillsmdr_${id}_checkbox_mdr`] === "1" ? 3 : 1 }))
 			];
 			let oldLevels = {};
@@ -83336,16 +83373,15 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 			const rem = {
 				cb:       pools.cb - alloc.cb,
 				personal: pools.personal - alloc.personal - alloc.unpaid,
-				linguist: pools.linguist - alloc.linguist,
 				ledger:   pools.ledger - alloc.ledger
 			};
 			const settled = alloc.unpaid === 0 && Object.values(rem).every((v) => v === 0);
 			Object.assign(updates, {
 				skill_pool_split_show: "1",
 				skill_pool_cb_remain: String(rem.cb), skill_pool_personal_remain: String(rem.personal),
-				skill_pool_linguist_remain: String(rem.linguist), skill_pool_ledger_remain: String(rem.ledger),
+				skill_pool_ledger_remain: String(rem.ledger),
 				skill_pool_cb_over: rem.cb !== 0 ? "1" : "0", skill_pool_personal_over: (rem.personal !== 0 || alloc.unpaid > 0) ? "1" : "0",
-				skill_pool_linguist_over: rem.linguist !== 0 ? "1" : "0", skill_pool_ledger_over: rem.ledger !== 0 ? "1" : "0"
+				skill_pool_ledger_over: rem.ledger !== 0 ? "1" : "0"
 			});
 			/* Refuse the lock: every pool must read 0 first (Kameron 2026-12-24). Unticking is what the player would do by hand, so every lock
 			   watcher sees an ordinary untick. */

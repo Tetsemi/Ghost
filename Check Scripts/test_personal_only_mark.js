@@ -55,7 +55,7 @@ S = base({ otherskill5_mdr_checkbox: "1" }); m.recalc(); eq(S.otherskill5_person
 /* ── P2 ── */
 const tab = html.slice(html.indexOf('<div class="sheet-tab-content sheet-skills">'), html.indexOf('<div class="sheet-tab-content sheet-ancestry">'));
 const boxes = [...tab.matchAll(/<input type="checkbox"[^>]*name="attr_([a-z0-9_]+)_mdr_checkbox"[^>]*>/g)];
-const flagged = [...tab.matchAll(/<div><input type="hidden" class="sheet-personal-only" name="attr_([a-z0-9_]+)_personal_only" value="0"\/><input type="checkbox" class="sheet-trained-box" name="attr_([a-z0-9_]+)_mdr_checkbox" value="1"\/><\/div>/g)];
+const flagged = [...tab.matchAll(/<div(?: class="sheet-linguist-cell")?><input type="hidden" class="sheet-personal-only" name="attr_([a-z0-9_]+)_personal_only" value="0"\/><input type="checkbox" class="sheet-trained-box" name="attr_([a-z0-9_]+)_mdr_checkbox" value="1"\/><\/div>/g)];
 const skills = boxes.map((b) => b[1]).filter((k) => !/^otherskill\d+$/.test(k));
 eq(flagged.length, skills.length, `P2 every one of the ${skills.length} Skills tab T boxes (Other slots aside) has its flag directly before it`);
 eq(flagged.filter((f) => f[1] !== f[2]).map((f) => f[1]), [], "P2 each flag names its own skill");

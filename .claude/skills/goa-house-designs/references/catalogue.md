@@ -64,6 +64,13 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Copy from:** the Personal-only T box (Todo 130).
 - **Don't:** per-ancestry colour rules on the element itself, or a new palette: the ancestry palettes in `:root` are the source.
 
+## A static skill row that appears with a condition
+- **Markup:** a hidden controller input in the skill grid directly before the row's cells (`attr_language_linguist_show`, value "0"), and the hide class on each of the row's five cells (`.sheet-linguist-cell`). A hidden input takes no grid cell.
+- **CSS:** `input.sheet-linguist-show:not([value="1"]) ~ .sheet-linguist-cell { display: none; }`, so each cell keeps its own display when shown.
+- **Worker:** the feature's recalc writes the controller; the skill is an ordinary `skillDataMap` entry (`pickable: false` when only that feature trains it), trained through a grant source so the T box mirror ticks it.
+- **Copy from:** the Language (Linguist) row (Todo 129), whose cells copy the Language (Other) row.
+- **Don't:** a repeating row the worker adds and removes, or a second set of Other slots.
+
 ## A lock that waits for a condition
 - **Worker:** the function that knows the condition checks a player's tick in the box's own `change:` event (`eventInfo.sourceAttribute`, `newValue` "1", `sourceType` not "sheetworker") and writes the box back to "0" while the condition fails. Every other watcher of the box sees an ordinary untick, as if the player had done it.
 - **Markup:** the reason is the help bubble on the box's label (the skill-notes bubble), and the figures the player must fix carry the overflow warning.

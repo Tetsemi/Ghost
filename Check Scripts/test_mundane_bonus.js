@@ -111,7 +111,7 @@ for (const c of CATS) {
 	if (JSON.stringify(keyed) !== JSON.stringify(keyed.slice().sort())) fails.push(`${c}: options not in label order`);
 	vals.slice(1).forEach((k) => { offered.push(k); if (mod.skillPickCategory(k) !== c) fails.push(`${k} is offered under ${c} but belongs to ${mod.skillPickCategory(k)}`); });
 }
-const want = Object.keys(mod.skillDataMap).filter((k) => !["forbidden_lore", "language_own"].includes(k) && ![].concat(mod.skillDataMap[k].group || []).includes("magic"));
+const want = Object.keys(mod.skillDataMap).filter((k) => !["forbidden_lore", "language_own"].includes(k) && ![].concat(mod.skillDataMap[k].group || []).includes("magic") && mod.skillDataMap[k].pickable !== false);	/* pickable false: only its own source trains it (Language (Linguist), Todo 129) */
 eq(offered.slice().sort(), want.slice().sort(), "across the categories, every skill but the Magic Skills, Forbidden Lore and Language (Own), once each");
 eq(/<input type="hidden" name="attr_mundane_bonus_lockflag" value="0" class="sheet-pick-lock"\/>\s*<div class="sheet-skill-pick">/.test(block), true, "the lock flag precedes the pick, so the skill pick lock rule applies");
 const ledger = stripped.slice(stripped.indexOf('<div class="sheet-tab-content sheet-ledger">'));

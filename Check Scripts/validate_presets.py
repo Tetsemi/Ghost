@@ -373,7 +373,6 @@ def main():
         "primary_career_spell_xp_total": "display mirror on two tabs",
         "skill_pool_cb_remain": "display mirror on two tabs: the Ledger and the Skills tab (Todo 131)",
         "skill_pool_ledger_remain": "display mirror on two tabs: the Ledger and the Skills tab (Todo 131)",
-        "skill_pool_linguist_remain": "display mirror on two tabs: the Ledger and the Skills tab (Todo 131)",
         "skill_pool_personal_remain": "display mirror on two tabs: the Ledger and the Skills tab (Todo 131)",
         "strain": "editable in both places, same value (deliberate)",
         "strain_max": "display mirror on two tabs",

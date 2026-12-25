@@ -11,7 +11,8 @@
  *       the same name (.sheet-pick-category)
  *   P2  one skill select per category, attr_lf_training_skill_<category> with .sheet-pick-skill .sheet-pick-<category>, for the twelve
  *       categories including Language and Magic
- *   P3  every skill in skillDataMap except Language (Own) is offered exactly once, under a category that skillDataMap gives it
+ *   P3  every skill in skillDataMap except Language (Own) and those marked pickable: false (Language (Linguist)) is offered exactly once, under a
+ *       category that skillDataMap gives it
  *   P4  the shared skill pick CSS has a show rule for every category the picker offers
  *   P5  the old design is gone: no lf_training_skill_group_ctrl attr or write, no .lf-skill-group-block markup or CSS
  *   W1  executed: every skill select is watched, and picking Caltheran writes its label to lf_training_skill_mdr
@@ -69,6 +70,7 @@ CATS.forEach((c) => {
 });
 Object.keys(mod.skillDataMap).forEach((k) => {
 	if (k === "language_own") { if (offered[k]) bad("P3", "Language (Own) is offered; every character has it trained"); return; }
+	if (mod.skillDataMap[k].pickable === false) { if (offered[k]) bad("P3", `${k} is offered, but only its own source trains it (pickable false)`); return; }	/* Language (Linguist), Todo 129 */
 	if (!offered[k]) bad("P3", `${k} is not offered`);
 });
 

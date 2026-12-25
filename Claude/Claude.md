@@ -352,6 +352,8 @@ skill_name: {
 },
 ```
 
+A skill that only one feature trains carries `pickable: false`, and the skill picks and the Mundane bonus leave it out (Language (Linguist), trained by the Linguist Perk; Todo 129).
+
 For ancestry talent entries (nested under `ancestryDataMap[race].talents`):
 
 ```javascript

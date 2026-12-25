@@ -35,7 +35,7 @@ The sheet is organised into the following tabs:
 
 | Tab | Contents |
 |---|---|
-| **Skills** | All percentile skills, grouped by category. Includes ancestry-specific etiquette skills. On a new character before the Character Creation Lock, the Step 7 pools' Remaining figures show above the skill columns. A skill trained by neither the Background nor the Career (an ancestry pick, the Mundane bonus, a hand tick) has its T box in the character's ancestry colours, since only Personal points can go on it. |
+| **Skills** | All percentile skills, grouped by category. Includes ancestry-specific etiquette skills. On a new character before the Character Creation Lock, the Step 7 pools' Remaining figures show above the skill columns. A skill trained by neither the Background nor the Career (an ancestry pick, the Mundane bonus, a hand tick) has its T box in the character's ancestry colours, since only Personal points can go on it. A new character with the Linguist Perk gets a Language (Linguist) row at 75%. |
 | **Combat** | Weapons, armor, grenades, explosives, and detonators. Smartlink/SATA conditional hit bonus. |
 | **Cybertech** | Cosmeticware, neuralware, cyber optics, cyber audio, internal cyberware, and cyberlimbs with mod slots. |
 | **Gear** | Ten gear categories: bypass tools, comms, omni-devices, omnidecks, surveillance, arcane supplies, MedTech, strain compounds, pharmaceuticals, utility gear, survival gear, drones, bots, and entertainment. Preset items show their price. |
@@ -47,7 +47,7 @@ The sheet is organised into the following tabs:
 | **Perks & Flaws** | Flaws above Perks on one tab, with roll support. |
 | **Backstory** | Free-text biographical fields. |
 | **Tracker** | Condition and resource tracker with strain deduction. |
-| **Ledger** | Credits and financial tracking, the Character Creation Lock (which waits until every Step 7 skill point pool is spent on a new character), the Skill Point Tracker with the Career and Background, Personal, Linguist and XP pools, and the Mundane bonus trained Skill. |
+| **Ledger** | Credits and financial tracking, the Character Creation Lock (which waits until every Step 7 skill point pool is spent on a new character), the Skill Point Tracker with the Career and Background, Personal and XP pools, and the Mundane bonus trained Skill. |
 | **NPCs** | Separate NPC/Minion sheet section with condition penalty cap and impale roll support. |
 | **Choice Summary** | Auto-generated summary of Perks, Flaws, ancestry traits and talents and career talents, grouped by Type (the default, with a rules drawer per group) or, with Group by Type unticked, by Source. |
 

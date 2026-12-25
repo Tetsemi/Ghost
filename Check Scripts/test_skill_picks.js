@@ -57,7 +57,7 @@ const B = "alteri_living_memory";
 /* M */
 const talents = W.skillPickTalents();
 eq("M0 the talents with picks", talents.map((t) => t.base).sort(), [B, "draevi_knowledge_made_practice", "human_broad_aptitude", "human_practical_ingenuity", "human_quick_study", "kitsu_hands_of_experience"]);
-const eligible = Object.entries(W.skillDataMap).filter(([, d]) => { const g = [].concat(d.group || []); return g.length && !g.includes("combat") && !g.includes("magic"); }).map(([k]) => k).sort();
+const eligible = Object.entries(W.skillDataMap).filter(([, d]) => { const g = [].concat(d.group || []); return g.length && !g.includes("combat") && !g.includes("magic") && d.pickable !== false; }).map(([k]) => k).sort();	/* pickable false: Language (Linguist), Todo 129 */
 for (let n = 1; n <= 2; n++) {
   const select = (name) => [...html.matchAll(new RegExp(`<select name="attr_${B}_pick${n}_${name}"[^>]*>([\\s\\S]*?)</select>`, "g"))];
   const values = (body) => [...body.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);

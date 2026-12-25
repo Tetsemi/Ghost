@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Step 7 skill point pools (Todo 40; Volume I, Chapter 4; ruled by Kameron 2026-12-21 and 2026-12-24).
  * The Career and Background pool pays only skills the Background or primary Career trains, the Personal pool any skill but an untrained Magic
- * Skill, the Linguist points only languages, the Ledger points only trained skills; nothing pays Forbidden Lore before the lock.
+ * Skill, the Ledger points only trained skills; nothing pays Forbidden Lore before the lock. (Linguist gives a split character a Bs 75 language
+ * instead of points, Todo 129, so there is no Linguist pool.)
  *   S1  skillPoolLevel and allocateSkillPools: the levels, the most-restricted-first split, the book's examples
  *   S2  capSkill refuses Forbidden Lore before the lock for every character, an untrained Magic Skill on a split character only, and allows both
  *       after the lock
@@ -52,12 +53,11 @@ eq([L("magic_warding", false, false, true), L("magic_warding", true, false, true
 eq([L("magic_warding", false, false, false), L("dodge", false, false, false)], [1, 1], "S1 an older character: only Forbidden Lore is refused");
 eq([L("dodge", false, false, true), L("dodge", true, false, true), L("dodge", true, true, true), L("language_own", false, false, true)], [1, 2, 3, 2],
 	"S1 levels: untrained Personal only, trained 2, Career or Background 3; Language (Own) is trained by the rules");
-const A = (items, pools) => { const r = m.allocateSkillPools(items, Object.assign({ cb: 0, personal: 0, linguist: 0, ledger: 0 }, pools)); return [r.cb, r.personal, r.linguist, r.ledger, r.unpaid]; };
-eq(A([{ d: 150, level: 3 }, { d: 200, level: 1 }], { cb: 260, personal: 100 }), [150, 100, 0, 0, 100], "S1 book example: 150 on career skills, 200 elsewhere: 110 Career and Background unspent, 100 nothing can pay");
-eq(A([{ d: 280, level: 3 }, { d: 70, level: 1 }], { cb: 260, personal: 100 }), [260, 90, 0, 0, 0], "S1 280 on career skills and 70 elsewhere: Personal pays the 20 over and the 70");
-eq(A([{ d: 10, level: 3, lang: true }, { d: 10, level: 1, lang: true }], { cb: 10, linguist: 10 }), [10, 0, 10, 0, 0], "S1 the Linguist points pay the language the Career pool cannot");
-eq(A([{ d: 30, level: 2 }, { d: 30, level: 1 }], { ledger: 30, personal: 30 }), [0, 30, 0, 30, 0], "S1 the Ledger points pay the trained skill and leave Personal for the untrained one");
-eq(A([{ d: 20, level: 0 }], { personal: 100 }), [0, 0, 0, 0, 20], "S1 nothing pays a level 0 skill");
+const A = (items, pools) => { const r = m.allocateSkillPools(items, Object.assign({ cb: 0, personal: 0, ledger: 0 }, pools)); return [r.cb, r.personal, r.ledger, r.unpaid]; };
+eq(A([{ d: 150, level: 3 }, { d: 200, level: 1 }], { cb: 260, personal: 100 }), [150, 100, 0, 100], "S1 book example: 150 on career skills, 200 elsewhere: 110 Career and Background unspent, 100 nothing can pay");
+eq(A([{ d: 280, level: 3 }, { d: 70, level: 1 }], { cb: 260, personal: 100 }), [260, 90, 0, 0], "S1 280 on career skills and 70 elsewhere: Personal pays the 20 over and the 70");
+eq(A([{ d: 30, level: 2 }, { d: 30, level: 1 }], { ledger: 30, personal: 30 }), [0, 30, 30, 0], "S1 the Ledger points pay the trained skill and leave Personal for the untrained one");
+eq(A([{ d: 20, level: 0 }], { personal: 100 }), [0, 0, 0, 20], "S1 nothing pays a level 0 skill");
 
 /* ── S2 ── */
 const cap = (attr, typed, st) => { S = Object.assign({ char_creation_lock: "0" }, st, { [attr]: String(typed) }); m.capSkill({ sourceAttribute: attr, newValue: String(typed) }); return S[attr]; };
@@ -76,13 +76,13 @@ const other = ["dodge", "climb", "swim", "stealth", "navigate"].find((k) => m.sk
 const base = (extra) => Object.assign({ skill_pool_split: "1", char_creation_lock: "0", primary_career: career, primary_career_skill_points: "260", personal_skill_points: "100",
 	[`cs_${career}_${cSkill}_mdr_checkbox`]: "1", [`${cSkill}_mdr_checkbox`]: "1" }, extra);
 const run = (st, ev) => { ROWS = {}; S = st; m.recalc(ev); return S; };
-const rem = () => ["cb", "personal", "linguist", "ledger"].map((k) => S[`skill_pool_${k}_remain`]);
-const over = () => ["cb", "personal", "linguist", "ledger"].map((k) => S[`skill_pool_${k}_over`]);
+const rem = () => ["cb", "personal", "ledger"].map((k) => S[`skill_pool_${k}_remain`]);
+const over = () => ["cb", "personal", "ledger"].map((k) => S[`skill_pool_${k}_over`]);
 run(base({ [`${cSkill}_sp_mdr`]: "150", [`${other}_sp_mdr`]: "200", total_skill_points_spent: "350" }));
-eq([rem(), over(), S.skill_pool_split_show, S.total_skill_points_remain], [["110", "-100", "0", "0"], ["1", "1", "0", "0"], "1", "10"],
+eq([rem(), over(), S.skill_pool_split_show, S.total_skill_points_remain], [["110", "-100", "0"], ["1", "1", "0"], "1", "10"],
 	`S3 150 on ${cSkill} (career) and 200 on ${other}: Career and Background 110 left, Personal 100 over, the single figure still 10`);
 run(base({ [`${cSkill}_sp_mdr`]: "260", [`${other}_sp_mdr`]: "100", total_skill_points_spent: "360" }));
-eq([rem(), over()], [["0", "0", "0", "0"], ["0", "0", "0", "0"]], "S3 every point placed: every pool reads 0, no warning");
+eq([rem(), over()], [["0", "0", "0"], ["0", "0", "0"]], "S3 every point placed: every pool reads 0, no warning");
 run(base({ [`${cSkill}_sp_mdr`]: "10", total_skill_points_spent: "10", skill_pool_split: "" }));
 eq([S.skill_pool_split_show, S.skill_pool_cb_remain, S.total_skill_points_remain], ["0", "", "350"], "S3 an older character keeps the single figure and no rows");
 run(base({ [`${cSkill}_sp_mdr`]: "10", total_skill_points_spent: "10", char_creation_lock: "1" }));
@@ -91,7 +91,7 @@ eq([S.skill_pool_split_show, S.total_skill_points_remain], ["0", "350"], "S3 a l
 	ROWS = { repeating_skillsmdr: ["-c"], repeating_secondarycareer: [] };
 	S = base({ "repeating_skillsmdr_-c_skill_sp_mdr": "260", "repeating_skillsmdr_-c_checkbox_mdr": "1", "otherskill5_sp_mdr": "100", total_skill_points_spent: "360" });
 	m.recalc();
-	eq(rem(), ["0", "0", "0", "0"], "S3 a custom row with its T box ticked takes Career and Background points; an unticked Other slot takes Personal");
+	eq(rem(), ["0", "0", "0"], "S3 a custom row with its T box ticked takes Career and Background points; an unticked Other slot takes Personal");
 	ROWS = {};
 }
 
@@ -103,7 +103,7 @@ eq([S.skill_pool_split_show, S.total_skill_points_remain], ["0", "350"], "S3 a l
 	eq(lv[cSkill], 3, "S4 the stored level of the career skill");
 	S[`cs_${career}_${cSkill}_mdr_checkbox`] = "0"; S[`${cSkill}_mdr_checkbox`] = "0";
 	m.recalc();
-	eq([S[`${cSkill}_sp_mdr`], rem()], ["40", ["260", "0", "0", "0"]], `S4 ${cSkill} loses its tick: Personal pays 40 of its 200 beside the 60 on ${other}, the other 160 are refunded`);
+	eq([S[`${cSkill}_sp_mdr`], rem()], ["40", ["260", "0", "0"]], `S4 ${cSkill} loses its tick: Personal pays 40 of its 200 beside the 60 on ${other}, the other 160 are refunded`);
 	const logs = Object.keys(S).filter((k) => /^repeating_changelog_.*_log_detail$/.test(k)).map((k) => S[k]);
 	eq(logs, [`160 ${TR["changelog_detail_skill_points_refunded-u"]}`], "S4 the refund is logged once");
 	const snap = JSON.stringify(S); m.recalc();
@@ -141,7 +141,7 @@ eq(/\brecalcSkillPointsRemaining\(\)/.test((code.match(/const afterAllSets = \(\
 eq((code.match(/const mirrorSkills = [\s\S]*?\n\};/)[0].match(/recalcSkillPointsRemaining\(\)/g) || []).length, 2, "S6 mirrorSkills calls it on both branches");
 const ledger = html.slice(html.indexOf('<div class="sheet-ledger-skill-points">'), html.indexOf("<!-- XP Tracker -->"));
 eq(/<input type="hidden" class="sheet-pool-split-show" name="attr_skill_pool_split_show" value="0"\/>\s*<div class="sheet-ledger-skill-points sheet-pool-split">/.test(ledger), true, "S6 the show flag sits directly before the pools' Remaining line, its sibling");
-["cb", "personal", "linguist", "ledger"].forEach((k) => {
+["cb", "personal", "ledger"].forEach((k) => {
 	const re = new RegExp(`<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_${k}_over" value="0"/>\\s*<input class="[^"]*sheet-overflow-sensitive[^"]*" type="text" name="attr_skill_pool_${k}_remain"/>`);
 	eq(re.test(ledger), true, `S6 the ${k} row: the overflow flag directly before its Remaining field`);
 });
@@ -156,7 +156,8 @@ eq(/<input type="hidden" class="sheet-pool-split-show" name="attr_skill_pool_spl
 eq(/data-i18n="char_creation_lock_title-u"/.test(html) && !!TR["char_creation_lock_title-u"], true, "S6 the lock's help bubble and its text");
 const live = css.replace(/\/\*[\s\S]*?\*\//g, "");
 eq(/\.sheet-ledger-skill-points\.sheet-pool-split \{\s*display: none;/.test(live) && /input\.sheet-pool-split-show\[value="1"\] ~ \.sheet-ledger-skill-points\.sheet-pool-split \{\s*display: flex;/.test(live), true, "S6 the CSS hides the line unless the flag is 1");
-eq(["changelog_area_skill-u", "changelog_detail_skill_points_refunded-u", "skill_pool_cb_remaining-u", "skill_pool_ledger_remaining-u", "skill_pool_linguist_remaining-u", "skill_pool_personal_remaining-u"].filter((k) => !TR[k]), [], "S6 the new translation keys exist");
+eq(["changelog_area_skill-u", "changelog_detail_skill_points_refunded-u", "skill_pool_cb_remaining-u", "skill_pool_ledger_remaining-u", "skill_pool_personal_remaining-u"].filter((k) => !TR[k]), [], "S6 the new translation keys exist");
+eq(/skill_pool_linguist/.test(html) || "skill_pool_linguist_remaining-u" in TR, false, "S6 no Linguist pool is left (Todo 129)");
 eq(TR["skill_points_primary-u"], "Career and Background Pool", "S6 the pool's label follows the book");
 
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }

@@ -9,6 +9,9 @@
  *   F4  executed: recalcXpPool counts the 30 Foundational XP on a stamped character (shown on its own line) and not on an older one
  *   F5  executed: XP -> Spells rows reach the Spells tab (recalcSpellXp) and leave the pool, so a stamped character buys spells with Foundational XP
  *   F6  wiring: the stamp, the on-open call, the Ledger line and its controller, the CSS and the translation
+ *   F7  executed: recalcXpPool turns XP Pool Remaining red on a stamped character before the lock while it is not 0 (Todo 133), and never on an
+ *       older or a locked one; it listens to the lock, and the flag sits directly before the field
+ *   F8  wiring: the Spells tab hides Primary Career XP and Secondary Career XP while foundational_xp_show is "1" (Todo 134)
  * Usage: node test_foundational_xp.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -86,5 +89,24 @@ eq(/<div class="sheet-ledger-xp">\s*<!--[^>]*-->\s*<input type="hidden" class="s
 eq(/input\.sheet-foundational-show:not\(\[value="1"\]\) ~ \.sheet-foundational-row \{\s*display: none;/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), true, "F6 the CSS hides the line unless the controller is 1");
 eq(TR["foundational_xp_total-u"], "Foundational XP", "F6 the line's translation");
 
+/* ── F7 ── */
+const flag = (st) => { S = Object.assign({ xpledger_perks_cost: "0" }, st); m.recalcXpPool(); return [S.xp_remaining, S.xp_remaining_over]; };
+eq(flag(stamped), ["30", "1"], "F7 a stamped character with 30 Foundational XP unspent: XP Pool Remaining shows red");
+eq(flag(Object.assign({ xpledger_perks_cost: "35" }, stamped)), ["-5", "1"], "F7 overspent: red");
+eq(flag(Object.assign({ xpledger_perks_cost: "30" }, stamped)), ["0", "0"], "F7 all spent: no warning");
+eq(flag(Object.assign({ char_creation_lock: "1" }, stamped)), ["30", "0"], "F7 locked: no warning (XP earned in play is not Foundational)");
+eq(flag({ xpledger_gained_xp: "30" }), ["30", "0"], "F7 an older character: no warning");
+eq((H["change:char_creation_lock"] || []).includes(m.recalcXpPool), true, "F7 recalcXpPool listens to change:char_creation_lock");
+eq(/<input type="hidden" class="sheet-overflow-mirror" name="attr_xp_remaining_over" value="0"\/>\s*<input class="[^"]*\bsheet-overflow-sensitive\b[^"]*" type="text" name="attr_xp_remaining"\/>/.test(html), true,
+	"F7 the warning flag sits directly before XP Pool Remaining, which is overflow-sensitive");
+
+/* ── F8 ── */
+const tracker = (html.match(/<div class="sheet-spell-tracker-grid-row">([\s\S]*?)\n\t\t\t\t\t<\/div>/) || [])[1] || "";
+const ctl = tracker.search(/<input type="hidden" class="sheet-foundational-show" name="attr_foundational_xp_show"/);
+const rows = [...tracker.matchAll(/<div class="sheet-spell-row sheet-career-spell-xp">\s*<label[^>]*>[^<]*<\/label>\s*<input [^>]*name="attr_(\w+)"/g)];
+eq(rows.map((r) => r[1]), ["primary_career_spell_xp_total", "secondary_career_spell_xp_total"], "F8 the Spells tab's two career Spell XP rows carry sheet-career-spell-xp");
+eq(ctl >= 0 && rows.length && ctl < rows[0].index, true, "F8 the controller sits in the Spell Tracker row before them");
+eq(/input\.sheet-foundational-show\[value="1"\] ~ \.sheet-career-spell-xp \{\s*display: none;/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), true, "F8 the CSS hides them while the controller is 1");
+
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
-say(`PASS — Foundational XP: 30 on its own line for a stamped character, no Spell XP grant, no free talent (${arcane}, ${talent}); older characters unchanged`);
+say(`PASS — Foundational XP: 30 on its own line for a stamped character, no Spell XP grant, no free talent (${arcane}, ${talent}); older characters unchanged; the lock warning and the Spells tab's career Spell XP hidden`);

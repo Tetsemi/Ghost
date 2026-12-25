@@ -10,7 +10,8 @@
  *       rows, and leaves an older character and a locked one on the single figure, which keeps its old formula
  *   S4  refunds: a career skill that loses its tick keeps the points Personal can pay and loses only the rest; an untrained Magic Skill loses all;
  *       each refund is logged; a second run changes nothing
- *   S5  the lock: refused (unticked) while any pool is not 0, unspent or overspent; kept when every pool reads 0, and the rows then hide
+ *   S5  the lock: refused (unticked) while any pool is not 0, unspent or overspent; kept when every pool reads 0, and the rows then hide; on a
+ *       character stamped foundational_xp_rules also refused while XP Pool Remaining is not 0 (Todo 133)
  *   S6  wiring: the stamp, the on-open call, mirrorSkills calls it, the markup rows and flags (on the Ledger, and again on the Skills tab,
  *       Todo 131), the help bubble, the CSS rules and translations
  * Usage: node test_skill_pools.js ghost_of_arcadia.html */
@@ -134,6 +135,17 @@ run(base({ [`${cSkill}_sp_mdr`]: "10", total_skill_points_spent: "10", char_crea
 eq(S.char_creation_lock, "1", "S5 an older character's lock is never refused");
 run(base({ [`${cSkill}_sp_mdr`]: "10", total_skill_points_spent: "10", char_creation_lock: "1" }), { sourceAttribute: "char_creation_lock", newValue: "1", sourceType: "sheetworker" });
 eq(S.char_creation_lock, "1", "S5 only a player's tick is refused");
+const settled = (extra) => base(Object.assign({ [`${cSkill}_sp_mdr`]: "260", [`${other}_sp_mdr`]: "100", total_skill_points_spent: "360", char_creation_lock: "1" }, extra));
+run(settled({ foundational_xp_rules: "1", xp_remaining: "30" }), lockEv);
+eq(S.char_creation_lock, "0", "S5 every pool at 0 but 30 Foundational XP unspent: the lock is unticked (Todo 133)");
+run(settled({ foundational_xp_rules: "1", xp_remaining: "-5" }), lockEv);
+eq(S.char_creation_lock, "0", "S5 XP Pool Remaining 5 over: the lock is unticked");
+run(settled({ foundational_xp_rules: "1", xp_remaining: "0" }), lockEv);
+eq(S.char_creation_lock, "1", "S5 every pool and XP Pool Remaining at 0: the lock holds");
+run(settled({ foundational_xp_rules: "1", xp_remaining: "30", skill_pool_split: "" }), lockEv);
+eq(S.char_creation_lock, "0", "S5 the Foundational XP refusal does not depend on the pool split");
+run(settled({ xp_remaining: "30", skill_pool_split: "" }), lockEv);
+eq(S.char_creation_lock, "1", "S5 an older character with XP left in the pool locks as before");
 
 /* ── S6 ── */
 eq(/updates\.skill_pool_split = "1"/.test(code.match(/const initNewCharacterSkills = [\s\S]*?\n\};/)[0]), true, "S6 initNewCharacterSkills stamps skill_pool_split");

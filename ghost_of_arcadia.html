@@ -23889,11 +23889,13 @@
 						</div>
 						<div class="sheet-spell-separator"></div>
 
-						<div class="sheet-spell-row">
+						<!-- Foundational XP (Todo 134): a character on the First Edition's XP gets no career Spell XP, so both fields hide while this is "1" -->
+						<input type="hidden" class="sheet-foundational-show" name="attr_foundational_xp_show" value="0"/>
+						<div class="sheet-spell-row sheet-career-spell-xp">
 							<label data-i18n="primary_career_xp-u">Primary Career XP</label>
 							<input class="sheet-attr-input-small sheet-spell-xp-primary sheet-readonly" type="text" name="attr_primary_career_spell_xp_total" placeholder="30"/>
 						</div>
-						<div class="sheet-spell-row">
+						<div class="sheet-spell-row sheet-career-spell-xp">
 							<label data-i18n="secondary_career_xp-u">Secondary Career XP</label>
 							<input class="sheet-attr-input-small sheet-spell-xp-secondary sheet-readonly" type="text" name="attr_secondary_career_spell_xp_total" placeholder="0"/>
 						</div>
@@ -31228,7 +31230,7 @@
 						<span class="skill-label sheet-ledger-lock-label" data-i18n="char_creation_lock-u">Character Creation Done - Lock</span>
 						<div class="sheet-tooltip-bubble sheet-lock-bubble">
 							<div class="tooltip-label" data-i18n="char_creation_lock-u">Character Creation Done - Lock</div>
-							<span data-i18n="char_creation_lock_title-u">The lock ends character creation. On a character that keeps its skill point pools apart (the Remaining rows in the Skill Point Tracker), the lock waits until every pool reads 0: points left unspent at the end of creation are lost (Volume I, Character Creation, Step 7), and an overspent pool must be brought back first. A pool that is not 0 shows red.</span>
+							<span data-i18n="char_creation_lock_title-u">The lock ends character creation. On a character that keeps its skill point pools apart (the Remaining rows in the Skill Point Tracker), the lock waits until every pool reads 0, and on a character with Foundational XP until XP Pool Remaining reads 0 too: skill points and Foundational XP left unspent at the end of creation are lost (Volume I, Character Creation, Steps 7 and 9), and an overspent pool must be brought back first. A pool that is not 0 shows red.</span>
 						</div>
 					</div>
 					<input type="checkbox" name="attr_char_creation_lock" value="1"/>
@@ -31529,7 +31531,8 @@
 					</div>
 					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="xp_pool_remaining-u">XP Pool Remaining</div>
-						<input class="sheet-attr-input-small sheet-xp-remain sheet-readonly" type="text" name="attr_xp_remaining"/>
+						<input type="hidden" class="sheet-overflow-mirror" name="attr_xp_remaining_over" value="0"/>
+						<input class="sheet-attr-input-small sheet-xp-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_xp_remaining"/>
 					</div>
 				</div>
 			</div>
@@ -81785,11 +81788,14 @@ const migrateBackgroundXp = () => {
 };
 
 /* XP Pool Remaining. On a character stamped foundational_xp_rules the 30 Foundational XP (Volume I, Step 9) is its own Ledger line and part of the
-   pool (Todo 93); the Flaw XP stays on its own line. Named so the on-open sequence can write the Foundational line, since the stamp is set silently. */
+   pool (Todo 93); the Flaw XP stays on its own line. Before the lock the pool takes the overflow warning while it is not 0, since Foundational XP
+   must be spent during creation and recalcSkillPointsRemaining refuses the lock until it is (Todo 133). Named so the on-open sequence can write the
+   Foundational line, since the stamp is set silently. */
 const recalcXpPool = () => {
 	if (debug_on_trace) console.log ("[recalcXpPool] Start");
 	getAttrs([
 		"foundational_xp_rules",
+		"char_creation_lock",
 		"background_xp",
 		"xpledger_gained_xp",
 		"xp_spent_talent",
@@ -81830,11 +81836,13 @@ const recalcXpPool = () => {
 		setAttrs({
 			foundational_xp: String(foundationalXP),
 			foundational_xp_show: foundationalXP ? "1" : "0",
+			/* Foundational XP must be spent during creation (Volume I, Step 9; Todo 133): red while unspent or overspent before the lock */
+			xp_remaining_over: (foundationalXP && values.char_creation_lock !== "1" && xpRemaining !== 0) ? "1" : "0",
 			xp_remaining: xpRemaining
 		});
 	});
 };
-on("change:background_xp change:foundational_xp_rules change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change:xp_spent_career_specialist change:xpledger_spells_cost change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain change:xpledger_credits_cost change:xpledger_allies_cost change:xpledger_attribute_cost change:xpledger_reputation_cost change:xpledger_faction_cost change:xpledger_flaws_gain change:xpledger_perks_cost change:perk_linguist", recalcXpPool);
+on("change:background_xp change:foundational_xp_rules change:char_creation_lock change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change:xp_spent_career_specialist change:xpledger_spells_cost change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain change:xpledger_credits_cost change:xpledger_allies_cost change:xpledger_attribute_cost change:xpledger_reputation_cost change:xpledger_faction_cost change:xpledger_flaws_gain change:xpledger_perks_cost change:perk_linguist", recalcXpPool);
 
 on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choice change:repeating_ledger:ledger_choice_value change:repeating_ledger:ledger_choice_value_skill remove:repeating_ledger", function (eventInfo) {
 	if (debug_on_trace) console.log("[change:repeating_ledger:ledger_choice] Start");
@@ -83318,7 +83326,8 @@ const allocateSkillPools = (items, pools) => {
    the T boxes silently), and on open. On a split character before the lock it also: writes each pool's remaining points, coloured with the
    overflow warning while not 0; refunds points a skill can no longer be paid for when it loses training (the points move to another pool that
    can pay them, and only what none can pay is cut, Kameron 2026-12-24), against the levels it stored last time (skill_pool_levels); and refuses
-   the Character Creation Lock until every pool reads 0, unspent or overspent (unspent points would be lost). On every character it also writes
+   the Character Creation Lock until every pool reads 0, unspent or overspent (unspent points would be lost), and on a character stamped
+   foundational_xp_rules until XP Pool Remaining reads 0 too (Todo 133). On every character it also writes
    each skill's Personal-only mark (Todo 130). */
 const recalcSkillPointsRemaining = (eventInfo) => {
 	if (debug_on_trace) console.log("[recalcSkillPointsRemaining] Start");
@@ -83330,6 +83339,7 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 		const keys = [
 			"primary_career_skill_points", "personal_skill_points", "total_skill_points_spent", "xpledger_skill_point_gain",
 			"xpledger_skill_point_roll_gain_skill", "perk_linguist_sp", "char_creation_lock", "skill_pool_split", "skill_pool_levels",
+			"foundational_xp_rules", "xp_remaining",
 			...secAttrs, ...secSkillXPAttrs,
 			...SKILL_CAP_KEYS.flatMap((k) => [`${k}_sp_mdr`, `${k}_mdr_checkbox`, `bg_${k}_mdr_checkbox`, `cs_${career}_${k}_mdr_checkbox`, `${k}_personal_only`]),
 			...SKILL_CAP_KEYS.filter((k) => /^otherskill\d+$/.test(k)).map((k) => `${k}_mdr_name`),
@@ -83359,11 +83369,18 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 			});
 
 			const lockTick = !!eventInfo && eventInfo.sourceAttribute === "char_creation_lock" && eventInfo.newValue === "1" && eventInfo.sourceType !== "sheetworker";
+			/* Foundational XP must be spent during creation (Volume I, Step 9; ruled by Kameron 2026-12-25, Todo 133): the lock also waits for XP Pool
+			   Remaining to read 0 on a character stamped foundational_xp_rules */
+			const xpUnspent = values.foundational_xp_rules === "1" && num("xp_remaining") !== 0;
 			const split = values.skill_pool_split === "1" && (values.char_creation_lock !== "1" || lockTick);
 			const pools = { cb: primary, personal, ledger: secondary + ledgerGain - ledgerLost };
 			const blank = { skill_pool_split_show: "0", skill_pool_cb_remain: "", skill_pool_personal_remain: "", skill_pool_ledger_remain: "",
 				skill_pool_cb_over: "0", skill_pool_personal_over: "0", skill_pool_ledger_over: "0" };
-			if (!split) { setAttrs(Object.assign(updates, blank)); return; }
+			if (!split) {
+				if (lockTick && xpUnspent) updates.char_creation_lock = "0";
+				setAttrs(Object.assign(updates, blank));
+				return;
+			}
 
 			const items = [
 				...SKILL_CAP_KEYS.map((k) => ({ id: k, spAttr: `${k}_sp_mdr`, d: num(`${k}_sp_mdr`),
@@ -83410,7 +83427,7 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 			});
 			/* Refuse the lock: every pool must read 0 first (Kameron 2026-12-24). Unticking is what the player would do by hand, so every lock
 			   watcher sees an ordinary untick. */
-			if (lockTick && !settled) updates.char_creation_lock = "0";
+			if (lockTick && (!settled || xpUnspent)) updates.char_creation_lock = "0";
 			else if (lockTick) Object.assign(updates, blank);
 			setAttrs(updates);
 		});

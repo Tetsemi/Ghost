@@ -40,6 +40,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 ## Driving CSS from a select or a worker-written value: the hidden same-name copy
 - **Markup:** a hidden `<input>` with the same `name` as the select or field, placed before its targets in the same parent; Roll20 keeps the two in step with no worker. A controller needed in more than one place is declared once beside each set of targets.
 - **Standard (Kameron, 2026-12-24, closing Todo 121):** this is the design to use and to keep. Existing copies stay as they are, untagged. Use `:has()` instead only where it would remove lines of code; the Roll20 mechanics are in roll20-sheet-css, *Driving CSS from an attribute*.
+- **Also:** one worker-written controller declared in two places: `attr_foundational_xp_show` before the Foundational XP line on the Ledger and in the Spells tab's Spell Tracker row, where it hides Primary Career XP and Secondary Career XP (Todo 93 and 134).
 - **Don't:** remove a copy without finding the rule that reads it (it may match by class or part of the name), or rewrite working copies to `:has()` for its own sake.
 
 ## Zone, then District
@@ -74,14 +75,14 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 ## A lock that waits for a condition
 - **Worker:** the function that knows the condition checks a player's tick in the box's own `change:` event (`eventInfo.sourceAttribute`, `newValue` "1", `sourceType` not "sheetworker") and writes the box back to "0" while the condition fails. Every other watcher of the box sees an ordinary untick, as if the player had done it.
 - **Markup:** the reason is the help bubble on the box's label (the skill-notes bubble), and the figures the player must fix carry the overflow warning.
-- **Copy from:** the Character Creation Lock and `recalcSkillPointsRemaining` (Todo 40): the lock waits until every Step 7 pool reads 0.
+- **Copy from:** the Character Creation Lock and `recalcSkillPointsRemaining` (Todo 40): the lock waits until every Step 7 pool reads 0, and on a Foundational XP character until XP Pool Remaining reads 0 too (Todo 133). A second condition is another clause in the same refusal, not a second watcher that also unticks the box.
 - **Don't:** a CSS lock on the box driven by a worker-written flag on its own: a text input commits on blur, so the click that blurs it lands before the worker has written the flag.
 
 ## A total over its limit: the overflow warning
 - **Markup:** a hidden `.sheet-overflow-mirror` input holding "0" or "1", directly before the `.sheet-overflow-sensitive` field it colours, both in the same parent. The shared rule (`input.sheet-overflow-mirror[value="1"] ~ input.sheet-overflow-sensitive`) gives the field `--cs_budget_over_bg`, the light red of an overspent budget; a field whose own rule sets a background keeps its normal look until the flag is "1", as long as that rule is weaker than the shared one.
 - **Worker:** the function that writes the total writes the flag beside it, and runs on open, so the flag never goes stale.
 - **Copy from:** Prep Spell Cost against Arcane Capacity (`attr_spellcost_overflow`), or Vitality Used against natural POW (`attr_ct_vitality_over`, Todo 112).
-- **Also:** the Step 7 pools' Remaining fields on the Ledger and again on the Skills tab (`attr_skill_pool_cb_over` and the other three, Todo 40 and 131), red while a pool is unspent or overspent; each sits in a `.sheet-ledger-row` and keeps the `sheet-skill-remain` colour until its flag is "1".
+- **Also:** the Step 7 pools' Remaining fields on the Ledger and again on the Skills tab (`attr_skill_pool_cb_over` and the other three, Todo 40 and 131), red while a pool is unspent or overspent; each sits in a `.sheet-ledger-row` and keeps the `sheet-skill-remain` colour until its flag is "1". XP Pool Remaining (`attr_xp_remaining_over`, Todo 133), red before the lock on a Foundational XP character while the pool is not 0; its writer `recalcXpPool` listens to `change:char_creation_lock`, so a refused lock (a non-silent write) turns it red again.
 - **Don't:** a new colour, a text badge or a `title` for an over-limit total, or a refusal where the ruling is a warning. The stronger red with white text (`--cs_state_bloodied_bg`) is a different design, for a Characteristic outside its ancestry limits and for bloodied HP.
 
 ## Ticking one unticks the others

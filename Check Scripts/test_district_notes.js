@@ -4,6 +4,8 @@
  *   D1  every districtDataMap entry cites the Ghost Guide to New Arcadia's District Quick Reference (1.261121, 2026-11-21)
  *   D2  every entry has a note key whose text is the Quick Reference's tiers and exceptions, "Tiers: <available tiers>. <exceptions>"; its rent
  *       and Event modifiers equal the CSV's defaults (the split rents of item 99 (c) are not built)
+ *   D4  every entry's tiers array follows the Quick Reference's available tiers: a tier it lists is 1, one it qualifies in brackets is 2
+ *       (restricted: the note says how), one it leaves out is 0 (Kameron 2026-12-25, Todo 137: the restricted flags follow the book)
  *   D3  executed: picking a District writes its note; on open, initLifestylePresets rewrites a stored character's note from its District, so
  *       older note text does not stay
  * Usage: node test_district_notes.js ghost_of_arcadia.html */
@@ -67,6 +69,16 @@ for (const k of keys) {
 	eq(d.note_key, `district_${k}_note-u`, `D2 ${k} note key`);
 	eq(TR[d.note_key], want, `D2 ${k} note text`);
 	eq([d.cost_mod, d.dt_mod], [Number(row.default_rent_percent), Number(row.default_event_modifier)], `D2 ${k} rent and Event modifiers`);
+	/* ── D4 ── */
+	const TIER = { squatter: 0, low: 1, middle: 2, high: 3, luxury: 4, "protected enclave": 5 };
+	const want4 = [0, 0, 0, 0, 0, 0];
+	for (const part of row.available_tiers.split(" / ")) {
+		const mm = part.trim().match(/^([A-Za-z ]+?)\s*(\(.*\))?$/);
+		const i = mm ? TIER[mm[1].toLowerCase()] : undefined;
+		if (i === undefined) { fails.push(`D4 ${k}: cannot read the tier "${part}"`); continue; }
+		want4[i] = mm[2] ? 2 : 1;
+	}
+	eq(d.tiers, want4, `D4 ${k} tiers (${row.available_tiers})`);
 }
 for (const t of ["ghost_guide_to_new_arcadia-u", "district_quick_reference-u"]) if (!TR[t]) fails.push(`D1 ${t} has no translation`);
 
@@ -81,4 +93,4 @@ m.initLifestylePresets();
 eq(S.lifestyle_district_note_mdr, TR["district_the_stacks_note-u"], "D3 on open, a stored character's old note is replaced by its District's");
 
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.slice(0, 20).join("\n  - ")); process.exit(1); }
-say(`PASS — ${keys.length} districts and arcologies cite the District Quick Reference and carry its tiers and exceptions as their note, refreshed on open`);
+say(`PASS — ${keys.length} districts and arcologies cite the District Quick Reference and carry its tiers and exceptions as their note, refreshed on open, and its available and restricted tiers`);

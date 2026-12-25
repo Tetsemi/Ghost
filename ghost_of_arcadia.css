@@ -10553,7 +10553,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: none;
 }
 
-.ui-dialog .tab-content .charsheet .sheet-mundane-bonus .sheet-mundane-bonus-bubble {
+.ui-dialog .tab-content .charsheet .sheet-mundane-bonus .sheet-mundane-bonus-bubble,
+.ui-dialog .tab-content .charsheet .sheet-character-lock .sheet-lock-bubble {
 	max-width: 320px;
 	min-width: 280px;
 }
@@ -10686,6 +10687,16 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-skill-remain {
 	background-color: var(--cs_budget_neutral_bg); /* Light blue */
 	color: var(--cs_budget_text);
+}
+
+/* Step 7 pools (Todo 40): their Remaining line shows only while skill_pool_split_show is "1" (a split character before the lock); each
+   Remaining field takes the overflow warning while it is not 0 */
+.ui-dialog .tab-content .charsheet .sheet-ledger-skill-points.sheet-pool-split {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet input.sheet-pool-split-show[value="1"] ~ .sheet-ledger-skill-points.sheet-pool-split {
+	display: flex;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-skill-base {

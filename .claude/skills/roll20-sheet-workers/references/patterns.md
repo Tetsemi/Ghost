@@ -104,6 +104,12 @@ Guard every `.match(...)[1]`, on attr values as well as `sourceAttribute`: an un
 
 `eventInfo.sourceType` is `"player"` or `"sheetworker"`; the wiki says no more than that (*Sheet Worker Scripts*). Treat it as a hint, not proof. Once (GoA, 2026-12-23) a player's untick of a Flaw box, made after a reopen, arrived as `"sheetworker"` though no worker writes that attr, and it could not be reproduced on the same box or another, open or reopened; the likely reading is a Roll20 timing quirk. A watcher that returns early on `"sheetworker"` to ignore its own writes would have skipped that player's change, so before relying on `sourceType` for anything that matters, check whether a worker can write the attr at all; where none can, the early return guards nothing.
 
+## Refusing a checkbox tick
+
+To make a checkbox wait for a condition (a lock that needs every pool spent), check the condition in the box's own `change:` event, from `eventInfo` (`sourceAttribute`, `newValue` "1", `sourceType` not `"sheetworker"`), and write the box back to "0" while it fails. Every other watcher of the box then sees an ordinary untick, exactly what the player would have done by hand, so nothing it froze on the tick stays frozen. A CSS lock alone is not enough: text inputs commit, and fire `change:`, only when they lose focus (CSS Wizardry), so after typing a value the player's click on the box first blurs the input and the box is ticked before the worker can write a flag from the new value. Put the reason in a help bubble on the label; a worker cannot open a dialog.
+
+- **Example (GoA Todo 40, 2026-12-24):** the Character Creation Lock waits until every Step 7 skill point pool reads 0. `recalcSkillPointsRemaining` unticks a player's tick otherwise, and the Remaining fields carry the overflow warning.
+
 ## The whole-section event, and what +Add does not fire
 
 `change:repeating_<section>` with no attr name fires whenever any attribute in the section changes (wiki, *Sheet Worker Scripts*). That includes the worker's own `setAttrs` into the section, unless silent.

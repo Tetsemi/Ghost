@@ -13,6 +13,8 @@
 	<input type="hidden" name="attr_dodge_base_frozen" value="" />
 	<input type="hidden" name="attr_language_caltheran_base_frozen" value="" />
 	<input type="hidden" name="attr_language_own_base_frozen" value="" />
+	<input type="hidden" name="attr_skill_pool_split" value="" />
+	<input type="hidden" name="attr_skill_pool_levels" value="" />
 
 	<!-- Theme Picker + Version Row -->
 	<div class="sheet-sheetmeta-row">
@@ -31187,7 +31189,14 @@
 			<h4 class="sheet-section-head" data-i18n="character_ledger-u">Character Ledger</h4>
 			<div class="sheet-section sheet-ledger-section">
 				<div class="sheet-character-lock">
-					<span class="sheet-ledger-lock-label" data-i18n="char_creation_lock-u">Character Creation Done - Lock</span>
+					<!-- Step 7 (Todo 40): the help bubble explains why the lock can refuse; the skill pick's themed bubble -->
+					<div class="sheet-skill-tooltip has-notes">
+						<span class="skill-label sheet-ledger-lock-label" data-i18n="char_creation_lock-u">Character Creation Done - Lock</span>
+						<div class="sheet-tooltip-bubble sheet-lock-bubble">
+							<div class="tooltip-label" data-i18n="char_creation_lock-u">Character Creation Done - Lock</div>
+							<span data-i18n="char_creation_lock_title-u">The lock ends character creation. On a character that keeps its skill point pools apart (the Remaining rows in the Skill Point Tracker), the lock waits until every pool reads 0: points left unspent at the end of creation are lost (Volume I, Character Creation, Step 7), and an overspent pool must be brought back first. A pool that is not 0 shows red.</span>
+						</div>
+					</div>
 					<input type="checkbox" name="attr_char_creation_lock" value="1"/>
 				</div>
 				<!-- Mundane bonus trained Skill (Todo 76): Mundane characters only; fixed by the lock -->
@@ -31367,7 +31376,7 @@
 				<h4 class="sheet-section-head" data-i18n="skill_point_tracker-u">Skill Point Tracker</h4>
 				<div class="sheet-ledger-skill-points">
 					<div class="sheet-ledger-row">
-						<div class="sheet-ledger-label" data-i18n="skill_points_primary-u">Primary Career Skill Points</div>
+						<div class="sheet-ledger-label" data-i18n="skill_points_primary-u">Career and Background Pool</div>
 						<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_primary_career_skill_points" readonly/>
 					</div>
 					<div class="sheet-ledger-row">
@@ -31401,6 +31410,30 @@
 					<div class="sheet-ledger-row">
 						<div class="sheet-ledger-label" data-i18n="skill_points_remaining-u">Skill Points Remaining</div>
 						<input class="sheet-attr-input-small sheet-skill-remain sheet-readonly" type="text" name="attr_total_skill_points_remain"/>
+					</div>
+				</div>
+				<!-- Step 7 pool split (Todo 40): "1" on a split character before the lock shows the pools' Remaining line, a second line as the XP Point Tracker has -->
+				<input type="hidden" class="sheet-pool-split-show" name="attr_skill_pool_split_show" value="0"/>
+				<div class="sheet-ledger-skill-points sheet-pool-split">
+					<div class="sheet-ledger-row">
+						<div class="sheet-ledger-label" data-i18n="skill_pool_cb_remaining-u">Career and Background Remaining</div>
+						<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_cb_over" value="0"/>
+						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_cb_remain"/>
+					</div>
+					<div class="sheet-ledger-row">
+						<div class="sheet-ledger-label" data-i18n="skill_pool_personal_remaining-u">Personal Remaining</div>
+						<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_personal_over" value="0"/>
+						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_personal_remain"/>
+					</div>
+					<div class="sheet-ledger-row">
+						<div class="sheet-ledger-label" data-i18n="skill_pool_linguist_remaining-u">Linguist Remaining</div>
+						<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_linguist_over" value="0"/>
+						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_linguist_remain"/>
+					</div>
+					<div class="sheet-ledger-row">
+						<div class="sheet-ledger-label" data-i18n="skill_pool_ledger_remaining-u">XP->Skill Points Remaining</div>
+						<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pool_ledger_over" value="0"/>
+						<input class="sheet-attr-input-small sheet-skill-remain sheet-overflow-sensitive sheet-readonly" type="text" name="attr_skill_pool_ledger_remain"/>
 					</div>
 				</div>
 			</div>
@@ -70216,6 +70249,7 @@ const initNewCharacterSkills = () => {
 	updates.skill_sp_model = "1";  // stamp: the SP column holds points only; an older character is converted once by migrateSkillPoints
 	updates.language_own_rules = "1";  // stamp: this character's Language (Own) begins at EDU; older characters have none and keep the 75 start
 	updates.skill_pool_rules = SKILL_POOL_RULES_CURRENT;  // stamp: this character takes the author's Step 7 pool formula
+	updates.skill_pool_split = "1";  // stamp: this character's Career and Background and Personal pools are kept apart before the lock (Todo 40)
 	if (debug_on) console.log("[New Character Skill Init]", updates);
 	return updates;
 };
@@ -71653,10 +71687,12 @@ const mirrorSkills = (skills) => {
 		});
 
 		// Master unchanged, but the duplicates summary can still change as sources shift.
+		/* recalcSkillPointsRemaining: the T boxes are written silently, and the Step 7 pool split reads them (Todo 40) */
 		if (Object.keys(updates).length) {
-			setAttrs(updates, { silent: true }, updateTrainedSkillsSummary);
+			setAttrs(updates, { silent: true }, () => { updateTrainedSkillsSummary(); recalcSkillPointsRemaining(); });
 		} else {
 			updateTrainedSkillsSummary();
+			recalcSkillPointsRemaining();
 		}
 	});
 };
@@ -73095,6 +73131,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 			initOmnideckPresets();
 			reconcileAmmoTypes();			/* migrate short ammo values before anything reads them */
 			syncMundaneBonus(false);			/* on-open refresh: mundane_bonus_lockflag drives the select's CSS lock and is written only by its watchers */
+			recalcSkillPointsRemaining();		/* on-open refresh: the Step 7 pool rows and their warning flags (Todo 40) are written only by change events */
 			initWeaponComputedAttrs();
 			initWeaponManualAttrs();
 			recalcDiceModifier();				/* on-open refresh: dice_modifier_checkbox and the weapons' capped hits (Todo 102) are written only by change
@@ -81791,47 +81828,6 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 	});
 });
 
-on(
-	"change:primary_career_skill_points change:personal_skill_points change:total_skill_points_spent " +
-		"change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain_skill change:perk_linguist_sp " +
-		"change:repeating_secondarycareer:secondary_career change:repeating_secondarycareer:secondary_career_skill_points " +
-		"change:repeating_secondarycareer:secondary_career_skill_to_xp add:repeating_secondarycareer remove:repeating_secondarycareer",
-	function () {
-		if (debug_on_trace) console.log("[change:primary_career_skill_points] Start");
-
-		getSectionIDs("repeating_secondarycareer", function (ids) {
-			const secAttrs = ids.map(id => `repeating_secondarycareer_${id}_secondary_career_skill_points`);
-			const secSkillXPAttrs = ids.map(id => `repeating_secondarycareer_${id}_secondary_career_skill_to_xp`);
-			const baseAttrs = [
-				"primary_career_skill_points",
-				"personal_skill_points",
-				"total_skill_points_spent",
-				"xpledger_skill_point_gain",
-				"xpledger_skill_point_roll_gain_skill",
-				"perk_linguist_sp",
-				...secAttrs,
-				...secSkillXPAttrs
-			];
-
-			getAttrs(baseAttrs, function (values) {
-				const primary       = parseInt(values.primary_career_skill_points, 10) || 0;
-				const personal      = parseInt(values.personal_skill_points, 10) || 0;
-				const spent         = parseInt(values.total_skill_points_spent, 10) || 0;
-				const ledgerGain    = parseInt(values.xpledger_skill_point_gain, 10) || 0;
-				const ledgerGainRoll= parseInt(values.xpledger_skill_point_roll_gain_skill, 10) || 0;
-				const perk_linguist_sp = parseInt(values.perk_linguist_sp, 10) || 0;
-
-				const secondary = secAttrs.reduce((sum, a) => sum + (parseInt(values[a], 10) || 0), 0);
-
-				const ledgerLost = secSkillXPAttrs.reduce((sum, a) => sum + (parseInt(values[a], 10) || 0), 0);
-
-				const remaining = primary + personal + secondary + ledgerGain + ledgerGainRoll - ledgerLost - spent + perk_linguist_sp;
-
-				setAttrs({ total_skill_points_remain: remaining, secondary_career_skill_points: secondary, xpledger_skill_point_lost: ledgerLost });
-			});
-		});
-	});
-
 /* Spell XP spent and remaining. Named so the reconcile pass can run it after it deletes or re-costs rows. */
 const recalcSpellXp = () => {
 	getSectionIDs("repeating_spellsmdr", (manualIds) => {
@@ -83177,14 +83173,158 @@ const capSkill = (eventInfo) => {
 	const typed = parseInt(eventInfo.newValue, 10);
 	if (!(typed > 0)) return;
 	const key = attr.slice(0, -"_sp_mdr".length);
-	getAttrs(["char_creation_lock", `${key}_base_mdr`], (g) => {
+	getAttrs(["char_creation_lock", `${key}_base_mdr`, "skill_pool_split", `${key}_mdr_checkbox`], (g) => {
+		const locked = g.char_creation_lock === "1";
+		/* Step 7 (Todo 40): before the lock a skill no pool can pay takes no points (skillPoolLevel 0) */
+		if (!locked && skillPoolLevel(key, g[`${key}_mdr_checkbox`] === "1", false, g.skill_pool_split === "1") === 0) {
+			setAttrs({ [attr]: "" });
+			return;
+		}
 		const bs = parseInt(g[`${key}_base_mdr`], 10) || 0;
-		const limit = (g.char_creation_lock === "1" || key === "language_own") ? SKILL_MAX : SKILL_CREATION_CAP;
+		const limit = (locked || key === "language_own") ? SKILL_MAX : SKILL_CREATION_CAP;
 		const room = Math.max(0, limit - bs);
 		if (typed > room) setAttrs({ [attr]: room === 0 ? "" : String(room) });
 	});
 };
 on(SKILL_CAP_ATTRS.map(a => `change:${a}`).join(" "), capSkill);
+
+/* Step 7 skill point pools (Volume I, Chapter 4; ruled by Kameron 2026-12-21 and 2026-12-24, Todo 40). The Career and Background pool
+   ((EDU x 3) + 80, primary_career_skill_points) pays only skills the Background or the primary Career trains; the Personal pool (INT x 2) pays
+   any skill but an untrained Magic Skill; nothing pays Forbidden Lore before the lock (every character not yet locked). The Linguist points pay
+   only languages, and the Ledger's XP -> Skill Points and the other later sources only trained skills. The player puts points on skills, not on
+   pools: allocateSkillPools works out the split that suits the player (the most restricted pool first), so a Personal point is told from a
+   Career or Background point by where it can go. The split applies to a character stamped skill_pool_split "1" (initNewCharacterSkills: new
+   characters only, since Roll20 cannot mark old sheets) and only before the lock; an older character keeps the one Remaining figure.
+   skillPoolLevel: 0 no pool pays it, 1 Personal only, 2 trained (Personal and the Ledger points), 3 trained by the Career or Background (every
+   pool). An Other slot or custom row with its T box ticked counts as 3. Language (Own) is trained by the rules. */
+const SKILL_MAGIC_KEYS    = new Set(Object.keys(skillDataMap).filter(k => [].concat(skillDataMap[k].group || []).includes("magic")));
+const SKILL_LANGUAGE_KEYS = new Set(Object.keys(skillDataMap).filter(k => [].concat(skillDataMap[k].group || []).includes("language")));
+const skillPoolLevel = (key, trained, cbTrained, split) => {
+	if (key === "forbidden_lore") return 0;
+	if (!split) return 1;
+	if (SKILL_MAGIC_KEYS.has(key) && !trained) return 0;
+	if (cbTrained) return 3;
+	return (trained || key === "language_own") ? 2 : 1;
+};
+/* items: [{ d: points on the skill, level, lang }]; pools: { cb, personal, linguist, ledger }. Pays each pool in turn, the most restricted first:
+   the Linguist points (languages, the least widely payable first), then Career and Background (level 3), the Ledger points (level 2 and up) and
+   Personal (level 1 and up). The eligible sets nest (3 within 2 within 1) apart from the languages, so paying in this order leaves nothing
+   unpaid that another split could pay. Returns what each pool paid and the points nothing paid. */
+const allocateSkillPools = (items, pools) => {
+	const left = items.map((it) => Math.max(0, it.d));
+	const pay = (budget, eligible) => {
+		let used = 0;
+		eligible.forEach((i) => { const c = Math.min(left[i], budget - used); if (c > 0) { left[i] -= c; used += c; } });
+		return used;
+	};
+	const idx = items.map((_, i) => i);
+	const linguist = pay(Math.max(0, pools.linguist), idx.filter((i) => items[i].lang && items[i].level >= 1).sort((a, b) => items[a].level - items[b].level));
+	const cb       = pay(Math.max(0, pools.cb), idx.filter((i) => items[i].level === 3));
+	const ledger   = pay(Math.max(0, pools.ledger), idx.filter((i) => items[i].level >= 2));
+	const personal = pay(Math.max(0, pools.personal), idx.filter((i) => items[i].level >= 1));
+	return { linguist, cb, ledger, personal, unpaid: left.reduce((a, b) => a + b, 0) };
+};
+
+/* Skill Points Remaining, and the Step 7 pool split. Runs on every pool, SP box, T box and training change, after mirrorSkills (which writes
+   the T boxes silently), and on open. On a split character before the lock it also: writes each pool's remaining points, coloured with the
+   overflow warning while not 0; refunds points a skill can no longer be paid for when it loses training (the points move to another pool that
+   can pay them, and only what none can pay is cut, Kameron 2026-12-24), against the levels it stored last time (skill_pool_levels); and refuses
+   the Character Creation Lock until every pool reads 0, unspent or overspent (unspent points would be lost). */
+const recalcSkillPointsRemaining = (eventInfo) => {
+	if (debug_on_trace) console.log("[recalcSkillPointsRemaining] Start");
+	getSectionIDs("repeating_secondarycareer", (secIds) => getSectionIDs("repeating_skillsmdr", (rowIds) => getAttrs(["primary_career"], (pc) => {
+		const career = pc.primary_career || "";
+		const careerSkills = new Set([...Object.keys(careerDataMap[career]?.primary_skills || {}), ...Object.keys(careerDataMap[career]?.secondary_skills || {})]);
+		const secAttrs = secIds.map(id => `repeating_secondarycareer_${id}_secondary_career_skill_points`);
+		const secSkillXPAttrs = secIds.map(id => `repeating_secondarycareer_${id}_secondary_career_skill_to_xp`);
+		const keys = [
+			"primary_career_skill_points", "personal_skill_points", "total_skill_points_spent", "xpledger_skill_point_gain",
+			"xpledger_skill_point_roll_gain_skill", "perk_linguist_sp", "char_creation_lock", "skill_pool_split", "skill_pool_levels",
+			...secAttrs, ...secSkillXPAttrs,
+			...SKILL_CAP_KEYS.flatMap((k) => [`${k}_sp_mdr`, `${k}_mdr_checkbox`, `bg_${k}_mdr_checkbox`, `cs_${career}_${k}_mdr_checkbox`]),
+			...SKILL_CAP_KEYS.filter((k) => /^otherskill\d+$/.test(k)).map((k) => `${k}_mdr_name`),
+			...rowIds.flatMap((id) => [`repeating_skillsmdr_${id}_skill_sp_mdr`, `repeating_skillsmdr_${id}_checkbox_mdr`, `repeating_skillsmdr_${id}_skill_mdr_name`])
+		];
+		getAttrs(keys, (values) => {
+			const num = (a) => parseInt(values[a], 10) || 0;
+			const primary    = num("primary_career_skill_points");
+			const personal   = num("personal_skill_points");
+			const spent      = num("total_skill_points_spent");
+			const ledgerGain = num("xpledger_skill_point_gain") + num("xpledger_skill_point_roll_gain_skill");
+			const linguist   = num("perk_linguist_sp");
+			const secondary  = secAttrs.reduce((sum, a) => sum + num(a), 0);
+			const ledgerLost = secSkillXPAttrs.reduce((sum, a) => sum + num(a), 0);
+			const remaining  = primary + personal + secondary + ledgerGain - ledgerLost - spent + linguist;
+			const updates = { total_skill_points_remain: remaining, secondary_career_skill_points: secondary, xpledger_skill_point_lost: ledgerLost };
+
+			const lockTick = !!eventInfo && eventInfo.sourceAttribute === "char_creation_lock" && eventInfo.newValue === "1" && eventInfo.sourceType !== "sheetworker";
+			const split = values.skill_pool_split === "1" && (values.char_creation_lock !== "1" || lockTick);
+			const pools = { cb: primary, personal, linguist, ledger: secondary + ledgerGain - ledgerLost };
+			const blank = { skill_pool_split_show: "0", skill_pool_cb_remain: "", skill_pool_personal_remain: "", skill_pool_linguist_remain: "", skill_pool_ledger_remain: "",
+				skill_pool_cb_over: "0", skill_pool_personal_over: "0", skill_pool_linguist_over: "0", skill_pool_ledger_over: "0" };
+			if (!split) { setAttrs(Object.assign(updates, blank)); return; }
+
+			const items = [
+				...SKILL_CAP_KEYS.map((k) => ({ id: k, spAttr: `${k}_sp_mdr`, d: num(`${k}_sp_mdr`), lang: SKILL_LANGUAGE_KEYS.has(k),
+					level: skillPoolLevel(k, values[`${k}_mdr_checkbox`] === "1",
+						/^otherskill\d+$/.test(k) ? values[`${k}_mdr_checkbox`] === "1" : (values[`bg_${k}_mdr_checkbox`] === "1" || (careerSkills.has(k) && values[`cs_${career}_${k}_mdr_checkbox`] === "1")), true) })),
+				...rowIds.map((id) => ({ id: `row:${id}`, spAttr: `repeating_skillsmdr_${id}_skill_sp_mdr`, d: num(`repeating_skillsmdr_${id}_skill_sp_mdr`), lang: false,
+					level: values[`repeating_skillsmdr_${id}_checkbox_mdr`] === "1" ? 3 : 1 }))
+			];
+			let oldLevels = {};
+			try { oldLevels = JSON.parse(values.skill_pool_levels || "{}") || {}; } catch (e) { oldLevels = {}; }
+			let alloc = allocateSkillPools(items, pools);
+
+			/* A skill that lost training: refund only what no pool can now pay (the rest moves to a pool that can) */
+			const dropped = items.filter((it) => it.d > 0 && oldLevels[it.id] !== undefined && it.level < oldLevels[it.id]).sort((a, b) => a.level - b.level);
+			if (dropped.length) {
+				const before = allocateSkillPools(items.map((it) => Object.assign({}, it, { level: oldLevels[it.id] !== undefined ? oldLevels[it.id] : it.level })), pools);
+				let cut = alloc.unpaid - before.unpaid;
+				const logRows = [];
+				dropped.forEach((it) => {
+					if (cut <= 0) return;
+					const c = Math.min(cut, it.d);
+					it.d -= c; cut -= c;
+					updates[it.spAttr] = it.d > 0 ? String(it.d) : "";
+					const typed = (values[it.id.startsWith("row:") ? `repeating_skillsmdr_${it.id.slice(4)}_skill_mdr_name` : `${it.id}_mdr_name`] || "").trim();
+					const label = typed || changeLogLabel(skillDataMap[it.id]?.label, it.id);
+					logRows.push({ by: "sheet", area: "skill", change: "changed", subject: label, detail: `${c} ${tr("changelog_detail_skill_points_refunded-u")}` });
+				});
+				logChange(logRows);
+				alloc = allocateSkillPools(items, pools);
+			}
+			updates.skill_pool_levels = JSON.stringify(Object.fromEntries(items.filter((it) => it.d > 0).map((it) => [it.id, it.level])));
+
+			const rem = {
+				cb:       pools.cb - alloc.cb,
+				personal: pools.personal - alloc.personal - alloc.unpaid,
+				linguist: pools.linguist - alloc.linguist,
+				ledger:   pools.ledger - alloc.ledger
+			};
+			const settled = alloc.unpaid === 0 && Object.values(rem).every((v) => v === 0);
+			Object.assign(updates, {
+				skill_pool_split_show: "1",
+				skill_pool_cb_remain: String(rem.cb), skill_pool_personal_remain: String(rem.personal),
+				skill_pool_linguist_remain: String(rem.linguist), skill_pool_ledger_remain: String(rem.ledger),
+				skill_pool_cb_over: rem.cb !== 0 ? "1" : "0", skill_pool_personal_over: (rem.personal !== 0 || alloc.unpaid > 0) ? "1" : "0",
+				skill_pool_linguist_over: rem.linguist !== 0 ? "1" : "0", skill_pool_ledger_over: rem.ledger !== 0 ? "1" : "0"
+			});
+			/* Refuse the lock: every pool must read 0 first (Kameron 2026-12-24). Unticking is what the player would do by hand, so every lock
+			   watcher sees an ordinary untick. */
+			if (lockTick && !settled) updates.char_creation_lock = "0";
+			else if (lockTick) Object.assign(updates, blank);
+			setAttrs(updates);
+		});
+	})));
+};
+on([
+	"change:primary_career_skill_points change:personal_skill_points change:total_skill_points_spent",
+	"change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain_skill change:perk_linguist_sp",
+	"change:repeating_secondarycareer:secondary_career change:repeating_secondarycareer:secondary_career_skill_points",
+	"change:repeating_secondarycareer:secondary_career_skill_to_xp add:repeating_secondarycareer remove:repeating_secondarycareer",
+	"change:char_creation_lock change:primary_career change:repeating_skillsmdr:skill_sp_mdr change:repeating_skillsmdr:checkbox_mdr remove:repeating_skillsmdr",
+	...SKILL_CAP_KEYS.flatMap((k) => [`change:${k}_sp_mdr`, `change:${k}_mdr_checkbox`])
+].join(" "), recalcSkillPointsRemaining);
 
 /* Creation limits, starting credits: every character begins with 20,000 credits; credits bought with Foundational XP (XP -> Credits) and gained through
    Debt are added on top. So the cap is on the hand-entered starting grant only: the Transfer In rows that carry no money_xp_source. The Debt grant is a

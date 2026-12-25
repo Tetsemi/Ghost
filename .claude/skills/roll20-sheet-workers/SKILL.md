@@ -22,6 +22,7 @@ description: "Use when writing or debugging Roll20 character sheet workers, incl
 - A new row does not reliably fire `change:` for its attrs, and `getSectionIDs` may not list it yet. Prefer CSS-driven default display state.
 - Text inputs, number inputs and textareas commit their value, and fire `change:`, only when they lose focus (CSS Wizardry wiki page). A test or sandbox step that types and rolls without leaving the field sees the old value.
 - An autocalc field (`disabled`, with a formula as its value) returns the formula to `getAttrs`, and a worker cannot set it. Use a `readonly` field for a value the worker writes.
+- To refuse a checkbox tick until a condition holds, check the condition in the box's own `change:` event and write it back to "0". A CSS lock driven by a worker-written flag can be a step behind: the click that blurs a just-typed input lands before the worker has written the flag.
 - `change:repeating_<section>`, with no attr, fires for every attr of the section, the worker's own writes included. Use it for a refresh that writes outside the section; a recalc that writes into the section goes on a list of fields. +Add fires nothing, so anything computed from a new row's defaults appears at its first edit: hang it on every field the player might touch first, and read an unset select as its default.
 
 ## Repeating sections

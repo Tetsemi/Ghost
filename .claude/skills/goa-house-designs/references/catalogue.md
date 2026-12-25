@@ -58,10 +58,17 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Worker:** the flag is written by the pick's sync function on its watchers and on open (`syncMundaneBonus(false)` in `afterAllSets`).
 - **Copy from:** `attr_mundane_bonus_lockflag`, or an ancestry `_picks_lockflag`.
 
+## A lock that waits for a condition
+- **Worker:** the function that knows the condition checks a player's tick in the box's own `change:` event (`eventInfo.sourceAttribute`, `newValue` "1", `sourceType` not "sheetworker") and writes the box back to "0" while the condition fails. Every other watcher of the box sees an ordinary untick, as if the player had done it.
+- **Markup:** the reason is the help bubble on the box's label (the skill-notes bubble), and the figures the player must fix carry the overflow warning.
+- **Copy from:** the Character Creation Lock and `recalcSkillPointsRemaining` (Todo 40): the lock waits until every Step 7 pool reads 0.
+- **Don't:** a CSS lock on the box driven by a worker-written flag on its own: a text input commits on blur, so the click that blurs it lands before the worker has written the flag.
+
 ## A total over its limit: the overflow warning
 - **Markup:** a hidden `.sheet-overflow-mirror` input holding "0" or "1", directly before the `.sheet-overflow-sensitive` field it colours, both in the same parent. The shared rule (`input.sheet-overflow-mirror[value="1"] ~ input.sheet-overflow-sensitive`) gives the field `--cs_budget_over_bg`, the light red of an overspent budget; a field whose own rule sets a background keeps its normal look until the flag is "1", as long as that rule is weaker than the shared one.
 - **Worker:** the function that writes the total writes the flag beside it, and runs on open, so the flag never goes stale.
 - **Copy from:** Prep Spell Cost against Arcane Capacity (`attr_spellcost_overflow`), or Vitality Used against natural POW (`attr_ct_vitality_over`, Todo 112).
+- **Also:** the Step 7 pools' Remaining fields on the Ledger (`attr_skill_pool_cb_over` and the other three, Todo 40), red while a pool is unspent or overspent; each sits in a `.sheet-ledger-row` and keeps the `sheet-skill-remain` colour until its flag is "1".
 - **Don't:** a new colour, a text badge or a `title` for an over-limit total, or a refusal where the ruling is a warning. The stronger red with white text (`--cs_state_bloodied_bg`) is a different design, for a Characteristic outside its ancestry limits and for bloodied HP.
 
 ## Ticking one unticks the others

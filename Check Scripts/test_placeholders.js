@@ -10,6 +10,9 @@
  *
  *   S1  every placeholder reads "— <words> —" or "—"
  *   S2  every placeholder has a data-i18n key, and its fallback text in the HTML equals the translation
+ *   S3  every separator option ("── Label ──") has a select_sep_* key and matching fallback text; the career selects' group headers are
+ *       separators (Todo 107: the older "— Arcane Career —" keys are gone)
+ *   S4  the Primary Arcane School select's placeholder (value @{none}) has its own key in the placeholder style, not a career header's
  *
  * Usage: node test_placeholders.js ghost_of_arcadia.html
  */
@@ -32,6 +35,30 @@ for (const m of html.matchAll(/<select([^>]*)>\s*<option value="(|0)"([^>]*)>([^
 	if (!STYLE.test(text)) fails.push(`S1: ${name}: ${key} reads "${text}", not "— Select <thing> —", "— <thing> —" or "—"`);
 	if (fallback !== text) fails.push(`S2: ${name}: the HTML says "${fallback}" but ${key} is "${text}"`);
 }
+
+/* ── S3 ── */
+const unescape = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
+let seps = 0;
+for (const m of html.matchAll(/<option([^>]*)>([^<]*)<\/option>/g)) {
+	const fallback = unescape(m[2].trim());
+	const key = (m[1].match(/data-i18n="([^"]+)"/) || [])[1];
+	const text = key ? TRANS[key] : undefined;
+	if (!fallback.startsWith("──") && !(text || "").startsWith("──")) continue;
+	seps++;
+	if (!key || !/^select_sep_/.test(key)) fails.push(`S3: the separator "${fallback}" has no select_sep_* key (${key || "none"})`);
+	else if (text !== fallback) fails.push(`S3: the HTML says "${fallback}" but ${key} is "${text}"`);
+}
+for (const k of ["career_select_arcane_header-u", "career_select_core_header-u", "career_select_specialist_header-u"]) {
+	if (k in TRANS || html.includes(`"${k}"`)) fails.push(`S3: ${k} is still in use; the career headers are select_sep_* separators (Todo 107)`);
+}
+const careerSeps = [...html.matchAll(/<option value="(1A|1S|2A|2S|2P)" data-i18n="(select_sep_[a-z_]+-u)">/g)].map((m) => m[1]);
+if (careerSeps.join(" ") !== "1A 1S 2A 2S 2P") fails.push(`S3: the career selects' five group headers should be separators, found ${careerSeps.join(" ") || "none"}`);
+/* ── S4 ── */
+const arcane = html.match(/<select name="attr_primary_arcane_career"[^>]*>\s*<option value="@\{none\}" data-i18n="([^"]+)">([^<]*)<\/option>/);
+if (!arcane) fails.push("S4: the Primary Arcane School select no longer opens with its @{none} placeholder");
+else if (!/_placeholder-u$/.test(arcane[1]) || !STYLE.test(TRANS[arcane[1]] || "") || TRANS[arcane[1]] !== arcane[2].trim())
+	fails.push(`S4: the Primary Arcane School placeholder uses ${arcane[1]} ("${TRANS[arcane[1]]}", HTML "${arcane[2].trim()}")`);
+if (seps < 60) fails.push(`only ${seps} separators found; the pattern no longer matches the markup`);
 if (n < 200) fails.push(`only ${n} placeholders found; the pattern no longer matches the markup`);
 if (fails.length) { fails.forEach((f) => console.log("FAIL - " + f)); process.exit(1); }
-console.log(`PASS - ${n} dropdown placeholders in the em-dash style, each with a key and matching fallback text`);
+console.log(`PASS - ${n} dropdown placeholders in the em-dash style and ${seps} separators, each with its key and matching fallback text`);

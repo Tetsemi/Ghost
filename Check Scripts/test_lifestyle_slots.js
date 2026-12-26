@@ -4,8 +4,9 @@
  *       there take more slots than the location's limit, "0" at or under it; nothing is refused (the Loc ticks stay)
  *   O2  on open the totals run after the safehouses are repriced, with or without safehouse rows, so a character saved over its slots shows
  *       the warning
- *   O3  markup and CSS: the overflow warning's flag directly before each Slots cell, the cell form of the shared rule turning it light red,
- *       and no base colour of its own
+ *   O3  markup and CSS: the overflow warning's flag directly before each Slots cell, the cell form of the shared rule turning it light red
+ *       over the input colour (Kameron, 2026-12-26: on the safehouse's darker read-only cell the plain red was too faint), and no base
+ *       colour of its own
  * Usage: node test_lifestyle_slots.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -65,7 +66,8 @@ eq(/<input type="hidden" class="sheet-overflow-mirror" name="attr_lifestyle_slot
 	"O3 the residence's flag sits directly before its Slots cell");
 eq(/<input type="hidden" class="sheet-overflow-mirror" name="attr_safehouse_slots_over" value="0"\/>\s*<div class="flex-cell ls-slots sheet-overflow-sensitive-cell">/.test(html), true,
 	"O3 each safehouse's flag sits directly before its Slots cell");
-eq(/input\.sheet-overflow-mirror\[value="1"\] ~ \.flex-cell\.sheet-overflow-sensitive-cell \{\s*background-color: var\(--cs_budget_over_bg\);/.test(css), true, "O3 the cell form turns the Slots cell light red");
+eq(/input\.sheet-overflow-mirror\[value="1"\] ~ \.flex-cell\.sheet-overflow-sensitive-cell \{\s*background-color: var\(--cs_input_bg\);\s*background-image: linear-gradient\(var\(--cs_budget_over_bg\), var\(--cs_budget_over_bg\)\);/.test(css), true,
+	"O3 the cell form lays the light red over the input colour, so a read-only cell shows it as strongly as a field");
 eq(/(?:^|\})\s*[^{}]*\.sheet-overflow-sensitive-cell\s*\{/.test(css.replace(/[^{}]*~ \.flex-cell\.sheet-overflow-sensitive-cell \{[^}]*\}/, "")), false, "O3 the cell has no base colour of its own");
 
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }

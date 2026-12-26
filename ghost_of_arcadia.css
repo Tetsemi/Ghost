@@ -8811,9 +8811,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* Its cell form (Todo 139), for a total shown as text in a .flex-cell, the Lifestyle Slots: no base colour of its own (the neutral blue
-   above would colour it all the time), only the red while its flag is "1" */
+   above would colour it all the time), only the red while its flag is "1". The red is translucent, so it is laid over the input colour, as
+   it sits on an input field: on a read-only cell's darker panel colour (a safehouse row's Slots) it was too faint to notice (Kameron,
+   2026-12-26). */
 .ui-dialog .tab-content .charsheet input.sheet-overflow-mirror[value="1"] ~ .flex-cell.sheet-overflow-sensitive-cell {
-	background-color: var(--cs_budget_over_bg);
+	background-color: var(--cs_input_bg);
+	background-image: linear-gradient(var(--cs_budget_over_bg), var(--cs_budget_over_bg));
 	color: var(--cs_budget_text);
 }
 

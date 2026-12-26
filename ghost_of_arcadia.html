@@ -35800,7 +35800,9 @@
 											<option value="compound"  data-i18n="lifestyle_size_compound-u">Compound</option>
 										</select>
 									</div>
-									<div class="flex-cell ls-slots">
+									<!-- Slots over the limit (Todo 139): the overflow warning, as on the Spells tab's Spell Cost -->
+									<input type="hidden" class="sheet-overflow-mirror" name="attr_lifestyle_slots_over" value="0"/>
+									<div class="flex-cell ls-slots sheet-overflow-sensitive-cell">
 										<input type="hidden" name="attr_lifestyle_slots_total_mdr" value="0"/>
 										<input type="hidden" name="attr_lifestyle_slots_used_mdr"  value="0"/>
 										<span name="attr_lifestyle_slots_used_mdr"></span><span class="ls-unit">/</span><span name="attr_lifestyle_slots_total_mdr"></span>
@@ -36397,7 +36399,9 @@
 							</div>
 
 							<!-- Slots -->
-							<div class="flex-cell ls-slots">
+							<!-- Slots over the limit (Todo 139): the overflow warning, as on the Spells tab's Spell Cost -->
+							<input type="hidden" class="sheet-overflow-mirror" name="attr_safehouse_slots_over" value="0"/>
+							<div class="flex-cell ls-slots sheet-overflow-sensitive-cell">
 								<input type="hidden" name="attr_safehouse_slots_total_mdr" value="0"/>
 								<input type="hidden" name="attr_safehouse_slots_used_mdr"  value="0"/>
 								<span name="attr_safehouse_slots_used_mdr"></span><span class="ls-unit">/</span><span name="attr_safehouse_slots_total_mdr"></span>
@@ -80184,12 +80188,13 @@ const initLifestylePresets = () => {
 		if (v["lifestyle_tier"] || (v["lifestyle_district_mdr"] || "").trim()) reconcileLifestyleLocation();
 	});
 
-	/* Safehouses: restore each row's District (item 136) and note, then re-derive its cost */
+	/* Safehouses: restore each row's District (item 136) and note, then re-derive its cost; then the totals, which write the slot warnings
+	   (Todo 139) from the slot limits just written, so a character opened over its slots shows the warning */
 	getSectionIDs("repeating_safehouses", (ids) => {
-		if (!ids.length) return;
+		if (!ids.length) { recalcLifestyleTotals(); return; }
 		ids.forEach(id => {
 			const p = `repeating_safehouses_${id}_`;
-			reconcileSafehouseLocation(p);
+			reconcileSafehouseLocation(p, () => recalcLifestyleTotals());
 		});
 	});
 
@@ -80240,6 +80245,7 @@ const recalcLifestyleTotals = () => {
 		"lifestyle_sec_enhanced",
 		"lifestyle_sec_private",
 		"lifestyle_split",
+		"lifestyle_slots_total_mdr",
 	], (v) => {
 		const dtTier     = parseInt(v["lifestyle_dt_tier_mdr"])     || 0;
 		const dtDistrict = parseInt(v["lifestyle_dt_district_mdr"]) || 0;
@@ -80266,6 +80272,7 @@ const recalcLifestyleTotals = () => {
 			const shKeys = (shIds || []).flatMap(id => [
 				`repeating_safehouses_${id}_safehouse_cost_mdr`,
 				`repeating_safehouses_${id}_safehouse_split`,
+				`repeating_safehouses_${id}_safehouse_slots_total_mdr`,
 			]);
 
 				/* Aggregate feature upkeep + slots used */
@@ -80363,12 +80370,16 @@ const recalcLifestyleTotals = () => {
 							lifestyle_safehouse_total_mdr: lsFmtCr(safehouseTotal),
 							lifestyle_security_total_mdr:  lsFmtCr(splitSecCost),
 							lifestyle_slots_used_mdr:      locSlots["r"] || 0,
+							/* Slots over the limit (Todo 139): a warning only, as on the Spells tab; the Loc ticks are not refused */
+							lifestyle_slots_over:          (locSlots["r"] || 0) > (parseInt(v["lifestyle_slots_total_mdr"]) || 0) ? "1" : "0",
 							lifestyle_upkeep_total_mdr:    lsFmtCr(upkeepTotal),
 							lifestyle_monthly_total_mdr:   lsFmtCr(monthlyTotal),
 						};
 						(shIds || []).forEach((id, i) => {
-							updates[`repeating_safehouses_${id}_safehouse_slots_used_mdr`] =
-								locSlots[String(i + 1)] || 0;
+							const used = locSlots[String(i + 1)] || 0;
+							updates[`repeating_safehouses_${id}_safehouse_slots_used_mdr`] = used;
+							updates[`repeating_safehouses_${id}_safehouse_slots_over`] =
+								used > (parseInt(rows[`repeating_safehouses_${id}_safehouse_slots_total_mdr`]) || 0) ? "1" : "0";
 						});
 						setAttrs(updates);
 					});

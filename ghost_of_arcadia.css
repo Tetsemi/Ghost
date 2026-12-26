@@ -3424,7 +3424,8 @@ select[name="attr_damage_bonus"] {
 }
 
 .ui-dialog .tab-content .charsheet .sheet-trained-skills-strip span[name="attr_trained_skills_summary"],
-.ui-dialog .tab-content .charsheet .sheet-trained-skills-strip span[name="attr_trained_skills_duplicates_summary"] {
+.ui-dialog .tab-content .charsheet .sheet-trained-skills-strip span[name="attr_trained_skills_duplicates_summary"],
+.ui-dialog .tab-content .charsheet .sheet-trained-skills-strip span[name="attr_trained_skills_warnings_summary"] {
 	display: block;
 	white-space: pre-wrap;
 	tab-size: 2;
@@ -3441,6 +3442,11 @@ select[name="attr_damage_bonus"] {
 
 /* Stub — inherits from sheet-trained-skills-row, add overrides here as needed */
 .ui-dialog .tab-content .charsheet .sheet-trained-skills-duplicates { }
+
+/* Warnings (Todo 98): the row shows only while its flag is "1"; its value takes the overflow warning's red (the cell form, below) */
+.ui-dialog .tab-content .charsheet input.sheet-trained-skills-warn-show:not([value="1"]) + .sheet-trained-skills-warnings {
+	display: none;
+}
 
 
 /* Skills first */
@@ -4588,6 +4594,11 @@ select[name="attr_damage_bonus"] {
 }
 .ui-dialog .tab-content .charsheet input[name="attr_secondary_career_bundle"][value="0"] ~ .sheet-career-na {
 	display: block;
+}
+/* On a character stamped career_bundle_rules (Todo 98) the worker writes Skill->XP, so the box takes no input. It keeps the row's colours, as the
+   career grid's read-only fields do. */
+.ui-dialog .tab-content .charsheet input[name="attr_secondary_career_bundle_auto"][value="1"] ~ input[name="attr_secondary_career_skill_to_xp"] {
+	pointer-events: none;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-career-grid select {
@@ -8814,6 +8825,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
    above would colour it all the time), only the red while its flag is "1". The red is translucent, so it is laid over the input colour, as
    it sits on an input field: on a read-only cell's darker panel colour (a safehouse row's Slots) it was too faint to notice (Kameron,
    2026-12-26). */
+.ui-dialog .tab-content .charsheet input.sheet-overflow-mirror[value="1"] ~ .sheet-trained-skills-value.sheet-overflow-sensitive-cell,
 .ui-dialog .tab-content .charsheet input.sheet-overflow-mirror[value="1"] ~ .flex-cell.sheet-overflow-sensitive-cell {
 	background-color: var(--cs_input_bg);
 	background-image: linear-gradient(var(--cs_budget_over_bg), var(--cs_budget_over_bg));
@@ -10746,6 +10758,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: block;
 }
 
+/* A row the later-Career bundle wrote (Todo 98) is read-only history in the same way; the worker makes it again if it is deleted */
+.ui-dialog .tab-content .charsheet input[name="attr_ledger_bundle_lock"][value="1"] ~ .sheet-repeating-ledger-row,
 .ui-dialog .tab-content .charsheet input[name="attr_ledger_retired_lock"][value="1"] ~ .sheet-repeating-ledger-row {
 	opacity: 0.6;
 	pointer-events: none;

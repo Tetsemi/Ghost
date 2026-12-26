@@ -19,6 +19,7 @@
 	<input type="hidden" name="attr_skill_pool_levels" value="" />
 	<input type="hidden" name="attr_linguist_skill" value="" />
 	<input type="hidden" name="attr_foundational_xp_rules" value="" />
+	<input type="hidden" name="attr_career_bundle_rules" value="" />
 
 	<!-- Theme Picker + Version Row -->
 	<div class="sheet-sheetmeta-row">
@@ -8520,6 +8521,15 @@
 							<span name="attr_trained_skills_duplicates_summary"></span>
 						</div>
 					</div>
+					<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+					<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+					<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+						<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+						<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+						<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+							<span name="attr_trained_skills_warnings_summary"></span>
+						</div>
+					</div>
 				</div>
 
 			</div>
@@ -8633,6 +8643,11 @@
 							</select>
 							<!-- CSS controller: careerDataMap[career].skill_points_secondary. "0" = Specialist, which has no 20-point bundle, so Skill->XP shows N/A instead of an input. -->
 							<input type="hidden" name="attr_secondary_career_bundle" value=""/>
+							<!-- The later-Career bundle (Todo 98), on a character stamped career_bundle_rules: the split's stored skill values, the row's XP Ledger entry, and
+							     the flag that shows Skill->XP read-only, since recalcCareerBundles writes it -->
+							<input type="hidden" name="attr_secondary_career_bundle_snapshot" value=""/>
+							<input type="hidden" name="attr_secondary_career_bundle_ledger" value=""/>
+							<input type="hidden" name="attr_secondary_career_bundle_auto" value=""/>
 							<input class="sheet-readonly" type="text" name="attr_secondary_career_skill_points" readonly/>
 							<input type="text" name="attr_secondary_career_skill_to_xp"/>
 							<input class="sheet-readonly sheet-career-na" type="text" name="placeholder" placeholder="N/A" data-i18n-placeholder="na-u"/>
@@ -8796,6 +8811,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -9358,6 +9382,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -9871,6 +9904,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -10459,6 +10501,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -11034,6 +11085,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -11567,6 +11627,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -12125,6 +12194,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -12652,6 +12730,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -13226,6 +13313,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -13753,6 +13849,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -14302,6 +14407,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -14903,6 +15017,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -15446,6 +15569,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -15963,6 +16095,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -16509,6 +16650,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -17029,6 +17179,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -17567,6 +17726,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -18088,6 +18256,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -18614,6 +18791,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -19146,6 +19332,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -19673,6 +19868,15 @@
 											<span name="attr_trained_skills_duplicates_summary"></span>
 										</div>
 									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
+										</div>
+									</div>
 								</div>
 
 								<div class="sheet-career-talent-tier sheet-career-tier-collapsible" data-tier="1">
@@ -20182,6 +20386,15 @@
 										<div class="sheet-trained-skills-label" data-i18n="trained_skills_duplicates-u">Already trained</div>
 										<div class="sheet-trained-skills-value">
 											<span name="attr_trained_skills_duplicates_summary"></span>
+										</div>
+									</div>
+									<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+									<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+									<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+										<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+										<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+										<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+											<span name="attr_trained_skills_warnings_summary"></span>
 										</div>
 									</div>
 								</div>
@@ -31401,6 +31614,15 @@
 								<span name="attr_trained_skills_duplicates_summary"></span>
 							</div>
 						</div>
+						<!-- Warnings (Todo 98): shown only while recalcCareerBundles has one; the flag is declared twice, to hide the row and to colour its value -->
+						<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"/>
+						<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+							<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+							<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"/>
+							<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+								<span name="attr_trained_skills_warnings_summary"></span>
+							</div>
+						</div>
 					</div>
 					<input type="hidden" name="attr_mundane_bonus_skill" value=""/>
 					<input type="hidden" name="attr_mundane_bonus_fixed_skill" value=""/>
@@ -31549,6 +31771,9 @@
 				</div>
 				<fieldset class="repeating_ledger">
 					<input type="hidden" name="attr_ledger_retired_lock" value="0"/>
+					<!-- A row the later-Career bundle wrote (Todo 98): the secondary career row it explains, and its read-only flag -->
+					<input type="hidden" name="attr_ledger_bundle_row" value=""/>
+					<input type="hidden" name="attr_ledger_bundle_lock" value="0"/>
 					<input type="hidden" name="attr_ledger_credits_lock" value="0"/>
 					<div class="sheet-repeating-ledger-row">
 						<div class="flex-cell ledger-choice">
@@ -70803,6 +71028,7 @@ const initNewCharacterSkills = () => {
 	updates.skill_pool_rules = SKILL_POOL_RULES_CURRENT;  // stamp: this character takes the author's Step 7 pool formula
 	updates.skill_pool_split = "1";  // stamp: this character's Career and Background and Personal pools are kept apart before the lock (Todo 40)
 	updates.foundational_xp_rules = "1";  // stamp: 30 Foundational XP, no Arcane Spell XP grant, no free Career Talent (Todo 80 and 93)
+	updates.career_bundle_rules = "1";  // stamp: a later Career's 20-point bundle grants only what fits under 50%, the rest to that Career's Talent XP (Todo 98)
 	if (debug_on) console.log("[New Character Skill Init]", updates);
 	return updates;
 };
@@ -71040,7 +71266,7 @@ const registerSecondaryCareerXPWatcher = () => {
 				return;
 			}
 
-			const attrList = ["primary_career_xp_total"];
+			const attrList = ["primary_career_xp_total", "career_bundle_rules"];
 
 			// Collect all needed attributes
 			for (const rowId of ids) {
@@ -71060,6 +71286,10 @@ const registerSecondaryCareerXPWatcher = () => {
 			getAttrs(attrList, function (values) {
 				let totalSecondaryXP = 0;
 				let totalSecondaryXPAdjusted = 0;
+				/* A character stamped career_bundle_rules (Todo 98): recalcCareerBundles writes the row's grant and its Skill->XP, and the converted XP pays
+				   only for this career's talents (Volume I, Chapter 8), so the row's total stops at 0 rather than paying for another career's. An older
+				   character keeps the hand-entered box and the unclamped total. */
+				const bundleRules = values.career_bundle_rules === "1";
 
 				for (const rowId of ids) {
 					const prefix = `repeating_secondarycareer_${rowId}_`;
@@ -71081,7 +71311,7 @@ const registerSecondaryCareerXPWatcher = () => {
 
 					const skillToXP = parseInt(values[`${prefix}secondary_career_skill_to_xp`], 10) || 0;
 					const spellXpTotal = careerSpellXp(selectedCareer, "secondary", values);
-					const xpTotal = rowXP - skillToXP;
+					const xpTotal = bundleRules ? Math.max(0, rowXP - skillToXP) : rowXP - skillToXP;
 					totalSecondaryXP += rowXP;
 					totalSecondaryXPAdjusted += xpTotal;
 
@@ -71093,11 +71323,11 @@ const registerSecondaryCareerXPWatcher = () => {
 					const bundle = parseInt(career.skill_points_secondary, 10) || 0;
 					const rowUpdates = {
 						[`${prefix}secondary_career_bundle`]: String(bundle),
-						[`${prefix}secondary_career_skill_points`]: bundle,
 						[`${prefix}secondary_career_spell_xp_total`]: spellXpTotal,
 						[`${prefix}secondary_career_xp_spent`]: rowXP,
 						[`${prefix}secondary_career_xp_total`]: xpTotal
 					};
+					if (!bundleRules) rowUpdates[`${prefix}secondary_career_skill_points`] = bundle;
 					if (bundle === 0 && skillToXP !== 0) rowUpdates[`${prefix}secondary_career_skill_to_xp`] = "";
 
 					setAttrs(rowUpdates);
@@ -71137,6 +71367,103 @@ const registerSecondaryCareerXPWatcher = () => {
 		});
 	});
 };
+
+/* The later-Career Skill bundle (Volume I, Chapter 8, Training from a Later Career and The 20-Point Skill Bundle; ruled by Kameron 2026-12-26,
+   Todo 98), on a character stamped career_bundle_rules (initNewCharacterSkills: new characters only). A Core or Arcane Career added as a
+   secondary career row grants 20 points for its four Primary Skills and the one Secondary Skill chosen, none raised above 50% with them. The row
+   grants only the points those five Skills have room for under 50%; the rest become that Career's Talent XP at once (the row's Skill->XP,
+   which the player no longer types), with a locked XP Ledger row (Car. Sec. Skill -> XP) saying where they went. The split is counted once the
+   row's picks are complete (four Primary ticks and one Secondary), from each Skill's value at that moment, and kept: every value is stored in
+   the row's snapshot, so the points the player then places do not shrink the room. Choosing another Secondary Skill counts the new one from
+   its current value and keeps the others; choosing another Career starts the snapshot again. Before the picks are complete the row grants all
+   20 and converts nothing. */
+const CAREER_BUNDLE_CAP = 50;
+const CAREER_BUNDLE_PRIMARY_PICKS = 4;
+/* One row's split: data is the career's DataMap entry, ticked(k) whether its skill k is ticked on the career tab, value(k) the skill's value now,
+   snapshot the stored { career, values }. Returns the grant, the points converted, whether the picks are complete, the eligible skills and the
+   snapshot to store. */
+const careerBundleSplit = (career, data, ticked, value, snapshot) => {
+	const full = parseInt(data.skill_points_secondary, 10) || 0;
+	const pri = Object.keys(data.primary_skills || {}).filter(ticked);
+	const sec = Object.keys(data.secondary_skills || {}).filter(ticked);
+	const snap = snapshot && snapshot.career === career ? { career, values: Object.assign({}, snapshot.values) } : { career, values: {} };
+	const complete = full > 0 && pri.length >= CAREER_BUNDLE_PRIMARY_PICKS && sec.length >= 1;
+	if (!complete) return { full, grant: full, convert: 0, complete, eligible: [], snapshot: snap };
+	const eligible = [...pri, ...sec];
+	eligible.forEach((k) => { if (snap.values[k] === undefined) snap.values[k] = value(k); });
+	const room = eligible.reduce((sum, k) => sum + Math.max(0, CAREER_BUNDLE_CAP - snap.values[k]), 0);
+	const grant = Math.min(full, room);
+	return { full, grant, convert: full - grant, complete, eligible, snapshot: snap };
+};
+const careerBundleSkills = (career) => [...Object.keys(careerDataMap[career]?.primary_skills || {}), ...Object.keys(careerDataMap[career]?.secondary_skills || {})];
+const recalcCareerBundles = () => getSectionIDs("repeating_secondarycareer", (ids) => getSectionIDs("repeating_ledger", (lids) => {
+	const rowAttr = (id, a) => `repeating_secondarycareer_${id}_${a}`;
+	const ledgerAttr = (id, a) => `repeating_ledger_${id}_${a}`;
+	getAttrs(["career_bundle_rules", ...ids.map((id) => rowAttr(id, "secondary_career"))], (head) => {
+		if (head.career_bundle_rules !== "1") {
+			setAttrs({ trained_skills_warnings_show: "0", trained_skills_warnings_summary: "" });
+			return;
+		}
+		const careers = [...new Set(ids.map((id) => head[rowAttr(id, "secondary_career")]).filter((c) => careerDataMap[c]))];
+		const skills = [...new Set(careers.flatMap(careerBundleSkills))];
+		getAttrs([
+			...ids.flatMap((id) => ["secondary_career", "secondary_career_skill_points", "secondary_career_skill_to_xp", "secondary_career_bundle_snapshot",
+				"secondary_career_bundle_ledger", "secondary_career_bundle_auto"].map((a) => rowAttr(id, a))),
+			...lids.map((id) => ledgerAttr(id, "ledger_bundle_row")),
+			...careers.flatMap((c) => careerBundleSkills(c).map((k) => `cs_${c}_${k}_mdr_checkbox`)),
+			...skills.map((k) => `${k}_mdr`)
+		], (v) => {
+			const num = (a) => parseInt(v[a], 10) || 0;
+			const updates = {};
+			const put = (a, val) => { if ((v[a] ?? "") !== String(val)) updates[a] = String(val); };
+			const ledgerIds = new Set(lids.map((id) => id.toLowerCase()));
+			const kept = new Set();
+			const warnings = [];
+			ids.forEach((id) => {
+				const career = v[rowAttr(id, "secondary_career")];
+				const data = careerDataMap[career];
+				let stored = {};
+				try { stored = JSON.parse(v[rowAttr(id, "secondary_career_bundle_snapshot")] || "{}") || {}; } catch (e) { stored = {}; }
+				const split = data ? careerBundleSplit(career, data, (k) => v[`cs_${career}_${k}_mdr_checkbox`] === "1", (k) => num(`${k}_mdr`), stored)
+					: { full: 0, grant: 0, convert: 0, complete: false, eligible: [], snapshot: {} };
+				put(rowAttr(id, "secondary_career_bundle_auto"), "1");
+				put(rowAttr(id, "secondary_career_skill_points"), split.grant);
+				put(rowAttr(id, "secondary_career_skill_to_xp"), split.convert > 0 ? split.convert : "");
+				put(rowAttr(id, "secondary_career_bundle_snapshot"), data ? JSON.stringify(split.snapshot) : "");
+				const careerName = data ? changeLogCareerLabel(career) : "";
+				let lid = v[rowAttr(id, "secondary_career_bundle_ledger")] || "";
+				if (split.convert > 0) {
+					/* the row's Ledger entry: kept while it exists, made again if the player deleted it */
+					if (!lid || !ledgerIds.has(lid.toLowerCase())) lid = generateRowID();
+					kept.add(lid.toLowerCase());
+					put(rowAttr(id, "secondary_career_bundle_ledger"), lid);
+					const text = tr("ledger_career_bundle_conversion-u").replace(/%career%/g, careerName).replace(/%points%/g, String(split.convert));
+					Object.assign(updates, {
+						[ledgerAttr(lid, "ledger_choice")]: "skill_xp", [ledgerAttr(lid, "ledger_choice_value")]: String(split.convert),
+						[ledgerAttr(lid, "ledger_choice_description")]: text, [ledgerAttr(lid, "ledger_bundle_row")]: id, [ledgerAttr(lid, "ledger_bundle_lock")]: "1"
+					});
+				} else put(rowAttr(id, "secondary_career_bundle_ledger"), "");
+				/* the warning: one of the five Skills has gone from below 50% to above it, which the bundle may not do (Ledger points may) */
+				split.eligible.forEach((k) => {
+					if (split.snapshot.values[k] < CAREER_BUNDLE_CAP && num(`${k}_mdr`) > CAREER_BUNDLE_CAP) {
+						warnings.push(tr("career_bundle_warning-u").replace(/%career%/g, careerName)
+								.replace(/%skill%/g, changeLogLabel(skillDataMap[k]?.label, k)).replace(/%value%/g, String(num(`${k}_mdr`))));
+					}
+				});
+			});
+			/* a Ledger entry whose row is gone or no longer converts anything */
+			lids.filter((id) => v[ledgerAttr(id, "ledger_bundle_row")] && !kept.has(id.toLowerCase())).forEach((id) => removeRepeatingRow(`repeating_ledger_${id}`));
+			put("trained_skills_warnings_show", warnings.length ? "1" : "0");
+			put("trained_skills_warnings_summary", warnings.join("\n"));
+			if (Object.keys(updates).length) setAttrs(updates);
+		});
+	});
+}));
+on([
+	"change:repeating_secondarycareer:secondary_career add:repeating_secondarycareer remove:repeating_secondarycareer remove:repeating_ledger",
+	...Object.keys(careerDataMap).flatMap((c) => careerBundleSkills(c).map((k) => `change:cs_${c}_${k}_mdr_checkbox`)),
+	...[...new Set(Object.keys(careerDataMap).flatMap(careerBundleSkills))].map((k) => `change:${k}_mdr`)
+].join(" "), () => recalcCareerBundles());
 
 let careerTalentSummaryRecalc = null;	/* the career summary handler; afterAllSets calls it so a stored character is current on open */
 
@@ -73694,6 +74021,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 			initOmnideckPresets();
 			reconcileAmmoTypes();			/* migrate short ammo values before anything reads them */
 			syncMundaneBonus(false);			/* on-open refresh: mundane_bonus_lockflag drives the select's CSS lock and is written only by its watchers */
+			recalcCareerBundles();				/* on-open refresh: the later-Career bundle's Ledger entries and the strip's Warnings row (Todo 98) are written only by change events */
 			recalcSkillPointsRemaining();		/* on-open refresh: the Step 7 pool rows and their warning flags (Todo 40) are written only by change events */
 			initWeaponComputedAttrs();
 			initWeaponManualAttrs();

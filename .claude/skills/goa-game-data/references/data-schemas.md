@@ -67,9 +67,19 @@ placeholder, the same spacer the primary career row uses. The row update also
 clears a stale `secondary_career_skill_to_xp`, because the Ledger sums it across
 rows regardless of what is visible.
 
-Two rules are **not** mechanised: the 50% ceiling on bundle-raised skills, and
-the conversion being locked to that career's Talent Tree. Both are
-GM-adjudicated.
+On a character stamped `career_bundle_rules` (new characters since 2026-12-26,
+Todo 98; ruled by Kameron) both rules are mechanised by `recalcCareerBundles`:
+the row grants only the room the career's four ticked Primary Skills and one
+ticked Secondary have under 50%, counted once the picks are complete from each
+Skill's value then and kept in the row's `secondary_career_bundle_snapshot` (a
+new Secondary is counted from its value when chosen, a new career starts again);
+the rest is written to Skill→XP, shown read-only, with a locked XP Ledger row
+(`skill_xp`, linked by `ledger_bundle_row`); and the row's Career XP Total stops
+at 0, so converted XP pays only for that career's talents. A Skill of the five
+that goes from below 50% to above it shows in the Trained Skills strip's
+Warnings row; the sheet cannot tell bundle points from Ledger points in the SP
+box, so it warns rather than refuses. An older character keeps the hand-entered
+box, no ceiling and an unclamped total (`Documentation/Migrations.md`).
 
 ### DataMap Values That Reach the Player
 

@@ -16,8 +16,8 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 
 ## Text the worker writes for the player to read: the Note box
 - **Markup:** an `.ls-row` holding a `.ls-label-cell.ls-label-note` label and a `.ls-control-cell.ls-note-cell` box with a `.ls-note-text` span (and a hidden copy of the attr for anything that reads its value). The box takes the input colours and border, grows to hold several lines, and wraps the italic text.
-- **Copy from:** the Primary Residence Note (`attr_lifestyle_district_note_mdr`); the safehouse rows' note (`attr_safehouse_district_note_mdr`) is the repeating-row copy, its label sized to the Name / Location column so the box lines up with the columns beside it.
-- **Don't:** leave a note as bare text on the section background (the safehouse note's first fix did, 2026-12-25, Todo 136, and Kameron sent it back), or invent a second note style.
+- **Copy from:** the Primary Residence Note (`attr_lifestyle_district_note_mdr`); the safehouse rows' note (`attr_safehouse_district_note_mdr`) is the repeating-row copy, and the Home District's bonus line (`home_district_hint-u`) the box alone, after its District list. Keep the label at the residence's 60px so the box follows it directly.
+- **Don't:** leave a note as bare text on the section background (the safehouse note's first fix and the Home District bonus line did, 2026-12-25, Todo 136, and Kameron sent both back), widen the label to line the box up with other columns (it left a gap Kameron sent back), or invent a second note style.
 
 ## Trained Skills strip
 - **Markup:** `.sheet-trained-skills-strip` with two rows, `attr_trained_skills_summary` and `attr_trained_skills_duplicates_summary` ("Already trained").

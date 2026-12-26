@@ -53,7 +53,7 @@ From the author's "First Edition author rulings and CS02 addendum v1.1" (approve
 
 ## With the author
 
-Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101), Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86). Q37 (new 2026-12-23, the follow-up to Q36).
+Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101), Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86). Q37 (new 2026-12-23, the follow-up to Q36). Q38 and Q39 (new 2026-12-26, Todo items 60 and 61).
 
 ````
 **Sheet questions for the author (1/5): First Edition**
@@ -97,3 +97,23 @@ Veyra: Echo Signature; Through the Gaps; Trace the Connections; Second Purpose; 
 **Q37. How low can conditions take Speed Rating?** Thanks for Q36: Speed Rating takes the condition penalties. The sheet takes Bloodied, Tired and Majorly Wounded (−10 each) off DEX before (DEX + Athletics%) ÷ 10, and stops the total at −20, so the most a Ghost loses is 2 points of Speed Rating. Volume I §9.3 lets the three reach −30 on Skill and Attribute checks (the final floor), which would cost up to 3 points. Which is it for Speed Rating: −20, −30 like a check, or something else? And do ordinary penalties (gear, environment) lower it too, or only those conditions?
 ````
 
+---
+
+````
+**Sheet questions for the author (1/2): Specialist entry requirements**
+**Q38. Were these entry conditions dropped on purpose?** The sheet's Specialist entry requirements came from an earlier draft, and the First Edition prints fewer of them. Before the sheet drops them, can you confirm each was meant to go?
+Arcane Gunslinger: the sheet also needs Arcana 40%. The book has Firearms 60% (or 50% in two), the capstone and the Bound Focus Rite.
+Bladeweaver: the sheet needs Melee Weapons or Unarmed 60% (or both at 50%), plus Arcana 40%. The book has Melee Weapons 60% only, the capstone and the Rite.
+Soul Forger: the sheet allows Engineering as a third technical skill and also needs Arcana 40%. The book has Arcanotech or Mechanics 60% (or 50% in both) and the capstone.
+Bioforged: the sheet also needs Athletics, Coordination, Melee Weapons or Unarmed 60% (or two at 50%). The book has Alteri, an Alteri Tier 4 capstone, and not at creation.
+The Arcana 40% looked like the gate for careers that do not need Awakening, and Unarmed fits a Bladeweaver who fights empty-handed, so they may have been left out by accident.
+````
+
+---
+
+````
+**Sheet questions for the author (2/2): Career skill lists**
+**Q39. Were the Pathfinder and Soulmender secondary skill swaps intended?** Volume I changes both lists, and each swap sits oddly with its career.
+Pathfinder: Firearms (Rifle) replaces Listen. Yet the Pathfinder talent Hollow Watch still gives a Bonus Die "before a Perception or Listen roll". If the swap stands, should Hollow Watch keep naming Listen?
+Soulmender: Dodge and Firearms (choose one) replace Occult Lore and Spirit Lore. A healer of souls and spirits trading both Lore skills for gunplay seems against the career's theme. Was this meant, or should the Lore skills stay?
+````

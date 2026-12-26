@@ -12174,10 +12174,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	font-weight: bold;
 }
 
-/* Tier: fixed narrow — enough for longest option "Protected Enclave" */
-.ui-dialog .tab-content .charsheet .ls-tier-cell,
-.ui-dialog .tab-content .charsheet .ls-size-cell, 
-.ui-dialog .tab-content .charsheet .ls-zone-cell, 
+/* The Home District's Zone and District lists */
+.ui-dialog .tab-content .charsheet .ls-zone-cell,
 .ui-dialog .tab-content .charsheet .ls-district-cell { flex: 0 0 140px; }
 
 .ui-dialog .tab-content .charsheet .ls-control-cell {
@@ -12194,18 +12192,11 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	border: 1px solid var(--cs_input_border);
 	padding: 0 4px;
 	font-size: 0.9em;
+	/* Roll20's own form styles give a select a bottom margin, which lifted the Home District lists above the box beside them */
+	margin: 0;
 }
 
 .ui-dialog .tab-content .charsheet .ls-district-cell select {
-	width: 100%;
-}
-
-.ui-dialog .tab-content .charsheet .ls-split-cell {
-	flex: 0 0 48px;
-}
-
-.ui-dialog .tab-content .charsheet .ls-split-cell input[type="text"] {
-	text-align: center;
 	width: 100%;
 }
 
@@ -12235,24 +12226,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	font-style: italic;
 	color: var(--cs_input_text);
 	padding: 0 4px;
-}
-
-.ui-dialog .tab-content .charsheet .ls-computed-val {
-	font-size: 0.95em;
-	color: var(--cs_input_text);
-	padding: 0 2px;
-}
-
-.ui-dialog .tab-content .charsheet .ls-display-cell {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background-color: var(--cs_input_bg);
-	border: 1px solid var(--cs_input_border);
-	height: var(--cs_row_height);
-	box-sizing: border-box;
-	padding: 0 4px;
-	width: 140px;
 }
 
 .ui-dialog .tab-content .charsheet .ls-unit {
@@ -12352,11 +12325,23 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .ls-tier     { flex: 0 0 80px; }
 .ui-dialog .tab-content .charsheet .ls-zone     { flex: 0 0 120px; }
 
+/* The Primary Residence in the safehouse design (Kameron, 2026-12-25): no Name column, so its 200px goes to Tier, Zone, Size and Mo. Cost,
+   and District takes what is left */
+.ui-dialog .tab-content .charsheet .sheet-ls-residence .ls-tier     { flex: 0 0 120px; }
+.ui-dialog .tab-content .charsheet .sheet-ls-residence .ls-zone     { flex: 0 0 170px; }
+.ui-dialog .tab-content .charsheet .sheet-ls-residence .ls-district { flex: 1 1 auto; min-width: 0; }
+.ui-dialog .tab-content .charsheet .sheet-ls-residence .ls-size     { flex: 0 0 110px; }
+.ui-dialog .tab-content .charsheet .sheet-ls-residence .ls-cost     { flex: 0 0 80px; }
+.ui-dialog .tab-content .charsheet .sheet-ls-residence {
+	margin-bottom: 2px;
+}
+
 .ui-dialog .tab-content .charsheet .ls-safehouse-district-cell {
 	position: relative;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-lifestyle-safehouse-header .flex-row,
+.ui-dialog .tab-content .charsheet .sheet-ls-residence-row .flex-row,
 .ui-dialog .tab-content .charsheet .repeating_safehouses .flex-row {
 	display: flex; flex-wrap: nowrap; flex-direction: row;
 	align-items: center; width: 100%; height: var(--cs_row_height);
@@ -12393,7 +12378,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* ── Feature & Amenity data rows — input bg matching weapon rows ── */
 .ui-dialog .tab-content .charsheet .repeating_lifestylefeatures .flex-cell,
 .ui-dialog .tab-content .charsheet .repeating_lifestyleamenities .flex-cell,
-.ui-dialog .tab-content .charsheet .repeating_safehouses .flex-cell {
+.ui-dialog .tab-content .charsheet .repeating_safehouses .flex-cell,
+.ui-dialog .tab-content .charsheet .sheet-ls-residence-row .flex-cell {
 	background-color: var(--cs_input_bg);
 	color: var(--cs_input_text);
 }

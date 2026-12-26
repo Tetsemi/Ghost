@@ -35434,384 +35434,389 @@
 				<div class="sheet-section-body">
 					<div class="sheet-section sheet-lifestyle-primary-grid">
 
-						<!-- Row 1: Tier | Zone | District -->
-						<div class="ls-row ls-row-main">
-							<div class="ls-label-cell"><span data-i18n="lifestyle_tier-u">Tier</span></div>
-							<div class="ls-control-cell ls-tier-cell">
-								<select name="attr_lifestyle_tier">
-									<option value="streets"           data-i18n="lifestyle_tier_streets-u">Streets</option>
-									<option value="squatter"          data-i18n="lifestyle_tier_squatter-u">Squatter</option>
-									<option value="low"               data-i18n="lifestyle_tier_low-u">Low</option>
-									<option value="middle" selected   data-i18n="lifestyle_tier_middle-u">Middle</option>
-									<option value="high"              data-i18n="lifestyle_tier_high-u">High</option>
-									<option value="luxury"            data-i18n="lifestyle_tier_luxury-u">Luxury</option>
-									<option value="protected_enclave" data-i18n="lifestyle_tier_protected_enclave-u">Protected Enclave</option>
-								</select>
-							</div>
-							<!-- Tier, then Zone, then District (Todo 137): a hidden copy of the Tier drives which Zone and District lists show -->
-							<input type="hidden" class="sheet-ls-tier-ctrl" name="attr_lifestyle_tier" value="middle"/>
-							<div class="ls-label-cell sheet-ls-location"><span data-i18n="lifestyle_zone-u">Zone</span></div>
-							<input type="hidden" name="attr_lifestyle_zone" value=""/>
-							<div class="ls-control-cell ls-zone-cell sheet-ls-location">
-								<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
-									<select name="attr_lifestyle_zone_select">
-										<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
-										<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
-										<option value="ashfall"   data-i18n="zone_ashfall-u">Ashfall Expanse</option>
-										<option value="bay"       data-i18n="zone_bay-u">Bay &amp; Industrial</option>
-										<option value="fringe"    data-i18n="zone_fringe-u">Fringe Districts</option>
-										<option value="midline"   data-i18n="zone_midline-u">Midline Districts</option>
-										<option value="periphery" data-i18n="zone_periphery-u">Periphery</option>
-									</select>
-								</div>
-								<div class="sheet-ls-tier-group sheet-ls-tier-low">
-									<select name="attr_lifestyle_zone_select">
-										<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
-										<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
-										<option value="ashfall"   data-i18n="zone_ashfall-u">Ashfall Expanse</option>
-										<option value="bay"       data-i18n="zone_bay-u">Bay &amp; Industrial</option>
-										<option value="fringe"    data-i18n="zone_fringe-u">Fringe Districts</option>
-										<option value="midline"   data-i18n="zone_midline-u">Midline Districts</option>
-										<option value="periphery" data-i18n="zone_periphery-u">Periphery</option>
-									</select>
-								</div>
-								<div class="sheet-ls-tier-group sheet-ls-tier-middle">
-									<select name="attr_lifestyle_zone_select">
-										<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
-										<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
-										<option value="ashfall"   data-i18n="zone_ashfall-u">Ashfall Expanse</option>
-										<option value="bay"       data-i18n="zone_bay-u">Bay &amp; Industrial</option>
-										<option value="core"      data-i18n="zone_core-u">Core Districts</option>
-										<option value="fringe"    data-i18n="zone_fringe-u">Fringe Districts</option>
-										<option value="midline"   data-i18n="zone_midline-u">Midline Districts</option>
-										<option value="periphery" data-i18n="zone_periphery-u">Periphery</option>
-									</select>
-								</div>
-								<div class="sheet-ls-tier-group sheet-ls-tier-high">
-									<select name="attr_lifestyle_zone_select">
-										<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
-										<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
-										<option value="ashfall"   data-i18n="zone_ashfall-u">Ashfall Expanse</option>
-										<option value="bay"       data-i18n="zone_bay-u">Bay &amp; Industrial</option>
-										<option value="core"      data-i18n="zone_core-u">Core Districts</option>
-										<option value="midline"   data-i18n="zone_midline-u">Midline Districts</option>
-										<option value="prestige"  data-i18n="zone_prestige-u">Prestige Districts</option>
-									</select>
-								</div>
-								<div class="sheet-ls-tier-group sheet-ls-tier-luxury">
-									<select name="attr_lifestyle_zone_select">
-										<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
-										<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
-										<option value="core"      data-i18n="zone_core-u">Core Districts</option>
-										<option value="prestige"  data-i18n="zone_prestige-u">Prestige Districts</option>
-									</select>
-								</div>
-								<div class="sheet-ls-tier-group sheet-ls-tier-protected_enclave">
-									<select name="attr_lifestyle_zone_select">
-										<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
-										<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
-										<option value="prestige"  data-i18n="zone_prestige-u">Prestige Districts</option>
-									</select>
+						<!-- One row in the safehouse design (Kameron, 2026-12-25): a header, then Tier | Zone | District | Size | Slots | ÷ | Mo. Cost, with the Note
+							 and the Home District under it. Tier, then Zone, then District (Todo 137): a hidden copy of the Tier drives which Zone and District lists
+							 show, and hides Zone and District for Streets, in the header as in the row -->
+						<div class="sheet-ls-residence">
+							<div class="sheet-lifestyle-safehouse-header">
+								<div class="flex-row">
+									<input type="hidden" class="sheet-ls-tier-ctrl" name="attr_lifestyle_tier" value="middle"/>
+									<div class="flex-cell ls-tier"><span data-i18n="lifestyle_tier-u">Tier</span></div>
+									<div class="flex-cell ls-zone sheet-ls-location"><span data-i18n="lifestyle_zone-u">Zone</span></div>
+									<div class="flex-cell ls-district sheet-ls-location"><span data-i18n="lifestyle_district-u">District</span></div>
+									<div class="flex-cell ls-size"><span data-i18n="lifestyle_size-u">Size</span></div>
+									<div class="flex-cell ls-slots"><span data-i18n="lifestyle_slots-u">Slots</span></div>
+									<div class="flex-cell ls-split"><span data-i18n="lifestyle_split-u">÷</span></div>
+									<div class="flex-cell ls-cost"><span data-i18n="lifestyle_monthly_cost-u">Mo. Cost</span></div>
 								</div>
 							</div>
-							<div class="ls-label-cell sheet-ls-location"><span data-i18n="lifestyle_district-u">District</span></div>
-							<div class="ls-control-cell ls-district-cell sheet-ls-location">
+							<div class="sheet-ls-residence-row">
+								<div class="flex-row">
+									<div class="flex-cell ls-tier">
+										<select name="attr_lifestyle_tier">
+											<option value="streets"           data-i18n="lifestyle_tier_streets-u">Streets</option>
+											<option value="squatter"          data-i18n="lifestyle_tier_squatter-u">Squatter</option>
+											<option value="low"               data-i18n="lifestyle_tier_low-u">Low</option>
+											<option value="middle" selected   data-i18n="lifestyle_tier_middle-u">Middle</option>
+											<option value="high"              data-i18n="lifestyle_tier_high-u">High</option>
+											<option value="luxury"            data-i18n="lifestyle_tier_luxury-u">Luxury</option>
+											<option value="protected_enclave" data-i18n="lifestyle_tier_protected_enclave-u">Protected Enclave</option>
+										</select>
+									</div>
+									<input type="hidden" class="sheet-ls-tier-ctrl" name="attr_lifestyle_tier" value="middle"/>
+									<input type="hidden" name="attr_lifestyle_zone" value=""/>
+									<div class="flex-cell ls-zone ls-zone-cell sheet-ls-location">
+										<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
+											<select name="attr_lifestyle_zone_select">
+												<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
+												<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
+												<option value="ashfall"   data-i18n="zone_ashfall-u">Ashfall Expanse</option>
+												<option value="bay"       data-i18n="zone_bay-u">Bay &amp; Industrial</option>
+												<option value="fringe"    data-i18n="zone_fringe-u">Fringe Districts</option>
+												<option value="midline"   data-i18n="zone_midline-u">Midline Districts</option>
+												<option value="periphery" data-i18n="zone_periphery-u">Periphery</option>
+											</select>
+										</div>
+										<div class="sheet-ls-tier-group sheet-ls-tier-low">
+											<select name="attr_lifestyle_zone_select">
+												<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
+												<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
+												<option value="ashfall"   data-i18n="zone_ashfall-u">Ashfall Expanse</option>
+												<option value="bay"       data-i18n="zone_bay-u">Bay &amp; Industrial</option>
+												<option value="fringe"    data-i18n="zone_fringe-u">Fringe Districts</option>
+												<option value="midline"   data-i18n="zone_midline-u">Midline Districts</option>
+												<option value="periphery" data-i18n="zone_periphery-u">Periphery</option>
+											</select>
+										</div>
+										<div class="sheet-ls-tier-group sheet-ls-tier-middle">
+											<select name="attr_lifestyle_zone_select">
+												<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
+												<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
+												<option value="ashfall"   data-i18n="zone_ashfall-u">Ashfall Expanse</option>
+												<option value="bay"       data-i18n="zone_bay-u">Bay &amp; Industrial</option>
+												<option value="core"      data-i18n="zone_core-u">Core Districts</option>
+												<option value="fringe"    data-i18n="zone_fringe-u">Fringe Districts</option>
+												<option value="midline"   data-i18n="zone_midline-u">Midline Districts</option>
+												<option value="periphery" data-i18n="zone_periphery-u">Periphery</option>
+											</select>
+										</div>
+										<div class="sheet-ls-tier-group sheet-ls-tier-high">
+											<select name="attr_lifestyle_zone_select">
+												<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
+												<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
+												<option value="ashfall"   data-i18n="zone_ashfall-u">Ashfall Expanse</option>
+												<option value="bay"       data-i18n="zone_bay-u">Bay &amp; Industrial</option>
+												<option value="core"      data-i18n="zone_core-u">Core Districts</option>
+												<option value="midline"   data-i18n="zone_midline-u">Midline Districts</option>
+												<option value="prestige"  data-i18n="zone_prestige-u">Prestige Districts</option>
+											</select>
+										</div>
+										<div class="sheet-ls-tier-group sheet-ls-tier-luxury">
+											<select name="attr_lifestyle_zone_select">
+												<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
+												<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
+												<option value="core"      data-i18n="zone_core-u">Core Districts</option>
+												<option value="prestige"  data-i18n="zone_prestige-u">Prestige Districts</option>
+											</select>
+										</div>
+										<div class="sheet-ls-tier-group sheet-ls-tier-protected_enclave">
+											<select name="attr_lifestyle_zone_select">
+												<option value="" data-i18n="lifestyle_select_zone-u">— Zone —</option>
+												<option value="arcology"  data-i18n="zone_arcology-u">Arcologies</option>
+												<option value="prestige"  data-i18n="zone_prestige-u">Prestige Districts</option>
+											</select>
+										</div>
+									</div>
+									<div class="flex-cell ls-district ls-district-cell sheet-ls-location">
 
-								<!-- Per-zone district selects — CSS hides all, shows matching zone -->
-								<div class="lifestyle-district-group district-zone-arcology">
-									<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
-										<select name="attr_lifestyle_district_arcology">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="hollowspire"         data-i18n="district_hollowspire-u">Hollowspire</option>
+										<!-- Per-zone district selects — CSS hides all, shows matching zone -->
+										<div class="lifestyle-district-group district-zone-arcology">
+											<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
+												<select name="attr_lifestyle_district_arcology">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="hollowspire"         data-i18n="district_hollowspire-u">Hollowspire</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-low">
+												<select name="attr_lifestyle_district_arcology">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="civic_crown"         data-i18n="district_civic_crown-u">Civic Crown</option>
+													<option value="hollowspire"         data-i18n="district_hollowspire-u">Hollowspire</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-middle">
+												<select name="attr_lifestyle_district_arcology">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="civic_crown"         data-i18n="district_civic_crown-u">Civic Crown</option>
+													<option value="hollowspire"         data-i18n="district_hollowspire-u">Hollowspire</option>
+													<option value="praxis_spire"        data-i18n="district_praxis_spire-u">Praxis Spire</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-high">
+												<select name="attr_lifestyle_district_arcology">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="luminous_reliquary"  data-i18n="district_luminous_reliquary-u">Luminous Reliquary</option>
+													<option value="praxis_spire"        data-i18n="district_praxis_spire-u">Praxis Spire</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-luxury">
+												<select name="attr_lifestyle_district_arcology">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="luminous_reliquary"  data-i18n="district_luminous_reliquary-u">Luminous Reliquary</option>
+													<option value="praxis_spire"        data-i18n="district_praxis_spire-u">Praxis Spire</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-protected_enclave">
+												<select name="attr_lifestyle_district_arcology">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="luminous_reliquary"  data-i18n="district_luminous_reliquary-u">Luminous Reliquary</option>
+												</select>
+											</div>
+										</div>
+										<div class="lifestyle-district-group district-zone-ashfall">
+											<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
+												<select name="attr_lifestyle_district_ashfall">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="cinderpoint"         data-i18n="district_cinderpoint-u">Cinderpoint</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-low">
+												<select name="attr_lifestyle_district_ashfall">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="breakwater_reach"    data-i18n="district_breakwater_reach-u">Breakwater Reach</option>
+													<option value="cinderpoint"         data-i18n="district_cinderpoint-u">Cinderpoint</option>
+													<option value="crownshore_parklands" data-i18n="district_crownshore_parklands-u">Crownshore Parklands</option>
+													<option value="greybridge_hold"     data-i18n="district_greybridge_hold-u">Greybridge Hold</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-middle">
+												<select name="attr_lifestyle_district_ashfall">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="breakwater_reach"    data-i18n="district_breakwater_reach-u">Breakwater Reach</option>
+													<option value="cinderpoint"         data-i18n="district_cinderpoint-u">Cinderpoint</option>
+													<option value="crownshore_parklands" data-i18n="district_crownshore_parklands-u">Crownshore Parklands</option>
+													<option value="greybridge_hold"     data-i18n="district_greybridge_hold-u">Greybridge Hold</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-high">
+												<select name="attr_lifestyle_district_ashfall">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="breakwater_reach"    data-i18n="district_breakwater_reach-u">Breakwater Reach</option>
+													<option value="crownshore_parklands" data-i18n="district_crownshore_parklands-u">Crownshore Parklands</option>
+												</select>
+											</div>
+										</div>
+										<div class="lifestyle-district-group district-zone-bay">
+											<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
+												<select name="attr_lifestyle_district_bay">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="ironwake_flats"      data-i18n="district_ironwake_flats-u">Ironwake Flats</option>
+													<option value="verdant_reach"       data-i18n="district_verdant_reach-u">Verdant Reach</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-low">
+												<select name="attr_lifestyle_district_bay">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="bayside_heights"     data-i18n="district_bayside_heights-u">Bayside Heights</option>
+													<option value="driftmarrow"         data-i18n="district_driftmarrow-u">Driftmarrow</option>
+													<option value="halcyon_quay"        data-i18n="district_halcyon_quay-u">Halcyon Quay</option>
+													<option value="ironwake_flats"      data-i18n="district_ironwake_flats-u">Ironwake Flats</option>
+													<option value="verdant_reach"       data-i18n="district_verdant_reach-u">Verdant Reach</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-middle">
+												<select name="attr_lifestyle_district_bay">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="bayside_heights"     data-i18n="district_bayside_heights-u">Bayside Heights</option>
+													<option value="driftmarrow"         data-i18n="district_driftmarrow-u">Driftmarrow</option>
+													<option value="halcyon_quay"        data-i18n="district_halcyon_quay-u">Halcyon Quay</option>
+													<option value="ironwake_flats"      data-i18n="district_ironwake_flats-u">Ironwake Flats</option>
+													<option value="verdant_reach"       data-i18n="district_verdant_reach-u">Verdant Reach</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-high">
+												<select name="attr_lifestyle_district_bay">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="bayside_heights"     data-i18n="district_bayside_heights-u">Bayside Heights</option>
+													<option value="driftmarrow"         data-i18n="district_driftmarrow-u">Driftmarrow</option>
+												</select>
+											</div>
+										</div>
+										<div class="lifestyle-district-group district-zone-core">
+											<div class="sheet-ls-tier-group sheet-ls-tier-middle">
+												<select name="attr_lifestyle_district_core">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="bastion_circle"      data-i18n="district_bastion_circle-u">Bastion Circle</option>
+													<option value="writstone_circle"    data-i18n="district_writstone_circle-u">Writstone Circle</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-high">
+												<select name="attr_lifestyle_district_core">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="bastion_circle"      data-i18n="district_bastion_circle-u">Bastion Circle</option>
+													<option value="civic_meridian"      data-i18n="district_civic_meridian-u">Civic Meridian</option>
+													<option value="pinnacle_ward"       data-i18n="district_pinnacle_ward-u">Pinnacle Ward</option>
+													<option value="sovereign_row"       data-i18n="district_sovereign_row-u">Sovereign Row</option>
+													<option value="writstone_circle"    data-i18n="district_writstone_circle-u">Writstone Circle</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-luxury">
+												<select name="attr_lifestyle_district_core">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="pinnacle_ward"       data-i18n="district_pinnacle_ward-u">Pinnacle Ward</option>
+													<option value="sovereign_row"       data-i18n="district_sovereign_row-u">Sovereign Row</option>
+													<option value="writstone_circle"    data-i18n="district_writstone_circle-u">Writstone Circle</option>
+												</select>
+											</div>
+										</div>
+										<div class="lifestyle-district-group district-zone-fringe">
+											<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
+												<select name="attr_lifestyle_district_fringe">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="greenveil_district"  data-i18n="district_greenveil_district-u">Greenveil District</option>
+													<option value="hollowfield"         data-i18n="district_hollowfield-u">Hollowfield</option>
+													<option value="the_stacks"          data-i18n="district_the_stacks-u">The Stacks</option>
+													<option value="tidebreak_sector"    data-i18n="district_tidebreak_sector-u">Tidebreak Sector</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-low">
+												<select name="attr_lifestyle_district_fringe">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="greenveil_district"  data-i18n="district_greenveil_district-u">Greenveil District</option>
+													<option value="hollowfield"         data-i18n="district_hollowfield-u">Hollowfield</option>
+													<option value="kilnreach"           data-i18n="district_kilnreach-u">Kilnreach</option>
+													<option value="the_stacks"          data-i18n="district_the_stacks-u">The Stacks</option>
+													<option value="tidebreak_sector"    data-i18n="district_tidebreak_sector-u">Tidebreak Sector</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-middle">
+												<select name="attr_lifestyle_district_fringe">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="greenveil_district"  data-i18n="district_greenveil_district-u">Greenveil District</option>
+													<option value="hollowfield"         data-i18n="district_hollowfield-u">Hollowfield</option>
+													<option value="kilnreach"           data-i18n="district_kilnreach-u">Kilnreach</option>
+													<option value="tidebreak_sector"    data-i18n="district_tidebreak_sector-u">Tidebreak Sector</option>
+												</select>
+											</div>
+										</div>
+										<div class="lifestyle-district-group district-zone-midline">
+											<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
+												<select name="attr_lifestyle_district_midline">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="merchants_row"       data-i18n="district_merchants_row-u">Merchant's Row</option>
+													<option value="midlight"            data-i18n="district_midlight-u">Midlight</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-low">
+												<select name="attr_lifestyle_district_midline">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="crossline_ward"      data-i18n="district_crossline_ward-u">Crossline Ward</option>
+													<option value="merchants_row"       data-i18n="district_merchants_row-u">Merchant's Row</option>
+													<option value="midlight"            data-i18n="district_midlight-u">Midlight</option>
+													<option value="spirebelt_commons"   data-i18n="district_spirebelt_commons-u">Spirebelt Commons</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-middle">
+												<select name="attr_lifestyle_district_midline">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="crossline_ward"      data-i18n="district_crossline_ward-u">Crossline Ward</option>
+													<option value="merchants_row"       data-i18n="district_merchants_row-u">Merchant's Row</option>
+													<option value="midlight"            data-i18n="district_midlight-u">Midlight</option>
+													<option value="spirebelt_commons"   data-i18n="district_spirebelt_commons-u">Spirebelt Commons</option>
+													<option value="veilcrest"           data-i18n="district_veilcrest-u">Veilcrest</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-high">
+												<select name="attr_lifestyle_district_midline">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="crossline_ward"      data-i18n="district_crossline_ward-u">Crossline Ward</option>
+													<option value="spirebelt_commons"   data-i18n="district_spirebelt_commons-u">Spirebelt Commons</option>
+													<option value="veilcrest"           data-i18n="district_veilcrest-u">Veilcrest</option>
+												</select>
+											</div>
+										</div>
+										<div class="lifestyle-district-group district-zone-periphery">
+											<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
+												<select name="attr_lifestyle_district_periphery">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="portfall_flats"      data-i18n="district_portfall_flats-u">Portfall Flats</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-low">
+												<select name="attr_lifestyle_district_periphery">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="ashline_corridor"    data-i18n="district_ashline_corridor-u">Ashline Corridor</option>
+													<option value="bramble_district"    data-i18n="district_bramble_district-u">Bramble District</option>
+													<option value="meridian_reach"      data-i18n="district_meridian_reach-u">Meridian Reach</option>
+													<option value="portfall_flats"      data-i18n="district_portfall_flats-u">Portfall Flats</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-middle">
+												<select name="attr_lifestyle_district_periphery">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="ashline_corridor"    data-i18n="district_ashline_corridor-u">Ashline Corridor</option>
+													<option value="bramble_district"    data-i18n="district_bramble_district-u">Bramble District</option>
+													<option value="meridian_reach"      data-i18n="district_meridian_reach-u">Meridian Reach</option>
+													<option value="portfall_flats"      data-i18n="district_portfall_flats-u">Portfall Flats</option>
+												</select>
+											</div>
+										</div>
+										<div class="lifestyle-district-group district-zone-prestige">
+											<div class="sheet-ls-tier-group sheet-ls-tier-high">
+												<select name="attr_lifestyle_district_prestige">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="azurefall_coast"     data-i18n="district_azurefall_coast-u">Azurefall Coast</option>
+													<option value="glasswake_terrace"   data-i18n="district_glasswake_terrace-u">Glasswake Terrace</option>
+													<option value="spirecrest_enclaves" data-i18n="district_spirecrest_enclaves-u">Spirecrest Enclaves</option>
+													<option value="veilspire_hill"      data-i18n="district_veilspire_hill-u">Veilspire Hill</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-luxury">
+												<select name="attr_lifestyle_district_prestige">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="azurefall_coast"     data-i18n="district_azurefall_coast-u">Azurefall Coast</option>
+													<option value="glasswake_terrace"   data-i18n="district_glasswake_terrace-u">Glasswake Terrace</option>
+													<option value="spirecrest_enclaves" data-i18n="district_spirecrest_enclaves-u">Spirecrest Enclaves</option>
+													<option value="veilspire_hill"      data-i18n="district_veilspire_hill-u">Veilspire Hill</option>
+												</select>
+											</div>
+											<div class="sheet-ls-tier-group sheet-ls-tier-protected_enclave">
+												<select name="attr_lifestyle_district_prestige">
+													<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
+													<option value="azurefall_coast"     data-i18n="district_azurefall_coast-u">Azurefall Coast</option>
+													<option value="spirecrest_enclaves" data-i18n="district_spirecrest_enclaves-u">Spirecrest Enclaves</option>
+													<option value="veilspire_hill"      data-i18n="district_veilspire_hill-u">Veilspire Hill</option>
+												</select>
+											</div>
+										</div>
+										<!-- Resolved district key (written by sheet worker) -->
+										<input type="hidden" name="attr_lifestyle_district_mdr" value=""/>
+									</div>
+									<div class="flex-cell ls-size">
+										<select name="attr_lifestyle_size">
+											<option value="studio"    data-i18n="lifestyle_size_studio-u">Studio</option>
+											<option value="apartment" selected data-i18n="lifestyle_size_apartment-u">Apartment</option>
+											<option value="residence" data-i18n="lifestyle_size_residence-u">Residence</option>
+											<option value="compound"  data-i18n="lifestyle_size_compound-u">Compound</option>
 										</select>
 									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-low">
-										<select name="attr_lifestyle_district_arcology">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="civic_crown"         data-i18n="district_civic_crown-u">Civic Crown</option>
-											<option value="hollowspire"         data-i18n="district_hollowspire-u">Hollowspire</option>
-										</select>
+									<div class="flex-cell ls-slots">
+										<input type="hidden" name="attr_lifestyle_slots_total_mdr" value="0"/>
+										<input type="hidden" name="attr_lifestyle_slots_used_mdr"  value="0"/>
+										<span name="attr_lifestyle_slots_used_mdr"></span><span class="ls-unit">/</span><span name="attr_lifestyle_slots_total_mdr"></span>
 									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-middle">
-										<select name="attr_lifestyle_district_arcology">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="civic_crown"         data-i18n="district_civic_crown-u">Civic Crown</option>
-											<option value="hollowspire"         data-i18n="district_hollowspire-u">Hollowspire</option>
-											<option value="praxis_spire"        data-i18n="district_praxis_spire-u">Praxis Spire</option>
-										</select>
+									<div class="flex-cell ls-split">
+										<input type="text" name="attr_lifestyle_split" value="1"/>
 									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-high">
-										<select name="attr_lifestyle_district_arcology">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="luminous_reliquary"  data-i18n="district_luminous_reliquary-u">Luminous Reliquary</option>
-											<option value="praxis_spire"        data-i18n="district_praxis_spire-u">Praxis Spire</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-luxury">
-										<select name="attr_lifestyle_district_arcology">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="luminous_reliquary"  data-i18n="district_luminous_reliquary-u">Luminous Reliquary</option>
-											<option value="praxis_spire"        data-i18n="district_praxis_spire-u">Praxis Spire</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-protected_enclave">
-										<select name="attr_lifestyle_district_arcology">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="luminous_reliquary"  data-i18n="district_luminous_reliquary-u">Luminous Reliquary</option>
-										</select>
+									<div class="flex-cell ls-cost">
+										<input type="hidden" name="attr_lifestyle_base_cost_mdr"   value=""/>
+										<input type="hidden" name="attr_lifestyle_final_cost_mdr"  value=""/>
+										<span name="attr_lifestyle_final_cost_mdr"></span>
 									</div>
 								</div>
-								<div class="lifestyle-district-group district-zone-ashfall">
-									<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
-										<select name="attr_lifestyle_district_ashfall">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="cinderpoint"         data-i18n="district_cinderpoint-u">Cinderpoint</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-low">
-										<select name="attr_lifestyle_district_ashfall">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="breakwater_reach"    data-i18n="district_breakwater_reach-u">Breakwater Reach</option>
-											<option value="cinderpoint"         data-i18n="district_cinderpoint-u">Cinderpoint</option>
-											<option value="crownshore_parklands" data-i18n="district_crownshore_parklands-u">Crownshore Parklands</option>
-											<option value="greybridge_hold"     data-i18n="district_greybridge_hold-u">Greybridge Hold</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-middle">
-										<select name="attr_lifestyle_district_ashfall">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="breakwater_reach"    data-i18n="district_breakwater_reach-u">Breakwater Reach</option>
-											<option value="cinderpoint"         data-i18n="district_cinderpoint-u">Cinderpoint</option>
-											<option value="crownshore_parklands" data-i18n="district_crownshore_parklands-u">Crownshore Parklands</option>
-											<option value="greybridge_hold"     data-i18n="district_greybridge_hold-u">Greybridge Hold</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-high">
-										<select name="attr_lifestyle_district_ashfall">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="breakwater_reach"    data-i18n="district_breakwater_reach-u">Breakwater Reach</option>
-											<option value="crownshore_parklands" data-i18n="district_crownshore_parklands-u">Crownshore Parklands</option>
-										</select>
-									</div>
-								</div>
-								<div class="lifestyle-district-group district-zone-bay">
-									<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
-										<select name="attr_lifestyle_district_bay">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="ironwake_flats"      data-i18n="district_ironwake_flats-u">Ironwake Flats</option>
-											<option value="verdant_reach"       data-i18n="district_verdant_reach-u">Verdant Reach</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-low">
-										<select name="attr_lifestyle_district_bay">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="bayside_heights"     data-i18n="district_bayside_heights-u">Bayside Heights</option>
-											<option value="driftmarrow"         data-i18n="district_driftmarrow-u">Driftmarrow</option>
-											<option value="halcyon_quay"        data-i18n="district_halcyon_quay-u">Halcyon Quay</option>
-											<option value="ironwake_flats"      data-i18n="district_ironwake_flats-u">Ironwake Flats</option>
-											<option value="verdant_reach"       data-i18n="district_verdant_reach-u">Verdant Reach</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-middle">
-										<select name="attr_lifestyle_district_bay">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="bayside_heights"     data-i18n="district_bayside_heights-u">Bayside Heights</option>
-											<option value="driftmarrow"         data-i18n="district_driftmarrow-u">Driftmarrow</option>
-											<option value="halcyon_quay"        data-i18n="district_halcyon_quay-u">Halcyon Quay</option>
-											<option value="ironwake_flats"      data-i18n="district_ironwake_flats-u">Ironwake Flats</option>
-											<option value="verdant_reach"       data-i18n="district_verdant_reach-u">Verdant Reach</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-high">
-										<select name="attr_lifestyle_district_bay">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="bayside_heights"     data-i18n="district_bayside_heights-u">Bayside Heights</option>
-											<option value="driftmarrow"         data-i18n="district_driftmarrow-u">Driftmarrow</option>
-										</select>
-									</div>
-								</div>
-								<div class="lifestyle-district-group district-zone-core">
-									<div class="sheet-ls-tier-group sheet-ls-tier-middle">
-										<select name="attr_lifestyle_district_core">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="bastion_circle"      data-i18n="district_bastion_circle-u">Bastion Circle</option>
-											<option value="writstone_circle"    data-i18n="district_writstone_circle-u">Writstone Circle</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-high">
-										<select name="attr_lifestyle_district_core">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="bastion_circle"      data-i18n="district_bastion_circle-u">Bastion Circle</option>
-											<option value="civic_meridian"      data-i18n="district_civic_meridian-u">Civic Meridian</option>
-											<option value="pinnacle_ward"       data-i18n="district_pinnacle_ward-u">Pinnacle Ward</option>
-											<option value="sovereign_row"       data-i18n="district_sovereign_row-u">Sovereign Row</option>
-											<option value="writstone_circle"    data-i18n="district_writstone_circle-u">Writstone Circle</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-luxury">
-										<select name="attr_lifestyle_district_core">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="pinnacle_ward"       data-i18n="district_pinnacle_ward-u">Pinnacle Ward</option>
-											<option value="sovereign_row"       data-i18n="district_sovereign_row-u">Sovereign Row</option>
-											<option value="writstone_circle"    data-i18n="district_writstone_circle-u">Writstone Circle</option>
-										</select>
-									</div>
-								</div>
-								<div class="lifestyle-district-group district-zone-fringe">
-									<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
-										<select name="attr_lifestyle_district_fringe">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="greenveil_district"  data-i18n="district_greenveil_district-u">Greenveil District</option>
-											<option value="hollowfield"         data-i18n="district_hollowfield-u">Hollowfield</option>
-											<option value="the_stacks"          data-i18n="district_the_stacks-u">The Stacks</option>
-											<option value="tidebreak_sector"    data-i18n="district_tidebreak_sector-u">Tidebreak Sector</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-low">
-										<select name="attr_lifestyle_district_fringe">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="greenveil_district"  data-i18n="district_greenveil_district-u">Greenveil District</option>
-											<option value="hollowfield"         data-i18n="district_hollowfield-u">Hollowfield</option>
-											<option value="kilnreach"           data-i18n="district_kilnreach-u">Kilnreach</option>
-											<option value="the_stacks"          data-i18n="district_the_stacks-u">The Stacks</option>
-											<option value="tidebreak_sector"    data-i18n="district_tidebreak_sector-u">Tidebreak Sector</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-middle">
-										<select name="attr_lifestyle_district_fringe">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="greenveil_district"  data-i18n="district_greenveil_district-u">Greenveil District</option>
-											<option value="hollowfield"         data-i18n="district_hollowfield-u">Hollowfield</option>
-											<option value="kilnreach"           data-i18n="district_kilnreach-u">Kilnreach</option>
-											<option value="tidebreak_sector"    data-i18n="district_tidebreak_sector-u">Tidebreak Sector</option>
-										</select>
-									</div>
-								</div>
-								<div class="lifestyle-district-group district-zone-midline">
-									<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
-										<select name="attr_lifestyle_district_midline">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="merchants_row"       data-i18n="district_merchants_row-u">Merchant's Row</option>
-											<option value="midlight"            data-i18n="district_midlight-u">Midlight</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-low">
-										<select name="attr_lifestyle_district_midline">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="crossline_ward"      data-i18n="district_crossline_ward-u">Crossline Ward</option>
-											<option value="merchants_row"       data-i18n="district_merchants_row-u">Merchant's Row</option>
-											<option value="midlight"            data-i18n="district_midlight-u">Midlight</option>
-											<option value="spirebelt_commons"   data-i18n="district_spirebelt_commons-u">Spirebelt Commons</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-middle">
-										<select name="attr_lifestyle_district_midline">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="crossline_ward"      data-i18n="district_crossline_ward-u">Crossline Ward</option>
-											<option value="merchants_row"       data-i18n="district_merchants_row-u">Merchant's Row</option>
-											<option value="midlight"            data-i18n="district_midlight-u">Midlight</option>
-											<option value="spirebelt_commons"   data-i18n="district_spirebelt_commons-u">Spirebelt Commons</option>
-											<option value="veilcrest"           data-i18n="district_veilcrest-u">Veilcrest</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-high">
-										<select name="attr_lifestyle_district_midline">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="crossline_ward"      data-i18n="district_crossline_ward-u">Crossline Ward</option>
-											<option value="spirebelt_commons"   data-i18n="district_spirebelt_commons-u">Spirebelt Commons</option>
-											<option value="veilcrest"           data-i18n="district_veilcrest-u">Veilcrest</option>
-										</select>
-									</div>
-								</div>
-								<div class="lifestyle-district-group district-zone-periphery">
-									<div class="sheet-ls-tier-group sheet-ls-tier-squatter">
-										<select name="attr_lifestyle_district_periphery">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="portfall_flats"      data-i18n="district_portfall_flats-u">Portfall Flats</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-low">
-										<select name="attr_lifestyle_district_periphery">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="ashline_corridor"    data-i18n="district_ashline_corridor-u">Ashline Corridor</option>
-											<option value="bramble_district"    data-i18n="district_bramble_district-u">Bramble District</option>
-											<option value="meridian_reach"      data-i18n="district_meridian_reach-u">Meridian Reach</option>
-											<option value="portfall_flats"      data-i18n="district_portfall_flats-u">Portfall Flats</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-middle">
-										<select name="attr_lifestyle_district_periphery">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="ashline_corridor"    data-i18n="district_ashline_corridor-u">Ashline Corridor</option>
-											<option value="bramble_district"    data-i18n="district_bramble_district-u">Bramble District</option>
-											<option value="meridian_reach"      data-i18n="district_meridian_reach-u">Meridian Reach</option>
-											<option value="portfall_flats"      data-i18n="district_portfall_flats-u">Portfall Flats</option>
-										</select>
-									</div>
-								</div>
-								<div class="lifestyle-district-group district-zone-prestige">
-									<div class="sheet-ls-tier-group sheet-ls-tier-high">
-										<select name="attr_lifestyle_district_prestige">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="azurefall_coast"     data-i18n="district_azurefall_coast-u">Azurefall Coast</option>
-											<option value="glasswake_terrace"   data-i18n="district_glasswake_terrace-u">Glasswake Terrace</option>
-											<option value="spirecrest_enclaves" data-i18n="district_spirecrest_enclaves-u">Spirecrest Enclaves</option>
-											<option value="veilspire_hill"      data-i18n="district_veilspire_hill-u">Veilspire Hill</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-luxury">
-										<select name="attr_lifestyle_district_prestige">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="azurefall_coast"     data-i18n="district_azurefall_coast-u">Azurefall Coast</option>
-											<option value="glasswake_terrace"   data-i18n="district_glasswake_terrace-u">Glasswake Terrace</option>
-											<option value="spirecrest_enclaves" data-i18n="district_spirecrest_enclaves-u">Spirecrest Enclaves</option>
-											<option value="veilspire_hill"      data-i18n="district_veilspire_hill-u">Veilspire Hill</option>
-										</select>
-									</div>
-									<div class="sheet-ls-tier-group sheet-ls-tier-protected_enclave">
-										<select name="attr_lifestyle_district_prestige">
-											<option value="" data-i18n="lifestyle_select_district-u">— District —</option>
-											<option value="azurefall_coast"     data-i18n="district_azurefall_coast-u">Azurefall Coast</option>
-											<option value="spirecrest_enclaves" data-i18n="district_spirecrest_enclaves-u">Spirecrest Enclaves</option>
-											<option value="veilspire_hill"      data-i18n="district_veilspire_hill-u">Veilspire Hill</option>
-										</select>
-									</div>
-								</div>
-								<!-- Resolved district key (written by sheet worker) -->
-								<input type="hidden" name="attr_lifestyle_district_mdr" value=""/>
 							</div>
 						</div>
 
-						<!-- Row 2: Mo. Cost | Slots | Note -->
-						<div class="ls-row ls-row-computed">
-							<div class="ls-label-cell"><span data-i18n="lifestyle_size-u">Size</span></div>
-							<div class="ls-control-cell ls-size-cell">
-								<select name="attr_lifestyle_size">
-									<option value="studio"    data-i18n="lifestyle_size_studio-u">Studio</option>
-									<option value="apartment" selected data-i18n="lifestyle_size_apartment-u">Apartment</option>
-									<option value="residence" data-i18n="lifestyle_size_residence-u">Residence</option>
-									<option value="compound"  data-i18n="lifestyle_size_compound-u">Compound</option>
-								</select>
-							</div>
-							<div class="ls-label-cell"><span data-i18n="lifestyle_monthly_cost-u">Mo. Cost</span></div>
-							<div class="ls-control-cell ls-display-cell">
-								<input type="hidden" name="attr_lifestyle_base_cost_mdr"   value=""/>
-								<input type="hidden" name="attr_lifestyle_final_cost_mdr"  value=""/>
-								<span class="ls-computed-val" name="attr_lifestyle_final_cost_mdr"></span>
-							</div>
-							<div class="ls-label-cell"><span data-i18n="lifestyle_split-u">÷</span></div>
-							<div class="ls-control-cell ls-split-cell">
-								<input type="text" name="attr_lifestyle_split" value="1"/>
-							</div>
-							<div class="ls-label-cell"><span data-i18n="lifestyle_slots-u">Slots</span></div>
-							<div class="ls-control-cell ls-display-cell">
-								<input type="hidden" name="attr_lifestyle_slots_total_mdr" value="0"/>
-								<input type="hidden" name="attr_lifestyle_slots_used_mdr"  value="0"/>
-								<span class="ls-computed-val" name="attr_lifestyle_slots_used_mdr"></span>
-								<span class="ls-unit"> / </span>
-								<span class="ls-computed-val" name="attr_lifestyle_slots_total_mdr"></span>
-							</div>
-						</div>
 						<div class="ls-row ls-row-computed">
 							<div class="ls-label-cell ls-label-note"><span data-i18n="lifestyle_district_note-u">Note</span></div>
 							<div class="ls-control-cell ls-note-cell">

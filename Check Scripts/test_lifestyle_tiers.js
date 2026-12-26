@@ -4,6 +4,9 @@
  *       select per Tier listing exactly the Zones with a District that offers it, and each zone's District group one select per Tier that zone
  *       offers, listing exactly those Districts, each with its placeholder first and every copy under the one attr name; the residence has no
  *       Streets copy and marks its Zone and District cells sheet-ls-location; the safehouse Tier comes first and offers no Streets
+ *   T4  the Primary Residence is one row in the safehouse design (Kameron, 2026-12-25): a safehouse-style header and a row with the same cells in
+ *       the same order (Tier, Zone, District, Size, Slots, ÷, Mo. Cost), a Tier copy in the header too so Streets hides its Zone and District
+ *       labels, then the Note and the Home District rows; the Home District lists take no margin, so they line up with the box beside them
  *   T2  CSS: every copy hidden but the one for the Tier, and Streets hides the residence's location cells
  *   T3  executed: a residence or safehouse Tier change clears a Zone or District the Tier does not offer and keeps one it does (a restricted tier
  *       counts as offered); Streets clears both; on open a stored combination the Tier does not offer is cleared; a stored Streets safehouse
@@ -82,21 +85,34 @@ const checkRow = (label, row, zoneAttr, districtPrefix, tierAttr) => {
 	eq(all.some((g) => g.tier === "streets"), false, `T1 ${label}: no Streets copy`);
 	eq(all.length, TIERS.length + ZONES.reduce((n, z) => n + TIERS.filter((t) => zoneOffers(z, t)).length, 0), `T1 ${label}: no other copies`);
 };
-const residence = html.match(/<div class="ls-row ls-row-main">([\s\S]*?)<div class="ls-row ls-row-computed">/)?.[1] || "";
+const residenceAll = html.match(/<div class="sheet-ls-residence">([\s\S]*?)<div class="ls-row ls-row-computed">/)?.[1] || "";
+const residence = residenceAll.slice(residenceAll.indexOf('<div class="sheet-ls-residence-row">'));
 checkRow("residence", residence, "lifestyle_zone_select", "lifestyle_district_", "lifestyle_tier");
-eq((residence.match(/class="ls-(?:label|control)-cell[^"]*\bsheet-ls-location\b/g) || []).length, 4, "T1 residence: the Zone and District labels and cells carry sheet-ls-location");
+eq((residenceAll.match(/class="flex-cell[^"]*\bsheet-ls-location\b/g) || []).length, 4, "T1 residence: the Zone and District header labels and cells carry sheet-ls-location");
 const safehouse = html.match(/<fieldset class="repeating_safehouses">([\s\S]*?)<\/fieldset>/)?.[1] || "";
 checkRow("safehouse", safehouse, "safehouse_zone", "safehouse_district_", "safehouse_tier");
 const shTier = safehouse.match(/<select name="attr_safehouse_tier">([\s\S]*?)<\/select>/)?.[1] || "";
 eq(values(shTier), TIERS, "T1 safehouse: the Tier list offers no Streets");
 eq(safehouse.indexOf('name="attr_safehouse_tier"') < safehouse.indexOf('name="attr_safehouse_zone"'), true, "T1 safehouse: Tier comes before Zone");
 
+/* ── T4 ── */
+const resHeader = residenceAll.slice(0, residenceAll.indexOf('<div class="sheet-ls-residence-row">'));
+const cellOrder = (block) => [...block.matchAll(/<div class="flex-cell (ls-[a-z]+)/g)].map((x) => x[1]);
+const ORDER = ["ls-tier", "ls-zone", "ls-district", "ls-size", "ls-slots", "ls-split", "ls-cost"];
+eq(/^\s*<div class="sheet-lifestyle-safehouse-header">/.test(resHeader), true, "T4 the residence header is the safehouse header");
+eq(cellOrder(resHeader), ORDER, "T4 the residence header's columns");
+eq(cellOrder(residence), ORDER, "T4 the residence row's cells, in the header's order");
+eq(/<input type="hidden" class="sheet-ls-tier-ctrl" name="attr_lifestyle_tier" value="middle"\/>\s*<div class="flex-cell ls-tier">/.test(resHeader), true, "T4 the header holds a Tier copy before its cells");
+eq(/\.ls-control-cell select,\s*\.ui-dialog \.tab-content \.charsheet \.ls-control-cell input\[type="text"\] \{[^}]*\bmargin: 0;/.test(css), true, "T4 the Home District lists take no margin");
+eq(html.indexOf('<div class="sheet-ls-residence">') < html.indexOf('name="attr_lifestyle_district_note_mdr"') && html.indexOf('name="attr_lifestyle_district_note_mdr"') < html.indexOf('name="attr_home_zone_select"'), true,
+	"T4 the Note and Home District rows follow the residence row");
+
 /* ── T2 ── */
 eq(/\.sheet-ls-tier-group \{\s*display: none;/.test(css), true, "T2 every Tier copy is hidden by default");
 for (const t of TIERS) {
 	if (!css.includes(`input.sheet-ls-tier-ctrl[value="${t}"] ~ * .sheet-ls-tier-${t}`)) fails.push(`T2 no rule shows the ${t} copies`);
 }
-eq(/input\.sheet-ls-tier-ctrl\[value="streets"\] ~ \.sheet-ls-location \{\s*visibility: hidden;/.test(css), true, "T2 Streets hides the residence's location cells");
+eq(/input\.sheet-ls-tier-ctrl\[value="streets"\] ~ \.sheet-ls-location \{\s*visibility: hidden;/.test(css), true, "T2 Streets hides the residence's location cells and header labels");
 
 /* ── T3 ── */
 const pick = (t, want) => Object.keys(DM).find((k) => offers(k, t) === want && (want || zoneOffers(DM[k].zone, t)));

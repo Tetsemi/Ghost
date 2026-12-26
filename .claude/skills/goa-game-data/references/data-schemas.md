@@ -74,7 +74,8 @@ ticked Secondary have under 50%, counted once the picks are complete from each
 Skill's value then and kept in the row's `secondary_career_bundle_snapshot` (a
 new Secondary is counted from its value when chosen, a new career starts again);
 the rest is written to Skill→XP, shown read-only and not taken off the skill pool again (`recalcSkillPointsRemaining` subtracts it only on an older character), with a locked XP Ledger row
-(`skill_xp`, linked by `ledger_bundle_row`); and the row's Career XP Total stops
+(`skill_xp`, linked by `ledger_bundle_row`; since Todo 143 a player cannot pick that
+choice, so these rows are its only new use); and the row's Career XP Total stops
 at 0, so converted XP pays only for that career's talents. A Skill of the five
 that goes from below 50% to above it shows in the Trained Skills strip's
 Warnings row; the sheet cannot tell bundle points from Ledger points in the SP

@@ -40,7 +40,7 @@ Names are functions, constants and attrs in `ghost_of_arcadia.html`; search for 
 | `careerDataMap` `retired_talents` | `updateCareerTalentEnables` | Unticks and refunds a career talent the 2026-11-01 rewrite replaced. | No character holds a retired talent ticked. |
 | `ancestryDataMap` `retired_talents` | `updateTalentEnables` | Unticks and refunds an ancestry talent the Ancestry 3.0 migration retired. | No character holds a retired talent ticked. |
 | `RETIRED_VEHICLE_MODS` | `initVehicleModPresets` | Clears and logs a vehicle mod the First Edition removed (Additional Hardpoint, Todo 82). | No character holds one. |
-| `RETIRED_LEDGER_CHOICES` | `syncLedgerRetiredLocks`, the ledger click watcher | Keeps an XP Ledger row holding XP to Reputation, XP to Faction or XP to Allies as read-only history. | Not while any such row exists: those rows are the character's history, so this stays as long as they do. |
+| `RETIRED_LEDGER_CHOICES` | `syncLedgerRetiredLocks`, the ledger click watcher | Keeps an XP Ledger row holding XP to Reputation, XP to Faction, XP to Allies or a hand-made Car. Sec. Skill -> XP (retired as a player's pick 2026-12-26, Todo 143; the sheet still writes it for the later-Career bundle's rows) as read-only history. | Not while any such row exists: those rows are the character's history, so this stays as long as they do. |
 
 ## Legacy rule paths for older characters
 

@@ -73590,8 +73590,12 @@ const syncLedgerCreditLocks = () => {
    while the row holds a retired choice). It follows the choice only, so the ledger handler recomputes it and it is recomputed once on open.
    XP -> Allies is retired too (Kameron, 2026-12-24, Todo 114): an Ally's XP is its Cost on its Contacts row, which is what the XP -> Allies Total sums.
    Unlike the other two, an old XP -> Allies row counts nothing: the aggregates have not summed it since 3ae5744 (2026-03-19), when the total moved to
-   Contacts, and counting it now would charge the same Ally twice. */
-const RETIRED_LEDGER_CHOICES = ["xp_allies", "xp_faction", "xp_reputation"];
+   Contacts, and counting it now would charge the same Ally twice.
+   Car. Sec. Skill -> XP is retired as a player's pick (Kameron, 2026-12-26, Todo 143): a later career's conversion is its row's Skill->XP box,
+   which the sheet fills on a character stamped career_bundle_rules and the player types on an older one, so a hand-made row explained nothing
+   the sheet used. Like XP -> Allies it counts nothing (no total has summed it since Todo 141). The sheet still writes it for the bundle's own
+   Ledger rows (recalcCareerBundles), which the ledger handler does not refuse. */
+const RETIRED_LEDGER_CHOICES = ["skill_xp", "xp_allies", "xp_faction", "xp_reputation"];
 const syncLedgerRetiredLocks = () => {
 	getSectionIDs("repeating_ledger", (ids) => {
 		const keys = ids.flatMap(id => [`repeating_ledger_${id}_ledger_choice`, `repeating_ledger_${id}_ledger_retired_lock`]);
@@ -82777,8 +82781,9 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 	   lock carries ledger_credits_lock and is never refused: it changes no value. */
 	const src = (eventInfo && eventInfo.sourceAttribute) || "";
 	const picked = /^repeating_ledger_.+_ledger_choice$/.test(src) && eventInfo.newValue === "xp_credits";
-	/* XP -> Reputation and XP -> Faction (retired 2026-12-19) are refused the same way, with or without the lock, unless the row already carries the retired flag. */
-	const pickedRetired = /^repeating_ledger_.+_ledger_choice$/.test(src) && RETIRED_LEDGER_CHOICES.includes(eventInfo.newValue);
+	/* XP -> Reputation and XP -> Faction (retired 2026-12-19) are refused the same way, with or without the lock, unless the row already carries the retired flag.
+	   A write by the sheet is never refused: the later-Career bundle writes its own Car. Sec. Skill -> XP rows (Todo 143). */
+	const pickedRetired = /^repeating_ledger_.+_ledger_choice$/.test(src) && RETIRED_LEDGER_CHOICES.includes(eventInfo.newValue) && eventInfo.sourceType !== "sheetworker";
 
 	getSectionIDs("repeating_ledger", function (ids) {
 		const fieldNames = ids.flatMap(id => [

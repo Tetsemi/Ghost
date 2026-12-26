@@ -33,7 +33,8 @@ if (ledger) {
 	IDS = { repeating_ledger: ["-l1", "-l2"] };
 	S = { xpledger_skill_point_lost: "5", "repeating_ledger_-l1_ledger_choice": "skill_xp", "repeating_ledger_-l1_ledger_choice_value": "13",
 		"repeating_ledger_-l2_ledger_choice": "xp_gained", "repeating_ledger_-l2_ledger_choice_value": "40" };
-	ledger({ sourceAttribute: "repeating_ledger_-l1_ledger_choice", sourceType: "player", newValue: "skill_xp" });
+	/* fired from the XP Gained row: a player's pick of skill_xp is itself refused since Todo 143, so the existing row is the case to check */
+	ledger({ sourceAttribute: "repeating_ledger_-l2_ledger_choice_value", sourceType: "player", newValue: "40" });
 	eq([S.xpledger_skill_point_lost, S.xpledger_gained_xp], ["5", "40"], "X1 a Car. Sec. Skill -> XP row of 13 leaves the line at 5; XP Gained still totals");
 }
 

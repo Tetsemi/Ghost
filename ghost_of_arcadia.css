@@ -10743,15 +10743,18 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	pointer-events: none;
 }
 
-/* XP -> Reputation and XP -> Faction are retired (ruled 2026-12-19), and XP -> Allies (2026-12-24, Todo 114): none can be picked, and a row that already holds one stays as read-only history
+/* XP -> Reputation and XP -> Faction are retired (ruled 2026-12-19), XP -> Allies (2026-12-24, Todo 114) and Car. Sec. Skill -> XP as a player's pick (2026-12-26, Todo 143): none can be picked, and a row that already holds one stays as read-only history
    (deleting it still works, the delete control is outside the row). The worker sets ledger_retired_lock to 1 on such a row. The flag input sits before
    ledger_credits_lock in the markup, so the credits rule above keeps its adjacent sibling and this one reaches the row with the general sibling combinator. */
+.ui-dialog .tab-content .charsheet select[name="attr_ledger_choice"] option[value="skill_xp"],
 .ui-dialog .tab-content .charsheet select[name="attr_ledger_choice"] option[value="xp_allies"],
 .ui-dialog .tab-content .charsheet select[name="attr_ledger_choice"] option[value="xp_reputation"],
 .ui-dialog .tab-content .charsheet select[name="attr_ledger_choice"] option[value="xp_faction"] {
 	display: none;
 }
 
+.ui-dialog .tab-content .charsheet input[name="attr_ledger_bundle_lock"][value="1"] ~ .sheet-repeating-ledger-row select[name="attr_ledger_choice"] option[value="skill_xp"],
+.ui-dialog .tab-content .charsheet input[name="attr_ledger_retired_lock"][value="1"] ~ .sheet-repeating-ledger-row select[name="attr_ledger_choice"] option[value="skill_xp"],
 .ui-dialog .tab-content .charsheet input[name="attr_ledger_retired_lock"][value="1"] ~ .sheet-repeating-ledger-row select[name="attr_ledger_choice"] option[value="xp_allies"],
 .ui-dialog .tab-content .charsheet input[name="attr_ledger_retired_lock"][value="1"] ~ .sheet-repeating-ledger-row select[name="attr_ledger_choice"] option[value="xp_reputation"],
 .ui-dialog .tab-content .charsheet input[name="attr_ledger_retired_lock"][value="1"] ~ .sheet-repeating-ledger-row select[name="attr_ledger_choice"] option[value="xp_faction"] {

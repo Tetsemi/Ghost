@@ -82797,9 +82797,11 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 				return;
 			}
 
+			/* Car. Sec. Skill -> XP rows are not summed: the Sec. Career Skill -> XP line and the skill pool both come from the secondary career rows'
+			   Skill->XP boxes (recalcSkillPointsRemaining), so such a row only explains a conversion (Todo 141, 2026-12-26). Summing them here too gave
+			   the line two writers, and it showed whichever ran last. */
 			const aggregates = {
 				xp_gained: 0,
-				skill_xp: 0,
 				xp_skill: 0,
 				xp_skill_roll: 0,
 				xp_skill_roll_skill: 0,
@@ -82834,7 +82836,6 @@ on("clicked:ledger change:char_creation_lock change:repeating_ledger:ledger_choi
 
 			const updates = {
 				xpledger_gained_xp: aggregates.xp_gained,
-				xpledger_skill_point_lost: aggregates.skill_xp,
 				xpledger_skill_point_gain: aggregates.xp_skill,
 				xpledger_skill_point_roll_gain: aggregates.xp_skill_roll,
 				xpledger_skill_point_roll_gain_skill: aggregates.xp_skill_roll_skill,

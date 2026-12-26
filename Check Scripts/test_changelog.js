@@ -10,7 +10,8 @@
  *                    right area, display name, detail and "By"; no row for no-op or initialisation events;
  *                    every talent attr has a registered event, exactly once
  *   S  selections    ancestry, background (the locked choice, never the tab selector), primary and secondary
- *                    career; secondary career removal reads removedInfo
+ *                    career; secondary career removal reads removedInfo; a career select's group header is no
+ *                    career (S10 to S12, Todo 142)
  *   B  background    every control on the Background tab (63 trained-skill checkboxes, starting item,
  *                    contact, locked choice) has exactly one event and logs Added / Changed / Removed
  *   C  cleanup       Clear Inactive Careers writes one summary row per career that had ticked talents,
@@ -239,6 +240,22 @@ eq("S7 secondary removal logs Removed", r.log_change, tr("changelog_change_remov
 reset(LOCKED);
 fire("remove:repeating_secondarycareer", { sourceAttribute: "repeating_secondarycareer_-abc", sourceType: "player", removedInfo: {} });
 eq("S8 a removal with no career value logs nothing", rowsOf().length, 0);
+/* Todo 142: a career select's group header (1A, 1S, 2A, 2S, 2P) is no career */
+reset(LOCKED);
+sel("repeating_secondarycareer_-abc_secondary_career", "", "2A");
+eq("S10 picking a group header on an empty row logs nothing", rowsOf().length, 0);
+reset(LOCKED);
+sel("repeating_secondarycareer_-abc_secondary_career", careers[0], "2A");
+r = rowsOf()[0] || {};
+check("S11 a career changed to a group header logs Removed, ending '-> -'", r.log_change === tr("changelog_change_removed-u") && / -> -$/.test(r.log_detail || ""), JSON.stringify(r));
+reset(LOCKED);
+sel("primary_career", "1A", careers[0]);
+r = rowsOf()[0] || {};
+check("S12 a group header changed to a career logs Added, with no header in the detail", r.log_change === tr("changelog_change_added-u") && !/1A/.test(r.log_detail || ""), JSON.stringify(r));
+reset(LOCKED);
+fire("remove:repeating_secondarycareer", { sourceAttribute: "repeating_secondarycareer_-abc", sourceType: "player",
+  removedInfo: { "repeating_secondarycareer_-abc_secondary_career": "2S" } });
+eq("S12 deleting a row left on a group header logs nothing", rowsOf().length, 0);
 const tokensAll = HANDLERS.flatMap((h) => h.events);
 check("S9 background_choice (the tab-browsing selector) has no handler", !tokensAll.includes("change:background_choice"));
 check("S9 no handler listens for the nonexistent bg_<race>_talent attr", !tokensAll.some((t) => /^change:bg_[a-z0-9]+_talent$/.test(t)));

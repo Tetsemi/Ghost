@@ -84073,8 +84073,9 @@ const logSpellPick = (eventInfo, oldKey, oldName, newSchool, newKey, oldXp) => {
 const changeLogDescribeSelection = (attr) => {
 	if (attr === "showracials") return { area: "ancestry", label: changeLogAncestryLabel };
 	if (attr === "background_locked_choice") return { area: "background", label: changeLogBackgroundLabel };
+	/* A career select's group header (1A, 1S, 2A, 2S, 2P) stays pickable on purpose (5936d6e) and is no career: value() reads it as empty (Todo 142) */
 	if (attr === "primary_career" || /^repeating_secondarycareer_[^_]+_secondary_career$/.test(attr)) {
-		return { area: "career", label: changeLogCareerLabel };
+		return { area: "career", label: changeLogCareerLabel, value: (v) => (careerDataMap[v] ? v : "") };
 	}
 	return null;
 };
@@ -84114,11 +84115,12 @@ const registerChangeLogWatchers = () => {
 		"change:repeating_secondarycareer:secondary_career"
 	].join(" ");
 	on(selectionEvents, (eventInfo) => {
-		const prev = eventInfo.previousValue || "";
-		const next = eventInfo.newValue || "";
-		if (prev === next) return;
 		const d = changeLogDescribeSelection(eventInfo.sourceAttribute || "");
 		if (!d) return;
+		const value = d.value || ((v) => v);
+		const prev = value(eventInfo.previousValue || "");
+		const next = value(eventInfo.newValue || "");
+		if (prev === next) return;
 		const change = !prev ? "added" : (!next ? "removed" : "changed");
 		const shown = (v) => v ? d.label(v) : "-";
 		logChange([{ by: byOf(eventInfo), area: d.area, change, subject: d.label(next || prev), detail: `${shown(prev)} -> ${shown(next)}` }]);
@@ -84163,7 +84165,7 @@ const registerChangeLogWatchers = () => {
 		const info = eventInfo?.removedInfo || {};
 		const attr = Object.keys(info).find(k => /_secondary_career$/.test(k));
 		const career = attr ? (info[attr] || "") : "";
-		if (!career) return;
+		if (!careerDataMap[career]) return;	/* a row left on a group header held no career (Todo 142) */
 		logChange([{ by: byOf(eventInfo), area: "career", change: "removed", subject: changeLogCareerLabel(career), detail: changeLogCareerLabel(career) }]);
 	});
 

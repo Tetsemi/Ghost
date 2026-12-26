@@ -1,6 +1,6 @@
 # Volume I Revision 1.2 — what changed from the P09 export
 
-**Source:** *Ghost of Arcadia Core Rules, Volume I: Characters & City*, First Edition — Revision 1.2, Word file received from the author 2026-12-26, committed as `Source/Ghost-of-Arcadia-Volume-I-Characters-and-City-v1_2.docx`. **Revision 1.2 is the base for all Volume I work from 2026-12-26.** It replaces the P09 Word-compatible export of 2026-12-21, which the chapter documents in this folder were written against (moved to `Documentation/Archive/Source/`).
+**Source:** *Ghost of Arcadia Core Rules, Volume I: Characters & City*, First Edition — Revision 1.2, Word file received from the author 2026-12-26, committed as `Source/Ghost-of-Arcadia-Volume-I-Characters-and-City-v1_2.docx`. **Revision 1.2 is the base for all Volume I work from 2026-12-26.** It replaces the P09 Word-compatible export of 2026-12-21, which the chapter documents in this folder were written against.
 **Sheet checked:** `Tetsemi/Ghost`, branch `Claude`, commit `1dec0bf` (2026-12-26).
 **Source stamp:** a DataMap entry changed to follow Revision 1.2 cites `characters_and_city-u`, version `3.261226`, date `2026-12-26` (the date received; the file carries no revision date of its own). Entries stamped `3.261221` stay as they are until their data changes.
 

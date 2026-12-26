@@ -5,7 +5,8 @@
  *   S2  a new Zone clears the District, its resolved key and note, and the rent returns to the tier price
  *   S3  on open, a District picked before the fix (only in its zone's select) is restored, with its note and rent
  *   S4  the note's layout (Kameron's sandbox, 2026-12-25): every .repitem is a flex row, so the safehouse items wrap and the note row takes the
- *       full width on its own line; a hidden copy of the note directly before the note row hides it while the note is empty or " "
+ *       full width on its own line, in the residence's Note design (an .ls-row with the Note label and the .ls-note-cell box, the label
+ *       spanning the Name column); a hidden copy of the note directly before the note row hides it while the note is empty or " "
  * Usage: node test_safehouse_district.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -76,8 +77,9 @@ eq([S[p + "safehouse_district_mdr"], S[p + "safehouse_district_note_mdr"], S[p +
 /* ── S4 ── */
 const css = fs.readFileSync(path.join(path.dirname(htmlPath), "ghost_of_arcadia.css"), "utf8").replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
 const fieldset = html.match(/<fieldset class="repeating_safehouses">([\s\S]*?)<\/fieldset>/)?.[1].replace(/<!--[\s\S]*?-->/g, "") || "";
-eq(/<\/div>\s*<input type="hidden" class="sheet-ls-sh-note-ctrl" name="attr_safehouse_district_note_mdr" value=""\/>\s*<div class="ls-safehouse-note-row">\s*<span class="ls-note-text" name="attr_safehouse_district_note_mdr"><\/span>\s*<\/div>\s*$/.test(fieldset), true,
-	"S4 the note's hidden copy sits directly before the note row, after the main row, and the note row holds only the note");
+eq(/<\/div>\s*<input type="hidden" class="sheet-ls-sh-note-ctrl" name="attr_safehouse_district_note_mdr" value=""\/>\s*<div class="ls-row ls-safehouse-note-row">\s*<div class="ls-label-cell ls-label-note"><span data-i18n="lifestyle_district_note-u">Note<\/span><\/div>\s*<div class="ls-control-cell ls-note-cell">\s*<span class="ls-note-text" name="attr_safehouse_district_note_mdr"><\/span>\s*<\/div>\s*<\/div>\s*$/.test(fieldset), true,
+	"S4 the note's hidden copy sits directly before the note row, after the main row, and the note row is the residence's Note label and box");
+eq(/\.ls-safehouse-note-row \.ls-label-note \{\s*flex: 0 0 196px;/.test(css), true, "S4 the Note label spans the Name / Location column");
 eq(/\.repcontainer\[data-groupname="repeating_safehouses"\] \.repitem \{\s*flex-wrap: wrap;/.test(css), true, "S4 the safehouse items wrap");
 eq(/\.ls-safehouse-note-row \{\s*flex: 1 1 100%;/.test(css), true, "S4 the note row takes the full width");
 eq(/input\.sheet-ls-sh-note-ctrl\[value=""\] \+ \.ls-safehouse-note-row,\s*[^{]*input\.sheet-ls-sh-note-ctrl\[value=" "\] \+ \.ls-safehouse-note-row \{\s*display: none;/.test(css), true,

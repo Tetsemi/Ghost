@@ -14,6 +14,11 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Copy from:** any skill row on the Skills tab (`archery_desc-u`); the Major Wounds boxes for help on an input; the Tracker's Rest heading for a heading.
 - **Don't:** a `title` or `data-i18n-title` attribute (`test_tooltips.js` fails on one). Check ancestors for `pointer-events: none` (the Armor Totals label).
 
+## Text the worker writes for the player to read: the Note box
+- **Markup:** an `.ls-row` holding a `.ls-label-cell.ls-label-note` label and a `.ls-control-cell.ls-note-cell` box with a `.ls-note-text` span (and a hidden copy of the attr for anything that reads its value). The box takes the input colours and border, grows to hold several lines, and wraps the italic text.
+- **Copy from:** the Primary Residence Note (`attr_lifestyle_district_note_mdr`); the safehouse rows' note (`attr_safehouse_district_note_mdr`) is the repeating-row copy, its label sized to the Name / Location column so the box lines up with the columns beside it.
+- **Don't:** leave a note as bare text on the section background (the safehouse note's first fix did, 2026-12-25, Todo 136, and Kameron sent it back), or invent a second note style.
+
 ## Trained Skills strip
 - **Markup:** `.sheet-trained-skills-strip` with two rows, `attr_trained_skills_summary` and `attr_trained_skills_duplicates_summary` ("Already trained").
 - **Worker:** `updateTrainedSkillsSummary`, registered by `registerTrainedSkillsSummaryWatcher`. Every copy shows the same attrs, so a new grant source joins the summary, not a new strip.

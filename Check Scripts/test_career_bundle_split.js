@@ -21,6 +21,7 @@
  *       written; with enough XP it is kept and the buy-in rises; the second career costs 30; changing one career for another, or a write by the
  *       sheet, is never refused; a group header left on a row is no career and costs nothing
  *   B11 the help bubble on the Career heading, which says why a later career can be refused
+ *   B12 the Warnings row again on the Skills tab, below the three pools (Kameron, 2026-12-26), hidden until its flag is 1
  * Usage: node test_career_bundle_split.js ghost_of_arcadia.html [ghost_of_arcadia.css] */
 const fs = require("fs");
 const path = require("path");
@@ -179,6 +180,9 @@ if (buyInWatcher) {
 
 /* ── B11 ── */
 eq(/<div class="sheet-career-grid sheet-career-header">\s*<div>\s*<div class="sheet-skill-tooltip has-notes">\s*<span class="skill-label" data-i18n="career_column_career-u">Career<\/span>\s*<div class="sheet-tooltip-bubble">\s*<div class="tooltip-label" data-i18n="career_column_career-u">Career<\/div>\s*<span data-i18n="career_cost_help-u">/.test(html) && !!TR["career_cost_help-u"], true, "B11 the Career heading carries the career cost help bubble");
+
+/* ── B12 ── */
+eq(/name="attr_skill_pool_ledger_remain"\/>\s*<\/div>\s*<\/div>\s*<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"\/>\s*<div class="sheet-trained-skills-strip sheet-trained-skills-warnings">\s*<div class="sheet-trained-skills-row">\s*<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings<\/div>\s*<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"\/>\s*<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">\s*<span name="attr_trained_skills_warnings_summary"><\/span>\s*<\/div>\s*<\/div>\s*<\/div>\s*<div class="sheet-skill-columns">/.test(html), true, "B12 the Skills tab has the Warnings row below the three pools, before the skill columns");
 
 if (fails.length) { say(`FAIL — ${fails.length}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
 say("PASS — test_career_bundle_split: the split, its conversion and Ledger row, the kept snapshot, the Warnings row and the stamp all agree.");

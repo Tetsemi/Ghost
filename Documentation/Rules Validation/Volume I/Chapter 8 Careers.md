@@ -1,7 +1,8 @@
 # Volume I, Chapter 8: Careers — sheet validation
 
-**Source:** *Ghost of Arcadia Core Rules, Volume I: Characters and City*, First Edition, Word-compatible export received 2026-12-21. Chapter 8, printed pages 227–440 by the book's contents page.  
+**Source:** *Ghost of Arcadia Core Rules, Volume I: Characters and City*, First Edition, P09 Word-compatible export received 2026-12-21 (superseded by Revision 1.2). Chapter 8, printed pages 227–440 by the book's contents page.  
 **Compared against:** `Tetsemi/Ghost`, branch `Claude`, commit `dc8b78c` (2026-12-19).  
+**Revision 1.2 (2026-12-26):** the base from now on (`Source/Ghost-of-Arcadia-Volume-I-Characters-and-City-v1_2.docx`); this chapter starts on printed page 233. What it changed in this chapter is in [Revision 1.2 Changes](Revision%201.2%20Changes.md#chapter-8--careers). The rows below compare the P09 export with the sheet at `dc8b78c` and were not re-checked against today's sheet; many have been built since, so read the Todo list for their state.  
 **Sheet areas:** `careerDataMap` (skills, entry requirements, talents), the career XP workers.
 
 Statuses: **Matches** — book and sheet agree. **Differs** — both have it and disagree. **Missing** — the book has it and the sheet has nothing. **Conflicts** — the book disagrees with an earlier ruling or deliberate sheet behaviour. **Confirm** — not settled by reading the code; check in the sandbox or ask. **GM-side** — table procedure the sheet does not need to model.
@@ -14,9 +15,9 @@ All 26 careers exist on the sheet (Bladeweaver is stored under the legacy key `h
 
 - **Seven talents were renamed**, which resolves the duplicate-name question sent to the author on 2026-12-19 (Todo 41, Q23): Combat Engineer **Debris Runner** (sheet *Deadzone Entry*), Investigator **Personal Leverage** (*Find the Leverage*), Pathfinder **Dead Ground** (*Sure Footing*), Vanguard **Absolute Denial** (*Dead Ground*, with changed rules), Gravesinger **Through Dead Eyes** (*Shared Senses*), Mindbender **Beneath the Expression** (*Read Their Priorities*), Spirit Warden **Shared Senses** (*Companion's Senses*). Every rename changes a talent key, its attrs and its checkbox, so each needs a migration (the career migration's `retired` pattern).
 - **Prerequisites differ** on 32 talents (see the per-career tables).
-- Two talents are printed with a name and prerequisite but **no Type line or rules text**: Pathfinder **The Hunt Ends Here** and Slicer **Black Trace Nullifier**. That is a book defect to raise with the author.
+- Two talents are printed with a name and prerequisite but **no Type line or rules text**: Pathfinder **The Hunt Ends Here** and Slicer **Black Trace Nullifier**. That is a book defect to raise with the author. **Revision 1.2 prints both, word for word as the sheet has them** (the author's addendum, Todo 87).
 - Specialist talents use a new **No Action** type in the book; the sheet stores them as `free_action`.
-- Two career skill lists differ: **Pathfinder** secondary has Firearms (Rifle) in the book where the sheet has Listen; **Soulmender** secondary has Dodge and Firearms (choose one) where the sheet has Occult Lore and Spirit Lore.
+- Two career skill lists differ: **Pathfinder** secondary has Firearms (Rifle) in the book where the sheet has Listen; **Soulmender** secondary has Dodge and Firearms (choose one) where the sheet has Occult Lore and Spirit Lore. **Revision 1.2 restores Soulmender's Occult Lore and Spirit Lore**, so only the Pathfinder difference remains (Q39).
 - Specialist **entry requirements** on the sheet carry conditions the book does not print (see below).
 
 ## Rules that bear on sheet code
@@ -353,10 +354,10 @@ Rules text to re-read: Cathedral of Scrap (0.54), Aegis Engine (0.66), Return to
 
 1. Apply the seven talent renames (each needs a key migration)?
 2. Specialist entry requirements: drop the conditions the book does not print (Arcana 40%, Bioforged's skill condition, Bladeweaver's Unarmed option, Soul Forger's Engineering)?
-3. Pathfinder and Soulmender secondary skills: take the book's lists?
+3. Pathfinder and Soulmender secondary skills: take the book's lists? (Revision 1.2: Soulmender matches the sheet again; Pathfinder is Q39.)
 4. At will versus a Scene or Session tracker on 15 career talents: confirm each with the author?
 5. Store the book's No Action type, or keep free_action?
-6. Pathfinder The Hunt Ends Here and Slicer Black Trace Nullifier have no rules text in the book. Send to the author.
+6. Pathfinder The Hunt Ends Here and Slicer Black Trace Nullifier have no rules text in the book. Send to the author. (Answered: the author's addendum of 2026-12-21, printed in Revision 1.2.)
 
 ## Validation checklist
 

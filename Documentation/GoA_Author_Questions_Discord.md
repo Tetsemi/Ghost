@@ -1,6 +1,6 @@
 # Sheet questions for the author (Discord)
 
-Compiled 2026-12-19, updated the same day with Kameron's answers, and on 2026-12-21 with the answers the First Edition (Volumes I and II) gives and four new questions (Q25 to Q28). Question numbers are fixed and do not change when a question is answered. The Discord messages below hold only the questions still with the author; each block is one message (under 2,000 characters), one subject per question.
+Compiled 2026-12-19, updated the same day with Kameron's answers, and on 2026-12-21 with the answers the First Edition (Volumes I and II) gives and four new questions (Q25 to Q28). Checked on 2026-12-26 against Volume I Revision 1.2, the Volume I base from that day (`Documentation/Rules Validation/Volume I/Revision 1.2 Changes.md`). Question numbers are fixed and do not change when a question is answered. The Discord messages below hold only the questions still with the author; each block is one message (under 2,000 characters), one subject per question.
 
 ## Answered by Kameron (2026-12-19)
 
@@ -47,13 +47,20 @@ From the author's "First Edition author rulings and CS02 addendum v1.1" (approve
 - **Q26.** §10.x becomes §9.x where Volume I Core Rules is meant; a book correction. Todo item 88, closed.
 - **Q29.** Where the district chapter goes: the *Ghost Guide to New Arcadia*, which the author is finishing along with a new *Ghost Guide to the Arcane*. Todo items 92 and the Chapter 20 district note.
 
+## Answered by Volume I (2026-12-26)
+
+Found while checking Revision 1.2; the Discord messages below are cut down to what is still asked.
+
+- **Q32 (path names).** Volume I names the five paths of Feran (Heightened Senses, Grace and Agility, Instinct and Reflex, Bonds of Trust, Unbound Spirit), Khadra (Stoneborn, Unbroken Spirit, The Living Bastion, The Rebuilder, The Weight of Words), Kitsu (Polyphonic Mastery, Threads of Obligation, Veiled Intent, The Patient Hand, The Living Craft) and Veyra (The Resonant World, The Unseen Path, The Hidden Mechanism, Beyond Its Design, The Living Network) in each talent introduction, in the order of the Tier 1 list, and says each Tier 2–4 Talent requires the preceding Talent in its branch. P09 already had them; the 2026-12-21 review missed them. Todo item 101. The Alteri casing question is still asked.
+- **Q39 (Soulmender half).** Revision 1.2 restores Occult Lore and Spirit Lore to Soulmender's secondary skills, the sheet's list. Todo item 61. The Pathfinder half is still asked: Revision 1.2 keeps Firearms (Rifle) for Listen, and Hollow Watch still names Listen.
+
 ## Answered by the author (2026-12-22)
 
-- **Q36.** Speed Rating and conditions: yes, Speed Rating takes the condition penalties, because wounds slow people down. The author will update the book. The sheet already does this, so Todo item 52 is closed with no change. The answer did not say whether the penalty stops at −20 or −30; the sheet keeps −20.
+- **Q36.** Speed Rating and conditions: yes, Speed Rating takes the condition penalties, because wounds slow people down. The author will update the book. The sheet already does this, so Todo item 52 is closed with no change. The answer did not say whether the penalty stops at −20 or −30; the sheet keeps −20. Volume I Revision 1.2 (2026-12-26) does not carry the update yet: its Speed Rating text is unchanged from P09.
 
 ## With the author
 
-Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101), Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86). Q37 (new 2026-12-23, the follow-up to Q36). Q38 and Q39 (new 2026-12-26, Todo items 60 and 61).
+Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q32 (new 2026-12-21, Todo item 101; now the Alteri casing only), Q33 to Q35 (new 2026-12-21, Todo items 83, 85 and 86). Q37 (new 2026-12-23, the follow-up to Q36). Q38 and Q39 (new 2026-12-26, Todo items 60 and 61; Q39 now Pathfinder only). Q34, Q37 and Q38 are unchanged by Volume I Revision 1.2.
 
 ````
 **Sheet questions for the author (1/5): First Edition**
@@ -73,12 +80,7 @@ Q27 and Q28 (Todo items 89 and 90), Q30, Q31 (new 2026-12-21, Todo item 100), Q3
 
 ````
 **Sheet questions for the author (3/5): Ancestry talent paths**
-**Q32. Path names.** The website's ancestry pages can group a talent tree by Path, and the sheet will offer the same view. The Draevi, Human, Lyranni and Alteri pages name their five paths; the Feran, Khadra, Kitsu and Veyra pages have no In Game section yet. For each of those four, what are the five path names, and is each path the Tier 1 to Tier 4 chain its prerequisites form? From the trees as written:
-Feran: Sensory Discrimination; Clean Footing; Lightning Reflexes; Watchful Companion; Own Counsel.
-Khadra: Weight of Stone; Steady Resolve; Sheltering Presence; Structural Eye; Speak Plainly.
-Kitsu: Soundweaver; Cultivated Bonds; Selective Disclosure; Read the Pattern; Hands of Experience.
-Veyra: Echo Signature; Through the Gaps; Trace the Connections; Second Purpose; Shared Vocabulary.
-(Each is the Tier 1 talent that starts its path.) Also: Alteri's path names are in sentence case (Bodily discipline, Memory and cooperation) where the others use title case. Which casing is intended?
+**Q32. Path name casing.** The sheet will let a player group an ancestry's talent tree by Path, as the website does. Volume I names the Feran, Khadra, Kitsu and Veyra paths, and the website names the Alteri, Draevi, Human and Lyranni ones. The website writes Alteri's in sentence case (Observation, Bodily discipline, Memory and cooperation, Shifting, Expression) where every other ancestry uses title case. Which casing is intended for Alteri?
 ````
 
 ---
@@ -86,7 +88,7 @@ Veyra: Echo Signature; Through the Gaps; Trace the Connections; Second Purpose; 
 ````
 **Sheet questions for the author (4/5): Catalog and spelling**
 **Q33. Presets with no book entry.** The sheet carries about 140 gear presets that Volume II does not list: named vehicles, Omni devices, comms, surveillance gear, drones, bots and some cyberware, mostly from earlier rules drafts. Should they be retired, kept as setting extras, or will some return in the *Ghost Guide to New Arcadia*? I can send the full list.
-**Q34. Arcanotech spelling.** The skill is spelled Arcanotech on the sheet, but the books print "Archanotech" 73 times: Volume I 22 (pp. 214, 215, 218, 223, 225, 241, 312, 332, 333, 335, 435, 436, 438, 439, 442, 443, 445), Volume II 29 (pp. 7, 75, 114–118, 167, 184–185, 225, 243, 252, 257, 262, 325, 328, 342, 377, 393, 423, 428, 452) and the Guide to the Arcane 22 (contents p. 4, pp. 46, 48–49, 128, 131–134; the Guide also has "Arcanotech" once). Can these read Arcanotech?
+**Q34. Arcanotech spelling.** The skill is spelled Arcanotech on the sheet, but the books print "Archanotech" 73 times: Volume I 22, still in Revision 1.2 (8 in the Skills chapter; 14 in Careers: Codeweaver 3, Combat Engineer 1, Slicer 1, Soul Forger 9), Volume II 29 (pp. 7, 75, 114–118, 167, 184–185, 225, 243, 252, 257, 262, 325, 328, 342, 377, 393, 423, 428, 452) and the Guide to the Arcane 22 (contents p. 4, pp. 46, 48–49, 128, 131–134; the Guide also has "Arcanotech" once). Can these read Arcanotech?
 **Q35. Hush weapons.** Volume II gives the VexMod Hush Tranq Pistol and Coreline Hush Tranq Rifle in prose only: no damage, MR, range, cost or rarity. Tranquilizing needs the target to take damage, so the weapons must deal some. The sheet uses 1d4 Physical, single shot, 2,800 and 4,200 Cr, Permit Required; pistol Engaged–Short, rifle Engaged–Long. Can you give the profiles?
 ````
 
@@ -113,7 +115,5 @@ The Arcana 40% looked like the gate for careers that do not need Awakening, and 
 
 ````
 **Sheet questions for the author (2/2): Career skill lists**
-**Q39. Were the Pathfinder and Soulmender secondary skill swaps intended?** Volume I changes both lists, and each swap sits oddly with its career.
-Pathfinder: Firearms (Rifle) replaces Listen. Yet the Pathfinder talent Hollow Watch still gives a Bonus Die "before a Perception or Listen roll". If the swap stands, should Hollow Watch keep naming Listen?
-Soulmender: Dodge and Firearms (choose one) replace Occult Lore and Spirit Lore. A healer of souls and spirits trading both Lore skills for gunplay seems against the career's theme. Was this meant, or should the Lore skills stay?
+**Q39. Was the Pathfinder secondary skill swap intended?** Revision 1.2 lists Occult Lore and Spirit Lore for Soulmender again, so that half is settled. Pathfinder still lists Firearms (Rifle) in place of Listen, yet the Pathfinder talent Hollow Watch still gives a Bonus Die "before a Perception or Listen roll". Should Pathfinder keep Listen, or, if the swap stands, should Hollow Watch keep naming Listen?
 ````

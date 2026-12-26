@@ -22,6 +22,9 @@
  *       sheet, is never refused; a group header left on a row is no career and costs nothing
  *   B11 the help bubble on the Career heading, which says why a later career can be refused
  *   B12 the Warnings row again on the Skills tab, below the three pools (Kameron, 2026-12-26), hidden until its flag is 1
+ *   B13 Lock Career Skills (Todo 144): cs_<career>_later is written for a career on a later career row, on every character; a locked career keeps
+ *       its stored split when its picks change, keeps its Ledger row, and raises no warning above 50%; unlocked, it recounts; the lock row and box
+ *       sit in every career skill block before the columns, hidden unless the career is a later one, and the ticked box freezes the columns
  * Usage: node test_career_bundle_split.js ghost_of_arcadia.html [ghost_of_arcadia.css] */
 const fs = require("fs");
 const path = require("path");
@@ -133,7 +136,7 @@ const w = worker.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
 eq(m.initNewCharacterSkills().career_bundle_rules, "1", "B7 a new character is stamped career_bundle_rules");
 eq(/const afterAllSets[\s\S]*?recalcCareerBundles\(\);[\s\S]*?recalcSkillPointsRemaining\(\);/.test(w), true, "B7 the on-open pass calls recalcCareerBundles");
 H = {}; new Function("on", "careerDataMap", "careerBundleSkills", "recalcCareerBundles", w.match(/\non\(\[\n\t"change:repeating_secondarycareer:secondary_career add:[\s\S]*?\]\.join\(" "\), \(\) => recalcCareerBundles\(\)\);/)[0])(globalThis.on, m.careerDataMap, (c) => [...Object.keys(m.careerDataMap[c]?.primary_skills || {}), ...Object.keys(m.careerDataMap[c]?.secondary_skills || {})], () => {});
-eq(["change:repeating_secondarycareer:secondary_career", `change:cs_${C}_${sec[0]}_mdr_checkbox`, `change:${pri[0]}_mdr`, "remove:repeating_ledger"].every((e) => H[e]), true, "B7 the watcher hears the career select, a career Skill tick, a Skill value and a deleted Ledger row");
+eq(["change:repeating_secondarycareer:secondary_career", `change:cs_${C}_${sec[0]}_mdr_checkbox`, `change:${pri[0]}_mdr`, "remove:repeating_ledger", `change:cs_${C}_skills_lock`].every((e) => H[e]), true, "B7 the watcher hears the career select, a career Skill tick, a Skill value, a deleted Ledger row and the career's skill lock");
 
 /* ── B8 ── */
 const strips = (html.match(/<div class="sheet-trained-skills-strip">/g) || []).length;
@@ -183,6 +186,24 @@ eq(/<div class="sheet-career-grid sheet-career-header">\s*<div>\s*<div class="sh
 
 /* ── B12 ── */
 eq(/name="attr_skill_pool_ledger_remain"\/>\s*<\/div>\s*<\/div>\s*<input type="hidden" class="sheet-trained-skills-warn-show" name="attr_trained_skills_warnings_show" value="0"\/>\s*<div class="sheet-trained-skills-strip sheet-trained-skills-warnings">\s*<div class="sheet-trained-skills-row">\s*<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings<\/div>\s*<input type="hidden" class="sheet-overflow-mirror" name="attr_trained_skills_warnings_show" value="0"\/>\s*<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">\s*<span name="attr_trained_skills_warnings_summary"><\/span>\s*<\/div>\s*<\/div>\s*<\/div>\s*<div class="sheet-skill-columns">/.test(html), true, "B12 the Skills tab has the Warnings row below the three pools, before the skill columns");
+
+/* ── B13 ── */
+S = base({ career_bundle_rules: "" }); run();
+eq([S[`cs_${C}_later`], S.cs_icon_later], ["1", undefined], "B13 an unstamped character's later career gets cs_<career>_later 1; a career on no row is left at 0");
+S = base(); run();
+const lockLid = S[row("secondary_career_bundle_ledger")];
+Object.assign(S, { [`cs_${C}_skills_lock`]: "1", [`cs_${C}_${sec[0]}_mdr_checkbox`]: "0", [`cs_${C}_${sec[1]}_mdr_checkbox`]: "1", [`${pri[2]}_mdr`]: "60" });
+run();
+eq([S[row("secondary_career_skill_points")], S[row("secondary_career_skill_to_xp")], S[row("secondary_career_bundle_ledger")], S[led(lockLid, "ledger_choice_value")]], ["13", "7", lockLid, "7"], "B13 locked: another Secondary does not recount; the split and its Ledger row stay");
+eq(S.trained_skills_warnings_show, "0", "B13 locked: a Skill taken from 48% to 60% raises no warning");
+S[`cs_${C}_skills_lock`] = "0"; run();
+eq([S[row("secondary_career_skill_points")], S.trained_skills_warnings_show], ["20", "1"], "B13 unlocked: it recounts (the new Secondary at 30% has room) and warns again");
+const blocks = (html.match(/<div class="sheet-career-skill-block">/g) || []).length;
+const locks = (html.match(/<input type="hidden" class="sheet-career-later-flag" name="attr_cs_([a-z_]+)_later" value="0"\/>\s*<div class="sheet-character-lock sheet-career-skills-lock">\s*<div class="sheet-skill-tooltip has-notes">\s*<span class="skill-label sheet-ledger-lock-label" data-i18n="career_skills_lock-u">Lock Career Skills<\/span>[\s\S]{0,800}?<input type="checkbox" class="sheet-career-skills-lock-box" name="attr_cs_\1_skills_lock" value="1"\/>\s*<div class="sheet-career-skill-columns">/g) || []).length;
+eq([blocks, locks], [22, 22], "B13 every career skill block has the later flag, the lock row and its box just before the columns");
+eq(/input\.sheet-career-later-flag:not\(\[value="1"\]\) \+ \.sheet-career-skills-lock,\s*[^{]*input\.sheet-career-later-flag:not\(\[value="1"\]\) ~ input\.sheet-career-skills-lock-box \{\s*display: none;/.test(css), true, "B13 the lock row and box hide unless the career is a later one");
+eq(/input\.sheet-career-later-flag\[value="1"\] ~ input\.sheet-career-skills-lock-box:checked ~ \.sheet-career-skill-columns input\[type="checkbox"\],[\s\S]{0,400}?\{\s*pointer-events: none;/.test(css), true, "B13 the ticked box freezes the columns' ticks, selects and labels");
+eq(["career_skills_lock-u", "career_skills_lock_title-u"].every((k) => TR[k]), true, "B13 the two keys exist");
 
 if (fails.length) { say(`FAIL — ${fails.length}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
 say("PASS — test_career_bundle_split: the split, its conversion and Ledger row, the kept snapshot, the Warnings row and the stamp all agree.");

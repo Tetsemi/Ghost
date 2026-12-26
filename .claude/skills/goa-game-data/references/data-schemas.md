@@ -79,7 +79,10 @@ choice, so these rows are its only new use); and the row's Career XP Total stops
 at 0, so converted XP pays only for that career's talents. A Skill of the five
 that goes from below 50% to above it shows in the Trained Skills strip's
 Warnings row; the sheet cannot tell bundle points from Ledger points in the SP
-box, so it warns rather than refuses. An older character keeps the hand-entered
+box, so it warns rather than refuses. Lock Career Skills (Todo 144, every character):
+a per-career box on the career's tab, ticked once the bundle is placed, freezes
+the career's skill ticks and, on a stamped character, keeps the split as stored
+and drops its warning. An older character keeps the hand-entered
 box, no ceiling and an unclamped total (`Documentation/Migrations.md`).
 
 Career cost (Volume I, Chapter 8; ruled by Kameron 2026-12-26, every character): the

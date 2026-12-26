@@ -65,6 +65,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Markup:** a hidden flag input before the controls and a CSS sibling rule that dims them and sets `pointer-events: none`. Skill picks use `.sheet-pick-lock` with `[value="1"] ~ .sheet-skill-pick select`; the Character Creation Lock (`attr_char_creation_lock`) drives the flags through workers.
 - **Worker:** the flag is written by the pick's sync function on its watchers and on open (`syncMundaneBonus(false)` in `afterAllSets`).
 - **Copy from:** `attr_mundane_bonus_lockflag`, or an ancestry `_picks_lockflag`.
+- **Also, a lock the player ticks:** Lock Career Skills (Todo 144) reuses the Character Creation Lock's row (`.sheet-character-lock`, a `sheet-ledger-lock-label` with a `.sheet-lock-bubble`) and puts its checkbox beside the controls it freezes, so the CSS reads it with `:checked ~`. A hidden copy of a player's checkbox fails `validate_presets.py` D1 (a hidden and visible twin with different defaults that no worker writes); read the box directly instead.
 
 ## The character's ancestry colours in any sheet theme
 - **Markup:** the top-level `.sheet-ancestry-mark-controller` (a hidden `attr_showracials`, just after the theme controller) and, for a mark on one element, a hidden flag directly before it (`.sheet-personal-only` before the T box's `.sheet-trained-box`).

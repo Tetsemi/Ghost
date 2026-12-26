@@ -5258,6 +5258,37 @@ select[name="attr_damage_bonus"] {
 	box-sizing: border-box;
 }
 
+/* Lock Career Skills (Todo 144): the label and its box show only on a career taken as a later career, and the box, read directly with :checked
+   (CSS Wizardry), freezes the career's skill ticks and skill choice rows. The rule names the ticks, selects and labels themselves, because the
+   ticks set pointer-events: auto. The label's help stays readable while the career tab is greyed out. */
+.ui-dialog .tab-content .charsheet input.sheet-career-later-flag:not([value="1"]) + .sheet-career-skills-lock,
+.ui-dialog .tab-content .charsheet input.sheet-career-later-flag:not([value="1"]) ~ input.sheet-career-skills-lock-box {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-character-lock.sheet-career-skills-lock {
+	display: inline-flex;
+	margin: 2px 6px 6px 0;
+	vertical-align: middle;
+}
+
+.ui-dialog .tab-content .charsheet input.sheet-career-skills-lock-box {
+	vertical-align: middle;
+	margin: 2px 0 6px 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-career-interactive-block .sheet-career-skills-lock .sheet-skill-tooltip {
+	pointer-events: auto;
+}
+
+.ui-dialog .tab-content .charsheet input.sheet-career-later-flag[value="1"] ~ input.sheet-career-skills-lock-box:checked ~ .sheet-career-skill-columns input[type="checkbox"],
+.ui-dialog .tab-content .charsheet input.sheet-career-later-flag[value="1"] ~ input.sheet-career-skills-lock-box:checked ~ .sheet-career-skill-columns select,
+.ui-dialog .tab-content .charsheet input.sheet-career-later-flag[value="1"] ~ input.sheet-career-skills-lock-box:checked ~ .sheet-career-skill-columns label {
+	pointer-events: none;
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
 /* Lock behavior (already defined in your CSS) remains unchanged */
 .ui-dialog .tab-content .charsheet .sheet-career-skill-block {
 	display: block;

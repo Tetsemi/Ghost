@@ -5,3 +5,5 @@ description: Use when working on the Ghost of Arcadia career talent, spell catal
 # goa-migrations
 
 Read the matching section of `references/migrations.md` before planning or editing. Status lines are dated; confirm against the current branch before relying on them.
+
+Every migration, retired-value map, legacy branch and new-character stamp is listed in the repository's `Documentation/Migrations.md` with the condition under which it can be deleted. A delivery that adds, removes or changes the role of one updates its row in the same delivery; `Check Scripts/test_migrations_doc.js` in the gate fails when one is missing (ruled 2026-12-26). A rules change that applies only to new characters gets a stamp in `initNewCharacterSkills` and a row there.

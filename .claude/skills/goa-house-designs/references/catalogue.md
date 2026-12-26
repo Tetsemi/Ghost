@@ -82,6 +82,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 ## A lock that waits for a condition
 - **Worker:** the function that knows the condition checks a player's tick in the box's own `change:` event (`eventInfo.sourceAttribute`, `newValue` "1", `sourceType` not "sheetworker") and writes the box back to "0" while the condition fails. Every other watcher of the box sees an ordinary untick, as if the player had done it.
 - **Markup:** the reason is the help bubble on the box's label (the skill-notes bubble), and the figures the player must fix carry the overflow warning.
+- **Also:** a select can be refused the same way: the later career select is put back to `eventInfo.previousValue` when the buy-in it adds is more than XP Pool Remaining (Todo 98), and the reason is the help bubble on the Career column heading.
 - **Copy from:** the Character Creation Lock and `recalcSkillPointsRemaining` (Todo 40): the lock waits until every Step 7 pool reads 0, and on a Foundational XP character until XP Pool Remaining reads 0 too (Todo 133). A second condition is another clause in the same refusal, not a second watcher that also unticks the box.
 - **Don't:** a CSS lock on the box driven by a worker-written flag on its own: a text input commits on blur, so the click that blurs it lands before the worker has written the flag.
 

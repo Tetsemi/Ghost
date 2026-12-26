@@ -8551,7 +8551,16 @@
 					<input type="hidden" class="sheet-foundational-show" name="attr_foundational_xp_show" value="0"/>
 
 					<div class="sheet-career-grid sheet-career-header">
-						<div data-i18n="career_column_career-u">Career</div>
+						<!-- Career cost (Todo 98): why a later career can be refused -->
+						<div>
+							<div class="sheet-skill-tooltip has-notes">
+								<span class="skill-label" data-i18n="career_column_career-u">Career</span>
+								<div class="sheet-tooltip-bubble">
+									<div class="tooltip-label" data-i18n="career_column_career-u">Career</div>
+									<span data-i18n="career_cost_help-u">Your first Career is free. Each later Career costs XP: 20 for the second, 30 for the third, and 10 more for each one after. A later Career cannot be added while XP Pool Remaining is short of its cost.</span>
+								</div>
+							</div>
+						</div>
 						<div data-i18n="career_column_starting_skill_points-u">Starting Skill Points</div>
 						<div data-i18n="career_column_skill_to_xp-u">Skill→XP</div>
 						<div data-i18n="career_column_xp_spent-u">Career XP Spent</div>
@@ -81552,24 +81561,38 @@ on("change:primary_career", () => {
 });
 
 // Secondary career selection changes: update enables/locks per unique secondary career + recompute buy-in
-on("change:repeating_secondarycareer:secondary_career remove:repeating_secondarycareer", () => {
+/* Only a careerDataMap key is a career: a group header (2A, 2S, 2P) left picked on a row is no career and costs nothing (found 2026-12-26, Todo 98).
+   A later career is refused while the XP cannot pay for it (Volume I, Chapter 8, Career Cost; ruled by Kameron 2026-12-26, Todo 98): when the player
+   picks a career and the buy-in it adds is more than XP Pool Remaining, the row is put back, the way a player would undo it, so every watcher of the
+   select hears an ordinary change. This watcher is the only writer of xp_spent_career_specialist, so xp_remaining does not yet hold the new buy-in.
+   A pick that adds no career (one career for another, or one already on another row) adds nothing and is never refused. The reason is the help
+   bubble on the Career heading. */
+on("change:repeating_secondarycareer:secondary_career remove:repeating_secondarycareer", (eventInfo) => {
 	if (debug_on_trace) console.log("[change/remove:secondary_career] Update secondary career enables + buy-in");
 	getSectionIDs("repeating_secondarycareer", (ids) => {
 		const keys = ids.map(id => `repeating_secondarycareer_${id}_secondary_career`);
-		getAttrs(keys, (vals) => {
-			const uniqueCareers = Array.from(new Set(
-				ids
-					.map(id => (vals[`repeating_secondarycareer_${id}_secondary_career`] || "").trim())
-					.filter(Boolean)
-			));
-
-			uniqueCareers.forEach((career) => updateCareerTalentEnables(career));
+		getAttrs([...keys, "xp_remaining", "xp_spent_career_specialist"], (vals) => {
+			const careers = (list) => Array.from(new Set(list.map((c) => (c || "").trim()).filter((c) => careerDataMap[c])));
+			const uniqueCareers = careers(keys.map((k) => vals[k]));
 
 			// Tiered buy-in: 20 for 1st, 30 for 2nd, 40 for 3rd, ...
-			const n = uniqueCareers.length;
 			// total = 10 * (n * (n + 3) / 2)
-			const totalSecondaryBuyIn = 10 * (n * (n + 3) / 2);
-			setAttrs({ xp_spent_career_specialist: String(totalSecondaryBuyIn) });
+			const buyIn = (n) => 10 * (n * (n + 3) / 2);
+			const src = ((eventInfo && eventInfo.sourceAttribute) || "").toLowerCase();
+			const next = (eventInfo && eventInfo.newValue) || "";
+			const prev = (eventInfo && eventInfo.previousValue) || "";
+			if (eventInfo && eventInfo.sourceType === "player" && /_secondary_career$/.test(src) && careerDataMap[next]) {
+				const before = careers(keys.map((k) => (k.toLowerCase() === src ? prev : vals[k])));
+				const cost = buyIn(uniqueCareers.length) - buyIn(before.length);
+				const available = (parseInt(vals.xp_remaining, 10) || 0) + (parseInt(vals.xp_spent_career_specialist, 10) || 0) - buyIn(before.length);
+				if (cost > available) {
+					setAttrs({ [src]: prev });
+					return;
+				}
+			}
+
+			uniqueCareers.forEach((career) => updateCareerTalentEnables(career));
+			setAttrs({ xp_spent_career_specialist: String(buyIn(uniqueCareers.length)) });
 			updateCareerReadyState();
 		});
 	});

@@ -81,6 +81,13 @@ Warnings row; the sheet cannot tell bundle points from Ledger points in the SP
 box, so it warns rather than refuses. An older character keeps the hand-entered
 box, no ceiling and an unclamped total (`Documentation/Migrations.md`).
 
+Career cost (Volume I, Chapter 8; ruled by Kameron 2026-12-26, every character): the
+buy-in is 20 XP for the first later Career, 30 for the next, then 10 more each
+(`xp_spent_career_specialist`, counting only `careerDataMap` keys, so a group
+header left on a row costs nothing). A player's pick whose added buy-in is more
+than XP Pool Remaining is put back by the buy-in watcher; the reason is the help
+bubble on the Career heading.
+
 ### DataMap Values That Reach the Player
 
 A DataMap value is not automatically safe to display. Three distinct failure

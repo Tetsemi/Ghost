@@ -17,6 +17,10 @@
  *   B9  the skill pool takes the converted points once: on a stamped character the row's grant is already the room, so Skill->XP does not
  *       come off Skill Points Remaining or the Ledger pool again (Kameron's sandbox, 2026-12-26: 260 + 120 + 7 - 13 - 380 read -6); an older
  *       character's full 20 less its hand-entered conversion comes out the same
+ *   B10 a later career the XP cannot pay for is refused (Kameron, 2026-12-26): the player's pick on an empty row is put back and the buy-in is not
+ *       written; with enough XP it is kept and the buy-in rises; the second career costs 30; changing one career for another, or a write by the
+ *       sheet, is never refused; a group header left on a row is no career and costs nothing
+ *   B11 the help bubble on the Career heading, which says why a later career can be refused
  * Usage: node test_career_bundle_split.js ghost_of_arcadia.html [ghost_of_arcadia.css] */
 const fs = require("fs");
 const path = require("path");
@@ -45,6 +49,7 @@ let m;
 try {
 	m = new Function(worker + "\nreturn { careerDataMap, careerBundleSplit, recalcCareerBundles, registerSecondaryCareerXPWatcher, initNewCharacterSkills, recalcSkillPointsRemaining };")();
 } catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
+const buyInWatcher = (H["change:repeating_secondarycareer:secondary_career"] || []).find((fn) => /buyIn\(/.test(String(fn)));
 
 const C = "combat_medic";
 const pri = Object.keys(m.careerDataMap[C].primary_skills);
@@ -150,6 +155,30 @@ eq(pool({ [row("secondary_career_skill_points")]: "20", [row("secondary_career_s
 S = { primary_career_skill_points: "260", personal_skill_points: "120", total_skill_points_spent: "380", career_bundle_rules: "1", skill_pool_split: "1", [row("secondary_career_skill_points")]: "7", [row("secondary_career_skill_to_xp")]: "13" };
 IDS = { repeating_secondarycareer: [R], repeating_skillsmdr: [] }; m.recalcSkillPointsRemaining();
 eq(S.skill_pool_ledger_remain, "7", "B9 before the lock the Ledger pool holds the 7, not 7 - 13");
+
+/* ── B10 ── */
+eq(typeof buyInWatcher, "function", "B10 the buy-in watcher is registered on the later career select");
+const pick = (st, rowId, next, prev, sourceType = "player") => {
+	IDS = { repeating_secondarycareer: Object.keys(st).map((k) => (k.match(/^repeating_secondarycareer_(-r\d)_secondary_career$/) || [])[1]).filter(Boolean) };
+	S = Object.assign({}, st);
+	buyInWatcher({ sourceAttribute: `repeating_secondarycareer_${rowId}_secondary_career`, sourceType, newValue: next, previousValue: prev });
+	return [S[`repeating_secondarycareer_${rowId}_secondary_career`], S.xp_spent_career_specialist];
+};
+const r = (id) => `repeating_secondarycareer_${id}_secondary_career`;
+if (buyInWatcher) {
+	eq(pick({ [r("-r1")]: C, xp_remaining: "0", xp_spent_career_specialist: "0" }, "-r1", C, ""), ["", "0"], "B10 no XP: the pick is put back and no buy-in is written");
+	eq(pick({ [r("-r1")]: C, xp_remaining: "19", xp_spent_career_specialist: "0" }, "-r1", C, "2A"), ["2A", "0"], "B10 19 XP for a 20 XP career: refused, the header restored");
+	eq(pick({ [r("-r1")]: C, xp_remaining: "20", xp_spent_career_specialist: "0" }, "-r1", C, ""), [C, "20"], "B10 20 XP: kept, the buy-in is 20");
+	eq(pick({ [r("-r1")]: C, [r("-r2")]: "icon", xp_remaining: "25", xp_spent_career_specialist: "20" }, "-r2", "icon", ""), ["", "20"], "B10 a second career costs 30: refused with 25");
+	eq(pick({ [r("-r1")]: C, [r("-r2")]: "icon", xp_remaining: "30", xp_spent_career_specialist: "20" }, "-r2", "icon", ""), ["icon", "50"], "B10 30 XP for the second: kept, the buy-in is 50");
+	eq(pick({ [r("-r1")]: "icon", xp_remaining: "0", xp_spent_career_specialist: "20" }, "-r1", "icon", C), ["icon", "20"], "B10 changing one career for another adds nothing and is not refused");
+	eq(pick({ [r("-r1")]: C, [r("-r2")]: "icon", xp_remaining: "0", xp_spent_career_specialist: "20" }, "-r2", "icon", C), [C, "20"], "B10 a duplicate row changed to a new career adds one: refused with no XP, the row put back to its career");
+	eq(pick({ [r("-r1")]: C, xp_remaining: "0", xp_spent_career_specialist: "0" }, "-r1", C, "", "sheetworker"), [C, "20"], "B10 a write by the sheet is not refused");
+	eq(pick({ [r("-r1")]: "2A", xp_remaining: "0", xp_spent_career_specialist: "20" }, "-r1", "2A", C), ["2A", "0"], "B10 a group header left on a row costs nothing");
+}
+
+/* ── B11 ── */
+eq(/<div class="sheet-career-grid sheet-career-header">\s*<div>\s*<div class="sheet-skill-tooltip has-notes">\s*<span class="skill-label" data-i18n="career_column_career-u">Career<\/span>\s*<div class="sheet-tooltip-bubble">\s*<div class="tooltip-label" data-i18n="career_column_career-u">Career<\/div>\s*<span data-i18n="career_cost_help-u">/.test(html) && !!TR["career_cost_help-u"], true, "B11 the Career heading carries the career cost help bubble");
 
 if (fails.length) { say(`FAIL — ${fails.length}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
 say("PASS — test_career_bundle_split: the split, its conversion and Ledger row, the kept snapshot, the Warnings row and the stamp all agree.");

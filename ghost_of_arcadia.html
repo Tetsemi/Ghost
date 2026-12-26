@@ -84240,7 +84240,7 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 		const keys = [
 			"primary_career_skill_points", "personal_skill_points", "total_skill_points_spent", "xpledger_skill_point_gain",
 			"xpledger_skill_point_roll_gain_skill", "perk_linguist_sp", "char_creation_lock", "skill_pool_split", "skill_pool_levels",
-			"foundational_xp_rules", "xp_remaining",
+			"foundational_xp_rules", "xp_remaining", "career_bundle_rules",
 			...secAttrs, ...secSkillXPAttrs,
 			...SKILL_CAP_KEYS.flatMap((k) => [`${k}_sp_mdr`, `${k}_mdr_checkbox`, `bg_${k}_mdr_checkbox`, `cs_${career}_${k}_mdr_checkbox`, `${k}_personal_only`]),
 			...SKILL_CAP_KEYS.filter((k) => /^otherskill\d+$/.test(k)).map((k) => `${k}_mdr_name`),
@@ -84258,7 +84258,11 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 			const linguist   = num("perk_linguist_sp");
 			const secondary  = secAttrs.reduce((sum, a) => sum + num(a), 0);
 			const ledgerLost = secSkillXPAttrs.reduce((sum, a) => sum + num(a), 0);
-			const remaining  = primary + personal + secondary + ledgerGain - ledgerLost - spent + linguist;
+			/* On a character stamped career_bundle_rules (Todo 98) a later career row already grants only what fits under 50%, so the points it converted
+			   are not taken from the pool a second time; the Sec. Career Skill -> XP line still shows them. An older character's row grants the full
+			   bundle and the hand-entered conversion comes off here. */
+			const poolLost   = values.career_bundle_rules === "1" ? 0 : ledgerLost;
+			const remaining  = primary + personal + secondary + ledgerGain - poolLost - spent + linguist;
 			const updates = { total_skill_points_remain: remaining, secondary_career_skill_points: secondary, xpledger_skill_point_lost: ledgerLost };
 
 			/* The Personal-only mark (Todo 130), on every character: a skill whose T box is ticked though neither the Background nor the primary Career
@@ -84274,7 +84278,7 @@ const recalcSkillPointsRemaining = (eventInfo) => {
 			   Remaining to read 0 on a character stamped foundational_xp_rules */
 			const xpUnspent = values.foundational_xp_rules === "1" && num("xp_remaining") !== 0;
 			const split = values.skill_pool_split === "1" && (values.char_creation_lock !== "1" || lockTick);
-			const pools = { cb: primary, personal, ledger: secondary + ledgerGain - ledgerLost };
+			const pools = { cb: primary, personal, ledger: secondary + ledgerGain - poolLost };
 			const blank = { skill_pool_split_show: "0", skill_pool_cb_remain: "", skill_pool_personal_remain: "", skill_pool_ledger_remain: "",
 				skill_pool_cb_over: "0", skill_pool_personal_over: "0", skill_pool_ledger_over: "0" };
 			if (!split) {

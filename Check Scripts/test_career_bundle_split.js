@@ -14,6 +14,9 @@
  *   B8  markup, CSS and translations: the Warnings row after Duplicated Skills in every Trained Skills strip, hidden until its flag is "1", its
  *       value in the overflow warning's cell form; the row flags before Skill->XP and the rule that takes it out of reach; the Ledger flags before
  *       ledger_credits_lock and the read-only row rule; the three keys
+ *   B9  the skill pool takes the converted points once: on a stamped character the row's grant is already the room, so Skill->XP does not
+ *       come off Skill Points Remaining or the Ledger pool again (Kameron's sandbox, 2026-12-26: 260 + 120 + 7 - 13 - 380 read -6); an older
+ *       character's full 20 less its hand-entered conversion comes out the same
  * Usage: node test_career_bundle_split.js ghost_of_arcadia.html [ghost_of_arcadia.css] */
 const fs = require("fs");
 const path = require("path");
@@ -40,7 +43,7 @@ Object.assign(globalThis, {
 });
 let m;
 try {
-	m = new Function(worker + "\nreturn { careerDataMap, careerBundleSplit, recalcCareerBundles, registerSecondaryCareerXPWatcher, initNewCharacterSkills };")();
+	m = new Function(worker + "\nreturn { careerDataMap, careerBundleSplit, recalcCareerBundles, registerSecondaryCareerXPWatcher, initNewCharacterSkills, recalcSkillPointsRemaining };")();
 } catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 
 const C = "combat_medic";
@@ -139,6 +142,14 @@ eq(/input\[name="attr_secondary_career_bundle_auto"\]\[value="1"\] ~ input\[name
 eq(/name="attr_ledger_bundle_row" value=""\/>\s*<input type="hidden" name="attr_ledger_bundle_lock" value="0"\/>\s*<input type="hidden" name="attr_ledger_credits_lock" value="0"\/>\s*<div class="sheet-repeating-ledger-row">/.test(html), true, "B8 the Ledger flags sit before ledger_credits_lock, which keeps its place next to the row");
 eq(/input\[name="attr_ledger_bundle_lock"\]\[value="1"\] ~ \.sheet-repeating-ledger-row,\s*[^{]*\{\s*opacity: 0\.6;\s*pointer-events: none;/.test(css), true, "B8 a bundle Ledger row is read-only");
 eq(["career_bundle_warning-u", "ledger_career_bundle_conversion-u", "trained_skills_warnings-u"].every((k) => TR[k]), true, "B8 the three translation keys exist");
+
+/* ── B9 ── */
+const pool = (st) => { IDS = { repeating_secondarycareer: [R], repeating_skillsmdr: [] }; S = Object.assign({ primary_career_skill_points: "260", personal_skill_points: "120", total_skill_points_spent: "380", char_creation_lock: "1" }, st); m.recalcSkillPointsRemaining(); return [S.total_skill_points_remain, S.xpledger_skill_point_lost]; };
+eq(pool({ career_bundle_rules: "1", [row("secondary_career_skill_points")]: "7", [row("secondary_career_skill_to_xp")]: "13" }), ["7", "13"], "B9 stamped: a grant of 7 with 13 converted leaves the 7 to spend, and the line still shows 13");
+eq(pool({ [row("secondary_career_skill_points")]: "20", [row("secondary_career_skill_to_xp")]: "13" }), ["7", "13"], "B9 unstamped: 20 less the hand-entered 13 leaves the same 7");
+S = { primary_career_skill_points: "260", personal_skill_points: "120", total_skill_points_spent: "380", career_bundle_rules: "1", skill_pool_split: "1", [row("secondary_career_skill_points")]: "7", [row("secondary_career_skill_to_xp")]: "13" };
+IDS = { repeating_secondarycareer: [R], repeating_skillsmdr: [] }; m.recalcSkillPointsRemaining();
+eq(S.skill_pool_ledger_remain, "7", "B9 before the lock the Ledger pool holds the 7, not 7 - 13");
 
 if (fails.length) { say(`FAIL — ${fails.length}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
 say("PASS — test_career_bundle_split: the split, its conversion and Ledger row, the kept snapshot, the Warnings row and the stamp all agree.");

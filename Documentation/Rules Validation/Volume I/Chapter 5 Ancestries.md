@@ -131,7 +131,7 @@ Rules text to re-read: Critical Dependency (0.45), Many Voices, One Purpose (0.5
 ## Questions for the author or Kameron
 
 1. Talents the book marks At will (13 ancestry talents) carry a Scene or Session tracker on the sheet. Remove their trackers?
-2. Rename Alteri Shared Resolve to We Carry One Another and Lyranni Eye of the Storm to The Untroubled Mind, with their new rules (both need key migrations)?
+2. Rename Alteri Shared Resolve to We Carry One Another and Lyranni Eye of the Storm to The Untroubled Mind, with their new rules (both need key migrations)? (Kameron, 2026-12-27: as label changes only, with the new rules; item 58.)
 
 ## Validation checklist
 

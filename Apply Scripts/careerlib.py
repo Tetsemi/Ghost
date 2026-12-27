@@ -137,6 +137,10 @@ def rules_text(x, tag_label_of):
 
 # ---------------------------------------------------------------- terminology normalisation and affected_skill
 NORMALISE = [("Archanotech", "Arcanotech"), ("archanotech", "arcanotech"), ("qualifying long rest", "qualifying Full Rest")]   # career_patch_instructions.md "Normalization": the skill is Arcanotech; there is no Long Rest, ruled 2026-12-15: it is Full Rest
+# Talent renames of Volume I Revision 1.2 (Todo 58, 2026-12-27), made on the sheet as label changes only: the file's descriptions still use
+# the old names when they mention another talent. Only those three old names appear in a description, each in one career's text
+# (Investigator, Pathfinder, Gravesinger), so a plain replacement is safe. Removed when the file is regenerated from the book (Todo 59).
+NORMALISE += [("Find the Leverage", "Personal Leverage"), ("Sure Footing", "Dead Ground"), ("Shared Senses", "Through Dead Eyes")]
 def normalise(text):
     for a, b in NORMALISE: text = text.replace(a, b)
     return text

@@ -134,6 +134,8 @@ Extract verbatim from the three files:
 **Normalization — apply everywhere in changed content:**
 - `Pistol` → `Handgun`, `pistol` → `handgun`
 - `Archanotech` → `Arcanotech`, `archanotech` → `arcanotech`
+- `GM` → `Guide` (Todo 146, 2026-12-27)
+- Until the career file is regenerated from Volume I Revision 1.2 (Todo 59), the three renamed talents its descriptions mention: `Find the Leverage` → `Personal Leverage`, `Sure Footing` → `Dead Ground`, `Shared Senses` → `Through Dead Eyes` (Todo 58, labels only; `careerlib.NORMALISE`)
 
 ---
 

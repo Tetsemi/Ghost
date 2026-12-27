@@ -50,7 +50,9 @@ const spec = (sel) => {
 };
 const shared = spec(BODY);
 rules.forEach((r) => r.sels.forEach((sel) => {
-	if (sel === BODY || !/\.sheet-section-body$/.test(sel) || !/\bdisplay\s*:/.test(r.body) || /sheet-summary-toggle|\.sheet-top-2col /.test(sel)) return;
+	/* The Ancestry tab's Path view (Todo 101) lays every tier body out as contents, so a collapsed tier's rows still show under
+	   their paths; tier collapse applies to the tier view only, and paths have their own collapse boxes. */
+	if (sel === BODY || !/\.sheet-section-body$/.test(sel) || !/\bdisplay\s*:/.test(r.body) || /sheet-summary-toggle|\.sheet-top-2col |sheet-ancestry-path-toggle:checked/.test(sel)) return;
 	if (spec(sel) >= shared) fails.push(`${sel.slice(-100)} would override the shared collapse rule`);
 }));
 

@@ -4037,7 +4037,8 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials5 .sheet-prereq-toggle-label span,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials6 .sheet-prereq-toggle-label span,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials7 .sheet-prereq-toggle-label span,
-.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials8 .sheet-prereq-toggle-label span {
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials8 .sheet-prereq-toggle-label span,
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-ancestry-path-toolbar .sheet-prereq-toggle-label span {
 	background-color: var(--at_toggle_bg);
 	color: var(--at_body_text);
 }
@@ -4199,6 +4200,116 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-prereq-toggle:checked + .sheet-talent-toolbar .sheet-prereq-toggle-label::before {
 	content: "☑";
 	font-size: 16px;
+}
+
+/* ── Group by Path (Todo 101, ruled by Kameron 2026-12-26) ─────────────────────────────────────────────
+   One per-character box (attr_ancestry_group_by_path, the Choice Summary's Group by Type toggle) sits before every talent
+   block. Unticked shows the tiers. Ticked, the chosen ancestry's talent block becomes one flex column: the tier blocks
+   and their bodies lay out as contents, so every talent row and path heading is an item of that column, and order puts
+   each path heading before its four rows (tier order follows from the markup). No row is declared twice. Each path's
+   collapse box (attr_ancestry_RACE_pathN_collapse) sits before the tier blocks so its rule reaches the path's rows;
+   its heading carries the standard collapse control. Tier collapse applies to the tier view only.
+   ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* The toolbar shows once an ancestry is chosen */
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-ancestry-path-toolbar {
+	display: none;
+	padding: 4px 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-ancestry-path-toolbar {
+	display: flex;
+	background-color: var(--at_body_bg);
+	border: 1px solid var(--at_border);
+	border-bottom: 0;
+}
+
+/* Tier view: no path headings or tier pills; the path collapse boxes are worked through their labels */
+.ui-dialog .tab-content .charsheet input.sheet-path-collapse,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-path,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry .sheet-talent-tier-pill {
+	display: none;
+}
+
+/* Path view: the chosen ancestry's talent block is one column */
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="alteri"] ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-racials1,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="draevi"] ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-racials2,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="feran"] ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-racials3,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="human"] ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-racials4,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="khadra"] ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-racials5,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="kitsu"] ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-racials6,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="lyranni"] ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-racials7,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value="veyra"] ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-racials8 {
+	display: flex;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents {
+	flex-direction: column;
+	gap: var(--cs_talent_list_gap);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents {
+	background-color: var(--at_body_bg);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-tier,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-tier > .sheet-section-body,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-tier .sheet-ancestry {
+	display: contents;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-tier > h4,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-tier .sheet-talent-toolbar,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-prereq {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-path {
+	display: block;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-row {
+	grid-template-columns: 30px 175px 570px; /* the tier rows' columns, without the prerequisite column a tier's Show prerequisites adds */
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-label {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 3px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-talent-tier-pill {
+	display: inline-block;
+	padding: 0 6px;
+	border-radius: 9px;
+	background-color: var(--at_toggle_bg);
+	color: var(--at_body_text);
+	font-size: 11px;
+	line-height: 16px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-path-1 { order: 1; }
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-path-2 { order: 2; }
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-path-3 { order: 3; }
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-path-4 { order: 4; }
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents .sheet-path-5 { order: 5; }
+
+/* A ticked path box hides that path's rows and turns its heading's control to + */
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-1:checked ~ .sheet-talent-tier .sheet-path-1,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-2:checked ~ .sheet-talent-tier .sheet-path-2,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-3:checked ~ .sheet-talent-tier .sheet-path-3,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-4:checked ~ .sheet-talent-tier .sheet-path-4,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-5:checked ~ .sheet-talent-tier .sheet-path-5 {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-1:checked ~ .sheet-talent-path.sheet-path-1 .sheet-top-collapse-hit::after,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-2:checked ~ .sheet-talent-path.sheet-path-2 .sheet-top-collapse-hit::after,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-3:checked ~ .sheet-talent-path.sheet-path-3 .sheet-top-collapse-hit::after,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-4:checked ~ .sheet-talent-path.sheet-path-4 .sheet-top-collapse-hit::after,
+.ui-dialog .tab-content .charsheet .sheet-tab-content.sheet-ancestry input.sheet-prereq-toggle.sheet-ancestry-path-toggle:checked ~ .sheet-ancestry-talents input.sheet-path-collapse-5:checked ~ .sheet-talent-path.sheet-path-5 .sheet-top-collapse-hit::after {
+	content: "+";
 }
 
 /* ---------------------  Ancestry — End ----------------------------------------------------- */

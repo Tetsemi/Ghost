@@ -69,7 +69,8 @@ for src in doc["ancestries"]:
 	counters = {k for k, b in traits.items() if val(b, "tracker_only") == "true"}
 	check(race + " T2 trait keys", set(traits) - counters == {t["key"] for t in src["features"] + [src["inherent_trait"]]}, str(set(traits)))
 	check(race + " T3 no key is both live and retired", not set(talents) & set(retired), str(set(talents) & set(retired)))
-	check(race + " T4 source stamp", 'version: "3.261213", date: "2026-12-13"' in body)
+	# 3.261226: the paths list (Todo 101) is the entry's last nested edit; the talents are still the 2026-12-13 chapter's, as T1 and D1 check
+	check(race + " T4 source stamp", 'version: "3.261226", date: "2026-12-26"' in body)
 	rows = set(re.findall(r'<input type="checkbox" name="attr_%s_([a-z0-9_]+)" value="1" class="sheet-talent-checkbox' % race, html))
 	check(race + " H1 talent rows match the data", rows == set(talents), str(rows ^ set(talents)))
 	tracker = dict((k, c) for c, k in re.findall(r'<input type="checkbox" name="attr_used_(scene|session)_%s_([a-z0-9_]+)"' % race, html) if k not in traits)
@@ -125,7 +126,7 @@ for src in doc["ancestries"]:
 		key = "talent_%s_%s" % (race, k)
 		check(n + " I1 name", tr.get(key + "-u") == t["name"], repr(tr.get(key + "-u")))
 		check(n + " I2 rules text", tr.get(key + "_rules-u", "").endswith(t["description"]))
-		row = re.search(r'<div class="sheet-talent-row">(?:(?!</div>).)*?name="attr_%s_%s" value="1"(?:(?!</div>).)*?</div>' % (race, k), html, re.S)
+		row = re.search(r'<div class="sheet-talent-row(?: sheet-path-[1-5])?">(?:(?!</div>).)*?name="attr_%s_%s" value="1"(?:(?!</div>).)*?</div>' % (race, k), html, re.S)   # the path class: Todo 101
 		pres = re.findall(r'class="sheet-talent-prereq" data-i18n="talent_%s_([a-z0-9_]+)-u"' % race, row.group(0)) if row else []
 		check(n + " H4 the row names its prerequisite", pres == ([t["prerequisite"]] if t["prerequisite"] else []), str(pres))
 		picks = re.search(r"skill_picks: \{ count: (\d+)", b)

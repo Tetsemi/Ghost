@@ -42,7 +42,7 @@ The sheet is organised into the following tabs:
 | **Spells** | 281 spell entries across 10 magic schools with damage, damage type, and soak ignore fields. |
 | **Vehicles** | Vehicle gear and mounted weapons with preset system. |
 | **Lifestyle** | Primary residence, safehouses, features, and amenities. Tier, zone and district cascading selects (each list offers only what the chosen Tier allows), split-rent system, DT modifier summary, and a Home District that the Navigate and Streetwise roll cards name. |
-| **Ancestry** | Eight ancestries (Alteri, Draevi, Feran, Human, Khadra, Kitsu, Lyranni, Veyra) with traits and tiered talents. |
+| **Ancestry** | Eight ancestries (Alteri, Draevi, Feran, Human, Khadra, Kitsu, Lyranni, Veyra) with traits and tiered talents. Group by Path regroups the talents into their five paths, each talent marked with its tier; each tier or path heading collapses. |
 | **Careers** | Career selection and career talent trees. |
 | **Perks & Flaws** | Flaws above Perks on one tab, with roll support. |
 | **Backstory** | Free-text biographical fields. |

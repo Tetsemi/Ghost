@@ -1,3 +1,14 @@
+### `ancestryDataMap` — talent paths (Todo 101, 2026-12-26)
+
+Each ancestry's 20 talents are five paths of four, Tier 1 to 4, each Tier 2–4 talent requiring the one before it. The entry's
+`paths` list holds them in book order (the order of the Tier 1 list): `{ key, name_key: "ancestry_path_<race>_<key>-u",
+talents: [ tier1, tier2, tier3, tier4 ] }`. Names: Volume I Revision 1.2 for Feran, Khadra, Kitsu and Veyra; ghostofarcadia.com
+for Alteri, Draevi, Human and Lyranni (Alteri in title case, Kameron 2026-12-26). The Ancestry tab's Group by Path view reads
+the same grouping from the markup (each talent row's `sheet-path-<N>` class, N the path's place in this list), so a talent
+renamed, retired or added changes the list, the row class and the pill together; `test_ancestry_paths.js` holds them in
+step. The Alteri Expression path's key stays a word inside a longer name (`ancestry_path_alteri_expression-u`): as plain text
+in markup the word is one Roll20 rejects, so its heading has no English fallback.
+
 ### `ancestryDataMap` — attribute floors and ceilings
 
 ```javascript

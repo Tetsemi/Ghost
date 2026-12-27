@@ -34,7 +34,8 @@ if(C.creation!==80||C.advancement!==90) fails.push(`attributeCeilings is ${JSON.
 for(const n of names){
   for(const [st,v] of Object.entries(A[n].stats||{})) if("max" in v) fails.push(`${n}.${st}: per-ancestry max is back`);
   const src=A[n].source||{};
-  if(src.version!=="3.261213"||src.date!=="2026-12-13") fails.push(`${n}: source stamp is ${src.version} ${src.date}, expected 3.261213 2026-12-13`);
+  /* 3.261226: the paths list (Todo 101, 2026-12-26) is the last nested edit; the stats and talents are the 2026-12-13 chapter's */
+  if(src.version!=="3.261226"||src.date!=="2026-12-26") fails.push(`${n}: source stamp is ${src.version} ${src.date}, expected 3.261226 2026-12-26`);
 }
 if(fails.length){console.log(`FAIL — ${fails.length}:`);fails.forEach(f=>console.log("   "+f));process.exit(1);}
 console.log(`ancestries: ${names.length}   SIZ/EDU/INT minimums verified against the Core Rules; ceilings 80/90`);

@@ -39,8 +39,21 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 ## Switching a block on or off, or between two views: the Show prerequisites toggle
 - **Markup:** a visually hidden checkbox (`.sheet-prereq-toggle`) directly followed by a `.sheet-talent-toolbar` holding a `.sheet-prereq-toggle-label` for it; the shared CSS draws the tick with `+` (so nothing may sit between the two) and right-aligns the toolbar. The checkbox comes before every block it controls, as their sibling, and a `:checked ~` (or `:not(:checked) ~`) rule shows or hides them. A view that should start on carries `checked`, which Roll20 takes as the default.
 - **CSS:** none for the control itself; one hide rule per block, scoped to the tab.
-- **Copy from:** an ancestry tier's `attr_show_<race>_talent_prereqs_t<N>`, or the Choice Summary grouping (`attr_summary_group_by_type`, checked shows By Type, unchecked By Source; Todo 24). The career trees have their own copy (`.sheet-career-prereq-toggle`).
+- **Copy from:** an ancestry tier's `attr_show_<race>_talent_prereqs_t<N>`, or the Choice Summary grouping (`attr_summary_group_by_type`, checked shows By Type, unchecked By Source; Todo 24). The career trees have their own copy (`.sheet-career-prereq-toggle`), or the Ancestry tab's Group by Path (`attr_ancestry_group_by_path`, unchecked shows By Tier; Todo 101), which regroups rows rather than hiding a block (see *Regrouping the same rows*).
 - **Don't:** a select or a worker-written attr for a two-way view; the checkbox needs no worker.
+
+## Regrouping the same rows: display: contents and order
+- **Use:** a second grouping of rows that already exist (the Ancestry tab's talents by Path instead of by Tier, Todo 101). Never a second copy of the rows: it would declare every checkbox twice.
+- **CSS:** under the view toggle's `:checked ~`, the outer block becomes a flex column and the group wrappers and their bodies `display: contents`, so every row is an item of that column; each row carries a group class (`sheet-path-<N>`) and `order: N` puts it under its heading. Rows keep their markup order within a group, so write them in the order the new grouping wants inside each old group (tier order, here). The old headings and toolbars are hidden in the new view; a label element inside the row can carry a part only the new view shows (the tier pill, `.sheet-talent-tier-pill`).
+- **Collapse:** the old groups' collapse rules stop applying (their bodies are contents). Each new group gets its own collapse, below.
+- **Copy from:** the Ancestry tab's Group by Path (the `.sheet-ancestry-talents` blocks). `test_ancestry_paths.js`, `render_ancestry_paths.js`.
+- **Don't:** a worker that moves rows, a repeating section, or a duplicated list.
+
+## A collapsible group whose rows sit in other containers
+- **Markup:** the group's collapse checkbox (`.sheet-path-collapse .sheet-path-collapse-<N>`, with an `id`) is placed before the containers that hold its rows, as their sibling; its heading is the standard collapsible heading (`h4.sheet-section-head` with a `.sheet-top-collapse-hit` label `for` that id) inside a wrapper (`.sheet-talent-path .sheet-path-<N>`), so the control looks and works like every other section. The checkbox is not a `.sheet-top-collapse`: the shared rule reaches only a body beside its box.
+- **CSS:** one rule per group number, shared by every block: `input.sheet-path-collapse-<N>:checked ~ .sheet-talent-tier .sheet-path-<N>` hides the rows and `input.sheet-path-collapse-<N>:checked ~ .sheet-talent-path.sheet-path-<N> .sheet-top-collapse-hit::after` shows +.
+- **Copy from:** the Ancestry path headings (`attr_ancestry_<race>_path<N>_collapse`, Todo 101).
+- **Don't:** a hidden same-name copy of the checkbox to reach the rows (validate_presets.py D1 fails a hidden and visible twin with different defaults; read the box directly), or a group that cannot collapse (collapse is the house standard, Kameron 2026-12-26).
 
 ## Driving CSS from a select or a worker-written value: the hidden same-name copy
 - **Markup:** a hidden `<input>` with the same `name` as the select or field, placed before its targets in the same parent; Roll20 keeps the two in step with no worker. A controller needed in more than one place is declared once beside each set of targets.

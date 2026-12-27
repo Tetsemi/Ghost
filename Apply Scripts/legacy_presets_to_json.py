@@ -19,6 +19,9 @@ SHARED = {
 	"Author's disposition": "author_disposition",
 	"Author's notes": "author_notes",
 	"Possible Volume II counterpart": "volume_ii_counterpart",
+	"Match basis": "match_basis",
+	"Volume II type stats": "volume_ii_type_stats",
+	"Volume II text": "volume_ii_text",
 	"Type": "type",
 	"Cost": "cost",
 	"Rarity": "rarity",
@@ -30,7 +33,8 @@ SHARED = {
 	"Source on the sheet": "source",
 }
 ORDER = ["key", "datamap", "name", "type", "cost", "rarity", "stats", "effect", "rules_text",
-		"volume_ii_counterpart", "sheet_note", "source", "author_disposition", "author_notes"]
+		"volume_ii_counterpart", "match_basis", "volume_ii_type_stats", "volume_ii_text", "sheet_note", "source",
+		"author_disposition", "author_notes"]
 
 
 def cell(v):
@@ -89,7 +93,8 @@ def main(src, dst):
 					item[SHARED[h]] = v
 				elif v is not None:
 					item["stats"][h] = v
-			items.append({k: item.get(k) for k in ORDER})
+			# The two Volume II columns are on the Vehicles tab only: leave them out elsewhere rather than writing null
+			items.append({k: item.get(k) for k in ORDER if k in item or k not in ("volume_ii_type_stats", "volume_ii_text")})
 		data["presets"][ws.title] = items
 		data["counts"][ws.title] = len(items)
 	data["total"] = sum(data["counts"].values())

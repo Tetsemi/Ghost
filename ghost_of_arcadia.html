@@ -72027,14 +72027,19 @@ const recalcCareerBundles = () => getSectionIDs("repeating_secondarycareer", (id
 	const rowAttr = (id, a) => `repeating_secondarycareer_${id}_${a}`;
 	const ledgerAttr = (id, a) => `repeating_ledger_${id}_${a}`;
 	const bundleCareers = Object.keys(careerDataMap).filter((c) => careerBundleSkills(c).length);
-	getAttrs(["career_bundle_rules", ...ids.map((id) => rowAttr(id, "secondary_career")), ...bundleCareers.map((c) => `cs_${c}_later`)], (head) => {
+	const headAttrs = ["career_bundle_rules", "secondary_career_refused", ...ids.map((id) => rowAttr(id, "secondary_career")), ...bundleCareers.map((c) => `cs_${c}_later`)];
+	getAttrs(headAttrs, (head) => {
+		/* a later career pick the XP could not pay for, said first in the Warnings row on every character (Todo 154) */
+		const refused = careerRefusalOf(head.secondary_career_refused);
+		const refusal = refused ? [tr("career_refused_warning-u").replace(/%career%/g, changeLogCareerLabel(refused.career))
+				.replace(/%cost%/g, String(refused.cost)).replace(/%available%/g, String(refused.available))] : [];
 		const careers = [...new Set(ids.map((id) => head[rowAttr(id, "secondary_career")]).filter((c) => careerDataMap[c]))];
 		/* the lock shows only on a career taken as a later career, on every character */
 		const later = {};
 		bundleCareers.forEach((c) => { const want = careers.includes(c) ? "1" : "0"; if ((head[`cs_${c}_later`] || "0") !== want) later[`cs_${c}_later`] = want; });
 		if (Object.keys(later).length) setAttrs(later);
 		if (head.career_bundle_rules !== "1") {
-			setAttrs({ trained_skills_warnings_show: "0", trained_skills_warnings_summary: "" });
+			setAttrs({ trained_skills_warnings_show: refusal.length ? "1" : "0", trained_skills_warnings_summary: refusal.join("\n") });
 			return;
 		}
 		const skills = [...new Set(careers.flatMap(careerBundleSkills))];
@@ -72051,7 +72056,7 @@ const recalcCareerBundles = () => getSectionIDs("repeating_secondarycareer", (id
 			const put = (a, val) => { if ((v[a] ?? "") !== String(val)) updates[a] = String(val); };
 			const ledgerIds = new Set(lids.map((id) => id.toLowerCase()));
 			const kept = new Set();
-			const warnings = [];
+			const warnings = [...refusal];
 			ids.forEach((id) => {
 				const career = v[rowAttr(id, "secondary_career")];
 				const data = careerDataMap[career];
@@ -72099,6 +72104,7 @@ const recalcCareerBundles = () => getSectionIDs("repeating_secondarycareer", (id
 }));
 on([
 	"change:repeating_secondarycareer:secondary_career add:repeating_secondarycareer remove:repeating_secondarycareer remove:repeating_ledger",
+	"change:secondary_career_refused",
 	...Object.keys(careerDataMap).flatMap((c) => careerBundleSkills(c).map((k) => `change:cs_${c}_${k}_mdr_checkbox`)),
 	...Object.keys(careerDataMap).filter((c) => careerBundleSkills(c).length).map((c) => `change:cs_${c}_skills_lock`),
 	...[...new Set(Object.keys(careerDataMap).flatMap(careerBundleSkills))].map((k) => `change:${k}_mdr`)
@@ -82218,12 +82224,25 @@ on("change:primary_career", () => {
    picks a career and the buy-in it adds is more than XP Pool Remaining, the row is put back, the way a player would undo it, so every watcher of the
    select hears an ordinary change. This watcher is the only writer of xp_spent_career_specialist, so xp_remaining does not yet hold the new buy-in.
    A pick that adds no career (one career for another, or one already on another row) adds nothing and is never refused. The reason is the help
-   bubble on the Career heading. */
+   bubble on the Career heading.
+   The refusal is also said where the player is looking (Kameron, 2026-12-27, Todo 154): secondary_career_refused holds the refused pick
+   ({ row, career, cost, available }), recalcCareerBundles turns it into a line of the Trained Skills strip's Warnings row, and it clears at the next
+   pick that is not refused, or once XP Pool Remaining could pay for it (recalcXpPool). A player's pick on a row is logged here, not by the
+   selection watcher, so a refused pick leaves one Refused row in the Change Log and its undo leaves none. */
+const careerRefusalOf = (raw) => {
+	if (!raw) return null;
+	try {
+		const r = JSON.parse(raw);
+		return r && careerDataMap[r.career] ? r : null;
+	} catch (e) {
+		return null;
+	}
+};
 on("change:repeating_secondarycareer:secondary_career remove:repeating_secondarycareer", (eventInfo) => {
 	if (debug_on_trace) console.log("[change/remove:secondary_career] Update secondary career enables + buy-in");
 	getSectionIDs("repeating_secondarycareer", (ids) => {
 		const keys = ids.map(id => `repeating_secondarycareer_${id}_secondary_career`);
-		getAttrs([...keys, "xp_remaining", "xp_spent_career_specialist"], (vals) => {
+		getAttrs([...keys, "xp_remaining", "xp_spent_career_specialist", "secondary_career_refused"], (vals) => {
 			const careers = (list) => Array.from(new Set(list.map((c) => (c || "").trim()).filter((c) => careerDataMap[c])));
 			const uniqueCareers = careers(keys.map((k) => vals[k]));
 
@@ -82233,14 +82252,22 @@ on("change:repeating_secondarycareer:secondary_career remove:repeating_secondary
 			const src = ((eventInfo && eventInfo.sourceAttribute) || "").toLowerCase();
 			const next = (eventInfo && eventInfo.newValue) || "";
 			const prev = (eventInfo && eventInfo.previousValue) || "";
-			if (eventInfo && eventInfo.sourceType === "player" && /_secondary_career$/.test(src) && careerDataMap[next]) {
+			const playerPick = !!eventInfo && eventInfo.sourceType === "player" && /_secondary_career$/.test(src);
+			if (playerPick && careerDataMap[next]) {
 				const before = careers(keys.map((k) => (k.toLowerCase() === src ? prev : vals[k])));
 				const cost = buyIn(uniqueCareers.length) - buyIn(before.length);
 				const available = (parseInt(vals.xp_remaining, 10) || 0) + (parseInt(vals.xp_spent_career_specialist, 10) || 0) - buyIn(before.length);
 				if (cost > available) {
-					setAttrs({ [src]: prev });
+					setAttrs({ [src]: prev, secondary_career_refused: JSON.stringify({ row: src, career: next, cost, available }) });
+					logChange([{ by: "player", area: "career", change: "refused", subject: changeLogCareerLabel(next),
+						detail: tr("changelog_career_refused-u").replace(/%cost%/g, String(cost)).replace(/%available%/g, String(available)) }]);
 					return;
 				}
+			}
+			if (playerPick) {
+				const entry = changeLogSelectionEntry(eventInfo);
+				if (entry) logChange([entry]);
+				if (careerDataMap[next] && vals.secondary_career_refused) setAttrs({ secondary_career_refused: "" });
 			}
 
 			uniqueCareers.forEach((career) => updateCareerTalentEnables(career));
@@ -83376,6 +83403,7 @@ const recalcXpPool = () => {
 		"xpledger_faction_cost",
 		"xpledger_flaws_gain",
 		"xpledger_perks_cost",
+		"secondary_career_refused",
 	], function(values) {
 		const toInt = v => parseInt(v, 10) || 0;
 
@@ -83405,6 +83433,9 @@ const recalcXpPool = () => {
 			xp_remaining_over: (foundationalXP && values.char_creation_lock !== "1" && xpRemaining !== 0) ? "1" : "0",
 			xp_remaining: xpRemaining
 		});
+		/* a refused later career pick stops being said once the XP could pay for it (Todo 154) */
+		const refused = careerRefusalOf(values.secondary_career_refused);
+		if (values.secondary_career_refused && (!refused || xpRemaining >= refused.cost)) setAttrs({ secondary_career_refused: "" });
 	});
 };
 on("change:background_xp change:foundational_xp_rules change:char_creation_lock change:xpledger_gained_xp change:xp_spent_talent change:xp_spent_career_talent change:xp_spent_career_specialist change:xpledger_spells_cost change:xpledger_skill_point_gain change:xpledger_skill_point_roll_gain change:xpledger_credits_cost change:xpledger_allies_cost change:xpledger_attribute_cost change:xpledger_reputation_cost change:xpledger_faction_cost change:xpledger_flaws_gain change:xpledger_perks_cost change:perk_linguist", recalcXpPool);
@@ -84721,6 +84752,20 @@ const changeLogDescribeSelection = (attr) => {
 	return null;
 };
 
+/* The Change Log row for a change of a selection attr, or null when it is not logged. Shared by the selection watcher and by the later career
+   buy-in watcher, which logs a player's later career pick itself because only it knows whether the pick is refused (Todo 154). */
+const changeLogSelectionEntry = (eventInfo) => {
+	const d = changeLogDescribeSelection(eventInfo?.sourceAttribute || "");
+	if (!d) return null;
+	const value = d.value || ((v) => v);
+	const prev = value(eventInfo.previousValue || "");
+	const next = value(eventInfo.newValue || "");
+	if (prev === next) return null;
+	const change = !prev ? "added" : (!next ? "removed" : "changed");
+	const shown = (v) => v ? d.label(v) : "-";
+	return { by: eventInfo.sourceType === "player" ? "player" : "sheet", area: d.area, change, subject: d.label(next || prev), detail: `${shown(prev)} -> ${shown(next)}` };
+};
+
 const registerChangeLogWatchers = () => {
 	if (debug_on_trace) console.log("[registerChangeLogWatchers] Start");
 	const byOf = (eventInfo) => eventInfo?.sourceType === "player" ? "player" : "sheet";
@@ -84756,15 +84801,22 @@ const registerChangeLogWatchers = () => {
 		"change:repeating_secondarycareer:secondary_career"
 	].join(" ");
 	on(selectionEvents, (eventInfo) => {
-		const d = changeLogDescribeSelection(eventInfo.sourceAttribute || "");
-		if (!d) return;
-		const value = d.value || ((v) => v);
-		const prev = value(eventInfo.previousValue || "");
-		const next = value(eventInfo.newValue || "");
-		if (prev === next) return;
-		const change = !prev ? "added" : (!next ? "removed" : "changed");
-		const shown = (v) => v ? d.label(v) : "-";
-		logChange([{ by: byOf(eventInfo), area: d.area, change, subject: d.label(next || prev), detail: `${shown(prev)} -> ${shown(next)}` }]);
+		const src = (eventInfo.sourceAttribute || "").toLowerCase();
+		if (!/_secondary_career$/.test(src)) {
+			const entry = changeLogSelectionEntry(eventInfo);
+			if (entry) logChange([entry]);
+			return;
+		}
+		/* A later career row (Todo 154): a player's pick is logged by the buy-in watcher, which logs a refused pick as one Refused row, and the sheet
+		   putting a refused pick back is not logged at all. That watcher writes secondary_career_refused in the same setAttrs as the undo, so it is
+		   stored before this event fires. */
+		if (eventInfo.sourceType === "player") return;
+		getAttrs(["secondary_career_refused"], (v) => {
+			const refused = careerRefusalOf(v.secondary_career_refused);
+			if (refused && refused.row === src && refused.career === (eventInfo.previousValue || "")) return;
+			const entry = changeLogSelectionEntry(eventInfo);
+			if (entry) logChange([entry]);
+		});
 	});
 
 	/* Background tab, trained skills: ticking or unticking any bg_<skill>_mdr_checkbox. The background is read at

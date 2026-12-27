@@ -229,9 +229,16 @@ const careers = Object.keys(W.careerDataMap);
 reset(LOCKED);
 sel("primary_career", "", careers[0]);
 eq("S5 primary career area", (rowsOf()[0] || {}).log_area, tr("changelog_area_career-u"));
+/* A player's pick on a later career row is logged by the buy-in watcher (Todo 154; test_career_refusal.js), so these cases are the sheet's own writes */
+reset(LOCKED);
+sel("repeating_secondarycareer_-abc_secondary_career", careers[0], careers[1], "sheetworker");
+eq("S6 secondary career change logs", rowsOf().length, 1);
 reset(LOCKED);
 sel("repeating_secondarycareer_-abc_secondary_career", careers[0], careers[1]);
-eq("S6 secondary career change logs", rowsOf().length, 1);
+eq("S6b a player's later career pick is left to the buy-in watcher", rowsOf().length, 0);
+reset(Object.assign({}, LOCKED, { secondary_career_refused: JSON.stringify({ row: "repeating_secondarycareer_-abc_secondary_career", career: careers[1], cost: 20, available: 5 }) }));
+sel("repeating_secondarycareer_-abc_secondary_career", careers[1], "", "sheetworker");
+eq("S6c the sheet putting a refused pick back logs nothing", rowsOf().length, 0);
 reset(LOCKED);
 fire("remove:repeating_secondarycareer", { sourceAttribute: "repeating_secondarycareer_-abc", sourceType: "player",
   removedInfo: { "repeating_secondarycareer_-abc_secondary_career": careers[0] } });
@@ -245,7 +252,7 @@ reset(LOCKED);
 sel("repeating_secondarycareer_-abc_secondary_career", "", "2A");
 eq("S10 picking a group header on an empty row logs nothing", rowsOf().length, 0);
 reset(LOCKED);
-sel("repeating_secondarycareer_-abc_secondary_career", careers[0], "2A");
+sel("repeating_secondarycareer_-abc_secondary_career", careers[0], "2A", "sheetworker");
 r = rowsOf()[0] || {};
 check("S11 a career changed to a group header logs Removed, ending '-> -'", r.log_change === tr("changelog_change_removed-u") && / -> -$/.test(r.log_detail || ""), JSON.stringify(r));
 reset(LOCKED);

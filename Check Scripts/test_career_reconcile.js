@@ -1612,8 +1612,10 @@ delete CDM.zz_test; delete CDM.zz_many; delete CDM.zz_rules;
      registerSkillChoiceWatcher (2026-12-24, Todo 127) logs the Background skill ticks a player makes through a skill choice
      row (test_skill_choices.js W6); career skill ticks it writes are not logged, and it unticks no career talent.
      recalcSkillPointsRemaining (2026-12-24, Todo 40) logs one Skill row per skill whose points it refunds when the skill loses the training a
-     Step 7 pool needed (test_skill_pools.js); it writes SP boxes only and unticks no career talent. */
-  const ALLOWED = { initVehicleModPresets: "retired vehicle mod clearer", registerSkillChoiceWatcher: "skill choice rows", registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger", reconcileSpellPresets: "spell reconciler", migrateBackgroundXp: "background XP migration", syncPrimarySpellXp: "primary Spell XP sync", migrateTalentSkillRefund: "talent skill refund retirement", updateTalentEnables: "ancestry reconciler", syncSkillPicks: "skill pick logger", reconcileRetiredCareerSkills: "retired career skill clearer", recalcSkillPointsRemaining: "Step 7 pool refunds" };
+     Step 7 pool needed (test_skill_pools.js); it writes SP boxes only and unticks no career talent.
+     careerRefusalOf (2026-12-27, Todo 154) stands for the later career buy-in watcher declared after it, which logs a player's pick on a later
+     career row (one Refused row when the XP cannot pay for it; test_career_refusal.js); it writes the select and unticks no career talent. */
+  const ALLOWED = { initVehicleModPresets: "retired vehicle mod clearer", registerSkillChoiceWatcher: "skill choice rows", registerChangeLogWatchers: "watcher", updateCareerTalentEnables: "summary writer", cleanupInactiveCareers: "summary writer", logSpellPick: "spell pick logger", reconcileSpellPresets: "spell reconciler", migrateBackgroundXp: "background XP migration", syncPrimarySpellXp: "primary Spell XP sync", migrateTalentSkillRefund: "talent skill refund retirement", updateTalentEnables: "ancestry reconciler", syncSkillPicks: "skill pick logger", reconcileRetiredCareerSkills: "retired career skill clearer", recalcSkillPointsRemaining: "Step 7 pool refunds", careerRefusalOf: "later career buy-in watcher" };
   const tops = [...code.matchAll(/^const (\w+) = /gm)].map(m => [m.index, m[1]]);
   const callers = new Set();
   for (const m of code.matchAll(/(?<![\w.])logChange\(/g)) {

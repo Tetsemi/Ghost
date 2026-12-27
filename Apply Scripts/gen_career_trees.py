@@ -22,10 +22,12 @@ USAGE = {
     "1/Scene": ("scene", {}), "1/Session": ("session", {}),
     "1/Scene, shared across channels": ("scene", {"usage_group": "channels"}),
     "1/Scene per target": ("scene", {"usage_tracker": "counter"}),
+    # an At-will talent whose second effect is limited tracks that effect (Todo 81, ruled 2026-12-21: a tracker wherever the text needs one)
+    "At-will; special benefit 1/Session": ("session", {}), "At-will; secondary effect 1/Scene": ("scene", {}),
 }
 PER_TURN = {"1/Turn", "1/Round", "Once on each of your turns", "Once on your turn", "Once per turn", "At-will / 1/Turn"}
 UNTRACKED_FIXED = {"Permanent", "At-will", "While channeling", "One personal construct", "One Workshop Wisp",
-                   "Once per entity per Scene", "At-will; special benefit 1/Session", "At-will; secondary effect 1/Scene"}
+                   "Once per entity per Scene"}
 
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.lower().replace("’", "").replace("'", "")).strip("_")

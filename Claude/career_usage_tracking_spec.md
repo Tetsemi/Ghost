@@ -35,6 +35,7 @@ Generator mapping (for the data swap):
 | `1/Scene per target` | `scene` | `usage_tracker: "counter"` |
 | `1/Turn`, `1/Round`, `Once on each of your turns`, `Once on your turn`, `Once per turn`, `At-will / 1/Turn` | `scene` | `usage_tracker: "counter"` only where the talent costs Strain; otherwise untracked |
 | `At-will` with Strain | `scene` | `usage_tracker: "counter"` |
+| `At-will; special benefit 1/Session` (Cultural Gravity), `At-will; secondary effect 1/Scene` (Crimson Cascade) | `session`, `scene` | the box tracks the limited second effect; the At-will part is not counted (Todo 81, 2026-12-27) |
 | everything else in ruling 1 | none | untracked |
 
 The original `usage` string should be kept alongside the mapped value so the mapping loses no information.

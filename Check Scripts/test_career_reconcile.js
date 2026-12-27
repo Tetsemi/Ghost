@@ -99,6 +99,11 @@ const PRE_REV12_PREREQS = {
 	"soul_forger.cathedral_of_scrap": {"prerequisite": "instinctive_partnership"},
 	"soul_forger.unbroken_creation": {"prerequisite": ["instinctive_partnership", "linked_restoration"]}
 };
+/* Revision 1.2 also changed four cadences (Todo 81): two At-will talents gained a tracker for their limited second effect, and two
+   Session talents became Scene. The replays below were written against the earlier cadences, so these are put back too. */
+const PRE_REV12_USAGE = { "icon.cultural_gravity": "", "shadowblade.crimson_cascade": "", "combat_engineer.precision_override": "session", "marksman.counter_sniper_protocol": "session" };
+const REV12_USAGE = Object.fromEntries(Object.keys(PRE_REV12_USAGE).map((ck) => { const [career, key] = ck.split("."); return [ck, CDM[career].talents[key].usage_limit]; }));
+Object.entries(PRE_REV12_USAGE).forEach(([ck, was]) => { const [career, key] = ck.split("."); CDM[career].talents[key].usage_limit = was; });
 /* The replays also pin each career's source stamp as it was when that career was migrated; Revision 1.2 re-stamped every career, so the
    earlier stamps are put back for them too, and R12l checks the new ones. */
 const PRE_REV12_SOURCE = {
@@ -1941,6 +1946,8 @@ eq("R12i Sever Influence without Mental Ward is unticked; with it, it stays", go
 got = r12("mindbender", ["mental_ward", "read_their_priorities", "divert_attention", "interrupt_intention", "sever_influence"]);
 eq("R12j Sever Influence with Mental Ward and Interrupt Intention stays", got("sever_influence"), "1");
 check("R12l every career carries the Revision 1.2 stamp (characters_and_city-u 3.261226, 2026-12-26)", REV12_SOURCE_CAREERS.every((c) => { const t = REV12_SOURCE[c] || CDM[c].source; return t.doc === "characters_and_city-u" && t.version === "3.261226" && t.date === "2026-12-26"; }));
+eq("R12k the book's cadences: Cultural Gravity Session, Crimson Cascade, Precision Override and Counter-Sniper Protocol Scene (Todo 81)", REV12_USAGE,
+	{ "icon.cultural_gravity": "session", "shadowblade.crimson_cascade": "scene", "combat_engineer.precision_override": "scene", "marksman.counter_sniper_protocol": "scene" });
 
 if (fails.length) { say(`FAIL (${fails.length})`); fails.forEach(f => say("  - " + f)); process.exit(1); }
 say("PASS");

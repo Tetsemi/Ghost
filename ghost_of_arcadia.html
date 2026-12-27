@@ -9013,6 +9013,18 @@
 							</div>
 						</div>
 					</div>
+					<!-- A skill pick the sheet cleared because another source now trains its Skill (Todo 155): the same row, also first in every Trained
+					     Skills strip's Warnings row, here so a Specialist's Career tab shows it too -->
+					<input type="hidden" class="sheet-skill-pick-cleared-show" name="attr_skill_pick_cleared_show" value="0"/>
+					<div class="sheet-trained-skills-strip sheet-skill-pick-cleared-strip">
+						<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+							<div class="sheet-trained-skills-label" data-i18n="trained_skills_warnings-u">Warnings</div>
+							<input type="hidden" class="sheet-overflow-mirror" name="attr_skill_pick_cleared_show" value="0"/>
+							<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+								<span name="attr_skill_pick_cleared_note"></span>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 
@@ -42231,7 +42243,7 @@ const ancestryDataMap = {
 				name_key: "racial_human_broad_aptitude-u",
 				rule_text_key: "racial_human_broad_aptitude_rules-u",
 				type: { economy: "passive" },
-				skill_picks: { count: 1, exclude: [ "combat", "magic" ], grant: true },
+				skill_picks: { count: 1, exclude: [ "combat", "magic" ], grant: true, clear_when_trained: true },
 				usage_limit: ""
 			},
 			fail_forward: {
@@ -72057,14 +72069,16 @@ const recalcCareerBundles = () => getSectionIDs("repeating_secondarycareer", (id
 	const rowAttr = (id, a) => `repeating_secondarycareer_${id}_${a}`;
 	const ledgerAttr = (id, a) => `repeating_ledger_${id}_${a}`;
 	const bundleCareers = Object.keys(careerDataMap).filter((c) => careerBundleSkills(c).length);
-	getAttrs(["career_bundle_rules", ...ids.map((id) => rowAttr(id, "secondary_career")), ...bundleCareers.map((c) => `cs_${c}_later`)], (head) => {
+	getAttrs(["career_bundle_rules", "skill_pick_cleared_note", ...ids.map((id) => rowAttr(id, "secondary_career")), ...bundleCareers.map((c) => `cs_${c}_later`)], (head) => {
+		/* a skill pick the sheet cleared because another source now trains its Skill, said first in the Warnings row on every character (Todo 155) */
+		const cleared = head.skill_pick_cleared_note ? [head.skill_pick_cleared_note] : [];
 		const careers = [...new Set(ids.map((id) => head[rowAttr(id, "secondary_career")]).filter((c) => careerDataMap[c]))];
 		/* the lock shows only on a career taken as a later career, on every character */
 		const later = {};
 		bundleCareers.forEach((c) => { const want = careers.includes(c) ? "1" : "0"; if ((head[`cs_${c}_later`] || "0") !== want) later[`cs_${c}_later`] = want; });
 		if (Object.keys(later).length) setAttrs(later);
 		if (head.career_bundle_rules !== "1") {
-			setAttrs({ trained_skills_warnings_show: "0", trained_skills_warnings_summary: "" });
+			setAttrs({ trained_skills_warnings_show: cleared.length ? "1" : "0", trained_skills_warnings_summary: cleared.join("\n") });
 			return;
 		}
 		const skills = [...new Set(careers.flatMap(careerBundleSkills))];
@@ -72081,7 +72095,7 @@ const recalcCareerBundles = () => getSectionIDs("repeating_secondarycareer", (id
 			const put = (a, val) => { if ((v[a] ?? "") !== String(val)) updates[a] = String(val); };
 			const ledgerIds = new Set(lids.map((id) => id.toLowerCase()));
 			const kept = new Set();
-			const warnings = [];
+			const warnings = [...cleared];
 			ids.forEach((id) => {
 				const career = v[rowAttr(id, "secondary_career")];
 				const data = careerDataMap[career];
@@ -72129,6 +72143,7 @@ const recalcCareerBundles = () => getSectionIDs("repeating_secondarycareer", (id
 }));
 on([
 	"change:repeating_secondarycareer:secondary_career add:repeating_secondarycareer remove:repeating_secondarycareer remove:repeating_ledger",
+	"change:skill_pick_cleared_note",
 	...Object.keys(careerDataMap).flatMap((c) => careerBundleSkills(c).map((k) => `change:cs_${c}_${k}_mdr_checkbox`)),
 	...Object.keys(careerDataMap).filter((c) => careerBundleSkills(c).length).map((c) => `change:cs_${c}_skills_lock`),
 	...[...new Set(Object.keys(careerDataMap).flatMap(careerBundleSkills))].map((k) => `change:${k}_mdr`)
@@ -73249,14 +73264,43 @@ const getSkillFromMirrorSourceAttr = (sourceAttr) => {
 };
 
 /* A Skill's T box is ticked while any source of it is: a Background or Career checkbox, or a skill pick that grants it */
+/* A pick whose Skill must not be trained already (skill_picks.clear_when_trained: Human Broad Aptitude, "select a Skill not already trained",
+   Volume I Revision 1.2) is refused when it is made (syncSkillPicks). Made first, and then the same Skill trained by a Background, Career,
+   Mundane bonus or another pick before creation is locked, it is cleared here (Kameron, 2026-12-27, Todo 155): the pick and its selects are
+   emptied, the Change Log gets a row, and skill_pick_cleared_note says why in the Trained Skills Warnings row and under the later career list,
+   until the player picks again. After creation is locked a pick stays fixed, and a later duplicate shows in the Already trained row. */
+const clearableSkillPicks = () => skillPickTalents().filter(({ talent }) => talent.skill_picks.grant && talent.skill_picks.clear_when_trained);
 const mirrorSkills = (skills) => {
 	const idx = getMirrorSkillIndex();
 	const grants = grantedSkillAttrs();
 	const sourcesOf = (skill) => Array.from(idx.skillToSources[skill] || []);
+	const clearable = clearableSkillPicks().flatMap(({ base, talent, ancestry }) => skillPickAttrs(base, talent).map((p, i) => ({ p, i, base, talent, ancestry })));
 
-	getAttrs([...skills.flatMap(sourcesOf), ...grants, ...skills.map(skill => `${skill}_mdr_checkbox`)], values => {
-		const granted = new Set(grants.map(a => values[a]).filter(Boolean));
+	getAttrs([...skills.flatMap(sourcesOf), ...grants, ...skills.map(skill => `${skill}_mdr_checkbox`), "char_creation_lock", "showracials"], values => {
 		const updates = {};
+		const clearedPicks = new Set();
+		const notes = [];
+		const log = [];
+		if (values.char_creation_lock !== "1") {
+			clearable.forEach(({ p, i, base, talent, ancestry }) => {
+				const skill = values[p] || "";
+				if (!skill || !skills.includes(skill) || (ancestry && values.showracials !== ancestry)) return;
+				const other = sourcesOf(skill).some(a => values[a] === "1") || grants.some(a => a !== p && values[a] === skill);
+				if (!other) return;
+				clearedPicks.add(p);
+				Object.assign(updates, { [p]: "", [`${p}_cat`]: "" }, ...SKILL_PICK_CATEGORIES.map((c) => ({ [`${p}_${c}`]: "" })));
+				const skillName = changeLogLabel(SKILL_PICK_LABELS[skill] || skillDataMap[skill]?.label, skill);
+				const traitName = changeLogLabel(talent.name_key, base);
+				notes.push(tr("skill_pick_cleared_trained-u").replace(/%trait%/g, traitName).replace(/%skill%/g, skillName));
+				log.push({ by: "sheet", area: "ancestry", change: "removed", subject: traitName,
+					detail: `${tr("changelog_detail_skill_pick-u")} ${i + 1}: ${skillName} -> - (${tr("changelog_skill_pick_trained_elsewhere-u")})` });
+			});
+		}
+		const granted = new Set(grants.filter(a => !clearedPicks.has(a)).map(a => values[a]).filter(Boolean));
+		if (notes.length) {
+			/* a second write, not silent, so recalcCareerBundles hears the note */
+			setAttrs({ skill_pick_cleared_note: notes.join("\n"), skill_pick_cleared_show: "1" }, {}, () => logChange(log));
+		}
 
 		skills.forEach(skill => {
 			const desired = (granted.has(skill) || sourcesOf(skill).some(a => values[a] === "1")) ? "1" : "0";
@@ -77830,9 +77874,10 @@ const syncSkillPicks = () => {
 	}
 	const untrained = [], trained = [];
 	const granted = new Set();	// every Skill a grant pick names or has just let go of: its T box is recomputed
-	getAttrs(["char_creation_lock", "showracials", ...fields], (v) => {
+	getAttrs(["char_creation_lock", "showracials", "skill_pick_cleared_note", ...fields], (v) => {
 		const updates = {};
 		const log = [];
+		let clearNote = false;	// a cleared pick's note goes when that trait is picked again or no longer applies (Todo 155)
 		const put = (attr, value) => { if ((v[attr] || "") !== value) updates[attr] = value; };
 		talents.forEach(({ base, talent, ancestry }) => {
 			const picks = skillPickAttrs(base, talent);
@@ -77861,6 +77906,7 @@ const syncSkillPicks = () => {
 				const prev = v[p] || "";
 				put(p, skill);
 				if (talent.skill_picks.grant) [prev, skill].filter(Boolean).forEach((k) => granted.add(k));
+				if (talent.skill_picks.clear_when_trained && (!ticked || (skill && prev !== skill))) clearNote = true;
 				if (ticked && prev !== skill) {
 					const shown = (k) => k ? changeLogLabel(SKILL_PICK_LABELS[k] || skillDataMap[k]?.label, k) : "-";
 					log.push({ by: "player", area: "ancestry", change: !prev ? "added" : (!skill ? "removed" : "changed"),
@@ -77870,6 +77916,7 @@ const syncSkillPicks = () => {
 			});
 			put(`${base}_picks_lockflag`, (ticked && v.char_creation_lock === "1" && chosen.every(Boolean)) ? "1" : "0");
 		});
+		if (clearNote && v.skill_pick_cleared_note) Object.assign(updates, { skill_pick_cleared_note: "", skill_pick_cleared_show: "0" });
 		if (untrained.length) skillPickRefused(untrained, "skill_pick_untrained-u");
 		if (trained.length) skillPickRefused(trained, "skill_pick_trained-u");
 		const settle = () => { if (granted.size) mirrorSkills([...granted]); done(); };

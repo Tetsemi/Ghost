@@ -98,7 +98,8 @@ const tick = () => new Promise((r) => setTimeout(r, 20));
 
 	/* M */
 	Object.assign(S, {
-		showracials: "human", primary_career: "combat_medic", combat_medic_ready: "1", char_creation_lock: "0", awakened: "0", edu: "60",
+		/* creation locked: the Broad Aptitude and Mundane picks name the same Skill, which before the lock clears the Broad Aptitude pick (Todo 155) */
+		showracials: "human", primary_career: "combat_medic", combat_medic_ready: "1", char_creation_lock: "1", awakened: "0", edu: "60",
 		cs_combat_medic_anthropology_mdr_checkbox: "1", cs_combat_medic_anthropology_mdr_checkbox_lock: "1", anthropology_mdr_checkbox: "1",
 		human_broad_aptitude_pick1_cat: "science", human_broad_aptitude_pick1_science: "archaeology", human_broad_aptitude_pick1: "archaeology",
 		mundane_bonus_cat: "science", mundane_bonus_science: "archaeology", mundane_bonus_skill: "archaeology",

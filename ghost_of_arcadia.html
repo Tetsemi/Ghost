@@ -71115,12 +71115,8 @@ const calculateAndUpdateSkillValues = (racePrefix, values, options = {}) => {
 			update[`${skill}_sp_mdr`] = sp === 0 ? "" : sp;
 		}
 
-		if (skill === "athletics") {
-			const idex       = parseInt(values.dex, 10) || 0;
-			const penalty    = parseInt(values.dice_modifier_checkbox, 10) || 0;
-			const effDex     = Math.max(0, idex + penalty);
-			update.mov = Math.min(14, Math.floor((effDex + bs + sp) / 10));
-		}
+		/* The Speed Rating is not written here: it is recalcMov's, which watches athletics_skill_mdr (Todo 150). This writer used the whole roll
+		   modifier, ordinary ±20 included, which the author excludes (Q37). */
 
 		totalSkillPointsSpent += sp;
 		valueOf[skill] = bs + sp;
@@ -74746,6 +74742,8 @@ const initializeSheetOnOpen = (eventInfo) => {
 			recalcDiceModifier();				/* on-open refresh: dice_modifier_checkbox and the weapons' capped hits (Todo 102) are written only by change
 										   events, so weapon1 and the manual rows, whose stored computed hits nothing rewrites on open, would
 										   keep a capped hit of 0 until a control was touched */
+			recalcMov();					/* on-open refresh: the Speed Rating is written only by change events, and three writers once disagreed (Todo 150) */
+			getSectionIDs("repeating_minion", (ids) => ids.forEach(recalcMinionMov));	/* on-open refresh: the same for each minion row's Movement */
 			refreshRollTitles("repeating_weaponsmdr");		/* on-open refresh: the card title is written only by the name, skill and preset watchers */
 			refreshRollTitles("repeating_weaponmanual");
 			refreshRollTitles("repeating_grenadesmdr");
@@ -75008,7 +75006,7 @@ const careerTalentEvents = Object.keys(careerDataMap)
 //   Volume I, Core Rules, Exceptional Penalties (ruled by Kameron 2026-12-21, Todo 45 and 46): the ordinary modifier
 //   (manual) is held to ±20, then the exceptional penalties are added in full: Majorly Wounded -10, Bloodied -10 (HP
 //   below half maximum), Tired -10 (Strain below half maximum). The final value is never worse than -30
-//   (FINAL_PENALTY_FLOOR). Veil Corruption is not tracked on the sheet. recalcMov keeps its own -20 cap (Todo 52).
+//   (FINAL_PENALTY_FLOOR). Veil Corruption is not tracked on the sheet. The Speed Rating takes the exceptional penalties only (speedRating).
 //   Weapon gear (Volume I, Chapter 9, 9.3 One Pool, One Total; ruled by Kameron 2026-12-24, Todo 102): aim, range and Smartlink are
 //   ordinary modifiers, so a weapon's computed hit (computeWeaponHit) goes inside the ±20 with the manual value, before the exceptional
 //   penalties. Each weapon stores its capped hit: its whole modifier less dice_modifier_checkbox, so its roll strings add
@@ -75018,10 +75016,18 @@ const ORDINARY_MODIFIER_LIMIT = 20;
 const FINAL_PENALTY_FLOOR     = -30;
 const finalDiceModifier = (manual, exceptional) =>
 	Math.max(Math.max(-ORDINARY_MODIFIER_LIMIT, Math.min(ORDINARY_MODIFIER_LIMIT, manual)) + exceptional, FINAL_PENALTY_FLOOR);
+/* Speed Rating (author, 2026-12-26, Q37; Todo 150): Bloodied, Tired and Majorly Wounded each take -10 off DEX + Athletics%, at most -30
+   together; (DEX + Athletics% - those penalties) / 10, rounded down; held to 0-14. Ordinary equipment, environment and situational
+   modifiers, the roll-modifier buttons included, do not change it. The sheet has no explicit Speed Rating modifier to add afterwards. One
+   formula for the character (recalcMov) and the minion rows (recalcMinionMov). */
+const SPEED_RATING_PENALTY_FLOOR = -30;
+const SPEED_RATING_MAX           = 14;
+const speedRating = (dex, athletics, majorWound, bloodied, tired) => {
+	const penalty = Math.max((majorWound ? -10 : 0) + (bloodied ? -10 : 0) + (tired ? -10 : 0), SPEED_RATING_PENALTY_FLOOR);
+	return Math.max(0, Math.min(SPEED_RATING_MAX, Math.floor(((parseInt(dex, 10) || 0) + (parseInt(athletics, 10) || 0) + penalty) / 10)));
+};
 const recalcMov = () => {
 	getAttrs(["dex", "athletics_skill_mdr", "major_wounds_checkbox", "hp", "pulphp_max", "strain", "strain_max"], (values) => {
-		const dex        = parseInt(values.dex, 10) || 0;
-		const ath        = parseInt(values.athletics_skill_mdr, 10) || 0;
 		const majorWound = values.major_wounds_checkbox === "1";
 		const hp         = parseInt(values.hp, 10);
 		const hpMax      = parseInt(values.pulphp_max, 10);
@@ -75029,10 +75035,7 @@ const recalcMov = () => {
 		const strain     = parseInt(values.strain, 10);
 		const strainMax  = parseInt(values.strain_max, 10);
 		const tired      = !isNaN(strain) && !isNaN(strainMax) && strainMax > 0 && strain < strainMax / 2;
-		const rawPenalty = (majorWound ? -10 : 0) + (bloodied ? -10 : 0) + (tired ? -10 : 0);
-		const penalty    = Math.max(rawPenalty, -20);
-		const effDex     = Math.max(0, dex + penalty);
-		setAttrs({ mov: Math.min(14, Math.floor((effDex + ath) / 10)) });
+		setAttrs({ mov: speedRating(values.dex, values.athletics_skill_mdr, majorWound, bloodied, tired) });
 	});
 };
 
@@ -75109,8 +75112,7 @@ const recalcMinionDiceModifier = (rowId) => {
 };
 
 // ── Minion MOV: calculated from DEX + Athletics, condition-penalised ─────────
-// Mirrors PC recalcMov: floor((effDex + athletics) / 10), cap 14.
-// Penalty: major wound −10, bloodied −10, strained/tired −10, capped at −20.
+// The character's formula (speedRating, Todo 150) from the row's own DEX, Athletics, wound, HP and MP.
 const recalcMinionMov = (rowId) => {
 	if (debug_on_trace) console.log("[recalcMinionMov] Start, rowId:", rowId);
 	const attrs = [
@@ -75123,8 +75125,8 @@ const recalcMinionMov = (rowId) => {
 		`repeating_minion_${rowId}_minionmp_max`
 	];
 	getAttrs(attrs, (values) => {
-		const dex        = parseInt(values[`repeating_minion_${rowId}_minionattr5`], 10) || 0;
-		const ath        = parseInt(values[`repeating_minion_${rowId}_minion_athletics`], 10) || 0;
+		const dex        = values[`repeating_minion_${rowId}_minionattr5`];
+		const ath        = values[`repeating_minion_${rowId}_minion_athletics`];
 		const majorWound = values[`repeating_minion_${rowId}_minion_major_wounds_checkbox`] === "1";
 		const hp         = parseInt(values[`repeating_minion_${rowId}_minionhp`], 10);
 		const hpMax      = parseInt(values[`repeating_minion_${rowId}_minionhp_max`], 10);
@@ -75132,11 +75134,8 @@ const recalcMinionMov = (rowId) => {
 		const mp         = parseInt(values[`repeating_minion_${rowId}_minionmp`], 10);
 		const mpMax      = parseInt(values[`repeating_minion_${rowId}_minionmp_max`], 10);
 		const tired      = !isNaN(mp) && !isNaN(mpMax) && mpMax > 0 && mp < mpMax / 2;
-		const rawPenalty = (majorWound ? -10 : 0) + (bloodied ? -10 : 0) + (tired ? -10 : 0);
-		const penalty    = Math.max(rawPenalty, -20);
-		const effDex     = Math.max(0, dex + penalty);
-		const mov        = Math.min(14, Math.floor((effDex + ath) / 10));
-		if (debug_on) console.log("[recalcMinionMov] rowId:", rowId, "dex:", dex, "ath:", ath, "penalty:", penalty, "mov:", mov);
+		const mov        = speedRating(dex, ath, majorWound, bloodied, tired);
+		if (debug_on) console.log("[recalcMinionMov] rowId:", rowId, "dex:", dex, "ath:", ath, "mov:", mov);
 		setAttrs({ [`repeating_minion_${rowId}_minionmove`]: String(mov) });
 	});
 };

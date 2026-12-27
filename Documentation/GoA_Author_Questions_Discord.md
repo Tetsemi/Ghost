@@ -4,7 +4,22 @@ Compiled 2026-12-19, updated the same day with Kameron's answers, and on 2026-12
 
 ## Open questions
 
-None. The author answered every open question (Q27, Q28, Q30 to Q35, Q37 to Q39) on 2026-12-26, in four messages Kameron forwarded as `GoA_Author_Answers_v1.2.md`; they are recorded below and on the Todo items named. Ask a new question as the next number, Q40, in a new group here.
+One question is with the author, in one group (asked 2026-12-26, after the author answered Q27 to Q39 the same day). The group is one Discord message below (under 2,000 characters).
+
+| Q | Book | Question | Todo | Asked | Note |
+|---|---|---|---|---|---|
+| Q40 | Volume I, Ch. 5 | Alteri "Ancestral Memory in Play": what is it called on the sheet, and is it used or tracked in play? | 153 | 2026-12-26 | Only Alteri has such a section; the other ancestries' extra sections are Playing guidance and Guide sidebars |
+
+## Discord messages
+
+````
+**Sheet question for the author (1/1): Volume I: Alteri Ancestral Memory**
+**Q40. What is Ancestral Memory in Play, and how is it tracked?** In Revision 1.2 the Alteri entry has a section between its Ancestry Features and its Talent Tree, "Ancestral Memory in Play" (Remembering a Fragment, Knowledge and Understanding), that is not one of the three Features, not the Inherent Trait and not a Talent, so the sheet shows nothing for it. The Features introduction says fragmented memory is "part of their ordinary physiology" and that its mechanical benefits come from the Features and Talents. No other ancestry has a section like it: theirs are "Playing a…" guidance and Guide sidebars. (The Alteri Shifting Rules sit in the same place, but the sheet already carries them in Shifting Form and the Prepared Masks panel.)
+1. What should the sheet call it: a rule of the ancestry, part of Fixed Tell or Shifting Form, or a feature of its own?
+2. Does it have a cost, a usage limit or anything to track (for example fragments a Guide has introduced), or is it free roleplay that the Guide adjudicates, with no roll and no limit?
+3. Should the sheet show it at all, as a reference note under the Alteri Ancestry Traits like the Prepared Masks rules, or leave it to the book?
+4. It ends "Living Memory provides a deliberate way to draw on inherited experience." Is that the Tier 1 Talent Living Memory (1 Bonus Die on one of two chosen Skills, once per Session), and does buying it change how fragments work?
+````
 
 ## Answered and withdrawn
 

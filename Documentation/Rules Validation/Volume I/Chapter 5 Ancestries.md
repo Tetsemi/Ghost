@@ -11,7 +11,7 @@ Nothing in this document has been changed on the sheet.
 
 ## Summary
 
-The Ancestry 3.0 migration (December 2026) left the sheet close to this chapter. All eight ancestries match on attribute minimums, ancestral language, and the names of their three Ancestry Features and one Inherent Trait (Feature rules text agrees at 0.76 similarity or better; most above 0.9). Of 160 Ancestry Talents, 158 match by name. Two are renamed with changed rules (Alteri **We Carry One Another**, sheet *Shared Resolve*; Lyranni **The Untroubled Mind**, sheet *Eye of the Storm*). The remaining differences are mostly usage: talents the book marks **At will** that the sheet tracks once per Scene.
+The Ancestry 3.0 migration (December 2026) left the sheet close to this chapter. All eight ancestries match on attribute minimums, ancestral language, and the names of their three Ancestry Features and one Inherent Trait (Feature rules text agrees at 0.76 similarity or better; most above 0.9). That measure missed real differences: against Revision 1.2, five Features differ, one in its Strain cost (item 152). Of 160 Ancestry Talents, 158 match by name. Two are renamed with changed rules (Alteri **We Carry One Another**, sheet *Shared Resolve*; Lyranni **The Untroubled Mind**, sheet *Eye of the Storm*). The remaining differences are mostly usage: talents the book marks **At will** that the sheet tracks once per Scene.
 
 ## Rules that bear on sheet code
 

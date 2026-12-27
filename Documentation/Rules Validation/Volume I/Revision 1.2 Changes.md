@@ -61,6 +61,8 @@ No name, tier, prerequisite, Type, cost or usage line changed; the two renames (
 | Kitsu, Nari | Ear and tail movement can carry ordinary meaning; speaking Nari does not grant Layered Address's coded communication. | No sheet text. GM-side. |
 | Draevi, Khadra *At a Glance* | Hooved feet; Khadra typical weight 120–180 kg. | No sheet text. |
 
+Checked again on 2026-12-26 Feature by Feature against the sheet (the table above came from a comparison with P09, which is no longer to hand): five of the 32 Features and Inherent Traits differ from Revision 1.2, among them Draevi **Economical Motion**, which the book costs 1 Strain with at least 2 current Strain where the sheet has 2 and 3. Item 152 lists them. Only Alteri has a section that is neither Feature nor Talent, "Ancestral Memory in Play": item 153, Q40.
+
 ### Chapter 6 — Backgrounds
 
 | Background | Revision 1.2 | Sheet | Status |

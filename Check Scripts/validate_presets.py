@@ -30,6 +30,8 @@ Checks
     T9  careerDataMap has no single `tag:` literal; every type.tags list is snake_case with no repeats
     T10 every tag on a career at source version 3.261101 is defined in careerTagMap
     T11 every affected_skill key on a career talent is a skillDataMap key
+  Gear skills
+    T12 every gear, vehicle and cyberware `skill` field is null, a skillDataMap key or a list of them
   Roll20 CSS filter
     R3  the CSS and markup hold none of Roll20's ten forbidden words (data:, eval, cookie, window, parent, this, behaviour, behavior, expression, moz-binding) outside a comment
 
@@ -572,6 +574,16 @@ def main():
             for v in re.findall(r'"([^"]*)"', m.group(1)):
                 if v not in skill_keys:
                     fail("T11", f"a career talent lists affected_skill '{v}' which is not in skillDataMap")
+
+    # ---- T12: every `skill` field from weaponDataMap to the cyberware maps names skillDataMap keys (Claude.md, DataMap `skill` field).
+    # Seven gear entries named two skills as one invented key ("deception_disguise") or a family ("survival") until 2026-12-27 (Todo 151).
+    # No worker reads these yet, so nothing broke; a gear skill bonus wired later would have matched no skill. Two skills are a list.
+    if skill_keys:
+        gear_seg = datamap_segment(raw, "weaponDataMap", "\nconst districtDataMap")
+        for m in re.finditer(r"\n\t\t+skill:\s+(null|\"[^\"]*\"|\[[^\]]*\])", gear_seg):
+            for v in re.findall(r'"([^"]*)"', m.group(1)):
+                if v not in skill_keys:
+                    fail("T12", f"a gear entry names skill '{v}', which is not a skillDataMap key (two skills go in a list)")
 
     # ---- R3: Roll20's CSS security filter throws the WHOLE stylesheet out ("Potential CSS security violation; character sheet
     # template styling thrown out") when it finds the word `this` in a rule. A hyphen is a word boundary to it, so a class

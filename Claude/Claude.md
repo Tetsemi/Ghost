@@ -273,6 +273,10 @@ Open work and history: `Documentation/Todo list.md`.
 
 - **The skill is Arcanotech** (key `arcanotech`, `"arcanotech-u"`). The First Edition volumes and the Guide to the Arcane print "Archanotech" 73 times; that is the misspelling (author question Q34 lists the pages). Write Arcanotech when transcribing rules text, as with Handgun for Pistol. `Check Scripts/test_terminology.js` is in the gate and fails on any "Archanotech" in the sheet files. Ruled 2026-12-21.
 
+### Game Master Terminology — Guide, not GM
+
+- **The game master is the Guide** (Kameron, 2026-12-27, Todo 146), as Volume I Revision 1.2 writes it. Text a player reads says Guide ("at the Guide's discretion", "Guide-determined"); write Guide when transcribing rules text that says GM. The API scripts keep Roll20's own "GM" (its role, as in "GM only"), which is not sheet text. `Check Scripts/test_terminology.js` fails on GM in a translation value or the HTML's text.
+
 ### Legacy Internal Names Behind Current Labels
 
 The sheet routinely carries a legacy identifier under a renamed label, and this

@@ -5,6 +5,8 @@
  * Ancestry, not Racial (Todo 117, Kameron 2026-12-23): no text a player reads (a translation.json value, or the text of an
  * element in the HTML outside comments and the worker) says "Racial" or "Race"; keys and attr names keep their legacy names
  * (racial_traits_skill_summary-u, showracials), per the Legacy Internal Names rule.
+ * Guide, not GM (Todo 146, Kameron 2026-12-27): Volume I Revision 1.2 calls the game master the Guide, so no text a player reads on the
+ * sheet says GM. The API scripts keep Roll20's own word: "GM only" there is Roll20's role, and they are not sheet text.
  * Usage: node test_terminology.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -25,9 +27,11 @@ const trPath = path.join(dir, "translation.json");
 if (fs.existsSync(trPath)) {
 	Object.entries(JSON.parse(fs.readFileSync(trPath, "utf8"))).forEach(([k, v]) => {
 		if (k !== "race-u" && /\bRac(e|es|ial)\b/.test(v)) fails.push(`translation.json ${k} reads "${v}"; the house term is Ancestry`);
+		if (/\bGMs?\b/.test(v)) fails.push(`translation.json ${k} says GM; the house term is Guide`);
 	});
 }
 const htmlText = fs.readFileSync(htmlPath, "utf8").replace(/<script type="text\/worker">[\s\S]*?<\/script>/, "").replace(/<!--[\s\S]*?-->/g, "");
 for (const m of htmlText.matchAll(/>([^<>]*\bRac(?:e|es|ial)\b[^<>]*)</g)) fails.push(`${path.basename(htmlPath)} shows "${m[1].trim()}"; the house term is Ancestry`);
+for (const m of htmlText.matchAll(/>([^<>]*\bGMs?\b[^<>]*)</g)) fails.push(`${path.basename(htmlPath)} shows "${m[1].trim()}"; the house term is Guide`);
 if (fails.length) { console.log("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
-console.log("PASS — no Archanotech in the sheet files (" + files.length + " checked), and no Racial or Race in the text a player reads");
+console.log("PASS — no Archanotech in the sheet files (" + files.length + " checked), and no Racial, Race or GM in the text a player reads");

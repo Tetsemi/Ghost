@@ -65,7 +65,9 @@ for (const k of keys) {
 	/* ── D2 ── */
 	const row = ARCOLOGY[k] ? csv.find((r) => r.location.startsWith(ARCOLOGY[k])) : csv.find((r) => r.location === TR[`district_${k}-u`]);
 	if (!row) { fails.push(`D2 ${k}: no Quick Reference row for "${TR[`district_${k}-u`]}"`); continue; }
-	const want = `Tiers: ${row.available_tiers}.` + (row.exceptions.trim() ? " " + row.exceptions.trim() : "");
+	/* the house term: Guide, not GM (Todo 146, 2026-12-27) */
+	const want = (`Tiers: ${row.available_tiers}.` + (row.exceptions.trim() ? " " + row.exceptions.trim() : ""))
+		.replace(/at GM discretion/g, "at the Guide's discretion").replace(/\bGM\b/g, "Guide");
 	eq(d.note_key, `district_${k}_note-u`, `D2 ${k} note key`);
 	eq(TR[d.note_key], want, `D2 ${k} note text`);
 	eq([d.cost_mod, d.dt_mod], [Number(row.default_rent_percent), Number(row.default_event_modifier)], `D2 ${k} rent and Event modifiers`);

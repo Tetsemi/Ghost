@@ -73941,6 +73941,9 @@ const initWeaponComputedAttrs = () => {
 					updates[`repeating_weaponsmdr_${id}_weapon_drum_eligible_mdr`]    = (parseCapRating(entry.cap.rating).capCount === 6 && (entry.traits || []).includes("drum_fed")) ? "1" : "";
 					updates[`repeating_weaponsmdr_${id}_weapon_cap_base_mdr`]          = entry.cap.rating;
 					updates[`repeating_weaponsmdr_${id}_weapon_cap_base_num_mdr`]      = String(parseCapRating(entry.cap.rating).capCount);
+				/* The stored name is hidden and written only from the preset, so a renamed weaponDataMap label reaches the
+				   row (and its card title, refreshed in done below) on open (Todo 86) */
+					updates[`repeating_weaponsmdr_${id}_weaponname_mdr`]               = tr(entry.name_key);
 				}
 
 				if (!labelSet) {
@@ -74019,8 +74022,9 @@ const initWeaponComputedAttrs = () => {
 						p + "weapon_cap_counter_mdr", 15, p + "weapon_mode_mdr", p + "weapon_modes_available_mdr");
 				});
 			};
-			/* recalcDiceModifier: the computed hits written here feed each row's capped hit (Todo 102) */
-			const done = () => { healModes(); recalcDiceModifier(); };
+			/* recalcDiceModifier: the computed hits written here feed each row's capped hit (Todo 102); refreshRollTitles: the card
+			   title reads the name written here (Todo 86) */
+			const done = () => { healModes(); recalcDiceModifier(); refreshRollTitles("repeating_weaponsmdr", ids); };
 			if (Object.keys(updates).length) setAttrs(updates, { silent: true }, done);
 			else done();
 		});
@@ -74078,8 +74082,21 @@ const initWeapon1ModButtons = () => {
 				const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 				Object.assign(updates, computeModButtons(entry, "weapon1_"), {
 				/* Self-heal: "tranq" retired as a category 2026-07-19; note attr added same date */
-					weapon1_mdr_category:   entry.category || "",
-					weapon1_mdr_tranq_note: (entry.traits || []).includes("tranquilizing") ? tr("weapon_tranq_roll_note-u") : "",
+					weapon1_mdr_category:          entry.category || "",
+					weapon1_mdr_tranq_note:        (entry.traits || []).includes("tranquilizing") ? tr("weapon_tranq_roll_note-u") : "",
+				/* The trait flags and their display, as initWeaponComputedAttrs refreshes them per repeating row: a changed
+				   weaponDataMap trait list reaches a stored weapon1 on open, not only when its preset is picked again (Todo 86) */
+					weapon1_mdr_trait_smartlink:   (entry.traits || []).includes("smartlink")   ? "1" : "",
+					weapon1_mdr_trait_scoped:      (entry.traits || []).includes("scoped")      ? "1" : "",
+					weapon1_mdr_trait_cq:          (entry.traits || []).includes("cq")          ? "1" : "",
+					weapon1_mdr_trait_veil_linked: (entry.traits || []).includes("veil_linked") ? "1" : "",
+					weapon1_mdr_trait_concealable: (entry.traits || []).includes("concealable") ? "1" : "",
+					weapon1_mdr_trait_silent:      (entry.traits || []).includes("silent")      ? "1" : "",
+					weapon1_mdr_trait_drum_fed:    (entry.traits || []).includes("drum_fed")    ? "1" : "",
+					weapon1_mdr_drum_eligible:     (parseCapRating(entry.cap.rating).capCount === 6 && (entry.traits || []).includes("drum_fed")) ? "1" : "",
+					weapon1_mdr_traits_display:    traitsDisplayStr(entry.traits),
+				/* Hidden, written only from the preset: a renamed label reaches the card title, rebuilt by refreshWeapon1Summary below */
+					weapon1_mdr_name:              tr(entry.name_key),
 				});
 			}
 		/* Parse damage string fresh — the pre-parsed sub-attrs may still be 0 on
@@ -74108,8 +74125,9 @@ const initWeapon1ModButtons = () => {
 				updateCapCounter("weapon1_mdr_cap_rating", (n) => "weapon1_mdr_cap_box_" + pad(n),
 					"weapon1_mdr_cap_counter", 15, "weapon1_mdr_mode", "weapon1_mdr_modes_available");
 			};
-		/* Single batch so a relocation still commits even when no entry resolves. */
-			if (Object.keys(updates).length) setAttrs(updates, { silent: true }, healModes);
+		/* Single batch so a relocation still commits even when no entry resolves. The trait flags are written silently,
+		   so the summary that reads Scoped, Smartlink and CQ is recomputed here rather than by its watcher. */
+			if (Object.keys(updates).length) setAttrs(updates, { silent: true }, () => { healModes(); if (entry) refreshWeapon1Summary(); });
 			else healModes();
 		});
 };

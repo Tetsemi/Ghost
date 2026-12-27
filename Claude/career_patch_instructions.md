@@ -103,6 +103,7 @@ Extract verbatim from the three files:
 |---|---|
 | Reaction | `"reaction"` |
 | Free Action | `"free_action"` |
+| No Action | `"no_action"` (Volume I Revision 1.2; added 2026-12-27, Todo 59) |
 | Passive | `"passive"` |
 | Special Immediate | `"special_immediate"` |
 | Active | `"active"` |

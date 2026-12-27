@@ -68,6 +68,62 @@ say("module loaded and evaluated without error");
 CAPTURE = HANDLERS; W.registerPrimaryCareerXPWatcher(); W.registerSecondaryCareerXPWatcher(); W.registerChangeLogWatchers(); CAPTURE = null;
 
 const CDM = W.careerDataMap;
+/* The scenarios below replay each career's migration (November and December 2026) against the prerequisites it was migrated to. Volume I
+   Revision 1.2 changed 26 of them on 2026-12-27 (Todo 59); test_rev12_prereqs.js holds the new ones and replays their reconcile. So that
+   these records stay true, the 26 are put back to their earlier values here, in the loaded worker only. */
+const PRE_REV12_PREREQS = {
+	"combat_medic.quickdraw_injector": {"prerequisite": "painkiller_protocol"},
+	"combat_medic.veil_immunologist": {"prerequisite": "pressure_seal"},
+	"icon.resonant_persona": {"prerequisite": "", "prerequisiteAll": ["emotional_contagion", "stagecraft"]},
+	"icon.cultural_gravity": {"prerequisite": "resonant_persona"},
+	"icon.this_moment_will_be_remembered": {"prerequisite": "cultural_gravity"},
+	"investigator.reconstructive_pass": {"prerequisite": ["resonance_trace", "deliberate_follow_up"]},
+	"investigator.veil_discontinuity_sense": {"prerequisite": "reconstructive_pass"},
+	"investigator.decisive_leverage": {"prerequisite": "casefile_momentum"},
+	"marksman.counter_sniper_protocol": {"prerequisite": ["advanced_spotter_doctrine", "glint_trap"]},
+	"pathfinder.trail_hardened": {"prerequisite": "", "prerequisiteAll": ["strain_buffer", "sure_footing"]},
+	"shadowblade.final_knife": {"prerequisite": "phantom_reversal"},
+	"slicer.predictive_override": {"prerequisite": ["aggressive_handshake", "null_pulse_routine"]},
+	"slicer.silent_loop": {"prerequisite": "trace_evasion_protocol"},
+	"slicer.iceburn_protocol": {"prerequisite": "predictive_override"},
+	"street_ronin.stillness_in_motion": {"prerequisite": "slip_the_gap"},
+	"street_ronin.duelmasters_claim": {"prerequisite": "steel_calm"},
+	"vanguard.fire_and_adapt": {"prerequisite": "covering_fire"},
+	"vanguard.fieldcraft": {"prerequisite": "covering_fire"},
+	"gravesinger.deathmark": {"prerequisite": "deep_siphon"},
+	"mindbender.sever_influence": {"prerequisite": "interrupt_intention"},
+	"hexbreaker.dancing_weapon": {"prerequisite": "folded_assault"},
+	"soul_forger.borrowed_hands": {"prerequisite": "", "prerequisiteAll": ["workshop_wisp", "resonant_patch"]},
+	"soul_forger.linked_restoration": {"prerequisite": "borrowed_hands"},
+	"soul_forger.stand_behind_me": {"prerequisite": "resonant_armament"},
+	"soul_forger.cathedral_of_scrap": {"prerequisite": "instinctive_partnership"},
+	"soul_forger.unbroken_creation": {"prerequisite": ["instinctive_partnership", "linked_restoration"]}
+};
+/* The replays also pin each career's source stamp as it was when that career was migrated; Revision 1.2 re-stamped the careers it changed, so the
+   earlier stamps are put back for them too, and R12l checks the new ones. */
+const PRE_REV12_SOURCE = {
+	combat_medic: { doc: "careers-u", version: "3.261223", date: "2026-12-23", section: "careers-u" },
+	gravesinger: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" },
+	icon: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	investigator: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" },
+	marksman: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	mindbender: { doc: "careers-u", version: "3.261224", date: "2026-12-24", section: "careers-u" },
+	shadowblade: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	slicer: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	street_ronin: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	vanguard: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+};
+const REV12_SOURCE = Object.fromEntries(Object.keys(PRE_REV12_SOURCE).map((c) => [c, CDM[c].source]));
+Object.entries(PRE_REV12_SOURCE).forEach(([c, was]) => { CDM[c].source = was; });
+const REV12_SOURCE_CAREERS = ["arcane_gunslinger", "bioforged", "combat_medic", "gravesinger", "hexbreaker", "icon", "investigator", "marksman", "mindbender", "pathfinder", "shadowblade", "slicer", "soul_forger", "street_ronin", "vanguard"];
+const REV12_PREREQS = Object.fromEntries(Object.keys(PRE_REV12_PREREQS).map((ck) => { const [career, key] = ck.split(".");
+	const t = CDM[career].talents[key]; return [ck, JSON.parse(JSON.stringify({ prerequisite: t.prerequisite, ...(t.prerequisiteAll ? { prerequisiteAll: t.prerequisiteAll } : {}) }))]; }));
+Object.entries(PRE_REV12_PREREQS).forEach(([ck, was]) => {
+	const [career, key] = ck.split(".");
+	const t = CDM[career].talents[key];
+	delete t.prerequisiteAll;
+	Object.assign(t, JSON.parse(JSON.stringify(was)));
+});
 const rows = () => { const o = []; getSectionIDs("repeating_changelog", ids => ids.forEach(id => { const p = `repeating_changelog_${id}_`; const r = {}; Object.keys(STORE).filter(k => k.startsWith(p)).forEach(k => { r[k.slice(p.length)] = STORE[k]; }); o.push(r); })); return o.sort((a, b) => (+a.log_time) - (+b.log_time)); };
 const reset = (s) => { STORE = Object.assign({}, s || {}); WRITES = 0; };
 /* Run it the way initCareers does: once per active career (primary and each secondary row). */
@@ -1833,6 +1889,47 @@ check("W4 declared once", (code.match(/const updateCareerTalentEnables\s*=/g) ||
 
 /* The Change Log subject label must resolve through career_<key>-u; a bare <key>-u lookup misses and silently falls back to the name. */
 check("W5 no career key was looked up bare (<career>-u) by the Change Log", !MISSES.some(k => /-u$/.test(k) && Object.keys(CDM).includes(k.slice(0, -2))), JSON.stringify([...new Set(MISSES)].filter(k => Object.keys(CDM).includes(k.slice(0, -2)))));
+
+/* ── R12. Volume I Revision 1.2 prerequisites (Todo 59, 2026-12-27) ─────────────────────────── */
+Object.entries(REV12_PREREQS).forEach(([ck, now]) => { const [career, key] = ck.split("."); const t = CDM[career].talents[key]; delete t.prerequisiteAll; Object.assign(t, JSON.parse(JSON.stringify(now))); });
+const R12 = {
+	"combat_medic.quickdraw_injector": ["or", "injector_harness", "painkiller_protocol"], "combat_medic.veil_immunologist": ["or", "pressure_seal", "vital_scan_overlay"],
+	"icon.resonant_persona": ["one", "emotional_contagion"], "icon.cultural_gravity": ["and", "resonant_persona", "stagecraft"],
+	"icon.this_moment_will_be_remembered": ["or", "cultural_gravity", "burning_signature"], "investigator.reconstructive_pass": ["or", "initial_read", "deliberate_follow_up"],
+	"investigator.veil_discontinuity_sense": ["one", "resonance_trace"], "investigator.decisive_leverage": ["and", "crack_the_mask", "casefile_momentum"],
+	"marksman.counter_sniper_protocol": ["one", "counter_sniper_drill"], "pathfinder.trail_hardened": ["one", "strain_buffer"], "shadowblade.final_knife": ["one", "blurred_step"],
+	"slicer.predictive_override": ["one", "system_sniffer"], "slicer.silent_loop": ["one", "false_readout"], "slicer.iceburn_protocol": ["one", "aggressive_handshake"],
+	"street_ronin.stillness_in_motion": ["one", "urban_footwork"], "street_ronin.duelmasters_claim": ["one", "hold_the_line"], "vanguard.fire_and_adapt": ["one", "weapon_transition"],
+	"vanguard.fieldcraft": ["one", "weapon_transition"], "gravesinger.deathmark": ["one", "lingering_weakness"], "mindbender.sever_influence": ["and", "mental_ward", "interrupt_intention"],
+	"hexbreaker.dancing_weapon": ["and", "folded_assault", "weapon_recall"], "soul_forger.borrowed_hands": ["one", "workshop_wisp"],
+	"soul_forger.linked_restoration": ["or", "borrowed_hands", "emergency_restart"], "soul_forger.stand_behind_me": ["and", "brace_the_frame", "bonded_construct"],
+	"soul_forger.cathedral_of_scrap": ["one", "battlefield_reclamation"], "soul_forger.unbroken_creation": ["and", "emergency_restart", "linked_restoration"]
+};
+Object.entries(R12).forEach(([ck, [kind, ...keys]]) => {
+	const t = REV12_PREREQS[ck];
+	const want = kind === "one" ? { prerequisite: keys[0] } : kind === "or" ? { prerequisite: keys } : { prerequisite: "", prerequisiteAll: keys };
+	check(`R12a ${ck} has the book's prerequisite (${kind})`, JSON.stringify(t) === JSON.stringify(want), JSON.stringify(t));
+});
+const r12 = (career, ticks, xp) => { reset({ char_creation_lock: "1", primary_career: career, primary_career_xp_spent: String(xp || 500), ...Object.fromEntries(ticks.map((k) => [`${career}_${k}`, "1"])) }); run(); return (k) => STORE[`${career}_${k}`]; };
+let got = r12("slicer", ["signal_ghost", "trace_evasion_protocol", "silent_loop"]);
+eq("R12b Silent Loop held through Trace Evasion Protocol without False Readout is unticked as unmet", [got("silent_loop"), got("trace_evasion_protocol")], ["0", "1"]);
+got = r12("slicer", ["false_readout", "silent_loop"]);
+eq("R12c Silent Loop on False Readout alone stays", got("silent_loop"), "1");
+got = r12("shadowblade", [...SDB_T1, ...SDB_T2, ...SDB_T3, "blurred_step", "final_knife"]);
+eq("R12d Final Knife on Blurred Step stays, without Phantom Reversal", got("final_knife"), "1");
+got = r12("shadowblade", [...SDB_T1, ...SDB_T2, ...SDB_T3, "phantom_reversal", "final_knife"]);
+eq("R12e Final Knife on Phantom Reversal alone is unticked", got("final_knife"), "0");
+got = r12("icon", ["command_the_stage", "emotional_contagion", "resonant_persona"]);
+eq("R12f Resonant Persona on Emotional Contagion alone stays (loosened)", got("resonant_persona"), "1");
+got = r12("pathfinder", ["strain_buffer", "trail_hardened"]);
+eq("R12g Trail Hardened on Strain Buffer alone stays (loosened)", got("trail_hardened"), "1");
+got = r12("soul_forger", ["bonded_construct", "resonant_armament", "crew_signals", "instinctive_partnership", "unbroken_creation"]);
+eq("R12h Unbroken Creation over Instinctive Partnership is unticked: it needs Emergency Restart and Linked Restoration", got("unbroken_creation"), "0");
+got = r12("mindbender", ["read_their_priorities", "divert_attention", "interrupt_intention", "sever_influence"]);
+eq("R12i Sever Influence without Mental Ward is unticked; with it, it stays", got("sever_influence"), "0");
+got = r12("mindbender", ["mental_ward", "read_their_priorities", "divert_attention", "interrupt_intention", "sever_influence"]);
+eq("R12j Sever Influence with Mental Ward and Interrupt Intention stays", got("sever_influence"), "1");
+check("R12l each career Revision 1.2 changed carries the Revision 1.2 stamp (characters_and_city-u 3.261226, 2026-12-26)", REV12_SOURCE_CAREERS.every((c) => { const t = REV12_SOURCE[c] || CDM[c].source; return t.doc === "characters_and_city-u" && t.version === "3.261226" && t.date === "2026-12-26"; }));
 
 if (fails.length) { say(`FAIL (${fails.length})`); fails.forEach(f => say("  - " + f)); process.exit(1); }
 say("PASS");

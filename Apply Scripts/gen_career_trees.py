@@ -12,7 +12,7 @@ CAREER_KEY_OVERRIDE = {"bladeweaver": "hexbreaker"}
 KEEP_SHEET_KEY = {("pathfinder", "behavioral_read"): "be_havioral_read"}
 # (career, retired sheet key) -> key in the file whose talent inherits its ticks (ruled 2026-12-04)
 RENAMES = {("mindbender", "unassailable_mind"): "unassailable_minds"}
-ECONOMY = {"Action": "action", "Maneuver": "maneuver", "Free Action": "free_action", "Reaction": "reaction",
+ECONOMY = {"Action": "action", "Maneuver": "maneuver", "Free Action": "free_action", "No Action": "no_action", "Reaction": "reaction",
            "Passive": "passive"}
 # activations that need a new talentTypeMap entry (ruled 2026-11-26); key = snake_case of the label
 ODD_ECONOMY = {"1 Minute": "one_minute", "Full Scene": "full_scene", "Passive / Maneuver": "passive_maneuver",

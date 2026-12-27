@@ -17,7 +17,7 @@ All 26 careers exist on the sheet (Bladeweaver is stored under the legacy key `h
 - **Prerequisites differ** on 32 talents (see the per-career tables).
 - Two talents are printed with a name and prerequisite but **no Type line or rules text**: Pathfinder **The Hunt Ends Here** and Slicer **Black Trace Nullifier**. That is a book defect to raise with the author. **Revision 1.2 prints both, word for word as the sheet has them** (the author's addendum, Todo 87).
 - Specialist talents use a new **No Action** type in the book; the sheet stores them as `free_action`.
-- Two career skill lists differ: **Pathfinder** secondary has Firearms (Rifle) in the book where the sheet has Listen; **Soulmender** secondary has Dodge and Firearms (choose one) where the sheet has Occult Lore and Spirit Lore. **Revision 1.2 restores Soulmender's Occult Lore and Spirit Lore**, so only the Pathfinder difference remains (Q39).
+- Two career skill lists differ: **Pathfinder** secondary has Firearms (Rifle) in the book where the sheet has Listen; **Soulmender** secondary has Dodge and Firearms (choose one) where the sheet has Occult Lore and Spirit Lore. **Revision 1.2 restores Soulmender's Occult Lore and Spirit Lore**, so only the Pathfinder difference remains (Q39). (Pathfinder brought into line with the book 2026-12-27, Todo 61; Revision 1.2 gives Soulmender the sheet's list.)
 - Specialist **entry requirements** on the sheet carry conditions the book does not print (see below).
 
 ## Rules that bear on sheet code

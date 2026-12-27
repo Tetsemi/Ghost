@@ -18222,14 +18222,14 @@
 												<label><span data-i18n="athletics-u"></span></label>
 											</div>
 											<div class="sheet-career-skill-wrapper">
+												<input type="hidden" name="attr_cs_pathfinder_firearms_rifle_mdr_checkbox_lock" value="0"/>
+												<input type="checkbox" name="attr_cs_pathfinder_firearms_rifle_mdr_checkbox" value="1"/>
+												<label><span data-i18n="firearms_rifle-u">Firearms (Rifle)</span></label>
+											</div>
+											<div class="sheet-career-skill-wrapper">
 												<input type="hidden" name="attr_cs_pathfinder_first_aid_mdr_checkbox_lock" value="0"/>
 												<input type="checkbox" name="attr_cs_pathfinder_first_aid_mdr_checkbox" value="1"/>
 												<label><span data-i18n="first_aid-u"></span></label>
-											</div>
-											<div class="sheet-career-skill-wrapper">
-												<input type="hidden" name="attr_cs_pathfinder_listen_mdr_checkbox_lock" value="0"/>
-												<input type="checkbox" name="attr_cs_pathfinder_listen_mdr_checkbox" value="1"/>
-												<label><span data-i18n="listen-u"></span></label>
 											</div>
 											<div class="sheet-career-skill-wrapper">
 												<input type="hidden" name="attr_cs_pathfinder_natural_world_mdr_checkbox_lock" value="0"/>
@@ -49901,8 +49901,8 @@ const careerDataMap = {
 		},
 		secondary_skills: {
 			athletics: "athletics-u",
+			firearms_rifle: "firearms_rifle-u",
 			first_aid: "first_aid-u",
-			listen: "listen-u",
 			natural_world: "natural_world-u",
 			stealth: "stealth-u",
 			veil_lore: "veil_lore-u"
@@ -50215,7 +50215,7 @@ const careerDataMap = {
 		retired_talents: {
 			dead_ground: { name_key: "career_pathfinder_dead_ground-u", tier: 1, cost: 5, usage_limit: "" }
 		},
-		source: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+		source: { doc: "characters_and_city-u", version: "3.261226", date: "2026-12-26", section: "careers-u" }
 	},
 	pilot: {
 		name: "Pilot",
@@ -72678,7 +72678,7 @@ registerSkillChoiceWatcher();
    does not cover Anthropology or Archaeology, which are Knowledge skills). A tick left on one has no row to untick it,
    so on open it is cleared with its lock, logged By Sheet, and the T boxes and the career limiter recomputed. The T box
    mirror already ignores it (it reads only the skills careerDataMap lists); the clear removes the stale value. */
-const RETIRED_CAREER_SKILLS = { combat_medic: [ "anthropology", "archaeology" ] };
+const RETIRED_CAREER_SKILLS = { combat_medic: [ "anthropology", "archaeology" ], pathfinder: [ "listen" ] };
 const reconcileRetiredCareerSkills = () => {
 	const pairs = Object.entries(RETIRED_CAREER_SKILLS).flatMap(([career, skills]) => skills.map((skill) => ({ career, skill, attr: `cs_${career}_${skill}_mdr_checkbox` })));
 	getAttrs(pairs.map((x) => x.attr), (v) => {

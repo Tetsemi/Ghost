@@ -1489,7 +1489,7 @@ eq("OP4b Endurance Conditioning with no Tier 2 talent is unticked as unmet at Ti
 
 /* ── G20. Pathfinder: Dead Ground retired for Sure Footing, two gates re-pointed, the cascade through both branches, on the real data ── */
 const pf = CDM.pathfinder;
-check("PF0 Pathfinder retires exactly Dead Ground, adds Sure Footing, and carries the 2026-11-01 source", pf?.name === "Pathfinder" && Object.keys(pf?.retired_talents || {}).join() === "dead_ground" && !pf.talents.dead_ground && !!pf.talents.sure_footing && pf?.source?.version === "3.261101" && pf?.source?.date === "2026-11-01", JSON.stringify(pf?.source));
+check("PF0 Pathfinder retires exactly Dead Ground, adds Sure Footing, and carries the 3.261226 source (2026-11-01 tree; re-stamped 2026-12-26 for Revision 1.2's secondary skills, Todo 61)", pf?.name === "Pathfinder" && Object.keys(pf?.retired_talents || {}).join() === "dead_ground" && !pf.talents.dead_ground && !!pf.talents.sure_footing && pf?.source?.version === "3.261226" && pf?.source?.date === "2026-12-26", JSON.stringify(pf?.source));
 check("PF0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and 30 XP; five capstones, all Tier 5; the file lists no tag, so every talent stores an empty list",
   Object.keys(pf?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(pf.talents).filter(t => t.tier === n).length === 5 && Object.values(pf.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
   && Object.values(pf.talents).filter(t => t.capstone).length === 5 && Object.values(pf.talents).filter(t => t.capstone).every(t => t.tier === 5)

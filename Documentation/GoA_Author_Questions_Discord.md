@@ -4,21 +4,33 @@ Compiled 2026-12-19, updated the same day with Kameron's answers, and on 2026-12
 
 ## Open questions
 
-One question is with the author, in one group (asked 2026-12-26, after the author answered Q27 to Q39 the same day). The group is one Discord message below (under 2,000 characters).
+Two questions are with the author, in one group each: Q40 (asked 2026-12-26, after the author answered Q27 to Q39 the same day) and Q41 (2026-12-27). Each group is one Discord message below (under 2,000 characters).
 
 | Q | Book | Question | Todo | Asked | Note |
 |---|---|---|---|---|---|
 | Q40 | Volume I, Ch. 5 | Alteri "Ancestral Memory in Play": what is it called on the sheet, and is it used or tracked in play? | 153 | 2026-12-26 | Only Alteri has such a section; the other ancestries' extra sections are Playing guidance and Guide sidebars |
+| Q41 | Volume I, Ch. 5 | Alteri Masks: may a prepared Mask be a generic identity, or is it always a specific person? | 160 | 2026-12-27 | Kameron ruled always specific; the book still describes generic Masks in five places |
 
 ## Discord messages
 
 ````
-**Sheet question for the author (1/1): Volume I: Alteri Ancestral Memory**
+**Sheet question for the author (1/2): Volume I: Alteri Ancestral Memory**
 **Q40. What is Ancestral Memory in Play, and how is it tracked?** In Revision 1.2 the Alteri entry has a section between its Ancestry Features and its Talent Tree, "Ancestral Memory in Play" (Remembering a Fragment, Knowledge and Understanding), that is not one of the three Features, not the Inherent Trait and not a Talent, so the sheet shows nothing for it. The Features introduction says fragmented memory is "part of their ordinary physiology" and that its mechanical benefits come from the Features and Talents. No other ancestry has a section like it: theirs are "Playing a…" guidance and Guide sidebars. (The Alteri Shifting Rules sit in the same place, but the sheet already carries them in Shifting Form and the Prepared Masks panel.)
 1. What should the sheet call it: a rule of the ancestry, part of Fixed Tell or Shifting Form, or a feature of its own?
 2. Does it have a cost, a usage limit or anything to track (for example fragments a Guide has introduced), or is it free roleplay that the Guide adjudicates, with no roll and no limit?
 3. Should the sheet show it at all, as a reference note under the Alteri Ancestry Traits like the Prepared Masks rules, or leave it to the book?
 4. It ends "Living Memory provides a deliberate way to draw on inherited experience." Is that the Tier 1 Talent Living Memory (1 Bonus Die on one of two chosen Skills, once per Session), and does buying it change how fragments work?
+````
+
+````
+**Sheet question for the author (2/2): Volume I: Alteri Masks**
+**Q41. Can a prepared Mask be a generic identity?** We have ruled for the sheet that a prepared Mask is always a specific person, and that taking on a generic look is what the Shifting talents do (an Unprepared Appearance, Fluid Identity), not a Mask. The sheet no longer asks whether a Mask is Generic or Specific. Revision 1.2 still describes generic Masks in five places:
+1. The Shifting Rules table: Prepared Mask, "Assume a practiced generic identity or a studied individual's appearance and voice."
+2. Prepared Masks: each Mask represents "a generic identity or a specific person."
+3. Preparation: "Prepare a generic Mask through ten uninterrupted minutes of practice," and the shorter times that follow.
+4. Fluid Identity: "Prepare a generic Mask in one uninterrupted minute."
+5. Many Lives, One Self: "or a generic unprepared appearance as an Action." This one already treats the generic look as an unprepared appearance, which matches our reading.
+Should 1 to 4 drop the generic Mask, so that a prepared Mask is always a studied individual and only its preparation time is left to state? If generic Masks are meant to stay, tell us, and the sheet will bring the choice back.
 ````
 
 ## Answered and withdrawn

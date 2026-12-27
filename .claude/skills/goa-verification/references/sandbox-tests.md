@@ -50,6 +50,8 @@
 
 - **A new repeating row fires no `change:` event, so a control that depends on rows existing may not appear on +Add.** The Lifestyle Feature and Amenity location boxes 1 to 6 appear only once the count of safehouses is refreshed: on any edit to a safehouse row (its Name, Zone, District, tier, size or split; every field since Todo 105, 2026-12-23), removing a safehouse, ticking a row's In box, or reopening the sheet. A test that needs box 1 says to add a safehouse and edit one of its fields (Kameron's D8 sandbox, 2026-12-22). The safehouse's own cost follows the same rule: Roll20 stores neither the Tier nor the Size default, so an untouched new row has no price until its first edit (Todo 111, 2026-12-23).
 
+- **Name only catalog entries a player can pick.** A spell, talent or preset marked `retired: true` keeps its text in `translation.json` but is offered nowhere, so a step that names one cannot be done. Check the entry's DataMap row before naming it. GoA case (Todo 146, 2026-12-27): the Guide wording step named Dustwhirl, one of ten retired spells among the sixteen whose text changed; Dispel Magic was current.
+
 ## Roll template (chat card) changes
 Headless Chrome cannot show what Roll20 does to a card, so the gate and `compare_roll_templates.js` are necessary but not enough. A delivery that touches roll template CSS or markup names this test:
 1. Roll one card of each live kind in Roll20 chat: a skill check (`coc-1`), a weapon attack and a spell cast (the two attack cards), a Brief Catch (`coc-dice-roll`), and any vehicle, Minion defence, Body Hit Location or Bonus/Penalty card the change touched.

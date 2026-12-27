@@ -2651,10 +2651,6 @@
 										<input type="hidden" class="sheet-amask-worn-flag" name="attr_amask_worn" value="0"/>
 										<div class="sheet-amask-row">
 											<input class="sheet-amask-name" type="text" name="attr_amask_name" data-i18n-placeholder="alteri_mask_name-u"/>
-											<select class="sheet-amask-type" name="attr_amask_type">
-												<option value="generic" data-i18n="alteri_mask_generic-u">Generic</option>
-												<option value="specific" data-i18n="alteri_mask_specific-u">Specific</option>
-											</select>
 											<textarea class="sheet-amask-notes" name="attr_amask_notes" data-i18n-placeholder="alteri_mask_notes-u"></textarea>
 											<div class="sheet-amask-actions">
 												<span class="sheet-amask-wearing" data-i18n="alteri_mask_wearing-u"></span>
@@ -2669,10 +2665,6 @@
 									<fieldset class="repeating_alterimasksmem">
 										<div class="sheet-amask-row">
 											<input class="sheet-amask-name" type="text" name="attr_amask_name" data-i18n-placeholder="alteri_mask_name-u"/>
-											<select class="sheet-amask-type" name="attr_amask_type">
-												<option value="generic" data-i18n="alteri_mask_generic-u">Generic</option>
-												<option value="specific" data-i18n="alteri_mask_specific-u">Specific</option>
-											</select>
 											<textarea class="sheet-amask-notes" name="attr_amask_notes" data-i18n-placeholder="alteri_mask_notes-u"></textarea>
 											<div class="sheet-amask-actions">
 												<button type="action" name="act_mask-prepare" class="sheet-amask-btn sheet-amask-prepare" data-i18n="alteri_mask_prepare-u"></button>
@@ -80573,7 +80565,7 @@ const withAlteriMaskRow = (kind, eventInfo, cb) => {
 
 /* moves: [{ from: kind, to: kind, id }]. All rows are written in one setAttrs, so a replace cannot half happen. */
 const moveAlteriMasks = (moves) => {
-	const fields = ["amask_name", "amask_type", "amask_notes"];
+	const fields = ["amask_name", "amask_notes"];	/* no Generic or Specific type since 2026-12-27 (Kameron, Todo 59): a Mask is always a specific identity */
 	const src = (m, f) => `repeating_${ALTERI_MASK_SECTIONS[m.from]}_${m.id}_${f}`;
 	getAttrs(moves.flatMap(m => fields.map(f => src(m, f))), (v) => {
 		const writes = { alteri_mask_pending: "" };
@@ -80581,7 +80573,6 @@ const moveAlteriMasks = (moves) => {
 			const id = uniqueRowId();
 			const p = `repeating_${ALTERI_MASK_SECTIONS[m.to]}_${id}_`;
 			writes[p + "amask_name"] = v[src(m, "amask_name")] || "";
-			writes[p + "amask_type"] = v[src(m, "amask_type")] || "generic";
 			writes[p + "amask_notes"] = v[src(m, "amask_notes")] || "";
 			if (m.to === "prepared") writes[p + "amask_worn"] = "0";
 			alteriMaskRows.added.add(`${ALTERI_MASK_SECTIONS[m.to]} ${id}`);

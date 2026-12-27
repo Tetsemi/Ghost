@@ -33,7 +33,7 @@ vm.createContext(env);
 vm.runInContext(html.slice(a, b) + "\nthis.__sync = syncAlteriMasks;", env);
 const fire = (ev, info = {}) => (handlers[ev] || []).forEach(f => f(info));
 const P = "alterimasks", M = "alterimasksmem";
-const add = (s, id, name) => { (rows[s] = rows[s] || []).push(id); Object.assign(attrs, { [`repeating_${s}_${id}_amask_name`]: name, [`repeating_${s}_${id}_amask_type`]: "specific", [`repeating_${s}_${id}_amask_notes`]: name + " notes" }); };
+const add = (s, id, name) => { (rows[s] = rows[s] || []).push(id); Object.assign(attrs, { [`repeating_${s}_${id}_amask_name`]: name, [`repeating_${s}_${id}_amask_notes`]: name + " notes" }); };
 const names = (s) => (rows[s] || []).map(id => attrs[`repeating_${s}_${id}_amask_name`]).sort().join(",");
 const idOf = (s, name) => rows[s].find(id => attrs[`repeating_${s}_${id}_amask_name`] === name);
 /* Roll20 reports a click's source attribute in lowercase; getSectionIDs does not. */
@@ -52,7 +52,9 @@ click(M, "mask-prepare", "Dock"); click(M, "mask-prepare", "Sorel");
 eq("prepare under capacity", names(P), "Dock,Sorel");
 eq("prepare under capacity: remembered empty", names(M), "");
 eq("notes survive a move", attrs[`repeating_${P}_${idOf(P, "Dock")}_amask_notes`], "Dock notes");
-eq("type survives a move", attrs[`repeating_${P}_${idOf(P, "Dock")}_amask_type`], "specific");
+/* Kameron, 2026-12-27 (Todo 59): no Generic or Specific type; a move carries only the name and notes, and the markup has no type select */
+eq("no type field is carried by a move", attrs[`repeating_${P}_${idOf(P, "Dock")}_amask_type`], undefined);
+eq("the Mask rows have no Generic or Specific select", /attr_amask_type|alteri_mask_(generic|specific)-u/.test(html), false);
 eq("count 2", attrs.alteri_mask_count, 2);
 click(P, "mask-wear", "Dock");
 eq("wear", worn(), "Dock");

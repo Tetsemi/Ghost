@@ -11,6 +11,7 @@ description: "Use before delivering any change to a Roll20 character sheet, or w
 - For a repeating attr the stub fires both events Roll20 fires: `change:repeating_<section>:<field>` and the whole-section `change:repeating_<section>`. A stub that fires only the field event misses every section-wide watcher.
 - A stub that runs every callback at once hides the order of writes. To see which of two writes of one attr lands last (an init against a recalc on open), queue the `getAttrs`, `setAttrs` and `getSectionIDs` callbacks and drain the queue.
 - Calling a function in a test does not prove the sheet calls it. Assert the call site too.
+- A stub that keeps the character active everywhere hides code run from a `setTimeout` or Promise, where Roll20 has none. Queue timers separately and make `getAttrs`, `setAttrs` and `getSectionIDs` refuse inside them, and `getActiveCharacterId()` return nothing (GoA `test_career_ready_on_skill.js`, Todo 156).
 
 ## Trustworthy checks
 - Run the suite on the unmodified files first. Save differential baselines before editing.

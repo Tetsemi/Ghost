@@ -70293,7 +70293,8 @@ let backgroundTabWatchersReady = false;
 let careerTabWatchersReady = false;
 let careerReadyWatchersReady = false;
 let BG_LIMITER_V2_REGISTERED = false;
-let careerReadyUpdateQueued = false;
+let careerReadyUpdateInFlight = false;
+let careerReadyUpdateDirty = false;
 let sheetInitComplete = false;
 let sheetOpenCount = 0;
 let sheetOpenStart = 0;
@@ -70335,16 +70336,26 @@ const safeGetAttrs = (keys, cb) => {
 	getAttrs(keys, cb);
 };
 
+/* Recompute the career locks when a skill, capstone or Awakening changes (Todo 156). It used to wait in a setTimeout, but a Roll20 sheet worker
+   loses the active character inside a setTimeout callback ("Trying to do getAttrs when no character is active in sandbox", Roll20 forums), so
+   hasActiveChar() was false there and the update never ran: a career whose requirement a player met afterwards stayed locked until its select
+   was changed. A burst of skill changes is coalesced instead by running one update at a time, and once more if anything changed meanwhile,
+   each run started from a sheet worker event or callback, which keep the character. */
 const scheduleCareerReadyUpdate = () => {
 	if (!sheetInitComplete) return; // suppress during initialization cascade
-	if (careerReadyUpdateQueued) return;
-	careerReadyUpdateQueued = true;
-
-	setTimeout(() => {
-		careerReadyUpdateQueued = false;
-		if (!hasActiveChar()) return;
-		updateCareerReadyState();
-	}, 0);
+	if (!hasActiveChar()) return;
+	if (careerReadyUpdateInFlight) {
+		careerReadyUpdateDirty = true;
+		return;
+	}
+	careerReadyUpdateInFlight = true;
+	updateCareerReadyState(() => {
+		careerReadyUpdateInFlight = false;
+		if (careerReadyUpdateDirty) {
+			careerReadyUpdateDirty = false;
+			scheduleCareerReadyUpdate();
+		}
+	});
 };
 
 const registerCareerReadyWatchers = () => {

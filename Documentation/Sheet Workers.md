@@ -412,7 +412,7 @@ Dependencies: **Calls** lists named functions this function calls directly; **Ca
 | `resolveDiceExpr` | Rolls a dice expression locally with Math.random. | — | `handleTrackerStrainDeduction` |
 | `runCleanupInactiveCareers` | Thin wrapper invoked by the clear-inactive-careers button. | `cleanupInactiveCareers` | `on clicked:clear_inactive_careers` |
 | `safeGetAttrs` | getAttrs wrapper that no-ops when no character is active. | `hasActiveChar` | `updateCareerReadyState` |
-| `scheduleCareerReadyUpdate` | Debounced scheduler for updateCareerReadyState, suppressed during the init cascade. | `hasActiveChar`, `updateCareerReadyState` | `registerCareerReadyWatchers` |
+| `scheduleCareerReadyUpdate` | Runs updateCareerReadyState after a skill, capstone or Awakening change, suppressed during the init cascade; one run at a time, and once more if a change arrived meanwhile. No setTimeout: a sheet worker loses the active character inside one, so the update never ran (Todo 156). | `hasActiveChar`, `updateCareerReadyState` | `registerCareerReadyWatchers` |
 | `setDefaultTalentBonuses` | Sets or clears default talent bonus attrs for a race. | — | `initializeRaceState` |
 | `setLanguage` | Writes language and talent labels for a race. | `tr` | `on change:showracials …`, `initializeSheetOnOpen` |
 | `spellOffSchoolPenalty` | Returns the +1 Strain off-school surcharge for a spell skill versus the primary arcane career. | — | `on change:repeating_spellsmdr:spell_skill_mdr`, `applySpellPreset`, `recalcSpellStrainPenalties` |

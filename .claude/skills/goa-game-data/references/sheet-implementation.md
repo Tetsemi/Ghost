@@ -92,8 +92,8 @@ The three must be siblings, inside a `.sheet-tab-content`. **One pair of rules c
 
 Any ancestry talent **add, rename, or removal** touches all of the following. Missing any one produces a silent partial failure:
 
-1. **DataMap** — the entry under `ancestryDataMap[race].talents` (tier-then-alphabetical position), plus every `prerequisite` array that references the key, plus the parent ancestry entry's `source` version/date.
-2. **HTML** — the main talent row in the ancestry tab (plus tier index comment and any `sheet-talent-prereq` spans naming the key), and, for `usage_limit: "session"` talents, the tracker row (`attr_show_{race}_{key}` hidden input + `sheet-tracker-item` div + tracker index comment).
+1. **DataMap** — the entry under `ancestryDataMap[race].talents` (tier, then key), plus every `prerequisite` array that references the key, plus the parent ancestry entry's `source` version/date.
+2. **HTML** — the main talent row in the ancestry tab, placed by its shown name within its tier, and the tracker row by shown name within its cadence (a rename that keeps the key still moves both rows; `test_list_order.js`) (plus tier index comment and any `sheet-talent-prereq` spans naming the key), and, for `usage_limit: "session"` talents, the tracker row (`attr_show_{race}_{key}` hidden input + `sheet-tracker-item` div + tracker index comment).
 3. **translation.json** — `talent_{race}_{key}-u` and `talent_{race}_{key}_rules-u`.
 4. **CSS** — the per-talent visibility selector in the `/* Racial Talent Tracker - {Race} - Session */` block: `input[name="attr_show_{race}_{key}"][value="1"] ~ .sheet-{race}-{key-with-dashes}`. **The tracker row will never display without this rule**, no matter how correctly the JS writes the `show_` attr.
 

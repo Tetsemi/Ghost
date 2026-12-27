@@ -134,7 +134,9 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Rule (ruled 2026-12-23):** a list on screen is sorted by the label the player reads, not by its key: family first (the text before " ("), then the full label; a family's catch-all last (Magic (Universal), Etiquette (Other)); a placeholder first; a disabled separator option starts a new group. Data and `translation.json` stay by key.
 - **Where it bites:** keys that drop their family name. The Science skills are `alchemy`, `biology`, `chemistry`, `engineering`, `physics`, so a list written in key order puts "Science (…)" under A, B, C, E and P.
 - **Moving the first option** of a select with no placeholder changes the default of every row that never chose: mark the default `selected` (the spell row's Magic (Universal)).
-- **Check:** `test_list_order.js` (Skills tab sections, career and background skill columns, every skill select). Claude.md, *Alphabetical Ordering*, holds the rule.
+- **Talent rows** are lists too: Career tab rows of one career and tier, Ancestry tab rows of one ancestry and tier, Tracker rows of one owner and cadence, by shown name, ignoring case and punctuation (added 2026-12-27, Todo 58).
+- **A label change is a reorder:** a renamed label moves its row to its new place in every list that shows it, in the same change, though the key stays. On 2026-12-27 nine talents renamed as label changes kept their old places (We Carry One Another above Unshaken Presence).
+- **Check:** `test_list_order.js` (Skills tab sections, career and background skill columns, every skill select, talent rows). Claude.md, *Alphabetical Ordering*, holds the rule.
 
 ## Rows in the player's order
 - **Worker:** `getSectionIDsOrdered(section, cb)` for running totals and anything numbered (the Money Ledger).

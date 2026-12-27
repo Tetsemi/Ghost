@@ -9002,6 +9002,17 @@
 							</div>
 						</div>
 					</div>
+					<!-- A picked career that is locked (Todo 157): the same row, naming what it still needs; written by updateCareerReadyState -->
+					<input type="hidden" class="sheet-career-unmet-show" name="attr_career_unmet_show" value="0"/>
+					<div class="sheet-trained-skills-strip sheet-career-unmet-strip">
+						<div class="sheet-trained-skills-row sheet-trained-skills-warnings">
+							<div class="sheet-trained-skills-label" data-i18n="career_unmet_label-u">Locked</div>
+							<input type="hidden" class="sheet-overflow-mirror" name="attr_career_unmet_show" value="0"/>
+							<div class="sheet-trained-skills-value sheet-overflow-sensitive-cell">
+								<span name="attr_career_unmet_note"></span>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 
@@ -72985,6 +72996,26 @@ const getHasAncestryCapstoneMap = (races, cb) => {
 	});
 };
 
+/* The part of a career's entry_requirements that is not met, or null when all of it is (Todo 157): an "all" keeps only its unmet parts,
+   and an unmet "any" or single condition is kept whole, so every way to meet it shows. Formatted by normalizeEntryRequirementsText. */
+const unmetEntryRequirements = (req, values, hasCapstone, hasAncestryCapstone) => {
+	if (!req || evalEntryRequirements(req, values, hasCapstone, hasAncestryCapstone)) return null;
+	if (Array.isArray(req.all)) {
+		const unmet = req.all.map((n) => unmetEntryRequirements(n, values, hasCapstone, hasAncestryCapstone)).filter(Boolean);
+		return unmet.length === 1 ? unmet[0] : { all: unmet };
+	}
+	return req;
+};
+
+/* The line under the later career list naming each picked career that is locked and what it still needs (Kameron, 2026-12-27, Todo 157) */
+const careerUnmetAttrs = (careers, values, hasCapstone, hasAncestryCapstone) => {
+	const blocks = [...new Set(careers)].filter((c) => careerDataMap[c]).map((c) => {
+		const unmet = unmetEntryRequirements(careerDataMap[c].entry_requirements, values, hasCapstone, hasAncestryCapstone);
+		return unmet ? `${tr("career_unmet_requirements-u").replace(/%career%/g, changeLogCareerLabel(c))}\n${normalizeEntryRequirementsText(unmet)}` : "";
+	}).filter(Boolean);
+	return { career_unmet_show: blocks.length ? "1" : "0", career_unmet_note: blocks.join("\n\n") };
+};
+
 const evalEntryRequirements = (req, values, hasCapstone, hasAncestryCapstone, traceKey) => {
 	if (!req) return true;
 	if (typeof req === "object" && !Array.isArray(req) && Object.keys(req).length === 0) return true;
@@ -73127,6 +73158,8 @@ const updateCareerReadyState = (callback) => {
 										output[`${key}_ready`] = "1";
 									}
 								});
+								Object.assign(output, careerUnmetAttrs([primary, ...ids.map((id) => entries[`repeating_secondarycareer_${id}_secondary_career`] || "")],
+									skillVals, hasCapstone, hasAncestryCapstone));
 								if (debug_on) console.log("[updateCareerReadyState] Final Output:", output);
 								// Skip write if nothing changed
 								const readyKeys = Object.keys(output);
@@ -73137,6 +73170,7 @@ const updateCareerReadyState = (callback) => {
 								});
 							});
 						} else {
+							Object.assign(output, careerUnmetAttrs([primary], skillVals, hasCapstone, hasAncestryCapstone));
 							if (debug_on) console.log("[updateCareerReadyState] Final Output:", output);
 							const readyKeys = Object.keys(output);
 							getAttrs(readyKeys, existing => {

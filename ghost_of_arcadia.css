@@ -3424,6 +3424,7 @@ select[name="attr_damage_bonus"] {
 }
 
 .ui-dialog .tab-content .charsheet .sheet-trained-skills-strip span[name="attr_career_refused_note"],
+.ui-dialog .tab-content .charsheet .sheet-trained-skills-strip span[name="attr_career_unmet_note"],
 .ui-dialog .tab-content .charsheet .sheet-trained-skills-strip span[name="attr_trained_skills_summary"],
 .ui-dialog .tab-content .charsheet .sheet-trained-skills-strip span[name="attr_trained_skills_duplicates_summary"],
 .ui-dialog .tab-content .charsheet .sheet-trained-skills-strip span[name="attr_trained_skills_warnings_summary"] {
@@ -3449,8 +3450,10 @@ select[name="attr_damage_bonus"] {
 	display: none;
 }
 
-/* The same row alone under the later career list (Todo 154): the whole strip shows only while a pick was refused */
-.ui-dialog .tab-content .charsheet input.sheet-career-refused-show:not([value="1"]) + .sheet-career-refused-strip {
+/* The same row alone under the later career list: the whole strip shows only while a pick was refused (Todo 154), or while a picked career is
+   locked (Todo 157) */
+.ui-dialog .tab-content .charsheet input.sheet-career-refused-show:not([value="1"]) + .sheet-career-refused-strip,
+.ui-dialog .tab-content .charsheet input.sheet-career-unmet-show:not([value="1"]) + .sheet-career-unmet-strip {
 	display: none;
 }
 

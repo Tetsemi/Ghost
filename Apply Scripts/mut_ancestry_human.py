@@ -14,7 +14,7 @@ MUTANTS = [
 	("mirror ignores picks", H, '(granted.has(skill) || sourcesOf(skill)', '(sourcesOf(skill)'),
 	("trained Skill accepted", H, "talent.skill_picks.grant && isTrained ? trained : null", "talent.skill_picks.grant && false ? trained : null"),
 	("trait pick ignores the ancestry", H, 'const ticked = ancestry ? v.showracials === ancestry : v[base] === "1";', 'const ticked = ancestry ? true : v[base] === "1";'),
-	("Broad Aptitude not a grant", H, "skill_picks: { count: 1, exclude: [ \"combat\", \"magic\" ], grant: true },", "skill_picks: { count: 1, exclude: [ \"combat\", \"magic\" ] },"),
+	("Broad Aptitude not a grant", H, "skill_picks: { count: 1, exclude: [ \"combat\", \"magic\" ], grant: true, clear_when_trained: true },", "skill_picks: { count: 1, exclude: [ \"combat\", \"magic\" ], clear_when_trained: true },"),
 	("Ingenuity takes untrained", H, 'skill_picks: { count: 3, exclude: [ "combat", "magic" ], trained: true },', 'skill_picks: { count: 3, exclude: [ "combat", "magic" ] },'),
 	("second box charges the first cost", H, "{ strain: talent.extra_use.strain, ", "{ "),
 	("Clear Scene misses the second box", H, "if (extra) names.push(`used_${limitType}_${race}_${key}_${extra.key}`);", ""),

@@ -1,70 +1,10 @@
 # Sheet questions for the author (Discord)
 
-Compiled 2026-12-19, updated the same day with Kameron's answers, and on 2026-12-21 with the answers the First Edition (Volumes I and II) gives and four new questions (Q25 to Q28). Checked on 2026-12-26 against Volume I Revision 1.2, the Volume I base from that day (`Documentation/Rules Validation/Volume I/Revision 1.2 Changes.md`), and regrouped the same day: open questions first, grouped by book and subject, then the record of answered and withdrawn ones. Question numbers are fixed and do not change when a question is answered or moves between groups.
+Compiled 2026-12-19, updated the same day with Kameron's answers, and on 2026-12-21 with the answers the First Edition (Volumes I and II) gives and four new questions (Q25 to Q28). Checked on 2026-12-26 against Volume I Revision 1.2, the Volume I base from that day (`Documentation/Rules Validation/Volume I/Revision 1.2 Changes.md`), and regrouped the same day: open questions first, grouped by book and subject, then the record of answered and withdrawn ones. All open questions were answered by the author later that day. Question numbers are fixed and do not change when a question is answered or moves between groups.
 
 ## Open questions
 
-Eleven questions are with the author, in five groups. Each group is one Discord message below (under 2,000 characters).
-
-| Q | Book | Question | Todo | Asked | Note |
-|---|---|---|---|---|---|
-| Q38 | Volume I, Ch. 8 | Were the Specialist entry conditions the First Edition leaves out (Arcana 40%, Bladeweaver's Unarmed, Soul Forger's Engineering, Bioforged's skill condition) dropped on purpose? | 60 | 2026-12-26 | Unchanged in Revision 1.2 |
-| Q39 | Volume I, Ch. 8 | Was Pathfinder's Firearms (Rifle) for Listen intended, and should Hollow Watch keep naming Listen? | 61 | 2026-12-26 | Soulmender half answered by Revision 1.2 |
-| Q32 | Volume I, Ch. 5 | Alteri path names: sentence case or title case? | 101 | 2026-12-21 | Path names answered by Volume I; casing left. The sheet uses title case either way (Kameron, 2026-12-26) |
-| Q37 | Volume I, Ch. 4 and 9 | Does the Speed Rating condition penalty stop at −20 or −30, and do ordinary penalties lower it? | 52 (closed) | 2026-12-23 | Follow-up to Q36; Revision 1.2 does not yet carry Q36's update |
-| Q27 | Volume II, Ch. 20 | High, Luxury and Protected Enclave monthly ranges against the floor-plan prices. | 89 | 2026-12-21 |  |
-| Q30 | Volume II, Ch. 20 | Is "Forgotten" a sixth district category, or should the Instability Risk line read Lawless only? | Chapter 20 note | 2026-12-21 |  |
-| Q31 | Volume II, Ch. 20 | Split rent: divide, or ×1.5 then divide; primary residence or safehouses only? | 100 | 2026-12-21 |  |
-| Q28 | Volume II, Ch. 10 | Handgun for Pistol in the weapons chapter; the Veilcore's damage type. | 90 | 2026-12-21 |  |
-| Q33 | Volume II, Ch. 11, 12, 14 | About 140 sheet presets with no book entry: retire, keep, or coming back? | 83 | 2026-12-21 |  |
-| Q35 | Volume II, Ch. 10 | Profiles for the two Hush tranquilizer weapons. | 86 | 2026-12-21 |  |
-| Q34 | All three books | "Archanotech" to Arcanotech (73 times). | 85 (closed, sheet side) | 2026-12-21 | Volume I count unchanged in Revision 1.2 |
-
-## Discord messages
-
-````
-**Sheet questions for the author (1/5): Volume I: Careers**
-**Q38. Were these entry conditions dropped on purpose?** The sheet's Specialist entry requirements came from an earlier draft, and the First Edition prints fewer of them. Before the sheet drops them, can you confirm each was meant to go?
-Arcane Gunslinger: the sheet also needs Arcana 40%. The book has Firearms 60% (or 50% in two), the capstone and the Bound Focus Rite.
-Bladeweaver: the sheet needs Melee Weapons or Unarmed 60% (or both at 50%), plus Arcana 40%. The book has Melee Weapons 60% only, the capstone and the Rite.
-Soul Forger: the sheet allows Engineering as a third technical skill and also needs Arcana 40%. The book has Arcanotech or Mechanics 60% (or 50% in both) and the capstone.
-Bioforged: the sheet also needs Athletics, Coordination, Melee Weapons or Unarmed 60% (or two at 50%). The book has Alteri, an Alteri Tier 4 capstone, and not at creation.
-The Arcana 40% looked like the gate for careers that do not need Awakening, and Unarmed fits a Bladeweaver who fights empty-handed, so they may have been left out by accident.
-**Q39. Was the Pathfinder secondary skill swap intended?** Revision 1.2 lists Occult Lore and Spirit Lore for Soulmender again, so that half is settled. Pathfinder still lists Firearms (Rifle) in place of Listen, yet the Pathfinder talent Hollow Watch still gives a Bonus Die "before a Perception or Listen roll". Should Pathfinder keep Listen, or, if the swap stands, should Hollow Watch keep naming Listen?
-````
-
----
-
-````
-**Sheet questions for the author (2/5): Volume I: Ancestry paths and Speed Rating**
-**Q32. Path name casing.** The sheet will let a player group an ancestry's talent tree by Path, as the website does. Volume I names the Feran, Khadra, Kitsu and Veyra paths, and the website names the Alteri, Draevi, Human and Lyranni ones. The website writes Alteri's in sentence case (Observation, Bodily discipline, Memory and cooperation, Shifting, Expression) where every other ancestry uses title case. Which casing is intended for Alteri?
-**Q37. How low can conditions take Speed Rating?** Thanks for Q36: Speed Rating takes the condition penalties. The sheet takes Bloodied, Tired and Majorly Wounded (−10 each) off DEX before (DEX + Athletics%) ÷ 10, and stops the total at −20, so the most a Ghost loses is 2 points of Speed Rating. Volume I §9.3 lets the three reach −30 on Skill and Attribute checks (the final floor), which would cost up to 3 points. Which is it for Speed Rating: −20, −30 like a check, or something else? And do ordinary penalties (gear, environment) lower it too, or only those conditions?
-````
-
----
-
-````
-**Sheet questions for the author (3/5): Volume II: Lifestyles**
-**Q27. Lifestyle costs.** The monthly ranges for High, Luxury and Protected Enclave do not match the floor-plan prices in the same chapter. Which numbers are right?
-**Q30. "Forgotten" districts.** Volume II's Instability Risk line applies an extra −10 for "Lawless or Forgotten", but the district categories are Lawless, Rough, Common, Patrolled and Corporate/Magi Ward, and the Quick Reference names no Forgotten location. Is Forgotten a sixth category, or should the line read Lawless only?
-**Q31. Splitting rent.** Chapter 20's Shared Costs gives two examples that disagree: two Ghosts splitting a Middle Apartment (5,000 Cr) "each pay 2,500 Cr" (rent divided by the number of payers), but three splitting a High Apartment (20,000 Cr) "pay roughly 10,000 Cr each" (rent × 1.5, then divided). The sheet uses × 1.5. Which is right, and does splitting apply to a primary residence or only to safehouses?
-````
-
----
-
-````
-**Sheet questions for the author (4/5): Volume II: Weapons and gear**
-**Q28. Weapons wording.** The weapons chapter says "Pistol" about 39 times outside "Machine Pistol"; the sheet uses Handgun throughout. Can the book use Handgun? Also, what damage type is the Veilcore: Physical, as its profile reads, or Veil?
-**Q33. Presets with no book entry.** The sheet carries about 140 gear presets that Volume II does not list: named vehicles, Omni devices, comms, surveillance gear, drones, bots and some cyberware, mostly from earlier rules drafts. Should they be retired, kept as setting extras, or will some return in the *Ghost Guide to New Arcadia*? I can send the full list.
-**Q35. Hush weapons.** Volume II gives the VexMod Hush Tranq Pistol and Coreline Hush Tranq Rifle in prose only: no damage, MR, range, cost or rarity. Tranquilizing needs the target to take damage, so the weapons must deal some. The sheet uses 1d4 Physical, single shot, 2,800 and 4,200 Cr, Permit Required; pistol Engaged–Short, rifle Engaged–Long. Can you give the profiles?
-````
-
----
-
-````
-**Sheet questions for the author (5/5): All three books: spelling**
-**Q34. Arcanotech spelling.** The skill is spelled Arcanotech on the sheet, but the books print "Archanotech" 73 times: Volume I 22, still in Revision 1.2 (8 in the Skills chapter; 14 in Careers: Codeweaver 3, Combat Engineer 1, Slicer 1, Soul Forger 9), Volume II 29 (pp. 7, 75, 114–118, 167, 184–185, 225, 243, 252, 257, 262, 325, 328, 342, 377, 393, 423, 428, 452) and the Guide to the Arcane 22 (contents p. 4, pp. 46, 48–49, 128, 131–134; the Guide also has "Arcanotech" once). Can these read Arcanotech?
-````
+None. The author answered every open question (Q27, Q28, Q30 to Q35, Q37 to Q39) on 2026-12-26, in four messages Kameron forwarded as `GoA_Author_Answers_v1.2.md`; they are recorded below and on the Todo items named. Ask a new question as the next number, Q40, in a new group here.
 
 ## Answered and withdrawn
 
@@ -125,3 +65,20 @@ Found while checking Revision 1.2; the Discord messages above are cut down to wh
 
 - **Q32 (path names).** Volume I names the five paths of Feran (Heightened Senses, Grace and Agility, Instinct and Reflex, Bonds of Trust, Unbound Spirit), Khadra (Stoneborn, Unbroken Spirit, The Living Bastion, The Rebuilder, The Weight of Words), Kitsu (Polyphonic Mastery, Threads of Obligation, Veiled Intent, The Patient Hand, The Living Craft) and Veyra (The Resonant World, The Unseen Path, The Hidden Mechanism, Beyond Its Design, The Living Network) in each talent introduction, in the order of the Tier 1 list, and says each Tier 2–4 Talent requires the preceding Talent in its branch. P09 already had them; the 2026-12-21 review missed them. Todo item 101. The Alteri casing question is still asked.
 - **Q39 (Soulmender half).** Revision 1.2 restores Occult Lore and Spirit Lore to Soulmender's secondary skills, the sheet's list. Todo item 61. The Pathfinder half is still asked: Revision 1.2 keeps Firearms (Rifle) for Listen, and Hollow Watch still names Listen.
+
+### Answered by the author (2026-12-26)
+
+From the author's four messages, "Author Rulings" 1/4 to 4/4, forwarded by Kameron as `GoA_Author_Answers_v1.2.md`. The author marks them approved and superseding earlier drafts.
+
+- **Q38.** Specialist entry requirements: keep Volume I Revision 1.2's. Arcane Gunslinger drops Arcana 40%; Bladeweaver requires Melee Weapons 60% only (no Unarmed alternative, no Arcana 40%); Soul Forger requires Arcanotech or Mechanics 60%, or both at 50% (no Engineering, no Arcana 40%); Bioforged drops the physical skill condition and keeps Alteri, an Alteri Tier 4 capstone and acquisition after creation. Capstone and Bound Focus Rite requirements are unchanged; none of the four requires Awakening. Todo item 60.
+- **Q39.** Career skills: Pathfinder has Firearms (Rifle) instead of Listen; Hollow Watch still benefits Perception and Listen, since a talent may benefit a skill its career does not grant. Soulmender keeps Occult Lore and Spirit Lore (as Revision 1.2 already showed). Todo item 61.
+- **Q32.** Path names in title case for every ancestry, Alteri's being Observation, Bodily Discipline, Memory and Cooperation, Shifting and Expression: as built for item 101.
+- **Q37.** Speed Rating: Bloodied, Tired and Majorly Wounded each take −10 off DEX + Athletics%, at most −30 together; Speed Rating = (DEX + Athletics% − condition penalties) ÷ 10, rounded down; explicit Speed Rating modifiers apply afterwards; the result is held to 0–14. Ordinary equipment, environment and situational penalties do not change it unless a rule says so. Still part of the optional pursuit system. Todo item 150.
+- **Q27.** Lifestyle costs: the floor-plan prices are authoritative (Low 1,500 / 2,500 / 4,000 / 6,000; Middle 3,500 / 5,000 / 7,500 / 10,000; High 20,000 / 35,000 / 50,000; Luxury 65,000 / 85,000 / 120,000; Protected 165,000 / 220,000 / 300,000 Cr, Studio / Apartment / Residence / Compound). `lifestyleTierDataMap` already holds exactly these. Todo item 89, closed.
+- **Q30.** "Forgotten" is descriptive, not a district category; the extra −10 applies only to Lawless districts, on the first applicable Downtime Event roll. Todo item 99 (d) and the Chapter 20 district note.
+- **Q31.** Shared costs: no ×1.5; the adjusted monthly safehouse cost is divided among contributors by their agreed shares (20,000 Cr among three is about 6,667 each). Automatic sharing applies to safehouses only, not the primary lifestyle. Todo item 100.
+- **Q28.** Handgun is the canonical category and Firearms (Handgun) the skill; "Pistol" may stay in product names and physical descriptions, Machine Pistol included. The Veilcore Breach Cannon deals Physical damage: 5d10 against qualifying stationary objects, 3d10 against creatures and mobile mechanical targets. Todo items 90 and 56.
+- **Q33.** Legacy presets: the author asks for the complete list with current statistics; nothing is deleted yet. Current equipment is synchronized with Volume II; superseded equipment archived and migrated where appropriate; setting-specific products kept as lore or branded variants; future sourcebook equipment archived until approved; obsolete or unapproved equipment removed from new selection; Guide-approved manual entries allowed. Todo item 83.
+- **Q34.** Arcanotech is canonical; "Archanotech" is to be replaced in all three books, the website, the sheet and the equipment databases, preserving character data where an internal skill identifier changes. The sheet already uses `arcanotech` throughout (`test_terminology.js`), so nothing on it changes. Todo item 85 (closed 2026-12-21 for the sheet).
+- **Q35.** Hush profiles: VexMod "Hush" Tranq Pistol, Firearms (Handgun), 1d4 Physical, Short, SS, AP 0, MR 00, 4 cartridges, 2,800 Cr, Permit Required, Tranquilizing, Non-Impaling, Silent, Concealable, Full Load 150 Cr; Coreline "Hush" Tranq Rifle, Firearms (Rifle), 1d4 Physical, Long, SS, AP 0, MR 00, 9 cartridges, 4,200 Cr, Permit Required, Tranquilizing, Non-Impaling, Silent, Full Load 300 Cr. Both use the existing Tranquilizing rules (Physical Soak limits, CON resistance, cumulative dosing); the rifle's edge is range and capacity only. Todo item 86.
+

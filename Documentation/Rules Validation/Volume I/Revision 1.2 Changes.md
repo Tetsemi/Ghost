@@ -114,9 +114,11 @@ New reference tables: Find your Career (roles), Reading a Talent (Charged Temper
 
 ## Still open after Revision 1.2
 
-- **Q34** "Archanotech": Volume I still prints it 22 times (Skills 8; Careers 14: Codeweaver 3, Combat Engineer 1, Slicer 1, Soul Forger 9). The page list in Q34 is P09's.
-- **Q36 / Q37** Speed Rating: the author said on 2026-12-22 that the book would say Speed Rating takes the condition penalties. Revision 1.2's Speed Rating text is word for word P09's, with no condition penalty, so the promised update is not in this revision; Q37 is unanswered.
-- **Q38** Specialist entry requirements: unchanged.
-- **Q39** Pathfinder: unchanged (Firearms (Rifle) for Listen; Hollow Watch names Listen).
+The author answered Q34, Q37, Q38 and Q39 later on 2026-12-26 (`Documentation/GoA_Author_Questions_Discord.md`, *Answered by the author (2026-12-26)*); each line below says how.
+
+- **Q34** "Archanotech": Volume I still prints it 22 times (Skills 8; Careers 14: Codeweaver 3, Combat Engineer 1, Slicer 1, Soul Forger 9). The page list in Q34 is P09's. Answered: Arcanotech is canonical, and the books are to be corrected; nothing changes on the sheet.
+- **Q36 / Q37** Speed Rating: the author said on 2026-12-22 that the book would say Speed Rating takes the condition penalties. Revision 1.2's Speed Rating text is word for word P09's, with no condition penalty, so the promised update is not in this revision. Answered (Q37): −10 per condition, at most −30, off DEX + Athletics%, held to 0–14; item 150.
+- **Q38** Specialist entry requirements: unchanged. Answered: keep Revision 1.2's; item 60.
+- **Q39** Pathfinder: unchanged (Firearms (Rifle) for Listen; Hollow Watch names Listen). Answered: the book is right; item 61.
 - Item 58 renames, item 59 prerequisites and Types, item 60, item 81 At-will usages: unchanged.
 - No "long rest" in the book (as in P09); the top rest is still Full Night's Rest.

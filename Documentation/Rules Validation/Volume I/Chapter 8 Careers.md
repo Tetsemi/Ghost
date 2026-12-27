@@ -353,8 +353,8 @@ Rules text to re-read: Cathedral of Scrap (0.54), Aegis Engine (0.66), Return to
 ## Questions for the author or Kameron
 
 1. Apply the seven talent renames (each needs a key migration)?
-2. Specialist entry requirements: drop the conditions the book does not print (Arcana 40%, Bioforged's skill condition, Bladeweaver's Unarmed option, Soul Forger's Engineering)?
-3. Pathfinder and Soulmender secondary skills: take the book's lists? (Revision 1.2: Soulmender matches the sheet again; Pathfinder is Q39.)
+2. Specialist entry requirements: drop the conditions the book does not print (Arcana 40%, Bioforged's skill condition, Bladeweaver's Unarmed option, Soul Forger's Engineering)? (Author, 2026-12-26, Q38: yes; item 60.)
+3. Pathfinder and Soulmender secondary skills: take the book's lists? (Revision 1.2: Soulmender matches the sheet again; Pathfinder is Q39; author, 2026-12-26: take the book's Firearms (Rifle); item 61.)
 4. At will versus a Scene or Session tracker on 15 career talents: confirm each with the author?
 5. Store the book's No Action type, or keep free_action?
 6. Pathfinder The Hunt Ends Here and Slicer Black Trace Nullifier have no rules text in the book. Send to the author. (Answered: the author's addendum of 2026-12-21, printed in Revision 1.2.)

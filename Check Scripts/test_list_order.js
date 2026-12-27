@@ -15,6 +15,10 @@
  *   B  each background skill column
  *      (in C and B a skill choice row has no label and is placed by its family placeholder, "— Etiquette —", Todo 127)
  *   O  each select whose options are skills, split at disabled separator options; the empty placeholder is skipped
+ *   T  talent rows (added 2026-12-27, Todo 58, after a label-only rename left We Carry One Another above Unshaken Presence): each
+ *      run of Career talent rows of one career and tier, Ancestry talent rows of one ancestry and tier, and Tracker rows of one
+ *      owner and cadence, by the talent's shown name (its label span resolved through translation.json), ignoring case and
+ *      punctuation. A rename of a label moves its row; keys and the DataMap stay sorted by key.
  *
  * Usage: node test_list_order.js ghost_of_arcadia.html
  */
@@ -73,6 +77,36 @@ for (const s of markup.matchAll(/<select\b[^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/
 	selects++;
 	groups.forEach((g, n) => checkList(`select ${s[1]}${groups.length > 1 ? ` group ${n + 1}` : ""}`, g));
 }
+/* T: talent rows. A row starts at its "<!-- … Talent: … | key: … -->" comment and ends at the next blank line; a run is the rows that
+   follow one another with only blank lines between, of one kind, one owner, and one tier (main rows) or cadence (Tracker rows). */
+const lines = html.slice(0, html.indexOf('<script type="text/worker">')).split("\n");
+const norm = (t) => t.toLowerCase().replace(/[^a-z0-9 ]/g, "");
+const rows = [];
+lines.forEach((l, i) => {
+	const m = l.match(/<!-- (Career Talent|Ancestry Talent|Tracker Career Talent|Tracker Ancestry Talent): .*? \| key: (\w+) \| cost: (\d+) XP(?: \| cadence: (\w+))?.*?attrs: attr_(?:show_)?(\w+?)[, ]/);
+	if (!m) return;
+	let end = i + 1;
+	while (end < lines.length && lines[end].trim() !== "") end++;
+	const body = lines.slice(i + 1, end).join("\n");
+	const key = (body.match(/class="sheet-tracker-label" data-i18n="([^"]+)"/) || body.match(/<label class="sheet-(?:career-)?talent-label">(?:<span[^>]*><\/span>|<span class="sheet-talent-tier-pill"[^>]*>[^<]*<\/span>)*<span data-i18n="([^"]+)"/) || [])[1];
+	const owner = m[1] === "Career Talent" ? m[2].replace(/^career_/, "").split("_")[0] : m[5].split("_")[0];
+	rows.push({ i, end, kind: m[1], owner, group: m[1].startsWith("Tracker") ? (m[4] || "") : m[3], key });
+});
+let talentRuns = 0;
+for (let a = 0; a < rows.length;) {
+	let b = a;
+	while (b + 1 < rows.length && rows[b + 1].kind === rows[a].kind && rows[b + 1].owner === rows[a].owner && rows[b + 1].group === rows[a].group
+		&& lines.slice(rows[b].end, rows[b + 1].i).every((x) => x.trim() === "")) b++;
+	const run = rows.slice(a, b + 1);
+	if (run.some((r) => !r.key || !TR[r.key])) fails.push(`${run[0].kind} rows of ${run[0].owner}: a row's label key was not found`);
+	else {
+		const shown = run.map((r) => norm(TR[r.key]));
+		talentRuns++;
+		if (shown.join("|") !== [...shown].sort().join("|")) fails.push(`${run[0].kind} rows of ${run[0].owner} (${run[0].kind.startsWith("Tracker") ? "cadence" : "cost"} ${run[0].group}) are not in label order: ${run.map((r) => TR[r.key]).join(", ")}`);
+	}
+	a = b + 1;
+}
+if (rows.length < 900 || talentRuns < 200) fails.push(`scan found ${rows.length} talent rows in ${talentRuns} runs; expected at least 900 and 200`);
 if (grids.length < 8 || selects < 100) fails.push(`scan found ${grids.length} skill sections and ${selects} skill selects; expected at least 8 and 100`);
 
 if (fails.length) {
@@ -80,4 +114,4 @@ if (fails.length) {
 	fails.slice(0, 20).forEach((f) => console.log("  " + f));
 	process.exit(1);
 }
-console.log(`PASS test_list_order: ${lists} lists (${grids.length} Skills tab sections, the career and background skill columns, ${selects} skill selects) are in label order`);
+console.log(`PASS test_list_order: ${lists} lists (${grids.length} Skills tab sections, the career and background skill columns, ${selects} skill selects, ${talentRuns} runs of talent rows) are in label order`);

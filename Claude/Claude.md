@@ -220,8 +220,16 @@ Open work and history: `Documentation/Todo list.md`.
 - **The canonical term is Handgun.** The skill key is `firearms_handgun`,
   `firearms_handgun-u` resolves to "Handgun", and `weaponDataMap` /
   `weaponModDataMap` use `category: "handgun"`. Any standalone "Pistol" or
-  "Pistols" in a user-facing string, DataMap value, or `<option>` label is a
-  defect and must be replaced with "Handgun" / "Handguns".
+  "Pistols" naming the skill or the category, in a user-facing string, DataMap
+  value, or `<option>` label, is a defect and must be replaced with "Handgun" /
+  "Handguns". A product name is the exception (next point).
+- **A product name may say Pistol (author, Q28; Kameron, 2026-12-26).** The
+  name of a specific item, as the book prints it ("VexMod 'Hush' Tranq Pistol"),
+  may keep Pistol; every reference to the skill or the weapon category says
+  Handgun. So the rule above covers skill and category labels, select group
+  separators, DataMap `category` values and rules text, not product names.
+  Changing a product name back to the book's is a translation value change only:
+  the DataMap key (`vexmod_hush_tranq_pistol`) and its name key stay.
 - **"Machine Pistol" is a legitimate compound and must be preserved.** A machine
   pistol is a *subcategory* of handgun — a handgun capable of fully automatic
   fire, including stockless handgun-style submachine guns. The subcategory key
@@ -233,7 +241,8 @@ Open work and history: `Documentation/Todo list.md`.
 - **This applies when source documents disagree.** GoA rulebook text still uses
   "Pistol" in places (e.g. the Arcane Gunslinger prerequisites and Close Orbit).
   The sheet is authoritative on terminology; transcribe rules text faithfully in
-  substance but normalise Pistol → Handgun. Flag the divergence so the doc can be
+  substance but normalise Pistol → Handgun wherever it names the skill or the
+  category. Flag the divergence so the doc can be
   corrected, and do not "fix" the sheet to match the doc.
 
 ### Ancestry Terminology — Draevi, not Dravi

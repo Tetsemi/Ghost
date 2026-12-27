@@ -74,8 +74,8 @@ Object.entries(RULED).forEach(([ck, ts]) => {
   // Combat Engineer was re-stamped by the Deadzone Entry ruling of 2026-12-19, and Mindbender and Sigilbound by their Etiquette (Specify) lists (Todo 125,
   // 2026-12-24), and Bioforged and Soul Forger by their Revision 1.2 entry requirements (Todo 60, 2026-12-26); the others keep the 2026-12-09 stamp
   const V1 = ["3.261226", "2026-12-26"];
-  // and since Volume I Revision 1.2, the careers whose prerequisites or action types Revision 1.2 changed (Todo 59, 2026-12-27), carry its stamp
-  const REV12 = new Set(["arcane_gunslinger", "bioforged", "combat_medic", "gravesinger", "hexbreaker", "icon", "investigator", "marksman", "mindbender", "pathfinder", "shadowblade", "slicer", "soul_forger", "street_ronin", "vanguard"]);
+  // and since Volume I Revision 1.2, every career, whose rules texts Revision 1.2 replaced (Todo 59, 2026-12-27), carry its stamp
+  const REV12 = new Set(["arcane_gunslinger", "bioforged", "codeweaver", "combat_engineer", "combat_medic", "dreamshaper", "faceman", "gravesinger", "hexbreaker", "icon", "investigator", "marksman", "mindbender", "operator", "pathfinder", "pilot", "shadowblade", "sigilbound", "slicer", "soul_forger", "soulmender", "spirit_warden", "stormweaver", "street_ronin", "vanguard", "veil_dancer"]);
   const later = REV12.has(ck) ? V1 : { combat_engineer: ["3.261219", "2026-12-19"], mindbender: ["3.261224", "2026-12-24"], sigilbound: ["3.261224", "2026-12-24"], bioforged: V1, soul_forger: V1 }[ck];
   eq(cdm[ck]?.source?.version, later ? later[0] : "3.261209", `${ck}: source version`);
   eq(cdm[ck]?.source?.date, later ? later[1] : "2026-12-09", `${ck}: source date`);
@@ -124,4 +124,4 @@ HELD.forEach(([ck, tk]) => {
 
 console.log = REAL_LOG;
 if (fails.length) { console.log("FAIL — " + fails.length + " problem(s):\n  " + fails.join("\n  ")); process.exit(1); }
-console.log("PASS — composite Strain: 18 ruled costs stored and charged by the tracker box, 2 held blank on purpose, the Revision 1.2 careers at 3.261226 and the rest at their earlier stamps");
+console.log("PASS — composite Strain: 18 ruled costs stored and charged by the tracker box, 2 held blank on purpose, every career stamp at 3.261226 (Revision 1.2)");

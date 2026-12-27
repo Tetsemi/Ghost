@@ -99,23 +99,34 @@ const PRE_REV12_PREREQS = {
 	"soul_forger.cathedral_of_scrap": {"prerequisite": "instinctive_partnership"},
 	"soul_forger.unbroken_creation": {"prerequisite": ["instinctive_partnership", "linked_restoration"]}
 };
-/* The replays also pin each career's source stamp as it was when that career was migrated; Revision 1.2 re-stamped the careers it changed, so the
+/* The replays also pin each career's source stamp as it was when that career was migrated; Revision 1.2 re-stamped every career, so the
    earlier stamps are put back for them too, and R12l checks the new ones. */
 const PRE_REV12_SOURCE = {
+	codeweaver: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" },
+	combat_engineer: { doc: "careers-u", version: "3.261219", date: "2026-12-19", section: "careers-u" },
 	combat_medic: { doc: "careers-u", version: "3.261223", date: "2026-12-23", section: "careers-u" },
+	dreamshaper: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" },
+	faceman: { doc: "careers-u", version: "3.261224", date: "2026-12-24", section: "careers-u" },
 	gravesinger: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" },
 	icon: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
 	investigator: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" },
 	marksman: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
 	mindbender: { doc: "careers-u", version: "3.261224", date: "2026-12-24", section: "careers-u" },
+	operator: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	pilot: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
 	shadowblade: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	sigilbound: { doc: "careers-u", version: "3.261224", date: "2026-12-24", section: "careers-u" },
 	slicer: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	soulmender: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	spirit_warden: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" },
+	stormweaver: { doc: "careers-u", version: "3.261209", date: "2026-12-09", section: "careers-u" },
 	street_ronin: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
-	vanguard: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
+	vanguard: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" },
+	veil_dancer: { doc: "careers-u", version: "3.261101", date: "2026-11-01", section: "careers-u" }
 };
 const REV12_SOURCE = Object.fromEntries(Object.keys(PRE_REV12_SOURCE).map((c) => [c, CDM[c].source]));
 Object.entries(PRE_REV12_SOURCE).forEach(([c, was]) => { CDM[c].source = was; });
-const REV12_SOURCE_CAREERS = ["arcane_gunslinger", "bioforged", "combat_medic", "gravesinger", "hexbreaker", "icon", "investigator", "marksman", "mindbender", "pathfinder", "shadowblade", "slicer", "soul_forger", "street_ronin", "vanguard"];
+const REV12_SOURCE_CAREERS = ["arcane_gunslinger", "bioforged", "codeweaver", "combat_engineer", "combat_medic", "dreamshaper", "faceman", "gravesinger", "hexbreaker", "icon", "investigator", "marksman", "mindbender", "operator", "pathfinder", "pilot", "shadowblade", "sigilbound", "slicer", "soul_forger", "soulmender", "spirit_warden", "stormweaver", "street_ronin", "vanguard", "veil_dancer"];
 const REV12_PREREQS = Object.fromEntries(Object.keys(PRE_REV12_PREREQS).map((ck) => { const [career, key] = ck.split(".");
 	const t = CDM[career].talents[key]; return [ck, JSON.parse(JSON.stringify({ prerequisite: t.prerequisite, ...(t.prerequisiteAll ? { prerequisiteAll: t.prerequisiteAll } : {}) }))]; }));
 Object.entries(PRE_REV12_PREREQS).forEach(([ck, was]) => {
@@ -1352,8 +1363,8 @@ check("CE0b twenty-five talents, five to each of five tiers at 5, 10, 15, 20 and
   Object.keys(cen?.talents || {}).length === 25 && [1, 2, 3, 4, 5].every(n => Object.values(cen.talents).filter(t => t.tier === n).length === 5 && Object.values(cen.talents).filter(t => t.tier === n).every(t => t.cost === [0, 5, 10, 15, 20, 30][n]))
   && Object.keys(cen.talents).filter(k => cen.talents[k].capstone).sort().join() === "catastrophe_buffer,failsafe_codex,field_constructor,master_of_collapse,system_subjugation" && Object.values(cen.talents).filter(t => t.capstone).every(t => t.tier === 5)
   && Object.values(cen.talents).every(t => Array.isArray(t.type?.tags) && t.type.tags.length === 0));
-check("CE0c Deadzone Entry (Combat Engineer): Tier 2, 10 XP, Passive, no Strain, once per scene, gated on Breachfinder's Eye; the rules text is the December 8 text (ruled 2026-12-19): move one range band in the same Maneuver, other movement restrictions and terrain damage still apply",
-  JSON.stringify(cen?.talents?.deadzone_entry?.type) === JSON.stringify({ economy: "passive", tags: [] }) && cen.talents.deadzone_entry.tier === 2 && cen.talents.deadzone_entry.cost === 10 && cen.talents.deadzone_entry.strain === "" && cen.talents.deadzone_entry.usage_limit === "scene" && cen.talents.deadzone_entry.prerequisite === "breachfinders_eye" && /^Type: Passive .* Usage: 1\/Scene .* move one range band as part of the same Maneuver, without spending another Maneuver\..*Other movement restrictions and any damage caused by the terrain still apply\.$/.test(TRANS["career_combat_engineer_deadzone_entry_rules-u"] || ""), JSON.stringify(cen?.talents?.deadzone_entry));
+check("CE0c Deadzone Entry (Combat Engineer): Tier 2, 10 XP, Passive, no Strain, once per scene, gated on Breachfinder's Eye; the rules text is the book's (Volume I Revision 1.2 since 2026-12-27, Todo 59; the December 8 text before): move one Range Band as part of that Maneuver, other movement restrictions and terrain damage still apply",
+  JSON.stringify(cen?.talents?.deadzone_entry?.type) === JSON.stringify({ economy: "passive", tags: [] }) && cen.talents.deadzone_entry.tier === 2 && cen.talents.deadzone_entry.cost === 10 && cen.talents.deadzone_entry.strain === "" && cen.talents.deadzone_entry.usage_limit === "scene" && cen.talents.deadzone_entry.prerequisite === "breachfinders_eye" && /^Type: Passive .* Usage: 1\/Scene .* move one Range Band as part of that Maneuver, without spending another Maneuver\..*Other movement restrictions and any damage caused by the terrain still apply\.$/.test(TRANS["career_combat_engineer_deadzone_entry_rules-u"] || ""), JSON.stringify(cen?.talents?.deadzone_entry));
 check("CE0d no gate changed: every Tier 2 to 5 talent is gated as before (Auto-Repair Subroutines on Reactive Primer or Power Splice, Reactive Tune-Up on Field Fix or Improvised Expertise, every other on one talent of the tier below); Field Constructor's single prerequisite is a string; no AND list and no tier count",
   Object.values(cen?.talents || {}).filter(t => t.tier === 1).every(t => !t.prerequisite) && Object.values(cen.talents).every(t => !t.prerequisiteAll && !t.prerequisiteAny)
   && JSON.stringify([...cen.talents.auto_repair_subroutines.prerequisite].sort()) === JSON.stringify(["power_splice", "reactive_primer"]) && JSON.stringify([...cen.talents.reactive_tune_up.prerequisite].sort()) === JSON.stringify(["field_fix", "improvised_expertise"])
@@ -1929,7 +1940,7 @@ got = r12("mindbender", ["read_their_priorities", "divert_attention", "interrupt
 eq("R12i Sever Influence without Mental Ward is unticked; with it, it stays", got("sever_influence"), "0");
 got = r12("mindbender", ["mental_ward", "read_their_priorities", "divert_attention", "interrupt_intention", "sever_influence"]);
 eq("R12j Sever Influence with Mental Ward and Interrupt Intention stays", got("sever_influence"), "1");
-check("R12l each career Revision 1.2 changed carries the Revision 1.2 stamp (characters_and_city-u 3.261226, 2026-12-26)", REV12_SOURCE_CAREERS.every((c) => { const t = REV12_SOURCE[c] || CDM[c].source; return t.doc === "characters_and_city-u" && t.version === "3.261226" && t.date === "2026-12-26"; }));
+check("R12l every career carries the Revision 1.2 stamp (characters_and_city-u 3.261226, 2026-12-26)", REV12_SOURCE_CAREERS.every((c) => { const t = REV12_SOURCE[c] || CDM[c].source; return t.doc === "characters_and_city-u" && t.version === "3.261226" && t.date === "2026-12-26"; }));
 
 if (fails.length) { say(`FAIL (${fails.length})`); fails.forEach(f => say("  - " + f)); process.exit(1); }
 say("PASS");

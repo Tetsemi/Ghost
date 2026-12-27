@@ -42,6 +42,8 @@ All 26 careers exist on the sheet (Bladeweaver is stored under the legacy key `h
 | Bladeweaver | **Melee Weapons 60%**; a capstone from Street Ronin, Shadowblade or any Arcane Career; Bound Focus Rite with a melee weapon. | Melee Weapons **or Unarmed** 60% (or both at 50%) **plus Arcana 40%**; same capstones. | **Differs.** |
 | Soul Forger | **Archanotech or Mechanics 60%, or 50% in both**; a capstone from Combat Engineer, Codeweaver or Spirit Warden. | Adds **Engineering** as a third skill and **Arcana 40%**. | **Differs.** |
 
+The author confirmed the book's requirements on 2026-12-26 (Q38), and all four were brought into line with it the same day (Todo 60, `Check Scripts/test_specialist_entry.js`).
+
 ## Talent comparison (generated)
 
 Talents were read from each career's tier lists and matched to `careerDataMap[career].talents` by translated name. Compared: tier, XP, Type, Strain cost, usage and prerequisite (any/all). "At will" in the book against a once-per-Scene tracker on the sheet appears often; it is listed per talent so each can be ruled on. Rules text was compared by word-level similarity; "Rules text to re-read" lists talents below 0.75.

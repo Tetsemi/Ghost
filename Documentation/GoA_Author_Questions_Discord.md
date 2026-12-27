@@ -10,7 +10,7 @@ Eleven questions are with the author, in five groups. Each group is one Discord 
 |---|---|---|---|---|---|
 | Q38 | Volume I, Ch. 8 | Were the Specialist entry conditions the First Edition leaves out (Arcana 40%, Bladeweaver's Unarmed, Soul Forger's Engineering, Bioforged's skill condition) dropped on purpose? | 60 | 2026-12-26 | Unchanged in Revision 1.2 |
 | Q39 | Volume I, Ch. 8 | Was Pathfinder's Firearms (Rifle) for Listen intended, and should Hollow Watch keep naming Listen? | 61 | 2026-12-26 | Soulmender half answered by Revision 1.2 |
-| Q32 | Volume I, Ch. 5 | Alteri path names: sentence case or title case? | 101 | 2026-12-21 | Path names answered by Volume I; casing left |
+| Q32 | Volume I, Ch. 5 | Alteri path names: sentence case or title case? | 101 | 2026-12-21 | Path names answered by Volume I; casing left. The sheet uses title case either way (Kameron, 2026-12-26) |
 | Q37 | Volume I, Ch. 4 and 9 | Does the Speed Rating condition penalty stop at −20 or −30, and do ordinary penalties lower it? | 52 (closed) | 2026-12-23 | Follow-up to Q36; Revision 1.2 does not yet carry Q36's update |
 | Q27 | Volume II, Ch. 20 | High, Luxury and Protected Enclave monthly ranges against the floor-plan prices. | 89 | 2026-12-21 |  |
 | Q30 | Volume II, Ch. 20 | Is "Forgotten" a sixth district category, or should the Instability Risk line read Lawless only? | Chapter 20 note | 2026-12-21 |  |

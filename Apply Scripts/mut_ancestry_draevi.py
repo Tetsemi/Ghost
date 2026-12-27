@@ -19,7 +19,7 @@ MUTANTS = [
 	("Second Wind recovers nothing", H, "setAttrs({ strain: next });\n\t\t\t\tfinishRoll", "finishRoll"),
 	("Second Wind passes the maximum", H, "Math.max(info.cur, Math.min(info.cur + got, info.max))", "info.cur + got"),
 	("The Road Goes On ignored", H, 'const dice = u[upgrade] === "1" ? rec.upgraded_dice : rec.dice;', "const dice = rec.dice;"),
-	("Economical Motion has no minimum", H, "min_strain: 3,", "min_strain: 0,"),
+	("Economical Motion has no minimum", H, ("economical_motion: {", "min_strain: 2,"), "min_strain: 0,"),
 	("untrained pick accepted", H, "exclude_skills: [ \"anthropology\", \"bureaucracy\", \"history\", \"investigation\" ], trained: true }", "exclude_skills: [ \"anthropology\", \"bureaucracy\", \"history\", \"investigation\" ] }"),
 	("refusal silent", H, 'if (untrained.length) skillPickRefused(untrained, "skill_pick_untrained-u");', ""),
 	("covered skill offered", H, ('name="attr_draevi_knowledge_made_practice_pick1_knowledge"', '<option value="medicine" data-i18n="medicine-u">'), '<option value="history" data-i18n="history-u">History</option><option value="medicine" data-i18n="medicine-u">'),

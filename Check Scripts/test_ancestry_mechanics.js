@@ -8,7 +8,7 @@
  *   E  discount  Deep Reserves: the next Talent or spell cost is 2 lower (minimum 1), once; traits are not discounted;
  *                unticking or Clear Session cancels it
  *   W  recovery  Second Wind rolls 1d6+2 (2d6+3 with The Road Goes On) up to the maximum, even at 0 Strain
- *   M  minimum   Economical Motion is refused below 3 current Strain
+ *   M  minimum   Economical Motion is refused below 2 current Strain (Revision 1.2: 1 Strain, at least 2 current; Todo 152)
  *   C  cards     what the roll template shows for Strain: the discounted and recovered figures, not the roll's own
  *   L  lock      a skill choice saved by the old Marks of the Road is cleared, so the talent is not left locked
  *   H  human     migration refunds; skill picks that grant the T box, take it back and refuse a trained Skill; Practical
@@ -126,7 +126,10 @@ fresh(); arm(); DIE = 1; set("used_session_draevi_still_standing", "on");
 eq("E6 a cost of 1 is left alone and it stays ready", [strain(), STORE[armed]], ["19", "1"]);
 DIE = 3;
 fresh(); arm(); set("used_scene_draevi_economical_motion", "on");
-eq("E7 a trait is not a Talent", [strain(), STORE[armed]], ["18", "1"]);
+eq("E7 a trait is not a Talent (Economical Motion costs its full 1 Strain, Todo 152)", [strain(), STORE[armed]], ["19", "1"]);
+/* Economical Motion now costs 1, which the discount leaves alone anyway (E6), so the trait case needs a 2-Strain trait */
+fresh(); set("used_scene_alteri_unprepared_appearance", "0"); set("used_scene_alteri_unprepared_appearance_uses", "0"); arm(); set("used_scene_alteri_unprepared_appearance", "on");
+eq("E7b a 2-Strain trait (Unprepared Appearance) is not discounted either", [strain(), STORE[armed]], ["18", "1"]);
 fresh(); arm(); set("used_scene_alteri_read_ahead", "on"); eq("E8a first use of a counter", strain(), "19"); arm(); set(armed, "1");
 set("used_scene_alteri_read_ahead_uses", "3");
 eq("E8 two uses at once have one of them reduced", strain(), "16");
@@ -171,9 +174,9 @@ STORE.draevi_the_road_goes_on = "0"; DIE = 3;
 /* M */
 const em = "used_scene_draevi_economical_motion";
 const motion = (cur) => { set(em, "0"); set("strain", cur); ROLLS.length = 0; set(em, "on"); return [strain(), STORE[em]]; };
-eq("M1 refused at 2 Strain", motion("2"), ["2", "0"]);
-check("M2 with the reason", ROLLS[0].includes(`${TRANS["perk_roll_needs_strain-u"]}: (3)`), ROLLS[0]);
-eq("M3 allowed at 3", motion("3"), ["1", "on"]);
+eq("M1 refused at 1 Strain", motion("1"), ["1", "0"]);
+check("M2 with the reason", ROLLS[0].includes(`${TRANS["perk_roll_needs_strain-u"]}: (2)`), ROLLS[0]);
+eq("M3 allowed at 2, costing 1", motion("2"), ["1", "on"]);
 
 /* L */
 STORE = {

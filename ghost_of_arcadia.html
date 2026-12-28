@@ -37801,6 +37801,10 @@
 								<input type="hidden" name="attr_lifestyle_dt_total_mdr" value="0"/>
 								<span class="ls-summary-val ls-total-val" name="attr_lifestyle_dt_total_mdr"></span>
 							</div>
+							<!-- The Lawless outsider line (Todo 99 (d)), in the Note box alone, as the Home District's bonus line: written by
+								 recalcLawlessNote, and hidden by its copy while it is empty or " " -->
+							<input type="hidden" class="sheet-ls-lawless-ctrl" name="attr_lifestyle_lawless_note_mdr" value=""/>
+							<div class="ls-control-cell ls-note-cell ls-lawless-note"><span class="ls-note-text" name="attr_lifestyle_lawless_note_mdr"></span></div>
 						</div>
 
 						<!-- Monthly Budget breakdown -->
@@ -69446,6 +69450,7 @@ const districtDataMap = {
 		tiers:    [1, 1, 1, 0, 0, 0],
 		cost_mod: -25,
 		dt_mod:   -10,
+		outsider_lawless: true,
 		note_key: "district_verdant_reach_note-u",
 		source: { doc: "ghost_guide_to_new_arcadia-u", version: "1.261121", date: "2026-11-21", section: "district_quick_reference-u" },
 	},
@@ -69502,6 +69507,7 @@ const districtDataMap = {
 		tiers:    [1, 1, 2, 0, 0, 0],
 		cost_mod: -30,
 		dt_mod:   -5,
+		outsider_lawless: true,
 		note_key: "district_greenveil_district_note-u",
 		source: { doc: "ghost_guide_to_new_arcadia-u", version: "1.261121", date: "2026-11-21", section: "district_quick_reference-u" },
 	},
@@ -81364,6 +81370,20 @@ const updateLocDisplay = () => {
    home_district stays the resolved district key, so a pick made with the first build keeps working; on open the
    zone and district selects are filled from it. */
 const HOME_ZONES = [...new Set(Object.values(districtDataMap).map((d) => d.zone))].sort();
+/* ── recalcLawlessNote(): the Lawless outsider line under the Downtime Event total (Todo 99 (d)) ── */
+/*    Verdant Reach and Greenveil treat outsiders as Lawless (−10) for Downtime Event purposes (District Quick Reference). Kameron ruled
+      2026-12-27 that the outsider is a Ghost whose Home District it is while the residence is elsewhere, and that the extra −10 on the first
+      Event roll applies to them. A resident pays the printed modifier, so the line shows only for that outsider. The total is not changed:
+      the Lawless −10 is for Events in that district, which the sheet does not roll. */
+const recalcLawlessNote = () => {
+	getAttrs(["home_district", "lifestyle_district_mdr"], (v) => {
+		const home = (v.home_district || "").trim();
+		const data = districtDataMap[home];
+		const show = !!data && !!data.outsider_lawless && (v.lifestyle_district_mdr || "").trim() !== home;
+		setAttrs({ lifestyle_lawless_note_mdr: show ? tr("lifestyle_lawless_note-u").replace(/%district%/g, tr(data.label)) : " " }, { silent: true });
+	});
+};
+
 const recalcHomeDistrict = () => {
 	getAttrs(["home_district", "home_zone", "home_zone_select", ...HOME_ZONES.map((z) => `home_district_${z}`)], (v) => {
 		const data  = districtDataMap[v.home_district || ""];
@@ -81376,7 +81396,7 @@ const recalcHomeDistrict = () => {
 		} else if (v.home_district) {
 			updates.home_district = "";
 		}
-		setAttrs(updates, { silent: true });
+		setAttrs(updates, { silent: true }, recalcLawlessNote);
 	});
 };
 
@@ -81465,6 +81485,7 @@ const recalcLifestyleTotals = () => {
 		const secCost   = secBest ? SEC_COST[secBest] : 0;
 		const secUntick = Object.fromEntries(secTicked.filter((k) => k !== secBest).map((k) => [`lifestyle_sec_${k}`, "0"]));
 		const dtTotal = dtTier + dtDistrict + dtSec;
+		recalcLawlessNote();	/* the residence's District may have changed; the line depends on it and the Home District */
 
 		/* Parse primary residence cost back to number (already post-split from applyLifestyleTierPreset) */
 		const primaryCostStr = v["lifestyle_final_cost_mdr"] || "0";

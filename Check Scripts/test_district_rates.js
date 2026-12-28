@@ -11,6 +11,10 @@
  *       2026-12-27: the outsider standing is for a Ghost with the district as Home District, not a resident)
  *   R6  the markup and CSS follow the data: one Standing list per District with `standings` in the residence and in the safehouse row, each
  *       listing "standard" (marked selected) and that District's keys with their translations in label order, and the CSS shows the row and the list for exactly those Districts
+ *   R7  the Lawless outsider line (ruled by Kameron 2026-12-27): a Home District whose outsiders count as Lawless (Verdant Reach, Greenveil)
+ *       with the residence elsewhere shows "Outsider in <district>: Lawless (−10) … and −10 more on the first Downtime Event roll"; living
+ *       there, another Home District, or none writes " "; the line follows a change of either, does not change the Event total, and a hidden
+ *       copy before the Note box hides it while empty
  * Usage: node test_district_rates.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -47,7 +51,7 @@ Object.assign(globalThis, {
 });
 let m;
 try {
-	m = new Function(worker + "\nreturn { districtDataMap, lifestyleTierDataMap, districtRates, lsFmtCr };")();
+	m = new Function(worker + "\nreturn { districtDataMap, lifestyleTierDataMap, districtRates, lsFmtCr, recalcHomeDistrict };")();
 } catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 const D = m.districtDataMap;
 const T = m.lifestyleTierDataMap;
@@ -127,5 +131,29 @@ eq(shown, withStandings, "R6 the CSS shows the Standing row for exactly the Dist
 const lists = [...css.matchAll(/input\.sheet-ls-standing-ctrl\[value="([a-z_]+)"\] \+ \.ls-standing-row \.sheet-ls-standing-([a-z-]+)/g)];
 eq(lists.map((x) => [x[1], x[2].replace(/-/g, "_")]).filter(([a, b]) => a === b).length, withStandings.length, "R6 the CSS shows each District's own list");
 
+/* ── R7 ── */
+const line = (k) => TR["lifestyle_lawless_note-u"].replace(/%district%/g, TR[D[k].label]);
+eq(Object.keys(D).filter((k) => D[k].outsider_lawless).sort(), ["greenveil_district", "verdant_reach"], "R7 Verdant Reach and Greenveil count outsiders as Lawless");
+S = { home_district: "verdant_reach", home_zone: "bay", home_district_bay: "verdant_reach", lifestyle_district_mdr: "the_stacks" };
+m.recalcHomeDistrict();
+eq(S.lifestyle_lawless_note_mdr, line("verdant_reach"), "R7 a Verdant Reach Home District with the residence elsewhere shows the line");
+eq(/−10 more on the first Downtime Event roll/.test(S.lifestyle_lawless_note_mdr), true, "R7 the line names the extra −10 on the first Event roll");
+S.lifestyle_district_mdr = "verdant_reach";
+residence("low", "verdant_reach");
+S.home_district = "verdant_reach"; S.lifestyle_district_mdr = "verdant_reach"; m.recalcHomeDistrict();
+eq(S.lifestyle_lawless_note_mdr, " ", "R7 living in Verdant Reach writes no line");
+S = { lifestyle_tier: "low", lifestyle_size: "apartment", lifestyle_district_mdr: "the_stacks", home_district: "greenveil_district", lifestyle_split: "1" };
+fire("lifestyle_size");
+eq([S.lifestyle_lawless_note_mdr, S.lifestyle_dt_total_mdr], [line("greenveil_district"), String(m.lifestyleTierDataMap.low.dt_modifier + -10)],
+	"R7 a residence change refreshes the line, and the Event total stays the residence's own");
+S.home_district = "breakwater_reach"; S.home_zone = "ashfall"; S.home_district_ashfall = "breakwater_reach"; m.recalcHomeDistrict();
+eq(S.lifestyle_lawless_note_mdr, " ", "R7 another Home District writes no line");
+S.home_district = ""; m.recalcHomeDistrict();
+eq(S.lifestyle_lawless_note_mdr, " ", "R7 no Home District writes no line");
+eq(/<input type="hidden" class="sheet-ls-lawless-ctrl" name="attr_lifestyle_lawless_note_mdr" value=""\/>\s*<div class="ls-control-cell ls-note-cell ls-lawless-note"><span class="ls-note-text" name="attr_lifestyle_lawless_note_mdr"><\/span><\/div>/.test(html), true,
+	"R7 the line sits in the Note box after its hidden copy");
+eq(/input\.sheet-ls-lawless-ctrl\[value=""\] \+ \.ls-lawless-note,\s*\.ui-dialog \.tab-content \.charsheet input\.sheet-ls-lawless-ctrl\[value=" "\] \+ \.ls-lawless-note \{\s*display: none;/.test(css), true,
+	"R7 an empty line hides its box");
+
 if (fails.length) { say(`FAIL (${fails.length})`); fails.forEach((f) => say("  - " + f)); process.exit(1); }
-say("PASS — district rates: Tier and Standing splits for the residence and safehouses, the Standing reset, one District's modifiers, and the lists and CSS from the data");
+say("PASS — district rates: Tier and Standing splits for the residence and safehouses, the Standing reset, one District's modifiers, the lists and CSS from the data, and the Lawless outsider line");

@@ -79629,14 +79629,15 @@ const gearPresetSections = {
 	arcanesupply:  { map: arcaneSuppliesDataMap, staticRows: 2, staticPreset: "arcanesupply{n}_preset",  repeating: "repeating_arcanesupplygear",  preset: "arcanesupply_preset",  fields: gearEffectFields("arcanesupply") },
 	armor: {
 		map: armorDataMap, staticRows: 2, staticPreset: "armor{n}_preset_mdr", repeating: "repeating_armorsmdr", preset: "armor_preset_mdr",
-		fields: (entry) => entry ? {
-			armor_physical_mdr: String(entry.physical ?? ""),
-			armor_arcane_mdr:   String(entry.veil     ?? ""),
-			armor_layer_mdr:    tr(entry.layer_key),
-			armor_category_mdr: tr(entry.category_key),
-			armor_traits_mdr:   (entry.trait_keys || []).map(tr).join(", "),
-			armor_rarity:       tr(rarityAbbrevKey[entry.rarity] || ""),
-		} : null,
+		/* a cleared preset empties the five inputs, so their placeholders show as on a new row, and blanks the rarity span */
+		fields: (entry) => ({
+			armor_physical_mdr: entry ? String(entry.physical ?? "") : "",
+			armor_arcane_mdr:   entry ? String(entry.veil     ?? "") : "",
+			armor_layer_mdr:    entry ? tr(entry.layer_key) : "",
+			armor_category_mdr: entry ? tr(entry.category_key) : "",
+			armor_traits_mdr:   entry ? (entry.trait_keys || []).map(tr).join(", ") : "",
+			armor_rarity:       entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
+		}),
 	},
 	bots:          { map: botsDataMap,           staticRows: 2, staticPreset: "bots{n}_preset",          repeating: "repeating_botsgear",          preset: "bots_preset",          fields: gearEffectFields("bots") },
 	bypass:        { map: bypassToolsDataMap,    staticRows: 2, staticPreset: "bypass{n}_preset",        repeating: "repeating_bypassgear",        preset: "bypass_preset",        fields: gearEffectFields("bypass") },
@@ -79745,7 +79746,6 @@ const applyGearPreset = (section, prefix, presetKey, row) => {
 	if (!sec) return;
 	const entry  = presetKey ? (sec.map[presetKey] || null) : null;
 	const fields = sec.fields(entry);
-	if (!fields) return;
 	const name  = (field) => (row ? field.replace(section + "_", section + row + "_") : prefix + field);
 	const attrs = {};
 	Object.keys(fields).forEach((f) => { attrs[name(f)] = fields[f]; });

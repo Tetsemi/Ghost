@@ -330,7 +330,7 @@ const gearEffectFields = (key) => (entry) => ({
 ```
 
 **Rules:**
-- Return a value for every field when `entry` is `null`: `" "` (single space) for a display span, since Roll20 ignores a `setAttrs` to `""`, and `"0"` for anything used inside dice math. Never return early. (Armor's `fields` returns `null` for no entry, so a cleared Armor preset writes nothing; that is the pre-table behaviour, kept in the refactor and changed on its own.)
+- Return a value for every field when `entry` is `null`: `" "` (single space) for a display span, since Roll20 ignores a `setAttrs` to `""`, and `"0"` for anything used inside dice math. Never return early, and never return `null` (Armor did until 2026-12-28, so clearing its preset left the old values in the row). An editable input the preset fills takes `""`, so its placeholder shows as on a new row.
 - The effect goes in one `effect` field, which the preview and the bubble both show (Step 4). CSS handles the clipping; never truncate in JS.
 - All display strings through `tr()`. If the key doesn't exist yet, add it to `translation.json` first.
 - A `skill` field holds the `skillDataMap` key: look up `skillDataMap[entry.skill].bonus` for the attr name and `.label` for the display name. Never hardcode the attr name.

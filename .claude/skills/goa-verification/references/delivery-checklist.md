@@ -74,3 +74,11 @@ Search `Claude/`, `Documentation/`, `README.md` and the skills for every attr, f
 - `Docs and skills:` naming what was updated, or that the search found nothing, and the skills searched.
 - `Todo:` naming the items archived, added or updated, or "no change".
 - Where Kameron asked for one change at a time, stop and wait for his result before the next.
+
+## 11. Before the reply goes out (ruled by Kameron 2026-12-27)
+Check the handover both ways, after the reply is written and before it is sent:
+- **Every file the reply names has been sent in this turn.** Each zip and `.skill` file named in the reply appears in a send-files result of this turn, not only in the packaging step. A file built and named but never sent counts as not delivered.
+- **Every zip sent has its commit message in the reply.** Pair each zip with the message under its name; a zip with no message, or a message with no zip, is not finished.
+- **The three closing lines are there:** `Skills loaded:`, `Docs and skills:` and `Todo:`.
+
+Why: on 2026-12-27 commit 39's zip went out without its message, and commits 44 and 45 were described in full with their messages while neither zip was sent. Both slips came at the last step of a long session of small deliveries, after every check of the work itself had passed.

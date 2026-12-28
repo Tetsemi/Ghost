@@ -36725,6 +36725,27 @@
 							</div>
 						</div>
 
+						<!-- Standing (Todo 99 (c)): a district whose rent follows the character, not the Tier (Spirebelt Commons Legacy Blocks, The Stacks above
+							 floor five). A hidden copy of the resolved District shows the row, and that District's copy of the list, only for those districts -->
+						<input type="hidden" class="sheet-ls-standing-ctrl" name="attr_lifestyle_district_mdr" value=""/>
+						<div class="ls-row ls-row-computed ls-standing-row">
+							<div class="ls-label-cell ls-label-note"><span data-i18n="district_standing-u">Standing</span></div>
+							<div class="ls-control-cell ls-standing-cell">
+								<div class="sheet-ls-standing-group sheet-ls-standing-spirebelt-commons">
+									<select name="attr_lifestyle_standing">
+										<option value="legacy_block" data-i18n="district_spirebelt_commons_standing_legacy_block-u">Legacy Block resident (Base)</option>
+										<option value="standard" selected data-i18n="district_spirebelt_commons_standing_default-u">Standard resident (+10%)</option>
+									</select>
+								</div>
+								<div class="sheet-ls-standing-group sheet-ls-standing-the-stacks">
+									<select name="attr_lifestyle_standing">
+										<option value="upper_floors" data-i18n="district_the_stacks_standing_upper_floors-u">Above floor five (−25%, −5)</option>
+										<option value="standard" selected data-i18n="district_the_stacks_standing_default-u">Floor five or below (−35%, −10)</option>
+									</select>
+								</div>
+							</div>
+						</div>
+
 						<div class="ls-row ls-row-computed">
 							<div class="ls-label-cell ls-label-note"><span data-i18n="lifestyle_district_note-u">Note</span></div>
 							<div class="ls-control-cell ls-note-cell">
@@ -37325,6 +37346,26 @@
 							</div>
 
 						</div><!-- .flex-row -->
+
+						<!-- Standing (Todo 99 (c)), as the residence's: shown only for a District whose rent follows the character -->
+						<input type="hidden" class="sheet-ls-standing-ctrl" name="attr_safehouse_district_mdr" value=""/>
+						<div class="ls-row ls-standing-row ls-safehouse-standing-row">
+							<div class="ls-label-cell ls-label-note"><span data-i18n="district_standing-u">Standing</span></div>
+							<div class="ls-control-cell ls-standing-cell">
+								<div class="sheet-ls-standing-group sheet-ls-standing-spirebelt-commons">
+									<select name="attr_safehouse_standing">
+										<option value="legacy_block" data-i18n="district_spirebelt_commons_standing_legacy_block-u">Legacy Block resident (Base)</option>
+										<option value="standard" selected data-i18n="district_spirebelt_commons_standing_default-u">Standard resident (+10%)</option>
+									</select>
+								</div>
+								<div class="sheet-ls-standing-group sheet-ls-standing-the-stacks">
+									<select name="attr_safehouse_standing">
+										<option value="upper_floors" data-i18n="district_the_stacks_standing_upper_floors-u">Above floor five (−25%, −5)</option>
+										<option value="standard" selected data-i18n="district_the_stacks_standing_default-u">Floor five or below (−35%, −10)</option>
+									</select>
+								</div>
+							</div>
+						</div>
 
 						<!-- District note (below the main row), in the residence's Note label and box. The hidden copy sits before the note row so the CSS can
 							 hide the row while there is no note (Todo 136): Roll20 draws a repeating row's children side by side, so the row wraps and the note
@@ -69293,6 +69334,7 @@ const districtDataMap = {
 		tiers:    [0, 2, 2, 0, 0, 0],
 		cost_mod: 0,
 		dt_mod:   0,
+		tier_rates: { low: { cost_mod: -5 } },
 		note_key: "district_civic_crown_note-u",
 		source: { doc: "ghost_guide_to_new_arcadia-u", version: "1.261121", date: "2026-11-21", section: "district_quick_reference-u" },
 	},
@@ -69330,6 +69372,7 @@ const districtDataMap = {
 		tiers:    [0, 1, 1, 2, 0, 0],
 		cost_mod: -15,
 		dt_mod:   -5,
+		tier_rates: { high: { cost_mod: 20, dt_mod: 5 } },
 		note_key: "district_breakwater_reach_note-u",
 		source: { doc: "ghost_guide_to_new_arcadia-u", version: "1.261121", date: "2026-11-21", section: "district_quick_reference-u" },
 	},
@@ -69486,6 +69529,8 @@ const districtDataMap = {
 		tiers:    [2, 1, 0, 0, 0, 0],
 		cost_mod: -35,
 		dt_mod:   -10,
+		standings: { upper_floors: { label: "district_the_stacks_standing_upper_floors-u", cost_mod: -25, dt_mod: -5 } },
+		standing_default: "district_the_stacks_standing_default-u",
 		note_key: "district_the_stacks_note-u",
 		source: { doc: "ghost_guide_to_new_arcadia-u", version: "1.261121", date: "2026-11-21", section: "district_quick_reference-u" },
 	},
@@ -69532,6 +69577,8 @@ const districtDataMap = {
 		tiers:    [0, 2, 1, 1, 0, 0],
 		cost_mod: 10,
 		dt_mod:   5,
+		standings: { legacy_block: { label: "district_spirebelt_commons_standing_legacy_block-u", cost_mod: 0 } },
+		standing_default: "district_spirebelt_commons_standing_default-u",
 		note_key: "district_spirebelt_commons_note-u",
 		source: { doc: "ghost_guide_to_new_arcadia-u", version: "1.261121", date: "2026-11-21", section: "district_quick_reference-u" },
 	},
@@ -69569,6 +69616,7 @@ const districtDataMap = {
 		tiers:    [0, 2, 1, 0, 0, 0],
 		cost_mod: 0,
 		dt_mod:   0,
+		tier_rates: { low: { cost_mod: -5 } },
 		note_key: "district_meridian_reach_note-u",
 		source: { doc: "ghost_guide_to_new_arcadia-u", version: "1.261121", date: "2026-11-21", section: "district_quick_reference-u" },
 	},
@@ -81111,6 +81159,21 @@ const districtNote = (districtKey) => {
 	return (data && data.note_key) ? tr(data.note_key) : " ";
 };
 
+/* ── districtRates(districtKey, tierKey, standingKey): the rent and Event modifiers a residence pays (Todo 99 (c)) ── */
+/*    The District Quick Reference splits some rents. Where the split follows the Tier (Breakwater Reach High enclave units +20% and Patrolled +5
+      in place of the district roll; Meridian Reach and Civic Crown Low −5%), `tier_rates` replaces the district's modifier for that Tier; where
+      it follows the character (Spirebelt Commons Legacy Blocks pay Base; The Stacks above floor five −25% and −5), the Standing the player picks
+      replaces it. A named modifier replaces the district's, never stacks (Todo 99 (d)); no District is Common, 0 and 0. */
+const districtRates = (districtKey, tierKey, standingKey) => {
+	const data = districtKey ? districtDataMap[districtKey] : null;
+	if (!data) return { cost_mod: 0, dt_mod: 0 };
+	const rate = { cost_mod: data.cost_mod, dt_mod: data.dt_mod };
+	const byTier     = (data.tier_rates || {})[tierKey];
+	const byStanding = standingKey ? (data.standings || {})[standingKey] : null;
+	[byTier, byStanding].forEach((o) => { if (o) Object.keys(rate).forEach((k) => { if (o[k] !== undefined) rate[k] = o[k]; }); });
+	return rate;
+};
+
 /* ── applyDistrictPreset(prefix, districtKey) ───────────────────────── */
 /*    prefix = "lifestyle_" for primary, or "repeating_safehouses_ID_" for safehouse. A safehouse row's attrs carry the safehouse_ prefix
       (safehouse_district_mdr, which recalcSafehouseCost reads, and safehouse_district_note_mdr, which the row shows); until item 136 the
@@ -81124,9 +81187,11 @@ const applyDistrictPreset = (prefix, districtKey) => {
 		lifestyle_district_mdr:      districtKey || "",
 		lifestyle_dt_district_mdr:   dtMod,
 		lifestyle_district_note_mdr: note,
+		lifestyle_standing:          "standard",
 	} : {
 		[prefix + "safehouse_district_mdr"]:      districtKey || "",
 		[prefix + "safehouse_district_note_mdr"]: note,
+		[prefix + "safehouse_standing"]:          "standard",
 	};
 	setAttrs(updates, {}, () => {
 		if (prefix === "lifestyle_") {
@@ -81164,22 +81229,21 @@ const reconcileLifestyleLocation = () => {
 /* ── applyLifestyleTierPreset() ─────────────────────────────────────── */
 /*    Reads tier + size + current district, writes cost/slots/DT attrs  */
 const applyLifestyleTierPreset = () => {
-	getAttrs(["lifestyle_tier", "lifestyle_size", "lifestyle_district_mdr", "lifestyle_split"], (v) => {
+	getAttrs(["lifestyle_tier", "lifestyle_size", "lifestyle_district_mdr", "lifestyle_split", "lifestyle_standing"], (v) => {
 		const tierKey     = v["lifestyle_tier"]        || "middle";
 		const sizeKey     = v["lifestyle_size"]        || "apartment";
-		const districtKey = v["lifestyle_district_mdr"]|| "";
+		const districtKey = (v["lifestyle_district_mdr"] || "").trim();
 		const tier        = lifestyleTierDataMap[tierKey];
-		const district    = districtKey ? districtDataMap[districtKey] : null;
+		const rates       = districtRates(districtKey, tierKey, v["lifestyle_standing"] || "");
 		if (!tier) return;
 
 		/* Guard null size (studio unavailable at High+) */
 		const effectiveSize = (tier.cost[sizeKey] === null) ? "apartment" : sizeKey;
 		const baseCost    = tier.cost[effectiveSize] || 0;
-		const costMod     = district ? district.cost_mod : 0;
-		const finalCost   = Math.floor(baseCost * (1 + costMod / 100));
+		const finalCost   = Math.floor(baseCost * (1 + rates.cost_mod / 100));
 		const slotsTotal  = tier.slots[effectiveSize] || 0;
 		const dtTier      = tier.dt_modifier || 0;
-		const dtDistrict  = district ? district.dt_mod : 0;
+		const dtDistrict  = rates.dt_mod;
 
 		/* Apply split: solo pays full cost; 2+ housemates pay (cost × 1.5 / N) each */
 		const split     = Math.max(1, parseInt(v["lifestyle_split"]) || 1);
@@ -81206,19 +81270,19 @@ const recalcSafehouseCost = (prefix, cb) => {
 		prefix + "safehouse_size",
 		prefix + "safehouse_district_mdr",
 		prefix + "safehouse_split",
+		prefix + "safehouse_standing",
 	], (v) => {
 		const tierKey     = v[prefix + "safehouse_tier"]        || "low";
 		const sizeKey     = v[prefix + "safehouse_size"]        || "apartment";
-		const districtKey = v[prefix + "safehouse_district_mdr"]|| "";
+		const districtKey = (v[prefix + "safehouse_district_mdr"] || "").trim();
 		const split       = Math.max(1, parseInt(v[prefix + "safehouse_split"]) || 1);
 		const tier        = lifestyleTierDataMap[tierKey];
-		const district    = districtKey ? districtDataMap[districtKey] : null;
+		const rates       = districtRates(districtKey, tierKey, v[prefix + "safehouse_standing"] || "");
 		if (!tier) { if (cb) cb(); return; }
 
 		const effectiveSize = (tier.cost[sizeKey] === null) ? "apartment" : sizeKey;
 		const baseCost    = tier.cost[effectiveSize] || 0;
-		const costMod     = district ? district.cost_mod : 0;
-		const finalCost   = Math.floor(baseCost * (1 + costMod / 100));
+		const finalCost   = Math.floor(baseCost * (1 + rates.cost_mod / 100));
 		const perGhost    = Math.floor(finalCost / split);
 		const slotsTotal  = tier.slots[effectiveSize] || 0;
 
@@ -84520,8 +84584,8 @@ on("change:lifestyle_district_arcology change:lifestyle_district_ashfall change:
 
 /* ── Tier or Size changed ────────────────────────────────────────────── */
 /*    A new Tier first clears a Zone or District it does not offer (Todo 137) */
-on("change:lifestyle_tier change:lifestyle_size", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:lifestyle_tier/size]");
+on("change:lifestyle_tier change:lifestyle_size change:lifestyle_standing", (eventInfo) => {
+	if (debug_on_trace) console.log("[change:lifestyle_tier/size/standing]");
 	if (eventInfo && eventInfo.sourceAttribute === "lifestyle_tier") reconcileLifestyleLocation();
 	else applyLifestyleTierPreset();
 });
@@ -84597,8 +84661,8 @@ on("change:repeating_safehouses:safehouse_district_arcology change:repeating_saf
    changes it, and +Add fires nothing, so a new row priced only when Tier, Size, split or a District changed. Any first edit now prices it,
    at the same moment the location boxes appear (W250); recalcSafehouseCost reads an unstored Tier and Size as low and apartment, and no
    District as no modifier (Common, District Quick Reference). */
-on("change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_safehouses:safehouse_split change:repeating_safehouses:safehouse_name change:repeating_safehouses:safehouse_zone", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_safehouses:tier/size/split/name/zone]");
+on("change:repeating_safehouses:safehouse_tier change:repeating_safehouses:safehouse_size change:repeating_safehouses:safehouse_split change:repeating_safehouses:safehouse_name change:repeating_safehouses:safehouse_zone change:repeating_safehouses:safehouse_standing", (eventInfo) => {
+	if (debug_on_trace) console.log("[change:repeating_safehouses:tier/size/split/name/zone/standing]");
 	const m = (eventInfo.sourceAttribute || "").match(/^repeating_safehouses_([^_]+)_/);
 	if (!m) return;
 	const p = `repeating_safehouses_${m[1]}_`;

@@ -12546,6 +12546,26 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: none;
 }
 
+/* The Standing row (Todo 99 (c)): shown only for a District whose rent follows the character, with that District's copy of the list.
+   The hidden copy of the resolved District sits straight before the row, on the residence and in each safehouse row. */
+.ui-dialog .tab-content .charsheet .ls-standing-row,
+.ui-dialog .tab-content .charsheet .sheet-ls-standing-group {
+	display: none;
+}
+.ui-dialog .tab-content .charsheet input.sheet-ls-standing-ctrl[value="spirebelt_commons"] + .ls-standing-row,
+.ui-dialog .tab-content .charsheet input.sheet-ls-standing-ctrl[value="the_stacks"] + .ls-standing-row {
+	display: flex;
+}
+.ui-dialog .tab-content .charsheet input.sheet-ls-standing-ctrl[value="spirebelt_commons"] + .ls-standing-row .sheet-ls-standing-spirebelt-commons,
+.ui-dialog .tab-content .charsheet input.sheet-ls-standing-ctrl[value="the_stacks"] + .ls-standing-row .sheet-ls-standing-the-stacks {
+	display: block;
+}
+.ui-dialog .tab-content .charsheet .ls-standing-cell { flex: 0 0 240px; }
+.ui-dialog .tab-content .charsheet .ls-safehouse-standing-row {
+	flex: 1 1 100%;
+	box-sizing: border-box;
+}
+
 /* ── Feature & Amenity row headers ── */
 .ui-dialog .tab-content .charsheet .sheet-lifestyle-feature-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-lifestyle-amenity-header .flex-cell,

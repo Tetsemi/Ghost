@@ -402,6 +402,9 @@ def main():
                                    ("repeating_safehouses", "safehouse_district_", "safehouse_zone")):
         for _a in [_zone] + [_prefix + z for z in LS_TIER_COPY_ZONES]:
             D2_EXCEPTIONS[(_scope, _a)] = "Tier copies, one shown at a time (Todo 137)"
+    # District copies of the Standing list (Todo 99 (c)): one per District whose rent follows the character, one shown at a time.
+    D2_EXCEPTIONS[("(top-level)", "lifestyle_standing")] = "District copies, one shown at a time (Todo 99)"
+    D2_EXCEPTIONS[("repeating_safehouses", "safehouse_standing")] = "District copies, one shown at a time (Todo 99)"
 
     # Same-value checkbox repeats that are deliberate. bg_*_mdr_checkbox: one skill
     # offered by several background panels shares one stored choice (only one panel

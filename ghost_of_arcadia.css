@@ -3570,7 +3570,7 @@ select[name="attr_damage_bonus"] {
 
 /* ── Ancestry Talent States ───────────────────────────────────────────────────
    Available (enabled, unchecked, not locked) → checkbox 100%, text 100% (Todo 148: dimmed text was 2.7 to 3.9:1)
-   Chosen    (enabled, checked,   not locked) → checkbox 100%, text 100%, the row in --at_row_chosen_bg with an accent bar
+   Chosen    (enabled, checked,   not locked) → checkbox 100%, text 100%, the row in --at_row_chosen_bg
    Prereq-locked-in (checked, lockflag=1)     → checkbox locked/dim, text 100%
    Not enabled (_enabled=0)                   → checkbox locked/dim, text dim
    Tier 4 locked out (lockflag=1, unchecked)  → checkbox locked/dim, text dim
@@ -4005,7 +4005,8 @@ select[name="attr_damage_bonus"] {
 }
 
 /* A chosen talent (Todo 148, ruled by Kameron 2026-12-28): the row and its label take the ancestry's chosen colour, the row colour moved
-   35% toward white on the light rows and toward black on the dark ones, and an accent bar, in place of dimming the other talents */
+   35% toward white on the light rows and toward black on the dark ones, in place of dimming the other talents. No bar or shadow: the
+   background and the ticked box mark it (Kameron, 2026-12-28) */
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials1 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials2 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials3 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
@@ -4015,7 +4016,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials7 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials8 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) {
 	background-color: var(--at_row_chosen_bg);
-	box-shadow: inset 4px 0 0 var(--at_border);	/* inside the row only: an outer ring pushed the row 1px past its neighbours (Todo 161) */
 }
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials1 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label,
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials2 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label,
@@ -4977,7 +4977,7 @@ select[name="attr_damage_bonus"] {
 
 /* ── Career Talent States ─────────────────────────────────────────────────────
    Available (enabled, unchecked, not locked) → checkbox 100%, text 100% (Todo 148)
-   Chosen    (enabled, checked,   not locked) → checkbox 100%, text 100%, the row in --ct_row_chosen_bg with an accent bar
+   Chosen    (enabled, checked,   not locked) → checkbox 100%, text 100%, the row in --ct_row_chosen_bg
    Prereq-locked-in (checked, lockflag=1)     → checkbox locked/dim, text 100%
    Not enabled (_enabled=0)                   → checkbox locked/dim, text dim
    Tier 5 locked out (lockflag=1, unchecked)  → checkbox locked/dim, text dim
@@ -4985,11 +4985,10 @@ select[name="attr_damage_bonus"] {
 
 /* Available: shown at full strength (Todo 148); only a talent that cannot be taken is dimmed */
 
-/* A chosen talent (Todo 148, ruled by Kameron 2026-12-28): the row takes its career type's Accent - Complimentary and an accent bar in its
-   Accent - Contrast, set per type on the tier (--ct_row_chosen_bg, --ct_row_chosen_border) */
+/* A chosen talent (Todo 148, ruled by Kameron 2026-12-28): the row takes its career type's Accent - Complimentary, set per type on the tier
+   (--ct_row_chosen_bg). No bar or shadow: the background and the ticked box mark it (Kameron, 2026-12-28) */
 .ui-dialog .tab-content .charsheet .sheet-career-talent-row:has(> input.sheet-career-talent-checkbox:checked) {
 	background-color: var(--ct_row_chosen_bg);
-	box-shadow: inset 4px 0 0 var(--ct_row_chosen_border);	/* inside the row only: an outer ring pushed the row 1px past its neighbours (Todo 161) */
 }
 
 /* Chosen: checked, not locked — full text */
@@ -5057,7 +5056,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="veil_dancer"] ~ .sheet-career-section .sheet-career-talent-tier {
 	background-color: var(--ct_arcane_bg_color);
 	--ct_row_chosen_bg:     var(--ct_arcane_ac_color);  /* a chosen talent row (Todo 148): the career type's Accent - Complimentary */
-	--ct_row_chosen_border: var(--ct_arcane_dc_color);
 	border: 1px solid var(--ct_arcane_dc_color);
 }
 
@@ -5077,7 +5075,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-career-section .sheet-career-talent-tier {
 	background-color: var(--ct_core_bg_color);
 	--ct_row_chosen_bg:     var(--ct_core_ac_color);  /* a chosen talent row (Todo 148): the career type's Accent - Complimentary */
-	--ct_row_chosen_border: var(--ct_core_dc_color);
 	border: 1px solid var(--ct_core_dc_color);
 }
 
@@ -5088,7 +5085,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="soul_forger"] ~ .sheet-career-section .sheet-career-talent-tier {
 	background-color: var(--ct_specialist_bg_color);
 	--ct_row_chosen_bg:     var(--ct_specialist_ac_color);  /* a chosen talent row (Todo 148): the career type's Accent - Complimentary */
-	--ct_row_chosen_border: var(--ct_specialist_dc_color);
 	border: 1px solid var(--ct_specialist_dc_color);
 }
 
@@ -13276,8 +13272,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	line-height: 1.22;
 }
 
-/* Perk and Flaw states (Todo 161, ruled by Kameron 2026-12-28, as the talents of item 148): a chosen row takes its chosen colour and an
-   accent bar in its border accent; an available one shows at full strength, overriding the shared label and description dim; one that
+/* Perk and Flaw states (Todo 161, ruled by Kameron 2026-12-28, as the talents of item 148): a chosen row takes its chosen colour, with no
+   bar or shadow; an available one shows at full strength, overriding the shared label and description dim; one that
    cannot be taken (_lockflag 1: the slots or the creation lock, or a Flaw it is not eligible for) keeps --cs_opacity_locked */
 .ui-dialog .tab-content .charsheet .sheet-perks-flaws .sheet-talent-label,
 .ui-dialog .tab-content .charsheet .sheet-perks-flaws .sheet-talent-description {
@@ -13290,11 +13286,9 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 .ui-dialog .tab-content .charsheet .sheet-perks .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) {
 	background-color: var(--cs_perk_row_chosen_bg);
-	box-shadow: inset 4px 0 0 var(--cs_perk_border_accent);	/* inside the row only: an outer ring pushed the row 1px past its neighbours (Todo 161) */
 }
 .ui-dialog .tab-content .charsheet .sheet-flaws .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) {
 	background-color: var(--cs_flaw_row_chosen_bg);
-	box-shadow: inset 4px 0 0 var(--cs_flaw_border_accent);	/* inside the row only: an outer ring pushed the row 1px past its neighbours (Todo 161) */
 }
 
 /* ----------------------- Perks and Flaws - End ------------------------------- */

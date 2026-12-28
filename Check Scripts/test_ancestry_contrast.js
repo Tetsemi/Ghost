@@ -15,14 +15,13 @@
  *   C6  the talent states (Todo 148, ruled by Kameron 2026-12-28): on the Ancestry and Career tabs an available talent is not
  *       dimmed (no rule takes --cs_opacity_dim for an enabled talent's label or description, and the Career tab's label,
  *       description and prereq carry no opacity of their own, while the Ancestry tab sets its three to 1); a chosen talent's row
- *       takes the chosen colour and an accent bar through :has(); each career type sets --ct_row_chosen_bg to its Accent -
- *       Complimentary, which gives its light text 4.5:1, and --ct_row_chosen_border to its Accent - Contrast. A talent that
- *       cannot be taken keeps its dim: WCAG exempts an inactive control.
+ *       takes the chosen colour through :has(), and nothing else: no bar or shadow (Kameron, 2026-12-28); each career type sets
+ *       --ct_row_chosen_bg to its Accent - Complimentary, which gives its light text 4.5:1. A talent that cannot be taken keeps
+ *       its dim: WCAG exempts an inactive control.
  *   C7  the Perks and Flaws rows take the same states (Todo 161, 2026-12-28): the tab sets the label and description to full
  *       strength, a row whose _lockflag is 1 and box unticked keeps --cs_opacity_locked on its label, flavor and description, and a
- *       chosen Perk or Flaw row takes --cs_perk_row_chosen_bg or --cs_flaw_row_chosen_bg with an accent bar in its border accent;
- *       the dark text gives 4.5:1 on both chosen colours. On every tab the chosen row's bar is one inset shadow, nothing outside
- *       the row, so a chosen row lines up with its neighbours.
+ *       chosen Perk or Flaw row takes --cs_perk_row_chosen_bg or --cs_flaw_row_chosen_bg and nothing else; the dark text gives
+ *       4.5:1 on both chosen colours.
  * Usage: node test_ancestry_contrast.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -75,19 +74,19 @@ for (const r of rulesC) {
 }
 const full = rulesC.find((r) => r.sel.split(",").map((q) => q.trim()).join("|") === [".sheet-talent-label", ".sheet-talent-description", ".sheet-talent-prereq"].map((k) => ".ui-dialog .tab-content .charsheet .sheet-ancestry-talents " + k).join("|"));
 if (!full || !/opacity:\s*1;/.test(full.body)) fails.push("C6 the Ancestry tab does not set its talent label, description and prereq to full strength");
-const ancChosen = rulesC.find((r) => r.sel.includes(".sheet-talent-row:has(> input.sheet-talent-checkbox:checked)") && !r.sel.includes("> .sheet-talent-label") && /background-color:\s*var\(--at_row_chosen_bg\)/.test(r.body) && /inset 4px 0 0 var\(--at_border\)/.test(r.body));
+const ancChosen = rulesC.find((r) => r.sel.includes(".sheet-talent-row:has(> input.sheet-talent-checkbox:checked)") && !r.sel.includes("> .sheet-talent-label") && /background-color:\s*var\(--at_row_chosen_bg\)/.test(r.body));
 if (!ancChosen || ancChosen.sel.split(",").length !== 8) fails.push("C6 the Ancestry tab's chosen row rule is missing, or does not cover all eight row containers");
 const carChosen = rulesC.find((r) => r.sel === ".ui-dialog .tab-content .charsheet .sheet-career-talent-row:has(> input.sheet-career-talent-checkbox:checked)");
-if (!carChosen || !/background-color:\s*var\(--ct_row_chosen_bg\)/.test(carChosen.body) || !/inset 4px 0 0 var\(--ct_row_chosen_border\)/.test(carChosen.body)) fails.push("C6 the Career tab's chosen row rule is missing or does not use --ct_row_chosen_bg and --ct_row_chosen_border");
+if (!carChosen || !/background-color:\s*var\(--ct_row_chosen_bg\)/.test(carChosen.body)) fails.push("C6 the Career tab's chosen row rule is missing or does not use --ct_row_chosen_bg");
 for (const t of ["arcane", "core", "specialist"]) {
 	const tier = rulesC.find((r) => new RegExp(`background-color:\\s*var\\(--ct_${t}_bg_color\\)`).test(r.body) && /sheet-career-talent-tier$/.test(r.sel.split(",")[0].trim()));
-	if (!tier || !tier.body.includes(`--ct_row_chosen_bg:     var(--ct_${t}_ac_color);`) || !tier.body.includes(`--ct_row_chosen_border: var(--ct_${t}_dc_color);`)) { fails.push(`C6 the ${t} career tier does not set its chosen row colours`); continue; }
+	if (!tier || !tier.body.includes(`--ct_row_chosen_bg:     var(--ct_${t}_ac_color);`)) { fails.push(`C6 the ${t} career tier does not set its chosen row colour`); continue; }
 	const x = ratio(rootVar(`ct_${t}_txt_color_light`), rootVar(`ct_${t}_ac_color`));
 	if (!(x >= 4.5)) fails.push(`C6 ${t} light text on its chosen row is ${x.toFixed(2)}:1`);
 }
-/* C6 and C7: the bar stays inside the row. A spread shadow outside it (0 0 0 1px) pushed a chosen row 1px past the rows around it
-   (Kameron's sandbox test of Todo 161, 2026-12-28); every row already has a 1px border in that colour. */
-for (const r of rulesC) if (r.sel.includes(":has(> input.sheet-") && /box-shadow:[^;]*,/.test(r.body)) fails.push(`C6 a chosen row's box-shadow draws outside the row: ${r.sel.split(",")[0].trim().slice(-90)}`);
+/* C6 and C7: a chosen row sets its background and nothing else. Kameron ruled on 2026-12-28 that the background and the ticked box mark a
+   chosen row, with no bar or shadow: the bar added in item 148 was not an existing design. */
+for (const r of rulesC) if (r.sel.includes("-row:has(> input.sheet-") && r.body.replace(/background-color:[^;]*;/, "").trim()) fails.push(`C6 a chosen row rule sets more than its background: ${r.sel.split(",")[0].trim().slice(-90)}`);
 /* ── C7 ── */
 const pfFull = rulesC.find((r) => r.sel.split(",").map((q) => q.trim()).join("|") === [".sheet-talent-label", ".sheet-talent-description"].map((k) => ".ui-dialog .tab-content .charsheet .sheet-perks-flaws " + k).join("|"));
 if (!pfFull || !/opacity:\s*1;/.test(pfFull.body)) fails.push("C7 the Perks and Flaws tab does not set its label and description to full strength");
@@ -95,7 +94,7 @@ const pfLock = rulesC.find((r) => r.sel.includes('.sheet-perks-flaws input[name$
 if (!pfLock || pfLock.sel.split(",").length !== 3) fails.push("C7 a Perk or Flaw that cannot be taken is not kept dim on its label, flavor and description");
 for (const k of ["perk", "flaw"]) {
 	const r = rulesC.find((x) => x.sel === `.ui-dialog .tab-content .charsheet .sheet-${k}s .sheet-talent-row:has(> input.sheet-talent-checkbox:checked)`);
-	if (!r || !r.body.includes(`background-color: var(--cs_${k}_row_chosen_bg);`) || !r.body.includes(`inset 4px 0 0 var(--cs_${k}_border_accent)`)) { fails.push(`C7 the chosen ${k} row rule is missing or does not use its chosen colour and border accent`); continue; }
+	if (!r || !r.body.includes(`background-color: var(--cs_${k}_row_chosen_bg);`)) { fails.push(`C7 the chosen ${k} row rule is missing or does not use its chosen colour`); continue; }
 	const x = ratio(rootVar(`cs_${k}_txt_dark`), rootVar(`cs_${k}_row_chosen_bg`));
 	if (!(x >= 4.5)) fails.push(`C7 ${k} text on its chosen row is ${x.toFixed(2)}:1`);
 }

@@ -16,7 +16,7 @@ Chapters 1 to 3 (setting) have no open items of their own: district detail is un
 
 ### Chapter 4 — Character Creation
 
-- **95.** **Build / Damage Bonus above 524.** The sheet implements the eight printed bands plus one extension band (445–524, +6 / 5d6); above 524 it writes nothing. Adversary-only edge, noted not fixed (Core Rules review, 2026-08-07). **Revision 1.2 (2026-12-26)** states the rule without a limit: above 444, each further 80 points of STR + SIZ adds Build +1 and Damage Bonus +1d6, with 445–524 as its example (P09 counted from 364, against its own table). The fix is to compute the band rather than list it.
+- **95.** **Build / Damage Bonus above 524.** The sheet implements the eight printed bands plus one extension band (445–524, +6 / 5d6); above 524 it writes nothing. Adversary-only edge, noted not fixed (Core Rules review, 2026-08-07). **Revision 1.2 (2026-12-26)** states the rule without a limit: above 444, each further 80 points of STR + SIZ adds Build +1 and Damage Bonus +1d6, with 445–524 as its example (P09 counted from 364, against its own table). The fix is to compute the band rather than list it. **Built 2026-12-27, awaiting the sandbox test (Kameron: proceed):** above 444 the worker computes the band (Build +6 and 5d6 at 445–524, one more of each per further 80 points), so no total is left blank. The Damage Bonus select already lists up to +10d6, enough to STR + SIZ 924. `test_build_bands.js`.
 
 ### Chapter 5 — Ancestries
 

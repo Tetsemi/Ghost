@@ -78753,9 +78753,12 @@ function registerStatHandler() {
 			} else if (siz_str_tot < 445) {
 				update.damage_bonus = "4d6";
 				update.build = "+5";
-			} else if (siz_str_tot < 525) {
-				update.damage_bonus = "5d6";
-				update.build = "+6";
+			} else {
+				/* Volume I Revision 1.2, Build and Damage Bonus: above 444, each further 80 points adds Build +1 and Damage Bonus +1d6
+				   (445–524 is Build +6 and 5d6). Computed, so no total is left without a value (Todo 95); until 2026-12-27 the bands stopped at 524. */
+				const extra = Math.floor((siz_str_tot - 445) / 80);
+				update.damage_bonus = `${5 + extra}d6`;
+				update.build = `+${6 + extra}`;
 			}
 
 			update.mdr_dex_crit_threshold = 1;

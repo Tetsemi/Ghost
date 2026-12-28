@@ -42,7 +42,7 @@ D1 to D3 and D5 to D10 are in the archive (see above). What is already consisten
 
 **Template rewritten 2026-12-23 (v5).** `GoA_Gear_Section_Template.md` Step 5 now describes the table entry, the fields function and the three shared functions in place of the per-section copies, so new sections stop copying; a new section before Todo 108 lands is raised with Kameron first. The code change itself is still Todo 108, after the gear update.
 
-**Code built 2026-12-28 (Todo 108), awaiting the sandbox.** `gearPresetSections` drives all 17 Gear tab preset sections (the 13 above, MedTech, Strain Compounds, Pharmaceuticals and Omnidecks) through `applyGearPreset`, `initGearPresets` and `registerGearPresetWatchers`: 30 apply functions, 17 init functions and 43 watchers removed, about 970 lines net. `Check Scripts/difftest_gear_presets.js` proved every preset writes what it wrote before, and stays in the gate. By Kameron's ruling the cyberware presets are left as they are, so that part of the finding stays open. Template v6 describes the built code.
+**Code built 2026-12-28 (Todo 108); sandbox passed the same day (`1f2e20e`, `93e793f`).** `gearPresetSections` drives all 17 Gear tab preset sections (the 13 above, MedTech, Strain Compounds, Pharmaceuticals and Omnidecks) through `applyGearPreset`, `initGearPresets` and `registerGearPresetWatchers`: 30 apply functions, 17 init functions and 43 watchers removed, about 970 lines net. `Check Scripts/difftest_gear_presets.js` proved every preset writes what it wrote before, and stays in the gate. By Kameron's ruling the cyberware presets are left as they are, so that part of the finding stays open. Template v6 describes the built code.
 
 ## D11. Helpers bypassed
 

@@ -9,6 +9,7 @@ run(){ out=$("$@" 2>&1); rc=$?; echo "$rc $(basename "$2") $(echo "$out" | tail 
 for s in "Check Scripts"/difftest_*.js "Check Scripts"/test_*.js; do
   case $(basename "$s") in
     difftest_barrel.js) run node "$s" "$H" --check "Check Scripts/barrel_baseline.json";;
+    difftest_gear_presets.js) run node "$s" "$H" --check "Check Scripts/gear_preset_baseline.json";;
     test_sheet_workers_doc.js) run node "$s" "$H" "Documentation/Sheet Workers.md";;
     test_dead_code_removal.js) run node "$s" "$H" "$C" --phase post;;
     *) run node "$s" "$H" "$C";;

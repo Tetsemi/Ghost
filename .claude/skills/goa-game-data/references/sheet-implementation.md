@@ -198,17 +198,10 @@ Read rows with `getSectionIDs` and one `getAttrs` over all row keys. Where row o
 
 ### Preset Apply Pattern
 
-When a `<select>` preset is chosen, an `applyXxxPreset(prefix, key)` function reads from the relevant DataMap and calls `setAttrs()` to populate related fields.
+When a `<select>` preset is chosen, an apply function reads from the relevant DataMap and calls `setAttrs()` to populate related fields. The Gear tab's 17 preset sections share one: `applyGearPreset(section, prefix, presetKey, row)` reads the section's entry in `gearPresetSections`, whose `fields(entry)` returns every owned attr (blanks for no entry), and writes them for a repeating row (`prefix`) or a static row (`row`, its number put after the section key). `initGearPresets` re-applies them on open and `registerGearPresetWatchers` registers the selects' watchers (Todo 108, 2026-12-28; template Step 5). The vehicle, weapon, cyberware and lifestyle presets keep their own `applyXxxPreset(prefix, key)`.
 
 ```javascript
-const applyGearPreset = (prefix, key) => {
-	const data = gearDataMap[key];
-	if (!data) return;
-	setAttrs({
-		[prefix + "gear_rarity"]: data.rarity || "",
-		[prefix + "gear_effect"]: tr(data.effect_key) || "",
-	});
-};
+clothing: { map: clothingDataMap, staticRows: 2, staticPreset: "clothing{n}_preset", repeating: "repeating_clothinggear", preset: "clothing_preset", fields: gearEffectFields("clothing") },
 ```
 
 ### Free Skill Slots

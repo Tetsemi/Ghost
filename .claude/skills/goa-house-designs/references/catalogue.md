@@ -127,8 +127,8 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 
 ## A gear section
 - **Template:** `Documentation/Templates/GoA_Gear_Section_Template.md`. A section carries `.sheet-gear-collapsible`, which gives its rows the shared row rule (D5); write no per-section row or fieldset CSS (`test_gear_rows.js`).
-- **Worker:** one entry in the `gearSections` table, applied by shared functions (`applyGearPreset`, `initGearPresets`, `registerGearPresetWatchers`), with a fields function that returns every attr the preset owns (template Step 5, v5 of 2026-12-23). The 13 existing sections still carry their own `apply<Section>Preset`, `apply<Section>PresetStatic` and `init<Section>Presets` until Todo 108 builds the table after the gear update.
-- **Don't:** copy the nearest section's functions and watchers, which is how the 13 copies came about (D4). A new section before Todo 108 lands is raised with Kameron first; the expected answer is to build the shared functions with the new section as the first entry.
+- **Worker:** one entry in the `gearPresetSections` table, applied by the shared `applyGearPreset`, `initGearPresets` and `registerGearPresetWatchers`, with a `fields(entry)` function that returns every attr the preset owns (`gearEffectFields("<section>")` for Effect, Rarity and Price), and optionally a `write` hook (MedTech reads the skill) and `emptyDefaults` (template Step 5, v6; built 2026-12-28, Todo 108, for all 17 Gear tab preset sections). Add the section to `Check Scripts/difftest_gear_presets.js` and save its baseline again on purpose.
+- **Don't:** write a section's own apply, init or watcher, which is how the 17 copies came about (D4). The cyberware presets are not in the table (Kameron, 2026-12-28); a cyberware change does not move them in unasked.
 - **Row help:** the effect cell is a clipped preview plus the bubble (`.clothing-effect .sheet-tooltip-bubble`).
 
 ## A card that a repeating row rolls

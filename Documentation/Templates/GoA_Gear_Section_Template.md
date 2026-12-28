@@ -1,6 +1,6 @@
 # Ghost of Arcadia — Gear Tab Section Template
 
-*v5 (2026-12-23) — presets applied from one table of sections, no per-section copies (design reuse review D4, Todo 108). v4: vehicle tab patterns, tooltip fix, val+roll pattern, i18n enforcement*
+*v6 (2026-12-28) — Step 5 describes the table and shared functions as built (Todo 108): `gearPresetSections`, `gearEffectFields`, the `write` hook and `emptyDefaults`, and the gate's difftest. v5 (2026-12-23): presets applied from one table of sections, no per-section copies (design reuse review D4). v4: vehicle tab patterns, tooltip fix, val+roll pattern, i18n enforcement*
 
 ---
 
@@ -16,7 +16,7 @@ The three files changed for every new section are:
 
 > **New in v5 (2026-12-23)**
 >
-> - **No per-section worker code.** A section is one entry in the `gearSections` table, applied by shared functions (Step 5). v4 told each section to write its own `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` and three watchers; 13 sections did, which is design reuse review D4.
+> - **No per-section worker code.** A section is one entry in the `gearPresetSections` table, applied by shared functions (Step 5). v4 told each section to write its own `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` and three watchers; 13 sections did, which is design reuse review D4.
 > - **No per-section row or fieldset CSS** (D5, 2026-12-22): the old Step 6c rules are gone, and the fieldset reset instructions with them.
 > - **Placeholders** use the `— Select Item —` style (D10, 2026-12-22).
 > - The data map table at the end is generated from the sheet, with its real names.
@@ -45,7 +45,7 @@ Replace `SECTION` throughout with your section's short identifier (e.g. `disguis
 | Collapse checkbox id | `gear_SECTION_collapse` | `gear_clothing_collapse` |
 | i18n key prefix | `SECTION_` | `clothing_` |
 | CSS column classes | `.SECTION-name`, `.SECTION-rarity` etc. | `.clothing-name` |
-| Gear table entry | `gearSections.SECTION` (Step 5) | `gearSections.clothing` |
+| Gear table entry | `gearPresetSections.SECTION` (Step 5) | `gearPresetSections.clothing` |
 | Attr stem | `SECTION_<field>` on repeating rows, `SECTION<n>_<field>` on static rows | `clothing_effect`, `clothing1_effect` |
 
 ---
@@ -283,63 +283,67 @@ The button is `opacity: 0; position: absolute` covering the full cell — clicki
 
 ## Step 5 — Register the Section in the Gear Table
 
-A gear section's presets are applied by shared functions that read one table, `gearSections`. A new section is **one entry in that table**. Do not write `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` or preset select watchers for it: v4 of this template prescribed them, so every section copied the one before, and 13 sections now carry the same three functions and 47 near-identical watchers (design reuse review D4). The `roll20-sheet-workers` rule is the same: parameterise parallel functions by section; do not copy them.
+A gear section's presets are applied by shared functions that read one table, `gearPresetSections`. A new section is **one entry in that table**. Do not write `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` or preset select watchers for it: v4 of this template prescribed them, so every section copied the one before, and 17 sections carried the same functions and 43 near-identical watchers until Todo 108 (design reuse review D4). The `roll20-sheet-workers` rule is the same: parameterise parallel functions by section; do not copy them.
 
-> **STATUS (2026-12-23)**
+> **STATUS (2026-12-28)**
 >
-> The table and the shared functions are Todo 108. They are built after the gear update (Todo 57), which rewrites the gear data anyway, and come with a difftest that applies every preset in every section before and after. Until then the existing sections keep their own functions, and the names below (`gearSections`, `gearStandardFields`, `applyGearPreset`, `initGearPresets`, `registerGearPresetWatchers`) are the planned ones, to be confirmed when Todo 108 is built.
->
-> **A new gear section added before Todo 108 lands is not copied from an existing one.** Raise it with Kameron first. The expected answer is to build the shared functions below in the same delivery, with the new section as the first `gearSections` entry, and leave the existing sections to Todo 108.
+> Built (Todo 108): the table and the shared functions drive all 17 Gear tab preset sections. `Check Scripts/difftest_gear_presets.js` in the gate picks every preset of every section, and an empty one, on each static row and a repeating row, and runs the open path, against `Check Scripts/gear_preset_baseline.json`. A new section is added to its `SECTIONS` list as well as to the table, and the baseline is saved again on purpose (`--save`), which the commit body states. The cyberware presets (Cyberoptics, Cyberaudio and the rest) are not in the table.
 
 ### 5a — The table entry
 
 ```javascript
 /* One entry per gear section, alphabetical by key. The shared functions read it; a section adds no functions of its own. */
-const gearSections = {
+const gearPresetSections = {
 	SECTION: {
-		map:        SECTIONDataMap,            // the section's DataMap
-		stem:       "SECTION",                 // repeating rows write SECTION_<field>, static rows SECTION<n>_<field>
-		repeating:  "repeating_SECTIONgear",   // the preset fieldset
-		staticRows: 2,                         // SECTION1 and SECTION2; 0 for a section without static rows
-		fields:     gearStandardFields,        // what the preset writes (5b)
+		map:          SECTIONDataMap,             // the section's DataMap
+		staticRows:   2,                          // SECTION1 and SECTION2; 0 for a section without static rows
+		staticPreset: "SECTION{n}_preset",        // the static rows' preset attr, {n} the row number (omit when staticRows is 0)
+		repeating:    "repeating_SECTIONgear",    // the preset fieldset
+		preset:       "SECTION_preset",           // the preset select's field in that fieldset
+		fields:       gearEffectFields("SECTION"), // what the preset writes (5b)
 	},
 };
 ```
 
+Optional parts, for a section that needs them:
+
+- `write: (attrs, entry, name)` replaces the plain `setAttrs(attrs)`, for a section that must read another attr before writing. `name(field)` turns a field name into the row's attr name. MedTech uses it: its roll value is the character's skill plus the kit's bonus, so it reads the skill first.
+- `emptyDefaults: { field: value }` is written on open to a repeating row with no preset whose field is unset. MedTech and Strain Compounds use it for the roll toggle, which a new row would otherwise never get.
+
 ### 5b — The fields function
 
-One function returns every attr the preset owns, as field name → value, from the DataMap entry, or from `null` when the select is cleared. It is the one list used to apply, deselect and reset (the *Owned attrs of a preset* house design), so clearing the select clears every field and nothing is left behind.
+One function returns every attr the preset owns, as attr name (as on a repeating row) → value, from the DataMap entry, or from `null` when the select is cleared. It is the one list used to apply, deselect and reset (the *Owned attrs of a preset* house design), so clearing the select clears every field and nothing is left behind. A static row writes the same names with its row number after the section key: `clothing_effect` becomes `clothing2_effect`.
 
 ```javascript
-/* The fields most sections need: the effect text, the rarity letter and the price. */
-const gearStandardFields = (entry) => ({
-	effect: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-	rarity: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-	price:  gearPriceText(entry),
+/* The fields most sections need: the effect text, the rarity letter and the price (already in the sheet). */
+const gearEffectFields = (key) => (entry) => ({
+	[key + "_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
+	[key + "_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
+	[key + "_price"]:  gearPriceText(entry),
 });
 
 /* A section with more columns spreads the standard fields and adds its own. */
-const SECTIONFields = (entry) => ({
-	...gearStandardFields(entry),
-	bonus_mdr: entry && entry.skill_bonus_pct ? "+" + entry.skill_bonus_pct + "%" : " ",
-});
+	SECTION: { /* … */ fields: (entry) => ({
+		...gearEffectFields("SECTION")(entry),
+		SECTION_bonus_mdr: entry && entry.skill_bonus_pct ? "+" + entry.skill_bonus_pct + "%" : " ",
+	}) },
 ```
 
 **Rules:**
-- Return a value for every field when `entry` is `null`: `" "` (single space) for a display span, since Roll20 ignores a `setAttrs` to `""`, and `"0"` for anything used inside dice math. Never return early.
+- Return a value for every field when `entry` is `null`: `" "` (single space) for a display span, since Roll20 ignores a `setAttrs` to `""`, and `"0"` for anything used inside dice math. Never return early. (Armor's `fields` returns `null` for no entry, so a cleared Armor preset writes nothing; that is the pre-table behaviour, kept in the refactor and changed on its own.)
 - The effect goes in one `effect` field, which the preview and the bubble both show (Step 4). CSS handles the clipping; never truncate in JS.
 - All display strings through `tr()`. If the key doesn't exist yet, add it to `translation.json` first.
 - A `skill` field holds the `skillDataMap` key: look up `skillDataMap[entry.skill].bonus` for the attr name and `.label` for the display name. Never hardcode the attr name.
 - Only computed attrs. The player's own attrs (Qty, Equipped, a typed note) are never in `fields`, so the on-open re-apply cannot overwrite them.
-- A field that needs another attr's value (MedTech's skill value is the skill plus the kit's bonus) is declared in the entry as `reads: (entry) => [attr, …]`; the shared apply fetches those attrs and passes their values to `fields(entry, values)` as the second argument.
+- A field that needs another attr's value goes through a `write` hook (5a).
 
 ### 5c — The shared functions
 
 | Function | Job |
 |---|---|
-| `applyGearPreset(sectionKey, rowPrefix, presetKey)` | Looks up the entry, fetches any `reads`, calls `fields`, and writes `rowPrefix + field` for every field. `rowPrefix` is `repeating_SECTIONgear_<id>_SECTION_` on a repeating row and `SECTION<n>_` on a static row, so one function serves both. |
-| `initGearPresets()` | Called once from `initializeSheetOnOpen`: re-applies every stored preset in every section, static and repeating rows alike. |
-| `registerGearPresetWatchers()` | Registers the preset select watchers for every section from the table: `change:<repeating>:SECTION_preset`, and `change:SECTION<n>_preset` for each static row. |
+| `applyGearPreset(section, prefix, presetKey, row)` | Looks up the entry, calls `fields`, and writes every field: as `prefix + field` on a repeating row (`prefix` is `repeating_SECTIONgear_<id>_`), or with the row number after the section key on a static row (`prefix` is `""` and `row` the number). Hands the write to the section's `write` hook when it has one. |
+| `initGearPresets()` | Called once from `initializeSheetOnOpen`: re-applies every stored preset in every section, static and repeating rows alike, and fills `emptyDefaults`. |
+| `registerGearPresetWatchers()` | Called once at load: registers the preset select watchers for every section from the table, `change:<repeating>:<preset>` and `change:<staticPreset>` for each static row. |
 
 A new section therefore needs no init call, no watcher and no apply function: its table entry is picked up by all three.
 
@@ -474,11 +478,11 @@ registerSECTIONManualWatchers();
 - [ ] CSS — no row or fieldset rule for the section (`test_gear_rows.js`)
 - [ ] CSS — tooltip scoped rules added for preview width
 - [ ] CSS — val+roll columns have `position: relative`
-- [ ] JS — one `gearSections` entry (`map`, `stem`, `repeating`, `staticRows`, `fields`), alphabetical by key
-- [ ] JS — no `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` or preset select watchers (before Todo 108 lands: asked Kameron first, Step 5)
+- [ ] JS — one `gearPresetSections` entry (`map`, `staticRows`, `staticPreset`, `repeating`, `preset`, `fields`), alphabetical by key, and the section added to `difftest_gear_presets.js` with its baseline saved again
+- [ ] JS — no `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` or preset select watchers
 - [ ] JS — `fields` returns every owned attr, with `" "` or `"0"` for a `null` entry; no early return
-- [ ] JS — rarity through `rarityAbbrevKey` and price through `gearPriceText` (both in `gearStandardFields`); the manual row has a typed `attr_SECTION_price_mdr` number input
-- [ ] JS — any other attr the fields need listed in `reads`
+- [ ] JS — rarity through `rarityAbbrevKey` and price through `gearPriceText` (both in `gearEffectFields`); the manual row has a typed `attr_SECTION_price_mdr` number input
+- [ ] JS — any other attr the fields need read in a `write` hook
 - [ ] JS — the player's own attrs (Qty, Equipped) not in `fields`
 - [ ] JS — all display strings via `tr()`, no hardcoded English
 - [ ] JS — no `substring()` or `"…"` truncation

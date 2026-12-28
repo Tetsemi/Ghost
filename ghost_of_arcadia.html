@@ -74854,7 +74854,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 			syncSkillPicks();					/* on-open refresh: the pick lock flag follows the talent and the creation lock and is written only by their change events */
 			syncPrimarySpellXp();				/* on-open refresh: the primary watcher runs only on edits, so a stale stored 30 survived a switch from Arcane to Core */
 			recalcXpPool();					/* on-open refresh: the Foundational XP line (Todo 93) follows a stamp written silently */
-			initArmorPresets();
+			initGearPresets();				/* every Gear tab section that fills a row from a preset (Todo 108) */
 			initCosmeticwarePresets();
 			initCyberAudioPresets();
 			initCyberOpticsPresets();
@@ -74863,22 +74863,6 @@ const initializeSheetOnOpen = (eventInfo) => {
 			recalcCyberwareBonuses();			/* on-open refresh: seeds every unset natural score, and the modifiers and the Natural box flags are stored and otherwise written only by cyberware events */
 			initNeuralwarePresets();
 			recalcSmartlinkInstalled();
-			initClothingPresets();
-			initDisguisePresets();
-			initBypassPresets();
-			initCommsPresets();
-			initOmnidevicePresets();
-			initSurveillancePresets();
-			initArcanesupplyPresets();
-			initMedtechPresets();
-			initStrainPresets();
-			initPharmaPresets();
-			initUtilityPresets();
-			initSurvivalPresets();
-			initEntertainmentPresets();
-			initBotsPresets();
-			initDronesPresets();
-			initOmnideckPresets();
 			reconcileAmmoTypes();			/* migrate short ammo values before anything reads them */
 			syncMundaneBonus(false);			/* on-open refresh: mundane_bonus_lockflag drives the select's CSS lock and is written only by its watchers */
 			recalcCareerBundles();				/* on-open refresh: the later-Career bundle's Ledger entries and the strip's Warnings row (Todo 98) are written only by change events */
@@ -75643,369 +75627,6 @@ const initGrenadeComputedAttrs = () => {
 				const preset   = rows[p + "grenade_preset_mdr"]   || "";
 				const delivery = rows[p + "grenade_delivery_mdr"] || "throw";
 				if (preset) applyGrenadePreset(p, preset, delivery);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply armor presets for all repeating rows ── */
-const initArmorPresets = () => {
-	/* Static rows */
-	getAttrs(["armor1_preset_mdr", "armor2_preset_mdr"], (v) => {
-		if (v["armor1_preset_mdr"]) applyArmorPresetStatic(1, v["armor1_preset_mdr"]);
-		if (v["armor2_preset_mdr"]) applyArmorPresetStatic(2, v["armor2_preset_mdr"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_armorsmdr", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_armorsmdr_${id}_armor_preset_mdr`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_armorsmdr_${id}_`;
-				const preset = rows[p + "armor_preset_mdr"] || "";
-				if (preset) applyArmorPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply clothing presets for all rows ─────── */
-const initClothingPresets = () => {
-	/* Static rows */
-	getAttrs(["clothing1_preset", "clothing2_preset"], (v) => {
-		if (v["clothing1_preset"]) applyClothingPresetStatic(1, v["clothing1_preset"]);
-		if (v["clothing2_preset"]) applyClothingPresetStatic(2, v["clothing2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_clothinggear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_clothinggear_${id}_clothing_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_clothinggear_${id}_`;
-				const preset = rows[p + "clothing_preset"] || "";
-				if (preset) applyClothingPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply disguise presets for all rows ─────── */
-const initDisguisePresets = () => {
-	/* Static rows */
-	getAttrs(["disguise1_preset", "disguise2_preset"], (v) => {
-		if (v["disguise1_preset"]) applyDisguisePresetStatic(1, v["disguise1_preset"]);
-		if (v["disguise2_preset"]) applyDisguisePresetStatic(2, v["disguise2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_disguisegear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_disguisegear_${id}_disguise_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_disguisegear_${id}_`;
-				const preset = rows[p + "disguise_preset"] || "";
-				if (preset) applyDisguisePreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply bypass presets for all rows ───────── */
-const initBypassPresets = () => {
-	/* Static rows */
-	getAttrs(["bypass1_preset", "bypass2_preset"], (v) => {
-		if (v["bypass1_preset"]) applyBypassPresetStatic(1, v["bypass1_preset"]);
-		if (v["bypass2_preset"]) applyBypassPresetStatic(2, v["bypass2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_bypassgear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_bypassgear_${id}_bypass_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_bypassgear_${id}_`;
-				const preset = rows[p + "bypass_preset"] || "";
-				if (preset) applyBypassPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply comms presets for all rows ────────── */
-const initCommsPresets = () => {
-	/* Static rows */
-	getAttrs(["comms1_preset", "comms2_preset"], (v) => {
-		if (v["comms1_preset"]) applyCommsPresetStatic(1, v["comms1_preset"]);
-		if (v["comms2_preset"]) applyCommsPresetStatic(2, v["comms2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_commsgear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_commsgear_${id}_comms_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_commsgear_${id}_`;
-				const preset = rows[p + "comms_preset"] || "";
-				if (preset) applyCommsPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply omni device presets for all rows ──── */
-const initOmnidevicePresets = () => {
-	/* Static rows */
-	getAttrs(["omnidevice1_preset", "omnidevice2_preset"], (v) => {
-		if (v["omnidevice1_preset"]) applyOmnidevicePresetStatic(1, v["omnidevice1_preset"]);
-		if (v["omnidevice2_preset"]) applyOmnidevicePresetStatic(2, v["omnidevice2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_omnidevicegear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_omnidevicegear_${id}_omnidevice_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_omnidevicegear_${id}_`;
-				const preset = rows[p + "omnidevice_preset"] || "";
-				if (preset) applyOmnidevicePreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply surveillance presets for all rows ─── */
-const initSurveillancePresets = () => {
-	/* Static rows */
-	getAttrs(["surveillance1_preset", "surveillance2_preset"], (v) => {
-		if (v["surveillance1_preset"]) applySurveillancePresetStatic(1, v["surveillance1_preset"]);
-		if (v["surveillance2_preset"]) applySurveillancePresetStatic(2, v["surveillance2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_surveillancegear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_surveillancegear_${id}_surveillance_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_surveillancegear_${id}_`;
-				const preset = rows[p + "surveillance_preset"] || "";
-				if (preset) applySurveillancePreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply arcane supply presets for all rows ── */
-const initArcanesupplyPresets = () => {
-	/* Static rows */
-	getAttrs(["arcanesupply1_preset", "arcanesupply2_preset"], (v) => {
-		if (v["arcanesupply1_preset"]) applyArcanesupplyPresetStatic(1, v["arcanesupply1_preset"]);
-		if (v["arcanesupply2_preset"]) applyArcanesupplyPresetStatic(2, v["arcanesupply2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_arcanesupplygear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_arcanesupplygear_${id}_arcanesupply_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_arcanesupplygear_${id}_`;
-				const preset = rows[p + "arcanesupply_preset"] || "";
-				if (preset) applyArcanesupplyPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply medtech presets for all rows ──────── */
-const initMedtechPresets = () => {
-	getSectionIDs("repeating_medtechgear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.flatMap(id => [
-			`repeating_medtechgear_${id}_medtech_preset`,
-			`repeating_medtechgear_${id}_medtech_roll_toggle_mdr`,
-		]);
-		getAttrs(fetchKeys, (rows) => {
-			const updates = {};
-			ids.forEach(id => {
-				const p      = `repeating_medtechgear_${id}_`;
-				const preset = rows[p + "medtech_preset"] || "";
-				const toggle = rows[p + "medtech_roll_toggle_mdr"];
-				if (preset) {
-					applyMedtechPreset(p, preset);
-				} else if (toggle === undefined || toggle === "") {
-					updates[p + "medtech_roll_toggle_mdr"] = "none-self";
-				}
-			});
-			if (Object.keys(updates).length) setAttrs(updates);
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply strain compound presets for all rows ─ */
-const initStrainPresets = () => {
-	getSectionIDs("repeating_straingear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.flatMap(id => [
-			`repeating_straingear_${id}_strain_preset`,
-			`repeating_straingear_${id}_strain_roll_toggle_mdr`,
-		]);
-		getAttrs(fetchKeys, (rows) => {
-			const updates = {};
-			ids.forEach(id => {
-				const p      = `repeating_straingear_${id}_`;
-				const preset = rows[p + "strain_preset"] || "";
-				const toggle = rows[p + "strain_roll_toggle_mdr"];
-				if (preset) {
-					applyStrainPreset(p, preset);
-				} else if (toggle === undefined || toggle === "") {
-					updates[p + "strain_roll_toggle_mdr"] = "restore-self";
-				}
-			});
-			if (Object.keys(updates).length) setAttrs(updates);
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply pharma presets for all rows ───────── */
-const initPharmaPresets = () => {
-	getSectionIDs("repeating_pharmagear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_pharmagear_${id}_pharma_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_pharmagear_${id}_`;
-				const preset = rows[p + "pharma_preset"] || "";
-				if (preset) applyPharmaPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply utility gear presets for all rows ─── */
-const initUtilityPresets = () => {
-	/* Static rows */
-	getAttrs(["utility1_preset", "utility2_preset"], (v) => {
-		if (v["utility1_preset"]) applyUtilityPresetStatic(1, v["utility1_preset"]);
-		if (v["utility2_preset"]) applyUtilityPresetStatic(2, v["utility2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_utilitygear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_utilitygear_${id}_utility_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_utilitygear_${id}_`;
-				const preset = rows[p + "utility_preset"] || "";
-				if (preset) applyUtilityPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply survival gear presets for all rows ── */
-const initSurvivalPresets = () => {
-	/* Static rows */
-	getAttrs(["survival1_preset", "survival2_preset"], (v) => {
-		if (v["survival1_preset"]) applySurvivalPresetStatic(1, v["survival1_preset"]);
-		if (v["survival2_preset"]) applySurvivalPresetStatic(2, v["survival2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_survivalgear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_survivalgear_${id}_survival_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_survivalgear_${id}_`;
-				const preset = rows[p + "survival_preset"] || "";
-				if (preset) applySurvivalPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply entertainment presets for all rows ── */
-const initEntertainmentPresets = () => {
-	/* Static rows */
-	getAttrs(["entertainment1_preset", "entertainment2_preset"], (v) => {
-		if (v["entertainment1_preset"]) applyEntertainmentPresetStatic(1, v["entertainment1_preset"]);
-		if (v["entertainment2_preset"]) applyEntertainmentPresetStatic(2, v["entertainment2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_entertainmentgear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_entertainmentgear_${id}_entertainment_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_entertainmentgear_${id}_`;
-				const preset = rows[p + "entertainment_preset"] || "";
-				if (preset) applyEntertainmentPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply bots presets for all rows ── */
-const initBotsPresets = () => {
-	/* Static rows */
-	getAttrs(["bots1_preset", "bots2_preset"], (v) => {
-		if (v["bots1_preset"]) applyBotsPresetStatic(1, v["bots1_preset"]);
-		if (v["bots2_preset"]) applyBotsPresetStatic(2, v["bots2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_botsgear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_botsgear_${id}_bots_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_botsgear_${id}_`;
-				const preset = rows[p + "bots_preset"] || "";
-				if (preset) applyBotsPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply drones presets for all rows ── */
-const initDronesPresets = () => {
-	/* Static rows */
-	getAttrs(["drones1_preset", "drones2_preset"], (v) => {
-		if (v["drones1_preset"]) applyDronesPresetStatic(1, v["drones1_preset"]);
-		if (v["drones2_preset"]) applyDronesPresetStatic(2, v["drones2_preset"]);
-	});
-	/* Repeating rows */
-	getSectionIDs("repeating_dronesgear", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.map(id => `repeating_dronesgear_${id}_drones_preset`);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_dronesgear_${id}_`;
-				const preset = rows[p + "drones_preset"] || "";
-				if (preset) applyDronesPreset(p, preset);
-			});
-		});
-	});
-};
-
-/* ── Init on sheet open: re-apply omnideck presets and skill displays ── */
-const initOmnideckPresets = () => {
-	getSectionIDs("repeating_omnidecksmdr", (ids) => {
-		if (!ids.length) return;
-		const fetchKeys = ids.flatMap(id => [
-			`repeating_omnidecksmdr_${id}_omnideck_preset`,
-			`repeating_omnidecksmdr_${id}_omnideck_skill_mdr`,
-		]);
-		getAttrs(fetchKeys, (rows) => {
-			ids.forEach(id => {
-				const p      = `repeating_omnidecksmdr_${id}_`;
-				const preset = rows[p + "omnideck_preset"] || "";
-				if (preset) applyOmnideckPreset(p, preset);
-				/* Resolve skill display */
-				const ref   = rows[p + "omnideck_skill_mdr"] || "";
-				const match = ref.match(/@{([^}]+)}/);
-				if (!match) return;
-				getAttrs([match[1]], (v) => {
-					setAttrs({ [p + "omnideck_skill_mdr_display"]: v[match[1]] || "0" });
-				});
 			});
 		});
 	});
@@ -79978,38 +79599,6 @@ function parseGrenadeDamage(damageStr) {
 	};
 }
 
-/* ── Core: fill all display attrs for one armor row (repeating) ─────── */
-function applyArmorPreset(p, presetKey) {
-	const entry = presetKey ? armorDataMap[presetKey] : null;
-	if (!entry) return;
-																												
-	const traitsStr = (entry.trait_keys || []).map(tr).join(", ");
-	setAttrs({
-		[p + "armor_physical_mdr"]: String(entry.physical ?? ""),
-		[p + "armor_arcane_mdr"]:   String(entry.veil     ?? ""),
-		[p + "armor_layer_mdr"]:    tr(entry.layer_key),
-		[p + "armor_category_mdr"]: tr(entry.category_key),
-		[p + "armor_traits_mdr"]:   traitsStr,
-		[p + "armor_rarity"]:       tr(rarityAbbrevKey[entry.rarity] || ""),
-	});
-}
-
-/* ── Core: fill all display attrs for one armor row (static armor1/2) ── */
-function applyArmorPresetStatic(index, presetKey) {
-	const entry = presetKey ? armorDataMap[presetKey] : null;
-	if (!entry) return;
-																												
-	const traitsStr = (entry.trait_keys || []).map(tr).join(", ");
-	setAttrs({
-		[`armor${index}_physical_mdr`]: String(entry.physical ?? ""),
-		[`armor${index}_arcane_mdr`]:   String(entry.veil     ?? ""),
-		[`armor${index}_layer_mdr`]:    tr(entry.layer_key),
-		[`armor${index}_category_mdr`]: tr(entry.category_key),
-		[`armor${index}_traits_mdr`]:   traitsStr,
-		[`armor${index}_rarity`]:       tr(rarityAbbrevKey[entry.rarity] || ""),
-	});
-}
-
 
 /* ── Gear price text ─────────────────────────────────────────────────
    One formatter for the Price column of every Gear tab section (Todo 17). The unit price from the DataMap's cost, written with thousands separators.
@@ -80023,368 +79612,200 @@ function gearPriceText(entry) {
 	return " ";
 }
 
-/* ── Core: fill effect for one clothing row (repeating) ─────────────── */
-function applyClothingPreset(p, presetKey) {
-	const entry = presetKey ? clothingDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "clothing_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "clothing_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "clothing_price"]: gearPriceText(entry),
-	});
-}
+/* ── Gear presets: one table, one apply, one init, one set of watchers (Todo 108) ──────────────────────────────────────────────────
+   Every Gear tab section that fills a row from a preset is one entry here: its DataMap, its static rows (how many, and the preset
+   attr with {n} for the row number), its repeating section and preset field, and `fields(entry)`, the attrs a row writes from a
+   DataMap entry (or from no entry, when the preset is cleared). A static row writes the same fields with its row number after the
+   section key (clothing_effect is clothing1_effect). Optional: `write(attrs, entry, name)` replaces the plain setAttrs (MedTech reads
+   the skill first), and `emptyDefaults` are written on open to a row with no preset whose field is unset. Until 2026-12-28 each
+   section had its own apply, static apply and init functions and watchers, copied from the gear template (design reuse review D4).
+   A new section is one entry here; GoA_Gear_Section_Template.md Step 5 says how. */
+const gearEffectFields = (key) => (entry) => ({
+	[key + "_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
+	[key + "_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
+	[key + "_price"]:  gearPriceText(entry),
+});
+const gearPresetSections = {
+	arcanesupply:  { map: arcaneSuppliesDataMap, staticRows: 2, staticPreset: "arcanesupply{n}_preset",  repeating: "repeating_arcanesupplygear",  preset: "arcanesupply_preset",  fields: gearEffectFields("arcanesupply") },
+	armor: {
+		map: armorDataMap, staticRows: 2, staticPreset: "armor{n}_preset_mdr", repeating: "repeating_armorsmdr", preset: "armor_preset_mdr",
+		fields: (entry) => entry ? {
+			armor_physical_mdr: String(entry.physical ?? ""),
+			armor_arcane_mdr:   String(entry.veil     ?? ""),
+			armor_layer_mdr:    tr(entry.layer_key),
+			armor_category_mdr: tr(entry.category_key),
+			armor_traits_mdr:   (entry.trait_keys || []).map(tr).join(", "),
+			armor_rarity:       tr(rarityAbbrevKey[entry.rarity] || ""),
+		} : null,
+	},
+	bots:          { map: botsDataMap,           staticRows: 2, staticPreset: "bots{n}_preset",          repeating: "repeating_botsgear",          preset: "bots_preset",          fields: gearEffectFields("bots") },
+	bypass:        { map: bypassToolsDataMap,    staticRows: 2, staticPreset: "bypass{n}_preset",        repeating: "repeating_bypassgear",        preset: "bypass_preset",        fields: gearEffectFields("bypass") },
+	clothing:      { map: clothingDataMap,       staticRows: 2, staticPreset: "clothing{n}_preset",      repeating: "repeating_clothinggear",      preset: "clothing_preset",      fields: gearEffectFields("clothing") },
+	comms:         { map: commsDataMap,          staticRows: 2, staticPreset: "comms{n}_preset",         repeating: "repeating_commsgear",         preset: "comms_preset",         fields: gearEffectFields("comms") },
+	disguise:      { map: disguiseGearDataMap,   staticRows: 2, staticPreset: "disguise{n}_preset",      repeating: "repeating_disguisegear",      preset: "disguise_preset",      fields: gearEffectFields("disguise") },
+	drones:        { map: dronesDataMap,         staticRows: 2, staticPreset: "drones{n}_preset",        repeating: "repeating_dronesgear",        preset: "drones_preset",        fields: gearEffectFields("drones") },
+	entertainment: { map: entertainmentDataMap,  staticRows: 2, staticPreset: "entertainment{n}_preset", repeating: "repeating_entertainmentgear", preset: "entertainment_preset", fields: gearEffectFields("entertainment") },
+	medtech: {
+		map: medtechDataMap, staticRows: 0, repeating: "repeating_medtechgear", preset: "medtech_preset",
+		emptyDefaults: { medtech_roll_toggle_mdr: "none-self" },
+		fields: (entry) => {
+			const bonusNum   = entry ? (entry.skill_bonus_pct || 0) : 0;
+			const rollType   = entry ? (entry.roll_required ? "skill" : (entry.heal_roll ? "heal" : "none")) : "none";
+			const ticksSat   = entry ? entry.ticks_saturation : false;
+			const effectFull = entry && entry.effect_key ? tr(entry.effect_key) : " ";
+			return {
+				medtech_rarity_mdr:         entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
+				medtech_price_mdr:          gearPriceText(entry),
+				medtech_uses_mdr:           entry ? (entry.uses === null ? tr("medtech_no_roll-u") : String(entry.uses)) : " ",
+				medtech_roll_req_mdr:       entry ? (entry.roll_required ? tr(skillDataMap[entry.roll_required]?.label || entry.roll_required) : tr("medtech_no_roll-u")) : " ",
+				medtech_bonus_mdr:          bonusNum > 0 ? "+" + bonusNum + "%" : " ",
+				medtech_bonus_num_mdr:      String(bonusNum),
+				medtech_name_display_mdr:   entry ? tr(entry.name_key) : " ",
+				medtech_skill_attr_mdr:     entry && entry.roll_required ? (skillDataMap[entry.roll_required]?.bonus || "") : "",
+				medtech_ticks_sat_mdr:      entry ? (ticksSat ? "1" : "0") : "0",
+				medtech_heal_roll_mdr:      entry ? (entry.heal_roll || "0") : "0",
+				medtech_heals_strain_mdr:   entry ? (entry.heals_strain ? "1" : "0") : "0",
+				medtech_roll_type_mdr:      rollType,
+				medtech_self_note_mdr:      entry ? (ticksSat ? tr("medtech_applied_self-u") : " ") : " ",
+				medtech_other_note_mdr:     entry ? tr("medtech_applied_other-u") : " ",
+				medtech_roll_toggle_mdr:    rollType + "-self",
+				medtech_effect_preview_mdr: effectFull,
+				medtech_effect_mdr:         effectFull,
+			};
+		},
+		/* the roll value is the character's skill plus the item's bonus, at least 1, so it reads the skill before writing */
+		write: (attrs, entry, name) => {
+			const skillAttr = attrs[name("medtech_skill_attr_mdr")];
+			const bonusNum  = parseInt(attrs[name("medtech_bonus_num_mdr")], 10) || 0;
+			if (!skillAttr) { attrs[name("medtech_skill_val_mdr")] = "0"; setAttrs(attrs); return; }
+			getAttrs([skillAttr], (sv) => {
+				attrs[name("medtech_skill_val_mdr")] = String(Math.max(1, parseInt(sv[skillAttr] || "0", 10) + bonusNum));
+				setAttrs(attrs);
+			});
+		},
+	},
+	omnideck: {
+		map: omnidecksDataMap, staticRows: 0, repeating: "repeating_omnidecksmdr", preset: "omnideck_preset",
+		fields: (entry) => ({
+			omnideck_name:       entry && entry.name_key ? tr(entry.name_key) : " ",
+			omnideck_rarity:     entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
+			omnideck_stability:  entry ? String(entry.stability) : " ",
+			omnideck_prog_slots: entry ? String(entry.program_slots) : " ",
+			omnideck_mod_slots:  entry ? String(entry.mod_slots) : " ",
+		}),
+	},
+	omnidevice:    { map: omniDevicesDataMap,    staticRows: 2, staticPreset: "omnidevice{n}_preset",    repeating: "repeating_omnidevicegear",    preset: "omnidevice_preset",    fields: gearEffectFields("omnidevice") },
+	pharma: {
+		map: pharmaceuticalsDataMap, staticRows: 0, repeating: "repeating_pharmagear", preset: "pharma_preset",
+		fields: (entry) => {
+			const effectFull = entry && entry.effect_key ? tr(entry.effect_key) : " ";
+			return {
+				pharma_rarity_mdr:         entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
+				pharma_price_mdr:          gearPriceText(entry),
+				pharma_name_display_mdr:   entry ? tr(entry.name_key) : " ",
+				pharma_effect_full_mdr:    effectFull,
+				pharma_effect_preview_mdr: effectFull,
+				pharma_use_label_mdr:      tr("pharma_use-u") || "Use",
+			};
+		},
+	},
+	strain: {
+		map: strainCompoundsDataMap, staticRows: 0, repeating: "repeating_straingear", preset: "strain_preset",
+		emptyDefaults: { strain_roll_toggle_mdr: "restore-self" },
+		fields: (entry) => {
+			const restores   = entry && entry.strain_restore !== null;
+			const rollType   = entry ? (restores ? "restore" : "none") : "none";
+			const effectFull = entry && entry.effect_key ? tr(entry.effect_key) : " ";
+			return {
+				strain_rarity_mdr:          entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
+				strain_price_mdr:           gearPriceText(entry),
+				strain_restore_mdr:         restores ? String(entry.strain_restore) : "0",
+				strain_restore_display_mdr: entry ? (restores ? String(entry.strain_restore) : tr("strain_no_restore-u")) : " ",
+				strain_daily_mdr:           entry ? (entry.daily_limit !== null ? String(entry.daily_limit) : " ") : " ",
+				strain_name_display_mdr:    entry ? tr(entry.name_key) : " ",
+				strain_has_restore_mdr:     restores ? "1" : "0",
+				strain_roll_type_mdr:       rollType,
+				strain_self_note_mdr:       entry ? tr("strain_applied_self-u") : " ",
+				strain_other_note_mdr:      entry ? tr("strain_applied_other-u") : " ",
+				strain_roll_toggle_mdr:     rollType + "-self",
+				strain_effect_preview_mdr:  effectFull,
+				strain_effect_mdr:          effectFull,
+			};
+		},
+	},
+	surveillance:  { map: surveillanceDataMap,   staticRows: 2, staticPreset: "surveillance{n}_preset",  repeating: "repeating_surveillancegear",  preset: "surveillance_preset",  fields: gearEffectFields("surveillance") },
+	survival:      { map: survivalGearDataMap,   staticRows: 2, staticPreset: "survival{n}_preset",      repeating: "repeating_survivalgear",      preset: "survival_preset",      fields: gearEffectFields("survival") },
+	utility:       { map: utilityGearDataMap,    staticRows: 2, staticPreset: "utility{n}_preset",       repeating: "repeating_utilitygear",       preset: "utility_preset",       fields: gearEffectFields("utility") },
+};
 
-/* ── Core: fill effect for one clothing row (static clothing1/2) ────── */
-function applyClothingPresetStatic(index, presetKey) {
-	const entry = presetKey ? clothingDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`clothing${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`clothing${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`clothing${index}_price`]: gearPriceText(entry),
-	});
-}
+/* ── applyGearPreset(section, prefix, presetKey, row): fill one row from its preset ──
+   prefix is the repeating row's "repeating_<section>_<id>_"; a static row passes "" and its row number. */
+const applyGearPreset = (section, prefix, presetKey, row) => {
+	const sec = gearPresetSections[section];
+	if (!sec) return;
+	const entry  = presetKey ? (sec.map[presetKey] || null) : null;
+	const fields = sec.fields(entry);
+	if (!fields) return;
+	const name  = (field) => (row ? field.replace(section + "_", section + row + "_") : prefix + field);
+	const attrs = {};
+	Object.keys(fields).forEach((f) => { attrs[name(f)] = fields[f]; });
+	if (sec.write) sec.write(attrs, entry, name);
+	else setAttrs(attrs);
+};
 
-/* ── Core: fill effect for one disguise row (repeating) ─────────────── */
-function applyDisguisePreset(p, presetKey) {
-	const entry = presetKey ? disguiseGearDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "disguise_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "disguise_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "disguise_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill effect for one disguise row (static disguise1/2) ─────── */
-function applyDisguisePresetStatic(index, presetKey) {
-	const entry = presetKey ? disguiseGearDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`disguise${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`disguise${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`disguise${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one bypass row (repeating) ───────────────── */
-function applyBypassPreset(p, presetKey) {
-	const entry = presetKey ? bypassToolsDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "bypass_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "bypass_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "bypass_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one bypass row (static bypass1/2) ─────────── */
-function applyBypassPresetStatic(index, presetKey) {
-	const entry = presetKey ? bypassToolsDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`bypass${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`bypass${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`bypass${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one comms row (repeating) ─────────────────── */
-function applyCommsPreset(p, presetKey) {
-	const entry = presetKey ? commsDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "comms_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "comms_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "comms_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one comms row (static comms1/2) ───────────── */
-function applyCommsPresetStatic(index, presetKey) {
-	const entry = presetKey ? commsDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`comms${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`comms${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`comms${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one omni device row (repeating) ───────────── */
-function applyOmnidevicePreset(p, presetKey) {
-	const entry = presetKey ? omniDevicesDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "omnidevice_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "omnidevice_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "omnidevice_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one omni device row (static omnidevice1/2) ── */
-function applyOmnidevicePresetStatic(index, presetKey) {
-	const entry = presetKey ? omniDevicesDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`omnidevice${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`omnidevice${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`omnidevice${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one surveillance row (repeating) ──────────── */
-function applySurveillancePreset(p, presetKey) {
-	const entry = presetKey ? surveillanceDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "surveillance_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "surveillance_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "surveillance_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one surveillance row (static surveillance1/2)  */
-function applySurveillancePresetStatic(index, presetKey) {
-	const entry = presetKey ? surveillanceDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`surveillance${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`surveillance${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`surveillance${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one arcane supply row (repeating) ─────────── */
-function applyArcanesupplyPreset(p, presetKey) {
-	const entry = presetKey ? arcaneSuppliesDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "arcanesupply_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "arcanesupply_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "arcanesupply_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one arcane supply row (static arcanesupply1/2) */
-function applyArcanesupplyPresetStatic(index, presetKey) {
-	const entry = presetKey ? arcaneSuppliesDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`arcanesupply${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`arcanesupply${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`arcanesupply${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one medtech row (repeating) ───────────────── */
-function applyMedtechPreset(p, presetKey) {
-	const entry = presetKey ? medtechDataMap[presetKey] : null;
-																												
-	const usesStr    = entry ? (entry.uses === null ? tr("medtech_no_roll-u") : String(entry.uses)) : " ";
-	const rollStr    = entry ? (entry.roll_required ? tr(skillDataMap[entry.roll_required]?.label || entry.roll_required) : tr("medtech_no_roll-u")) : " ";
-	const bonusNum   = entry ? (entry.skill_bonus_pct || 0) : 0;
-	const bonusStr   = bonusNum > 0 ? "+" + bonusNum + "%" : " ";
-	const skillAttr  = entry && entry.roll_required ? (skillDataMap[entry.roll_required]?.bonus || "") : "";
-	const rollType   = entry ? (entry.roll_required ? "skill" : (entry.heal_roll ? "heal" : "none")) : "none";
-	const ticksSat   = entry ? entry.ticks_saturation : false;
-	const selfNote   = entry ? (ticksSat ? tr("medtech_applied_self-u") : " ") : " ";
-	const otherNote  = entry ? tr("medtech_applied_other-u") : " ";
-	const effectFull = entry && entry.effect_key ? tr(entry.effect_key) : " ";
-	const baseAttrs  = {
-		[p + "medtech_rarity_mdr"]:         entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "medtech_price_mdr"]: gearPriceText(entry),
-		[p + "medtech_uses_mdr"]:            usesStr,
-		[p + "medtech_roll_req_mdr"]:        rollStr,
-		[p + "medtech_bonus_mdr"]:           bonusStr,
-		[p + "medtech_bonus_num_mdr"]:       String(bonusNum),
-		[p + "medtech_name_display_mdr"]:    entry ? tr(entry.name_key) : " ",
-		[p + "medtech_skill_attr_mdr"]:      skillAttr,
-		[p + "medtech_ticks_sat_mdr"]:       entry ? (ticksSat ? "1" : "0") : "0",
-		[p + "medtech_heal_roll_mdr"]:       entry ? (entry.heal_roll || "0") : "0",
-		[p + "medtech_heals_strain_mdr"]:    entry ? (entry.heals_strain ? "1" : "0") : "0",
-		[p + "medtech_roll_type_mdr"]:       rollType,
-		[p + "medtech_self_note_mdr"]:       selfNote,
-		[p + "medtech_other_note_mdr"]:      otherNote,
-		[p + "medtech_roll_toggle_mdr"]:     rollType + "-self",
-		[p + "medtech_effect_preview_mdr"]:  effectFull,
-		[p + "medtech_effect_mdr"]:          effectFull,
-	};
-	if (skillAttr) {
-		getAttrs([skillAttr], (sv) => {
-			const skillVal = parseInt(sv[skillAttr] || "0", 10) + bonusNum;
-			baseAttrs[p + "medtech_skill_val_mdr"] = String(Math.max(1, skillVal));
-			setAttrs(baseAttrs);
+/* ── initGearPresets(): on open, fill every row that holds a preset ──
+   A row with no preset is left alone, apart from a section's emptyDefaults on a field that is unset. */
+const initGearPresets = () => {
+	Object.keys(gearPresetSections).forEach((section) => {
+		const sec  = gearPresetSections[section];
+		const rows = Array.from({ length: sec.staticRows }, (_, i) => i + 1);
+		if (rows.length) {
+			const keys = rows.map((n) => sec.staticPreset.replace("{n}", n));
+			getAttrs(keys, (v) => {
+				rows.forEach((n, i) => { if (v[keys[i]]) applyGearPreset(section, "", v[keys[i]], n); });
+			});
+		}
+		getSectionIDs(sec.repeating, (ids) => {
+			if (!ids.length) return;
+			const defaults  = sec.emptyDefaults || {};
+			const fetchKeys = ids.flatMap((id) => [`${sec.repeating}_${id}_${sec.preset}`, ...Object.keys(defaults).map((f) => `${sec.repeating}_${id}_${f}`)]);
+			getAttrs(fetchKeys, (v) => {
+				const updates = {};
+				ids.forEach((id) => {
+					const p      = `${sec.repeating}_${id}_`;
+					const preset = v[p + sec.preset] || "";
+					if (preset) { applyGearPreset(section, p, preset); return; }
+					Object.keys(defaults).forEach((f) => { if (v[p + f] === undefined || v[p + f] === "") updates[p + f] = defaults[f]; });
+				});
+				if (Object.keys(updates).length) setAttrs(updates);
+			});
 		});
-	} else {
-		baseAttrs[p + "medtech_skill_val_mdr"] = "0";
-		setAttrs(baseAttrs);
-	}
-}
-
-/* ── Core: fill attrs for one strain compound row (repeating) ────────── */
-function applyStrainPreset(p, presetKey) {
-	const entry = presetKey ? strainCompoundsDataMap[presetKey] : null;
-																												
-	const restoreVal     = entry ? (entry.strain_restore !== null ? String(entry.strain_restore) : "0") : "0";
-	const restoreDisplay = entry ? (entry.strain_restore !== null ? String(entry.strain_restore) : tr("strain_no_restore-u")) : " ";
-	const dailyStr       = entry ? (entry.daily_limit !== null ? String(entry.daily_limit) : " ") : " ";
-	const rollType       = entry ? (entry.strain_restore !== null ? "restore" : "none") : "none";
-	const effectFull     = entry && entry.effect_key ? tr(entry.effect_key) : " ";
-	setAttrs({
-		[p + "strain_rarity_mdr"]:          entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "strain_price_mdr"]: gearPriceText(entry),
-		[p + "strain_restore_mdr"]:         restoreVal,
-		[p + "strain_restore_display_mdr"]: restoreDisplay,
-		[p + "strain_daily_mdr"]:           dailyStr,
-		[p + "strain_name_display_mdr"]:    entry ? tr(entry.name_key) : " ",
-		[p + "strain_has_restore_mdr"]:     entry ? (entry.strain_restore !== null ? "1" : "0") : "0",
-		[p + "strain_roll_type_mdr"]:       rollType,
-		[p + "strain_self_note_mdr"]:       entry ? tr("strain_applied_self-u") : " ",
-		[p + "strain_other_note_mdr"]:      entry ? tr("strain_applied_other-u") : " ",
-		[p + "strain_roll_toggle_mdr"]:     rollType + "-self",
-		[p + "strain_effect_preview_mdr"]:  effectFull,
-		[p + "strain_effect_mdr"]:          effectFull,
 	});
-}
+};
 
-/* ── Core: fill attrs for one pharma gear row (repeating) ───────────── */
-function applyPharmaPreset(p, presetKey) {
-	const entry = presetKey ? pharmaceuticalsDataMap[presetKey] : null;
-																												
-	const effectFull = entry && entry.effect_key ? tr(entry.effect_key) : " ";
-	setAttrs({
-		[p + "pharma_rarity_mdr"]:        entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "pharma_price_mdr"]: gearPriceText(entry),
-		[p + "pharma_name_display_mdr"]:   entry ? tr(entry.name_key) : " ",
-		[p + "pharma_effect_full_mdr"]:    effectFull,
-		[p + "pharma_effect_preview_mdr"]: effectFull,
-		[p + "pharma_use_label_mdr"]:      tr("pharma_use-u") || "Use",
+/* ── registerGearPresetWatchers(): a preset change on any row fills that row ── */
+const registerGearPresetWatchers = () => {
+	Object.keys(gearPresetSections).forEach((section) => {
+		const sec   = gearPresetSections[section];
+		const event = `change:${sec.repeating}:${sec.preset}`;
+		const rowRe = new RegExp(`^${sec.repeating}_([^_]+)_`);
+		on(event, (eventInfo) => {
+			if (debug_on_trace) console.log(`[${event}]`);
+			const m = (eventInfo.sourceAttribute || "").match(rowRe);
+			if (!m) return;
+			const p = `${sec.repeating}_${m[1]}_`;
+			getAttrs([p + sec.preset], (v) => { applyGearPreset(section, p, v[p + sec.preset] || ""); });
+		});
+		Array.from({ length: sec.staticRows }, (_, i) => i + 1).forEach((n) => {
+			const attr = sec.staticPreset.replace("{n}", n);
+			on(`change:${attr}`, () => {
+				if (debug_on_trace) console.log(`[change:${attr}]`);
+				getAttrs([attr], (v) => { applyGearPreset(section, "", v[attr] || "", n); });
+			});
+		});
 	});
-}
-
-/* ── Core: fill attrs for one utility gear row (repeating) ──────────── */
-function applyUtilityPreset(p, presetKey) {
-	const entry = presetKey ? utilityGearDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "utility_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "utility_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "utility_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one utility gear row (static utility1/2) ──── */
-function applyUtilityPresetStatic(index, presetKey) {
-	const entry = presetKey ? utilityGearDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`utility${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`utility${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`utility${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one survival gear row (repeating) ─────────── */
-function applySurvivalPreset(p, presetKey) {
-	const entry = presetKey ? survivalGearDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "survival_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "survival_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "survival_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one survival gear row (static survival1/2) ── */
-function applySurvivalPresetStatic(index, presetKey) {
-	const entry = presetKey ? survivalGearDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`survival${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`survival${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`survival${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one omnideck row (repeating) ──────────────── */
-function applyOmnideckPreset(p, presetKey) {
-	const entry = presetKey ? omnidecksDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "omnideck_name"]:       entry && entry.name_key ? tr(entry.name_key) : " ",
-		[p + "omnideck_rarity"]:     entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "omnideck_stability"]:  entry ? String(entry.stability) : " ",
-		[p + "omnideck_prog_slots"]: entry ? String(entry.program_slots) : " ",
-		[p + "omnideck_mod_slots"]:  entry ? String(entry.mod_slots) : " ",
-	});
-}
-
-/* ── Core: fill attrs for one entertainment row (repeating) ─────────── */
-function applyEntertainmentPreset(p, presetKey) {
-	const entry = presetKey ? entertainmentDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "entertainment_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "entertainment_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "entertainment_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one entertainment row (static entertainment1/2) */
-function applyEntertainmentPresetStatic(index, presetKey) {
-	const entry = presetKey ? entertainmentDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`entertainment${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`entertainment${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`entertainment${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one bots row (repeating) ─────────────────── */
-function applyBotsPreset(p, presetKey) {
-	const entry = presetKey ? botsDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "bots_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "bots_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "bots_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one bots row (static bots1/2) ─────────────── */
-function applyBotsPresetStatic(index, presetKey) {
-	const entry = presetKey ? botsDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`bots${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`bots${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`bots${index}_price`]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one drones row (repeating) ────────────────── */
-function applyDronesPreset(p, presetKey) {
-	const entry = presetKey ? dronesDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[p + "drones_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[p + "drones_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[p + "drones_price"]: gearPriceText(entry),
-	});
-}
-
-/* ── Core: fill attrs for one drones row (static drones1/2) ─────────── */
-function applyDronesPresetStatic(index, presetKey) {
-	const entry = presetKey ? dronesDataMap[presetKey] : null;
-																												
-	setAttrs({
-		[`drones${index}_effect`]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
-		[`drones${index}_rarity`]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
-		[`drones${index}_price`]: gearPriceText(entry),
-	});
-}
+};
+registerGearPresetWatchers();
 
 /* ── Off-school Strain surcharge ──────────────────────────────────
    Ghost Guide to the Arcane p.37: a spell cast outside your primary school
@@ -82543,390 +81964,6 @@ on("change:showracials " +
 	recalcArmorTotals
 );
 
-/* ── Armor preset select — repeating rows ───────────────────────────── */
-on("change:repeating_armorsmdr:armor_preset_mdr", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_armorsmdr:armor_preset_mdr]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_armorsmdr_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_armorsmdr_${m[1]}_`;
-	getAttrs([p + "armor_preset_mdr"], (v) => {
-		applyArmorPreset(p, v[p + "armor_preset_mdr"] || "");
-	});
-});
-
-/* ── Armor preset select — static row 1 ────────────────────────────── */
-on("change:armor1_preset_mdr", () => {
-	if (debug_on_trace) console.log("[change:armor1_preset_mdr]");
-	getAttrs(["armor1_preset_mdr"], (v) => {
-		applyArmorPresetStatic(1, v["armor1_preset_mdr"] || "");
-	});
-});
-
-/* ── Armor preset select — static row 2 ────────────────────────────── */
-on("change:armor2_preset_mdr", () => {
-	if (debug_on_trace) console.log("[change:armor2_preset_mdr]");
-	getAttrs(["armor2_preset_mdr"], (v) => {
-		applyArmorPresetStatic(2, v["armor2_preset_mdr"] || "");
-	});
-});
-
-/* ── Clothing preset select — repeating rows ────────────────────────── */
-on("change:repeating_clothinggear:clothing_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_clothinggear:clothing_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_clothinggear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_clothinggear_${m[1]}_`;
-	getAttrs([p + "clothing_preset"], (v) => {
-		applyClothingPreset(p, v[p + "clothing_preset"] || "");
-	});
-});
-
-/* ── Clothing preset select — static row 1 ─────────────────────────── */
-on("change:clothing1_preset", () => {
-	if (debug_on_trace) console.log("[change:clothing1_preset]");
-	getAttrs(["clothing1_preset"], (v) => {
-		applyClothingPresetStatic(1, v["clothing1_preset"] || "");
-	});
-});
-
-/* ── Clothing preset select — static row 2 ─────────────────────────── */
-on("change:clothing2_preset", () => {
-	if (debug_on_trace) console.log("[change:clothing2_preset]");
-	getAttrs(["clothing2_preset"], (v) => {
-		applyClothingPresetStatic(2, v["clothing2_preset"] || "");
-	});
-});
-
-/* ── Disguise preset select — repeating rows ────────────────────────── */
-on("change:repeating_disguisegear:disguise_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_disguisegear:disguise_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_disguisegear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_disguisegear_${m[1]}_`;
-	getAttrs([p + "disguise_preset"], (v) => {
-		applyDisguisePreset(p, v[p + "disguise_preset"] || "");
-	});
-});
-
-/* ── Disguise preset select — static row 1 ─────────────────────────── */
-on("change:disguise1_preset", () => {
-	if (debug_on_trace) console.log("[change:disguise1_preset]");
-	getAttrs(["disguise1_preset"], (v) => {
-		applyDisguisePresetStatic(1, v["disguise1_preset"] || "");
-	});
-});
-
-/* ── Disguise preset select — static row 2 ─────────────────────────── */
-on("change:disguise2_preset", () => {
-	if (debug_on_trace) console.log("[change:disguise2_preset]");
-	getAttrs(["disguise2_preset"], (v) => {
-		applyDisguisePresetStatic(2, v["disguise2_preset"] || "");
-	});
-});
-
-/* ── Bypass preset select — repeating rows ──────────────────────────── */
-on("change:repeating_bypassgear:bypass_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_bypassgear:bypass_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_bypassgear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_bypassgear_${m[1]}_`;
-	getAttrs([p + "bypass_preset"], (v) => {
-		applyBypassPreset(p, v[p + "bypass_preset"] || "");
-	});
-});
-
-/* ── Bypass preset select — static row 1 ───────────────────────────── */
-on("change:bypass1_preset", () => {
-	if (debug_on_trace) console.log("[change:bypass1_preset]");
-	getAttrs(["bypass1_preset"], (v) => {
-		applyBypassPresetStatic(1, v["bypass1_preset"] || "");
-	});
-});
-
-/* ── Bypass preset select — static row 2 ───────────────────────────── */
-on("change:bypass2_preset", () => {
-	if (debug_on_trace) console.log("[change:bypass2_preset]");
-	getAttrs(["bypass2_preset"], (v) => {
-		applyBypassPresetStatic(2, v["bypass2_preset"] || "");
-	});
-});
-
-/* ── Comms preset select — repeating rows ───────────────────────────── */
-on("change:repeating_commsgear:comms_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_commsgear:comms_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_commsgear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_commsgear_${m[1]}_`;
-	getAttrs([p + "comms_preset"], (v) => {
-		applyCommsPreset(p, v[p + "comms_preset"] || "");
-	});
-});
-
-/* ── Comms preset select — static row 1 ────────────────────────────── */
-on("change:comms1_preset", () => {
-	if (debug_on_trace) console.log("[change:comms1_preset]");
-	getAttrs(["comms1_preset"], (v) => {
-		applyCommsPresetStatic(1, v["comms1_preset"] || "");
-	});
-});
-
-/* ── Comms preset select — static row 2 ────────────────────────────── */
-on("change:comms2_preset", () => {
-	if (debug_on_trace) console.log("[change:comms2_preset]");
-	getAttrs(["comms2_preset"], (v) => {
-		applyCommsPresetStatic(2, v["comms2_preset"] || "");
-	});
-});
-
-/* ── Omni Device preset select — repeating rows ─────────────────────── */
-on("change:repeating_omnidevicegear:omnidevice_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_omnidevicegear:omnidevice_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_omnidevicegear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_omnidevicegear_${m[1]}_`;
-	getAttrs([p + "omnidevice_preset"], (v) => {
-		applyOmnidevicePreset(p, v[p + "omnidevice_preset"] || "");
-	});
-});
-
-/* ── Omni Device preset select — static row 1 ──────────────────────── */
-on("change:omnidevice1_preset", () => {
-	if (debug_on_trace) console.log("[change:omnidevice1_preset]");
-	getAttrs(["omnidevice1_preset"], (v) => {
-		applyOmnidevicePresetStatic(1, v["omnidevice1_preset"] || "");
-	});
-});
-
-/* ── Omni Device preset select — static row 2 ──────────────────────── */
-on("change:omnidevice2_preset", () => {
-	if (debug_on_trace) console.log("[change:omnidevice2_preset]");
-	getAttrs(["omnidevice2_preset"], (v) => {
-		applyOmnidevicePresetStatic(2, v["omnidevice2_preset"] || "");
-	});
-});
-
-/* ── Surveillance preset select — repeating rows ────────────────────── */
-on("change:repeating_surveillancegear:surveillance_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_surveillancegear:surveillance_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_surveillancegear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_surveillancegear_${m[1]}_`;
-	getAttrs([p + "surveillance_preset"], (v) => {
-		applySurveillancePreset(p, v[p + "surveillance_preset"] || "");
-	});
-});
-
-/* ── Surveillance preset select — static row 1 ─────────────────────── */
-on("change:surveillance1_preset", () => {
-	if (debug_on_trace) console.log("[change:surveillance1_preset]");
-	getAttrs(["surveillance1_preset"], (v) => {
-		applySurveillancePresetStatic(1, v["surveillance1_preset"] || "");
-	});
-});
-
-/* ── Surveillance preset select — static row 2 ─────────────────────── */
-on("change:surveillance2_preset", () => {
-	if (debug_on_trace) console.log("[change:surveillance2_preset]");
-	getAttrs(["surveillance2_preset"], (v) => {
-		applySurveillancePresetStatic(2, v["surveillance2_preset"] || "");
-	});
-});
-
-/* ── Arcane Supply preset select — repeating rows ───────────────────── */
-on("change:repeating_arcanesupplygear:arcanesupply_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_arcanesupplygear:arcanesupply_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_arcanesupplygear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_arcanesupplygear_${m[1]}_`;
-	getAttrs([p + "arcanesupply_preset"], (v) => {
-		applyArcanesupplyPreset(p, v[p + "arcanesupply_preset"] || "");
-	});
-});
-
-/* ── Arcane Supply preset select — static row 1 ────────────────────── */
-on("change:arcanesupply1_preset", () => {
-	if (debug_on_trace) console.log("[change:arcanesupply1_preset]");
-	getAttrs(["arcanesupply1_preset"], (v) => {
-		applyArcanesupplyPresetStatic(1, v["arcanesupply1_preset"] || "");
-	});
-});
-
-/* ── Arcane Supply preset select — static row 2 ────────────────────── */
-on("change:arcanesupply2_preset", () => {
-	if (debug_on_trace) console.log("[change:arcanesupply2_preset]");
-	getAttrs(["arcanesupply2_preset"], (v) => {
-		applyArcanesupplyPresetStatic(2, v["arcanesupply2_preset"] || "");
-	});
-});
-
-/* ── Medtech preset select — repeating rows ─────────────────────────── */
-on("change:repeating_medtechgear:medtech_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_medtechgear:medtech_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_medtechgear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_medtechgear_${m[1]}_`;
-	getAttrs([p + "medtech_preset"], (v) => {
-		applyMedtechPreset(p, v[p + "medtech_preset"] || "");
-	});
-});
-
-/* ── Strain compound preset select — repeating rows ─────────────────── */
-on("change:repeating_straingear:strain_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_straingear:strain_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_straingear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_straingear_${m[1]}_`;
-	getAttrs([p + "strain_preset"], (v) => {
-		applyStrainPreset(p, v[p + "strain_preset"] || "");
-	});
-});
-
-/* ── Pharma preset select — repeating rows ──────────────────────────── */
-on("change:repeating_pharmagear:pharma_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_pharmagear:pharma_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_pharmagear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_pharmagear_${m[1]}_`;
-	getAttrs([p + "pharma_preset"], (v) => {
-		applyPharmaPreset(p, v[p + "pharma_preset"] || "");
-	});
-});
-
-/* ── Utility Gear preset select — repeating rows ────────────────────── */
-on("change:repeating_utilitygear:utility_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_utilitygear:utility_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_utilitygear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_utilitygear_${m[1]}_`;
-	getAttrs([p + "utility_preset"], (v) => {
-		applyUtilityPreset(p, v[p + "utility_preset"] || "");
-	});
-});
-
-/* ── Utility Gear preset select — static row 1 ─────────────────────── */
-on("change:utility1_preset", () => {
-	if (debug_on_trace) console.log("[change:utility1_preset]");
-	getAttrs(["utility1_preset"], (v) => {
-		applyUtilityPresetStatic(1, v["utility1_preset"] || "");
-	});
-});
-
-/* ── Utility Gear preset select — static row 2 ─────────────────────── */
-on("change:utility2_preset", () => {
-	if (debug_on_trace) console.log("[change:utility2_preset]");
-	getAttrs(["utility2_preset"], (v) => {
-		applyUtilityPresetStatic(2, v["utility2_preset"] || "");
-	});
-});
-
-/* ── Survival Gear preset select — repeating rows ───────────────────── */
-on("change:repeating_survivalgear:survival_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_survivalgear:survival_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_survivalgear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_survivalgear_${m[1]}_`;
-	getAttrs([p + "survival_preset"], (v) => {
-		applySurvivalPreset(p, v[p + "survival_preset"] || "");
-	});
-});
-
-/* ── Survival Gear preset select — static row 1 ────────────────────── */
-on("change:survival1_preset", () => {
-	if (debug_on_trace) console.log("[change:survival1_preset]");
-	getAttrs(["survival1_preset"], (v) => {
-		applySurvivalPresetStatic(1, v["survival1_preset"] || "");
-	});
-});
-
-/* ── Survival Gear preset select — static row 2 ────────────────────── */
-on("change:survival2_preset", () => {
-	if (debug_on_trace) console.log("[change:survival2_preset]");
-	getAttrs(["survival2_preset"], (v) => {
-		applySurvivalPresetStatic(2, v["survival2_preset"] || "");
-	});
-});
-
-/* ── Entertainment preset select — repeating rows ───────────────────── */
-on("change:repeating_entertainmentgear:entertainment_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_entertainmentgear:entertainment_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_entertainmentgear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_entertainmentgear_${m[1]}_`;
-	getAttrs([p + "entertainment_preset"], (v) => {
-		applyEntertainmentPreset(p, v[p + "entertainment_preset"] || "");
-	});
-});
-
-/* ── Entertainment preset select — static row 1 ────────────────────── */
-on("change:entertainment1_preset", () => {
-	if (debug_on_trace) console.log("[change:entertainment1_preset]");
-	getAttrs(["entertainment1_preset"], (v) => {
-		applyEntertainmentPresetStatic(1, v["entertainment1_preset"] || "");
-	});
-});
-
-/* ── Entertainment preset select — static row 2 ────────────────────── */
-on("change:entertainment2_preset", () => {
-	if (debug_on_trace) console.log("[change:entertainment2_preset]");
-	getAttrs(["entertainment2_preset"], (v) => {
-		applyEntertainmentPresetStatic(2, v["entertainment2_preset"] || "");
-	});
-});
-
-/* ── Bots preset select — repeating rows ────────────────────────────── */
-on("change:repeating_botsgear:bots_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_botsgear:bots_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_botsgear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_botsgear_${m[1]}_`;
-	getAttrs([p + "bots_preset"], (v) => {
-		applyBotsPreset(p, v[p + "bots_preset"] || "");
-	});
-});
-
-/* ── Bots preset select — static row 1 ──────────────────────────────── */
-on("change:bots1_preset", () => {
-	if (debug_on_trace) console.log("[change:bots1_preset]");
-	getAttrs(["bots1_preset"], (v) => {
-		applyBotsPresetStatic(1, v["bots1_preset"] || "");
-	});
-});
-
-/* ── Bots preset select — static row 2 ──────────────────────────────── */
-on("change:bots2_preset", () => {
-	if (debug_on_trace) console.log("[change:bots2_preset]");
-	getAttrs(["bots2_preset"], (v) => {
-		applyBotsPresetStatic(2, v["bots2_preset"] || "");
-	});
-});
-
-/* ── Drones preset select — repeating rows ───────────────────────────── */
-on("change:repeating_dronesgear:drones_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_dronesgear:drones_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_dronesgear_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_dronesgear_${m[1]}_`;
-	getAttrs([p + "drones_preset"], (v) => {
-		applyDronesPreset(p, v[p + "drones_preset"] || "");
-	});
-});
-
-/* ── Drones preset select — static row 1 ────────────────────────────── */
-on("change:drones1_preset", () => {
-	if (debug_on_trace) console.log("[change:drones1_preset]");
-	getAttrs(["drones1_preset"], (v) => {
-		applyDronesPresetStatic(1, v["drones1_preset"] || "");
-	});
-});
-
-/* ── Drones preset select — static row 2 ────────────────────────────── */
-on("change:drones2_preset", () => {
-	if (debug_on_trace) console.log("[change:drones2_preset]");
-	getAttrs(["drones2_preset"], (v) => {
-		applyDronesPresetStatic(2, v["drones2_preset"] || "");
-	});
-});
-
 /* ── Vehicle preset select — repeating rows ─────────────────────────── */
 on("change:repeating_vehiclegear:vehicle_preset", (eventInfo) => {
 	if (debug_on_trace) console.log("[change:repeating_vehiclegear:vehicle_preset]");
@@ -83516,17 +82553,6 @@ on("change:repeating_omnidecksmdr:omnideck_skill_mdr", function(eventInfo) {
 			const displayAttr = `repeating_omnidecksmdr_${repeatingId}_omnideck_skill_mdr_display`;
 			setAttrs({ [displayAttr]: skillValue });
 		});
-	});
-});
-
-/* ── Omnideck preset select — repeating rows ────────────────────────── */
-on("change:repeating_omnidecksmdr:omnideck_preset", (eventInfo) => {
-	if (debug_on_trace) console.log("[change:repeating_omnidecksmdr:omnideck_preset]");
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_omnidecksmdr_([^_]+)_/);
-	if (!m) return;
-	const p = `repeating_omnidecksmdr_${m[1]}_`;
-	getAttrs([p + "omnideck_preset"], (v) => {
-		applyOmnideckPreset(p, v[p + "omnideck_preset"] || "");
 	});
 });
 

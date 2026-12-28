@@ -22,6 +22,9 @@
  *       strength, a row whose _lockflag is 1 and box unticked keeps --cs_opacity_locked on its label, flavor and description, and a
  *       chosen Perk or Flaw row takes --cs_perk_row_chosen_bg or --cs_flaw_row_chosen_bg and nothing else; the dark text gives
  *       4.5:1 on both chosen colours.
+ *   C8  every chosen row differs from its unchosen row by at least 1.35:1 (Todo 162, ruled by Kameron 2026-12-28), so the highlight
+ *       stays visible: the eight ancestry palettes, the three career types and the Perk and Flaw rows. Toward white the light rows
+ *       reached only 1.10:1; 15% toward black gives 1.37 to 1.41.
  * Usage: node test_ancestry_contrast.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -98,5 +101,18 @@ for (const k of ["perk", "flaw"]) {
 	const x = ratio(rootVar(`cs_${k}_txt_dark`), rootVar(`cs_${k}_row_chosen_bg`));
 	if (!(x >= 4.5)) fails.push(`C7 ${k} text on its chosen row is ${x.toFixed(2)}:1`);
 }
+/* ── C8 ── */
+const SHIFT_MIN = 1.35;
+let shifts = 0;
+for (const r of "alteri draevi feran human khadra kitsu lyranni veyra".split(" ")) {
+	const block = css.match(new RegExp(`input\\[name="attr_showracials"\\]\\[value="${r}"\\] ~ \\* \\{([^{}]*--at_[^{}]*)\\}`));
+	if (!block) continue;
+	const role = Object.fromEntries([...block[1].matchAll(/--at_(\w+):\s*var\(--(as_\w+)\)/g)].map((x) => [x[1], x[2]]));
+	const x = ratio(vars[role.row_bg], vars[role.row_chosen_bg]); shifts++;
+	if (!(x >= SHIFT_MIN)) fails.push(`C8 ${r}: a chosen row differs from an unchosen one by ${x.toFixed(2)}:1, below ${SHIFT_MIN}:1`);
+}
+for (const t of ["arcane", "core", "specialist"]) { const x = ratio(rootVar(`ct_${t}_bg_color`), rootVar(`ct_${t}_ac_color`)); shifts++; if (!(x >= SHIFT_MIN)) fails.push(`C8 ${t} careers: a chosen row differs by ${x.toFixed(2)}:1, below ${SHIFT_MIN}:1`); }
+for (const k of ["perk", "flaw"]) { const x = ratio(rootVar(`cs_${k}_row_bg`), rootVar(`cs_${k}_row_chosen_bg`)); shifts++; if (!(x >= SHIFT_MIN)) fails.push(`C8 ${k}s: a chosen row differs by ${x.toFixed(2)}:1, below ${SHIFT_MIN}:1`); }
+if (shifts !== 13) fails.push(`C8 measured ${shifts} chosen-row shifts, expected 13`);
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
-console.log(`PASS — ${checked} Ancestry tab color pairs at their floors (4.5:1 text, 3:1 the toolbar ticks), the talent, Perk and Flaw states as ruled, no unopened comment closers`);
+console.log(`PASS — ${checked} Ancestry tab color pairs at their floors (4.5:1 text, 3:1 the toolbar ticks), the talent, Perk and Flaw states as ruled, every chosen row at least 1.35:1 from its unchosen row, no unopened comment closers`);

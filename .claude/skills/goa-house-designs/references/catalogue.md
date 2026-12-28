@@ -116,13 +116,14 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Toggle buttons in a repeating row:** one hidden input holding a combined value with the buttons as immediate siblings, `[value="X"] + button` (`attr_attack_mode_toggle` with `sheet-roll-impale` / `sheet-roll-noimpale`). Two toggle inputs do not work.
 
 ## A talent's state: chosen, available, locked
-- **Chosen:** the row takes a chosen colour, and nothing else marks it but the ticked box, read with `.sheet-talent-row:has(> input.sheet-talent-checkbox:checked)` (Career tab: `.sheet-career-talent-row:has(> input.sheet-career-talent-checkbox:checked)`). The Ancestry tab's colour is `--at_row_chosen_bg`, one palette entry per ancestry (`--as_<ancestry>_row_chosen_color`: the row colour 35% toward white on a light row, toward black on a dark one); the Career tab's is `--ct_row_chosen_bg`, set per career type on the tier from its Accent - Complimentary (Todo 148, ruled by Kameron 2026-12-28).
+- **Chosen:** the row takes a chosen colour, and nothing else marks it but the ticked box, read with `.sheet-talent-row:has(> input.sheet-talent-checkbox:checked)` (Career tab: `.sheet-career-talent-row:has(> input.sheet-career-talent-checkbox:checked)`). The Ancestry tab's colour is `--at_row_chosen_bg`, one palette entry per ancestry (`--as_<ancestry>_row_chosen_color`: the row colour 15% toward black on the near-white rows, Alteri, Draevi, Feran and Lyranni (14%, to keep its text at 4.5:1); 35% toward black on the dark rows, Khadra, Kitsu and Veyra; 35% toward white on Human's mid-grey row, which already shifted 1.53:1. Going lighter could not show on the near-white rows: 1.10:1); the Career tab's is `--ct_row_chosen_bg`, set per career type on the tier from its Accent - Complimentary (Todo 148, ruled by Kameron 2026-12-28).
 - **Available:** full strength, never dimmed. Dimmed text was 2.7 to 3.9:1 against 4.5:1.
 - **Locked** (prerequisite unmet, `_enabled` 0, or the top tier locked out): dimmed with `--cs_opacity_locked`; WCAG exempts an inactive control.
-- **Perks and Flaws** take the same states (Todo 161): the chosen colours `--cs_perk_row_chosen_bg` and `--cs_flaw_row_chosen_bg`, and the dim for a row whose `_lockflag` is 1 (the slots, the creation lock, or a Flaw the character cannot take).
+- **Perks and Flaws** take the same states (Todo 161): the chosen colours `--cs_perk_row_chosen_bg` and `--cs_flaw_row_chosen_bg` (15% toward black), and the dim for a row whose `_lockflag` is 1 (the slots, the creation lock, or a Flaw the character cannot take).
 - **No bar, border or shadow** (Kameron, 2026-12-28). Item 148 added a `box-shadow` accent bar that was no existing design, and Kameron had it removed. A visual element the sheet does not already have is a new design: ask before adding it, even inside an approved mockup.
 - **Don't:** dim the talents not chosen to show which are chosen.
-- **Check:** `test_ancestry_contrast.js` C2, C6 and C7.
+- **A chosen row must stand out from an unchosen one by at least 1.35:1** (Todo 162, ruled by Kameron 2026-12-28), with its text still at 4.5:1.
+- **Check:** `test_ancestry_contrast.js` C2, C6, C7 and C8.
 
 ## A gear section
 - **Template:** `Documentation/Templates/GoA_Gear_Section_Template.md`. A section carries `.sheet-gear-collapsible`, which gives its rows the shared row rule (D5); write no per-section row or fieldset CSS (`test_gear_rows.js`).

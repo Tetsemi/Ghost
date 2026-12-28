@@ -120,6 +120,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Available:** full strength, never dimmed. Dimmed text was 2.7 to 3.9:1 against 4.5:1.
 - **Locked** (prerequisite unmet, `_enabled` 0, or the top tier locked out): dimmed with `--cs_opacity_locked`; WCAG exempts an inactive control.
 - **Perks and Flaws** take the same states (Todo 161): the chosen colours `--cs_perk_row_chosen_bg` and `--cs_flaw_row_chosen_bg`, the bar in `--cs_perk_border_accent` or `--cs_flaw_border_accent`, and the dim for a row whose `_lockflag` is 1 (the slots, the creation lock, or a Flaw the character cannot take).
+- **The bar is one inset shadow** (`box-shadow: inset 4px 0 0 <colour>`), nothing outside the row: every row already has a 1px border in that colour, and an outer `0 0 0 1px` ring pushed a chosen row 1px past its neighbours (Kameron's sandbox test, 2026-12-28).
 - **Don't:** dim the talents not chosen to show which are chosen.
 - **Check:** `test_ancestry_contrast.js` C2, C6 and C7.
 

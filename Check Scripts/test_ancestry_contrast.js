@@ -21,7 +21,8 @@
  *   C7  the Perks and Flaws rows take the same states (Todo 161, 2026-12-28): the tab sets the label and description to full
  *       strength, a row whose _lockflag is 1 and box unticked keeps --cs_opacity_locked on its label, flavor and description, and a
  *       chosen Perk or Flaw row takes --cs_perk_row_chosen_bg or --cs_flaw_row_chosen_bg with an accent bar in its border accent;
- *       the dark text gives 4.5:1 on both chosen colours.
+ *       the dark text gives 4.5:1 on both chosen colours. On every tab the chosen row's bar is one inset shadow, nothing outside
+ *       the row, so a chosen row lines up with its neighbours.
  * Usage: node test_ancestry_contrast.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -84,6 +85,9 @@ for (const t of ["arcane", "core", "specialist"]) {
 	const x = ratio(rootVar(`ct_${t}_txt_color_light`), rootVar(`ct_${t}_ac_color`));
 	if (!(x >= 4.5)) fails.push(`C6 ${t} light text on its chosen row is ${x.toFixed(2)}:1`);
 }
+/* C6 and C7: the bar stays inside the row. A spread shadow outside it (0 0 0 1px) pushed a chosen row 1px past the rows around it
+   (Kameron's sandbox test of Todo 161, 2026-12-28); every row already has a 1px border in that colour. */
+for (const r of rulesC) if (r.sel.includes(":has(> input.sheet-") && /box-shadow:[^;]*,/.test(r.body)) fails.push(`C6 a chosen row's box-shadow draws outside the row: ${r.sel.split(",")[0].trim().slice(-90)}`);
 /* ── C7 ── */
 const pfFull = rulesC.find((r) => r.sel.split(",").map((q) => q.trim()).join("|") === [".sheet-talent-label", ".sheet-talent-description"].map((k) => ".ui-dialog .tab-content .charsheet .sheet-perks-flaws " + k).join("|"));
 if (!pfFull || !/opacity:\s*1;/.test(pfFull.body)) fails.push("C7 the Perks and Flaws tab does not set its label and description to full strength");

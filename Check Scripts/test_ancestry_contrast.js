@@ -18,6 +18,10 @@
  *       takes the chosen colour and an accent bar through :has(); each career type sets --ct_row_chosen_bg to its Accent -
  *       Complimentary, which gives its light text 4.5:1, and --ct_row_chosen_border to its Accent - Contrast. A talent that
  *       cannot be taken keeps its dim: WCAG exempts an inactive control.
+ *   C7  the Perks and Flaws rows take the same states (Todo 161, 2026-12-28): the tab sets the label and description to full
+ *       strength, a row whose _lockflag is 1 and box unticked keeps --cs_opacity_locked on its label, flavor and description, and a
+ *       chosen Perk or Flaw row takes --cs_perk_row_chosen_bg or --cs_flaw_row_chosen_bg with an accent bar in its border accent;
+ *       the dark text gives 4.5:1 on both chosen colours.
  * Usage: node test_ancestry_contrast.js ghost_of_arcadia.html [ghost_of_arcadia.css]
  */
 const fs = require("fs");
@@ -80,5 +84,16 @@ for (const t of ["arcane", "core", "specialist"]) {
 	const x = ratio(rootVar(`ct_${t}_txt_color_light`), rootVar(`ct_${t}_ac_color`));
 	if (!(x >= 4.5)) fails.push(`C6 ${t} light text on its chosen row is ${x.toFixed(2)}:1`);
 }
+/* ── C7 ── */
+const pfFull = rulesC.find((r) => r.sel.split(",").map((q) => q.trim()).join("|") === [".sheet-talent-label", ".sheet-talent-description"].map((k) => ".ui-dialog .tab-content .charsheet .sheet-perks-flaws " + k).join("|"));
+if (!pfFull || !/opacity:\s*1;/.test(pfFull.body)) fails.push("C7 the Perks and Flaws tab does not set its label and description to full strength");
+const pfLock = rulesC.find((r) => r.sel.includes('.sheet-perks-flaws input[name$="_lockflag"][value="1"] ~ input[type="checkbox"].sheet-talent-checkbox:not(:checked) ~ .sheet-talent-label') && /opacity:\s*var\(--cs_opacity_locked\)/.test(r.body));
+if (!pfLock || pfLock.sel.split(",").length !== 3) fails.push("C7 a Perk or Flaw that cannot be taken is not kept dim on its label, flavor and description");
+for (const k of ["perk", "flaw"]) {
+	const r = rulesC.find((x) => x.sel === `.ui-dialog .tab-content .charsheet .sheet-${k}s .sheet-talent-row:has(> input.sheet-talent-checkbox:checked)`);
+	if (!r || !r.body.includes(`background-color: var(--cs_${k}_row_chosen_bg);`) || !r.body.includes(`inset 4px 0 0 var(--cs_${k}_border_accent)`)) { fails.push(`C7 the chosen ${k} row rule is missing or does not use its chosen colour and border accent`); continue; }
+	const x = ratio(rootVar(`cs_${k}_txt_dark`), rootVar(`cs_${k}_row_chosen_bg`));
+	if (!(x >= 4.5)) fails.push(`C7 ${k} text on its chosen row is ${x.toFixed(2)}:1`);
+}
 if (fails.length) { console.log(`FAIL — ${fails.length}:`); fails.forEach((f) => console.log("   " + f)); process.exit(1); }
-console.log(`PASS — ${checked} Ancestry tab color pairs at their floors (4.5:1 text, 3:1 the toolbar ticks), the talent states as ruled, no unopened comment closers`);
+console.log(`PASS — ${checked} Ancestry tab color pairs at their floors (4.5:1 text, 3:1 the toolbar ticks), the talent, Perk and Flaw states as ruled, no unopened comment closers`);

@@ -128,6 +128,7 @@
 		--cs_perk_border_accent: #198450;  /* darker green border accent on talent rows */
 		--cs_perk_header_bg:     #4a9c5e;
 		--cs_perk_row_bg:        #aaf0c9;
+		--cs_perk_row_chosen_bg: #c8f5dc;  /* a chosen Perk (Todo 161): the row colour 35% toward white */
 		--cs_perk_txt_dark:      #0f2d1f;
 
 	/* Flaws palette -- intentional red identity, not theme-dependent */
@@ -137,6 +138,7 @@
 		--cs_flaw_border_accent: #b24545;  /* darker red border accent, parallel to cs_perk_accent */
 		--cs_flaw_header_bg:     #f2bcbc;
 		--cs_flaw_row_bg:        #ffd6d6;
+		--cs_flaw_row_chosen_bg: #ffe4e4;  /* a chosen Flaw (Todo 161): the row colour 35% toward white */
 		--cs_flaw_txt_dark:      #2d0f0f;
 
 	/* ============================================================ */
@@ -13272,6 +13274,27 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	margin: 0;
 	padding: 0;
 	line-height: 1.22;
+}
+
+/* Perk and Flaw states (Todo 161, ruled by Kameron 2026-12-28, as the talents of item 148): a chosen row takes its chosen colour and an
+   accent bar in its border accent; an available one shows at full strength, overriding the shared label and description dim; one that
+   cannot be taken (_lockflag 1: the slots or the creation lock, or a Flaw it is not eligible for) keeps --cs_opacity_locked */
+.ui-dialog .tab-content .charsheet .sheet-perks-flaws .sheet-talent-label,
+.ui-dialog .tab-content .charsheet .sheet-perks-flaws .sheet-talent-description {
+	opacity: 1;
+}
+.ui-dialog .tab-content .charsheet .sheet-perks-flaws input[name$="_lockflag"][value="1"] ~ input[type="checkbox"].sheet-talent-checkbox:not(:checked) ~ .sheet-talent-label,
+.ui-dialog .tab-content .charsheet .sheet-perks-flaws input[name$="_lockflag"][value="1"] ~ input[type="checkbox"].sheet-talent-checkbox:not(:checked) ~ .sheet-talent-flavor,
+.ui-dialog .tab-content .charsheet .sheet-perks-flaws input[name$="_lockflag"][value="1"] ~ input[type="checkbox"].sheet-talent-checkbox:not(:checked) ~ .sheet-talent-description {
+	opacity: var(--cs_opacity_locked);
+}
+.ui-dialog .tab-content .charsheet .sheet-perks .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) {
+	background-color: var(--cs_perk_row_chosen_bg);
+	box-shadow: inset 4px 0 0 var(--cs_perk_border_accent), 0 0 0 1px var(--cs_perk_border_accent);
+}
+.ui-dialog .tab-content .charsheet .sheet-flaws .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) {
+	background-color: var(--cs_flaw_row_chosen_bg);
+	box-shadow: inset 4px 0 0 var(--cs_flaw_border_accent), 0 0 0 1px var(--cs_flaw_border_accent);
 }
 
 /* ----------------------- Perks and Flaws - End ------------------------------- */

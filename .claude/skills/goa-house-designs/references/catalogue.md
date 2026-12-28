@@ -119,8 +119,9 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Chosen:** the row takes a chosen colour and an accent bar, read with `.sheet-talent-row:has(> input.sheet-talent-checkbox:checked)` (Career tab: `.sheet-career-talent-row:has(> input.sheet-career-talent-checkbox:checked)`). The Ancestry tab's colour is `--at_row_chosen_bg`, one palette entry per ancestry (`--as_<ancestry>_row_chosen_color`: the row colour 35% toward white on a light row, toward black on a dark one); the Career tab's is `--ct_row_chosen_bg` and `--ct_row_chosen_border`, set per career type on the tier from its Accent - Complimentary and Accent - Contrast (Todo 148, ruled by Kameron 2026-12-28).
 - **Available:** full strength, never dimmed. Dimmed text was 2.7 to 3.9:1 against 4.5:1.
 - **Locked** (prerequisite unmet, `_enabled` 0, or the top tier locked out): dimmed with `--cs_opacity_locked`; WCAG exempts an inactive control.
-- **Don't:** dim the talents not chosen to show which are chosen. The Perks and Flaws rows still do (item 161).
-- **Check:** `test_ancestry_contrast.js` C2 and C6.
+- **Perks and Flaws** take the same states (Todo 161): the chosen colours `--cs_perk_row_chosen_bg` and `--cs_flaw_row_chosen_bg`, the bar in `--cs_perk_border_accent` or `--cs_flaw_border_accent`, and the dim for a row whose `_lockflag` is 1 (the slots, the creation lock, or a Flaw the character cannot take).
+- **Don't:** dim the talents not chosen to show which are chosen.
+- **Check:** `test_ancestry_contrast.js` C2, C6 and C7.
 
 ## A gear section
 - **Template:** `Documentation/Templates/GoA_Gear_Section_Template.md`. A section carries `.sheet-gear-collapsible`, which gives its rows the shared row rule (D5); write no per-section row or fieldset CSS (`test_gear_rows.js`).

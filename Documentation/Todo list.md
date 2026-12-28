@@ -16,7 +16,7 @@ Chapters 1 to 3 (setting) have no open items of their own: district detail is un
 
 ### Chapter 4 — Character Creation
 
-- **161.** **The Perks and Flaws rows still dim what is not chosen (found 2026-12-28, building item 148).** They share `.sheet-talent-label` and `.sheet-talent-description` with the Ancestry tab, whose default dim (`--cs_opacity_dim`) item 148 lifted only on the Ancestry tab, so an unticked Perk or Flaw still reads at 0.6, the same failure the talents had. Kameron to decide whether they take the same treatment.
+- **161.** **The Perks and Flaws rows still dim what is not chosen (found 2026-12-28, building item 148).** They share `.sheet-talent-label` and `.sheet-talent-description` with the Ancestry tab, whose default dim (`--cs_opacity_dim`) item 148 lifted only on the Ancestry tab, so an unticked Perk or Flaw still reads at 0.6, the same failure the talents had. Kameron to decide whether they take the same treatment. **Built 2026-12-28, awaiting the sandbox test (Kameron: yes, the same treatment):** a chosen Perk or Flaw takes `--cs_perk_row_chosen_bg` (`#c8f5dc`) or `--cs_flaw_row_chosen_bg` (`#ffe4e4`), the row colour 35% toward white, and an accent bar in its border accent; the text is 12.4 and 14.7:1 on them. An available one shows at full strength, and one whose `_lockflag` is 1 (the slots full, the creation lock, or a Flaw it cannot take) keeps `--cs_opacity_locked`. `test_ancestry_contrast.js` C7.
 
 ### Chapter 5 — Ancestries
 

@@ -152,6 +152,7 @@
 		--as_alteri_head_end_color: #44586f;
 		--as_alteri_head_start_color: var(--as_alteri_txt_color_dark);
 		--as_alteri_head_text_color: var(--as_alteri_txt_color_light);
+		--as_alteri_row_chosen_color: #ced9e3;  /* Ancestry tab chosen talent row (Todo 148): the row colour 35% toward white, its dark text */
 		--as_alteri_txt_color_dark:  #1f262e;  /* Text - Dark */ /* Cold obsidian & twilight */
 		--as_alteri_txt_color_light: #e2eaf0;  /* Text - Light */ /* Moonlit white & luminous mist */
 
@@ -162,6 +163,7 @@
 		--as_draevi_head_end_color: var(--as_draevi_ac_color);
 		--as_draevi_head_start_color: var(--as_draevi_txt_color_dark);
 		--as_draevi_head_text_color: var(--as_draevi_txt_color_light);
+		--as_draevi_row_chosen_color: #efece2;  /* Ancestry tab chosen talent row (Todo 148): the row colour 35% toward white, its dark text */
 		--as_draevi_txt_color_dark:  #353b3f;  /* Text - Dark */ /* Deep tattoo ink & charcoal */
 		--as_draevi_txt_color_light: #fdfcf0;  /* Text - Light */ /* Bleached bone & desert light */
 
@@ -172,6 +174,7 @@
 		--as_feran_head_end_color: var(--as_feran_ac_color);
 		--as_feran_head_start_color: var(--as_feran_txt_color_dark);
 		--as_feran_head_text_color: var(--as_feran_txt_color_light);
+		--as_feran_row_chosen_color: #dcccae;  /* Ancestry tab chosen talent row (Todo 148): the row colour 35% toward white, its dark text */
 		--as_feran_txt_color_dark:  #1a1c1e;  /* Text - Dark */ /* Smudged ink & midnight marking */
 		--as_feran_txt_color_light: #f4ede0;  /* Text - Light */ /* Soft tawny & lowlight reflection */
 
@@ -182,6 +185,7 @@
 		--as_human_head_end_color:  #646d76;  /* Ancestry tab header gradient end; 4.5:1 with txt_color_light */
 		--as_human_head_start_color: var(--as_human_txt_color_dark);
 		--as_human_head_text_color: var(--as_human_txt_color_light);
+		--as_human_row_chosen_color: #b6bcc2;  /* Ancestry tab chosen talent row (Todo 148): the row colour 35% toward white, its dark text */
 		--as_human_txt_color_dark:  #121416;  /* Text - Dark */ /* Asphalt black & boardroom deeps */
 		--as_human_txt_color_light: #f2f4f5;  /* Text - Light */ /* Pure grit & high-contrast drive */
 
@@ -192,7 +196,7 @@
 		--as_khadra_head_end_color: var(--as_khadra_ac_color);
 		--as_khadra_head_start_color: var(--as_khadra_txt_color_dark);
 		--as_khadra_head_text_color: var(--as_khadra_txt_color_light);
-		--as_khadra_toggle_bg_color: #b98669;  /* Ancestry tab prereq toggle; 4.5:1 with txt_color_dark */
+		--as_khadra_row_chosen_color: #2b3137;  /* Ancestry tab chosen talent row (Todo 148): the row colour 35% toward black, its light text */
 		--as_khadra_txt_color_dark:  #2a211b;  /* Text - Dark */ /* Burnt umber & deep-buried obsidian */
 		--as_khadra_txt_color_light: #f7ece6;  /* Text - Light */ /* Polished granite & sun-burnished dust */
 
@@ -204,6 +208,7 @@
 		--as_kitsu_head_start_color: var(--as_kitsu_txt_color_dark);
 		--as_kitsu_head_text_color: var(--as_kitsu_txt_color_light);
 		--as_kitsu_row_bg_color:    #a85231;  /* Ancestry tab trait and talent rows; 4.5:1 with txt_color_light */
+		--as_kitsu_row_chosen_color: #6d3520;  /* Ancestry tab chosen talent row (Todo 148): the row colour 35% toward black, its light text */
 		--as_kitsu_txt_color_dark:  #21110a;  /* Text - Dark */ /* Dark mahogany & hidden motive */
 		--as_kitsu_txt_color_light: #f8efeb;  /* Text - Light */ /* Static silver & whispered mist */
 
@@ -215,6 +220,7 @@
 		--as_lyranni_head_end_color: var(--as_lyranni_deep_color);
 		--as_lyranni_head_start_color: #2f3247;
 		--as_lyranni_head_text_color: var(--as_lyranni_txt_color_light);
+		--as_lyranni_row_chosen_color: #e8ecee;  /* Ancestry tab chosen talent row (Todo 148): the row colour 35% toward white, its dark text */
 		--as_lyranni_txt_color_dark:  #4a4e69;  /* Text - Dark */ /* Deep sapphire & onyx depth */
 		--as_lyranni_txt_color_light: #f8f9fa;  /* Text - Light */ /* Spectral sheen & silver-touch */
 
@@ -225,6 +231,7 @@
 		--as_veyra_head_end_color: #4b525a;
 		--as_veyra_head_start_color: var(--as_veyra_txt_color_dark);
 		--as_veyra_head_text_color: var(--as_veyra_txt_color_light);
+		--as_veyra_row_chosen_color: #323739;  /* Ancestry tab chosen talent row (Todo 148): the row colour 35% toward black, its light text */
 		--as_veyra_txt_color_dark:  #1c1e21;  /* Text - Dark */ /* Old wire & mapped memory black */
 		--as_veyra_txt_color_light: #e1e8ed;  /* Text - Light */ /* Filter-dust & ghost of breath */
 
@@ -3560,20 +3567,22 @@ select[name="attr_damage_bonus"] {
 }
 
 /* ── Ancestry Talent States ───────────────────────────────────────────────────
-   Available (enabled, unchecked, not locked) → checkbox 100%, text dim
-   Chosen    (enabled, checked,   not locked) → checkbox 100%, text 100%
+   Available (enabled, unchecked, not locked) → checkbox 100%, text 100% (Todo 148: dimmed text was 2.7 to 3.9:1)
+   Chosen    (enabled, checked,   not locked) → checkbox 100%, text 100%, the row in --at_row_chosen_bg with an accent bar
    Prereq-locked-in (checked, lockflag=1)     → checkbox locked/dim, text 100%
    Not enabled (_enabled=0)                   → checkbox locked/dim, text dim
    Tier 4 locked out (lockflag=1, unchecked)  → checkbox locked/dim, text dim
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Available: enabled, not locked, not chosen — dim text, full checkbox */
-.ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-talent-checkbox ~ .sheet-talent-label,
-.ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-talent-checkbox ~ .sheet-talent-description {
-	opacity: var(--cs_opacity_dim);
+/* Available: shown at full strength (Todo 148). The Ancestry tab overrides the shared label, description and prereq dim below, which the
+   Perks and Flaws rows keep; only a talent that cannot be taken is dimmed. */
+.ui-dialog .tab-content .charsheet .sheet-ancestry-talents .sheet-talent-label,
+.ui-dialog .tab-content .charsheet .sheet-ancestry-talents .sheet-talent-description,
+.ui-dialog .tab-content .charsheet .sheet-ancestry-talents .sheet-talent-prereq {
+	opacity: 1;
 }
 
-/* Chosen: checked, not locked — full text (overrides dim above) */
+/* Chosen: checked, not locked — full text */
 .ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-talent-checkbox:checked ~ .sheet-talent-label,
 .ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-talent-checkbox:checked ~ .sheet-talent-description,
 .ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-talent-checkbox:checked ~ .sheet-talent-prereq {
@@ -3813,6 +3822,7 @@ select[name="attr_damage_bonus"] {
 	--at_head_start:   var(--as_alteri_head_start_color);
 	--at_head_text:    var(--as_alteri_head_text_color);
 	--at_row_bg:       var(--as_alteri_bg_color);
+	--at_row_chosen_bg: var(--as_alteri_row_chosen_color);
 	--at_row_text:     var(--as_alteri_txt_color_dark);
 	--at_section_bg:   var(--as_alteri_bg_color);
 	--at_section_text: var(--as_alteri_txt_color_dark);
@@ -3827,6 +3837,7 @@ select[name="attr_damage_bonus"] {
 	--at_head_start:   var(--as_draevi_head_start_color);
 	--at_head_text:    var(--as_draevi_head_text_color);
 	--at_row_bg:       var(--as_draevi_bg_color);
+	--at_row_chosen_bg: var(--as_draevi_row_chosen_color);
 	--at_row_text:     var(--as_draevi_txt_color_dark);
 	--at_section_bg:   var(--as_draevi_bg_color);
 	--at_section_text: var(--as_draevi_txt_color_dark);
@@ -3841,6 +3852,7 @@ select[name="attr_damage_bonus"] {
 	--at_head_start:   var(--as_feran_head_start_color);
 	--at_head_text:    var(--as_feran_head_text_color);
 	--at_row_bg:       var(--as_feran_bg_color);
+	--at_row_chosen_bg: var(--as_feran_row_chosen_color);
 	--at_row_text:     var(--as_feran_txt_color_dark);
 	--at_section_bg:   var(--as_feran_bg_color);
 	--at_section_text: var(--as_feran_txt_color_dark);
@@ -3855,6 +3867,7 @@ select[name="attr_damage_bonus"] {
 	--at_head_start:   var(--as_human_head_start_color);
 	--at_head_text:    var(--as_human_head_text_color);
 	--at_row_bg:       var(--as_human_ac_color);
+	--at_row_chosen_bg: var(--as_human_row_chosen_color);
 	--at_row_text:     var(--as_human_txt_color_dark);
 	--at_section_bg:   var(--as_human_bg_color);
 	--at_section_text: var(--as_human_txt_color_dark);
@@ -3863,16 +3876,17 @@ select[name="attr_damage_bonus"] {
 
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="khadra"] ~ * {
 	--at_body_bg:      var(--as_khadra_bg_color);
-	--at_body_text:    var(--as_khadra_txt_color_dark);
+	--at_body_text:    var(--as_khadra_txt_color_light);  /* light, as the other seven: dark on the copper was 2.93:1 (Todo 148) */
 	--at_border:       var(--as_khadra_dc_color);
 	--at_head_end:     var(--as_khadra_head_end_color);
 	--at_head_start:   var(--as_khadra_head_start_color);
 	--at_head_text:    var(--as_khadra_head_text_color);
 	--at_row_bg:       var(--as_khadra_ac_color);
+	--at_row_chosen_bg: var(--as_khadra_row_chosen_color);
 	--at_row_text:     var(--as_khadra_txt_color_light);
 	--at_section_bg:   var(--as_khadra_bg_color);
 	--at_section_text: var(--as_khadra_txt_color_dark);
-	--at_toggle_bg:    var(--as_khadra_toggle_bg_color);
+	--at_toggle_bg:    var(--as_khadra_ac_color);  /* basalt, as the light body text needs (Todo 148); was a lighter copper for dark text */
 }
 
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value="kitsu"] ~ * {
@@ -3883,6 +3897,7 @@ select[name="attr_damage_bonus"] {
 	--at_head_start:   var(--as_kitsu_head_start_color);
 	--at_head_text:    var(--as_kitsu_head_text_color);
 	--at_row_bg:       var(--as_kitsu_row_bg_color);
+	--at_row_chosen_bg: var(--as_kitsu_row_chosen_color);
 	--at_row_text:     var(--as_kitsu_txt_color_light);
 	--at_section_bg:   var(--as_kitsu_bg_color);
 	--at_section_text: var(--as_kitsu_txt_color_dark);
@@ -3897,6 +3912,7 @@ select[name="attr_damage_bonus"] {
 	--at_head_start:   var(--as_lyranni_head_start_color);
 	--at_head_text:    var(--as_lyranni_head_text_color);
 	--at_row_bg:       var(--as_lyranni_bg_color);
+	--at_row_chosen_bg: var(--as_lyranni_row_chosen_color);
 	--at_row_text:     var(--as_lyranni_txt_color_dark);
 	--at_section_bg:   var(--as_lyranni_bg_color);
 	--at_section_text: var(--as_lyranni_txt_color_dark);
@@ -3911,6 +3927,7 @@ select[name="attr_damage_bonus"] {
 	--at_head_start:   var(--as_veyra_head_start_color);
 	--at_head_text:    var(--as_veyra_head_text_color);
 	--at_row_bg:       var(--as_veyra_bg_color);
+	--at_row_chosen_bg: var(--as_veyra_row_chosen_color);
 	--at_row_text:     var(--as_veyra_txt_color_light);
 	--at_section_bg:   var(--as_veyra_bg_color);
 	--at_section_text: var(--as_veyra_txt_color_dark);
@@ -3983,6 +4000,30 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials8 .sheet-talent-label {
 	background-color: var(--at_row_bg);
 	color: var(--at_row_text);
+}
+
+/* A chosen talent (Todo 148, ruled by Kameron 2026-12-28): the row and its label take the ancestry's chosen colour, the row colour moved
+   35% toward white on the light rows and toward black on the dark ones, and an accent bar, in place of dimming the other talents */
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials1 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials2 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials3 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials4 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials5 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials6 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials7 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked),
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials8 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) {
+	background-color: var(--at_row_chosen_bg);
+	box-shadow: inset 4px 0 0 var(--at_border), 0 0 0 1px var(--at_border);
+}
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials1 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label,
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials2 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label,
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials3 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label,
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials4 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label,
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials5 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label,
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials6 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label,
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials7 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label,
+.ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racials8 .sheet-talent-row:has(> input.sheet-talent-checkbox:checked) > .sheet-talent-label {
+	background-color: var(--at_row_chosen_bg);
 }
 
 .ui-dialog .tab-content .charsheet input[name="attr_showracials"][value]:not([value=""]):not([value="cr"]) ~ .sheet-racial-benefits .sheet-racials1,
@@ -4933,20 +4974,23 @@ select[name="attr_damage_bonus"] {
 }
 
 /* ── Career Talent States ─────────────────────────────────────────────────────
-   Available (enabled, unchecked, not locked) → checkbox 100%, text dim
-   Chosen    (enabled, checked,   not locked) → checkbox 100%, text 100%
+   Available (enabled, unchecked, not locked) → checkbox 100%, text 100% (Todo 148)
+   Chosen    (enabled, checked,   not locked) → checkbox 100%, text 100%, the row in --ct_row_chosen_bg with an accent bar
    Prereq-locked-in (checked, lockflag=1)     → checkbox locked/dim, text 100%
    Not enabled (_enabled=0)                   → checkbox locked/dim, text dim
    Tier 5 locked out (lockflag=1, unchecked)  → checkbox locked/dim, text dim
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Available: enabled, not locked, not chosen — dim text, full checkbox */
-.ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-career-talent-checkbox ~ .sheet-career-talent-label,
-.ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-career-talent-checkbox ~ .sheet-career-talent-description {
-	opacity: var(--cs_opacity_dim);
+/* Available: shown at full strength (Todo 148); only a talent that cannot be taken is dimmed */
+
+/* A chosen talent (Todo 148, ruled by Kameron 2026-12-28): the row takes its career type's Accent - Complimentary and an accent bar in its
+   Accent - Contrast, set per type on the tier (--ct_row_chosen_bg, --ct_row_chosen_border) */
+.ui-dialog .tab-content .charsheet .sheet-career-talent-row:has(> input.sheet-career-talent-checkbox:checked) {
+	background-color: var(--ct_row_chosen_bg);
+	box-shadow: inset 4px 0 0 var(--ct_row_chosen_border), 0 0 0 1px var(--ct_row_chosen_border);
 }
 
-/* Chosen: checked, not locked — full text (overrides dim above) */
+/* Chosen: checked, not locked — full text */
 .ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-career-talent-checkbox:checked ~ .sheet-career-talent-label,
 .ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-career-talent-checkbox:checked ~ .sheet-career-talent-description,
 .ui-dialog .tab-content .charsheet input[name$="_enabled"][value="1"] ~ input[type="checkbox"].sheet-career-talent-checkbox:checked ~ .sheet-career-talent-prereq {
@@ -5010,6 +5054,8 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="stormweaver"] ~ .sheet-career-section .sheet-career-talent-tier,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="veil_dancer"] ~ .sheet-career-section .sheet-career-talent-tier {
 	background-color: var(--ct_arcane_bg_color);
+	--ct_row_chosen_bg:     var(--ct_arcane_ac_color);  /* a chosen talent row (Todo 148): the career type's Accent - Complimentary */
+	--ct_row_chosen_border: var(--ct_arcane_dc_color);
 	border: 1px solid var(--ct_arcane_dc_color);
 }
 
@@ -5028,6 +5074,8 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="street_ronin"] ~ .sheet-career-section .sheet-career-talent-tier,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="vanguard"] ~ .sheet-career-section .sheet-career-talent-tier {
 	background-color: var(--ct_core_bg_color);
+	--ct_row_chosen_bg:     var(--ct_core_ac_color);  /* a chosen talent row (Todo 148): the career type's Accent - Complimentary */
+	--ct_row_chosen_border: var(--ct_core_dc_color);
 	border: 1px solid var(--ct_core_dc_color);
 }
 
@@ -5037,6 +5085,8 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="hexbreaker"] ~ .sheet-career-section .sheet-career-talent-tier,
 .ui-dialog .tab-content .charsheet input[name="attr_selected_career"][value="soul_forger"] ~ .sheet-career-section .sheet-career-talent-tier {
 	background-color: var(--ct_specialist_bg_color);
+	--ct_row_chosen_bg:     var(--ct_specialist_ac_color);  /* a chosen talent row (Todo 148): the career type's Accent - Complimentary */
+	--ct_row_chosen_border: var(--ct_specialist_dc_color);
 	border: 1px solid var(--ct_specialist_dc_color);
 }
 
@@ -5143,9 +5193,9 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-career-capstone-row { }
 
 .ui-dialog .tab-content .charsheet .sheet-career-talent-checkbox      { grid-column: 1; margin: 0.35rem 0 0 0.25rem; align-self: start; }
-.ui-dialog .tab-content .charsheet .sheet-career-talent-label         { grid-column: 2; font-weight: bold; font-size: 100%; white-space: wrap; opacity: var(--cs_opacity_dim); }
-.ui-dialog .tab-content .charsheet .sheet-career-talent-description   { grid-column: 3; font-size: 110%; white-space: normal; opacity: var(--cs_opacity_dim); }
-.ui-dialog .tab-content .charsheet .sheet-career-talent-prereq        { grid-column: 4; display: none; font-size: 90%; padding-left: .5rem; opacity: var(--cs_opacity_dim); }
+.ui-dialog .tab-content .charsheet .sheet-career-talent-label         { grid-column: 2; font-weight: bold; font-size: 100%; white-space: wrap; }
+.ui-dialog .tab-content .charsheet .sheet-career-talent-description   { grid-column: 3; font-size: 110%; white-space: normal; }
+.ui-dialog .tab-content .charsheet .sheet-career-talent-prereq        { grid-column: 4; display: none; font-size: 90%; padding-left: .5rem; }
 
 /* Any checked career talent — restore full opacity unconditionally */
 .ui-dialog .tab-content .charsheet input[type="checkbox"].sheet-career-talent-checkbox:checked ~ .sheet-career-talent-label,

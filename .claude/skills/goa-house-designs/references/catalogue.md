@@ -115,6 +115,13 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Location boxes in a repeating row:** `enforceLocExclusive(section, field, eventInfo)` (D8), as the Lifestyle feature and amenity rows use it.
 - **Toggle buttons in a repeating row:** one hidden input holding a combined value with the buttons as immediate siblings, `[value="X"] + button` (`attr_attack_mode_toggle` with `sheet-roll-impale` / `sheet-roll-noimpale`). Two toggle inputs do not work.
 
+## A talent's state: chosen, available, locked
+- **Chosen:** the row takes a chosen colour and an accent bar, read with `.sheet-talent-row:has(> input.sheet-talent-checkbox:checked)` (Career tab: `.sheet-career-talent-row:has(> input.sheet-career-talent-checkbox:checked)`). The Ancestry tab's colour is `--at_row_chosen_bg`, one palette entry per ancestry (`--as_<ancestry>_row_chosen_color`: the row colour 35% toward white on a light row, toward black on a dark one); the Career tab's is `--ct_row_chosen_bg` and `--ct_row_chosen_border`, set per career type on the tier from its Accent - Complimentary and Accent - Contrast (Todo 148, ruled by Kameron 2026-12-28).
+- **Available:** full strength, never dimmed. Dimmed text was 2.7 to 3.9:1 against 4.5:1.
+- **Locked** (prerequisite unmet, `_enabled` 0, or the top tier locked out): dimmed with `--cs_opacity_locked`; WCAG exempts an inactive control.
+- **Don't:** dim the talents not chosen to show which are chosen. The Perks and Flaws rows still do (item 161).
+- **Check:** `test_ancestry_contrast.js` C2 and C6.
+
 ## A gear section
 - **Template:** `Documentation/Templates/GoA_Gear_Section_Template.md`. A section carries `.sheet-gear-collapsible`, which gives its rows the shared row rule (D5); write no per-section row or fieldset CSS (`test_gear_rows.js`).
 - **Worker:** one entry in the `gearSections` table, applied by shared functions (`applyGearPreset`, `initGearPresets`, `registerGearPresetWatchers`), with a fields function that returns every attr the preset owns (template Step 5, v5 of 2026-12-23). The 13 existing sections still carry their own `apply<Section>Preset`, `apply<Section>PresetStatic` and `init<Section>Presets` until Todo 108 builds the table after the gear update.

@@ -77,7 +77,7 @@ for (const r of rules) {
 	if (m && r.body.includes("--at_")) roleSets[m[1]] = Object.keys(decls(r.body)).sort();
 }
 const read = [...new Set([...css.matchAll(/var\((--at_\w+)\)/g)].map((m) => m[1]))].sort();
-if (read.length !== 11) fails.push(`T5 the rules read ${read.length} roles, expected 11`);
+if (read.length !== 12) fails.push(`T5 the rules read ${read.length} roles, expected 12`);	/* 12 since 2026-12-28: --at_row_chosen_bg (Todo 148) */
 for (const a of "alteri draevi feran human khadra kitsu lyranni veyra".split(" ")) if (String(roleSets[a]) !== String(read)) fails.push(`T5 ${a} does not assign exactly the roles the rules read`);
 for (const r of rules) if (/var\(--at_/.test(r.body) && !r.sel.split(",").every((q) => q.includes('[value]:not([value=""]):not([value="cr"])'))) fails.push("T5 a rule reads --at_ roles without excluding the placeholder: " + r.sel.slice(0, 120));
 /* T6 */

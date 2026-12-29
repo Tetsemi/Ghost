@@ -3,7 +3,8 @@
  * 2026-12-24: follow the book's wording, "GM" or "Guide" as the book prints it).
  *   T1  eight Perk and Flaw descriptions carry the book's lines and no longer the older wording (Linguist waits for Todo 129)
  *   T2  the Media, Streetborn and Survivor Features carry the book's names under their old keys; Laborer's Work Through It the book's text
- *   T3  each changed entry's source stamp names Volume I, 3.261221
+ *   T3  each changed entry's source stamp names Volume I: 3.261221, or 3.261226 for the Backgrounds, which follow Revision 1.2
+ *       since 2026-12-29 (Todo 145, test_background_rev12.js)
  * Usage: node test_v1_rules_text.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -41,15 +42,15 @@ has("work_through_it_desc-u", ["the Guide may let you complete the job", "outcom
 let m;
 try { global.on = () => {}; m = new Function(worker + "\nreturn { perkDataMap, flawDataMap, backgroundDataMap };")(); }
 catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
-const stamp = (map, key, section) => {
+const stamp = (map, key, section, version = "3.261221", date = "2026-12-21") => {
 	const s = (map[key] || {}).source || {};
 	const got = [s.doc, s.version, s.date, s.section].join(" ");
-	const want = ["characters_and_city-u", "3.261221", "2026-12-21", section].join(" ");
+	const want = ["characters_and_city-u", version, date, section].join(" ");
 	if (got !== want) fails.push(`T3: ${key} source is "${got}", want "${want}"`);
 };
 ["combat_veteran", "final_stand", "last_clear_thought", "resilient_frame", "tactical_instinct"].forEach((k) => stamp(m.perkDataMap, k, "perks_and_flaws-u"));
 ["addiction_major", "addiction_minor", "compulsive_gambler"].forEach((k) => stamp(m.flawDataMap, k, "perks_and_flaws-u"));
-["laborer", "media", "streetborn", "survivor"].forEach((k) => stamp(m.backgroundDataMap, k, "backgrounds-u"));
+["laborer", "media", "streetborn", "survivor"].forEach((k) => stamp(m.backgroundDataMap, k, "backgrounds-u", "3.261226", "2026-12-26"));
 
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
 say("PASS — Perk, Flaw and Background text follows the First Edition: 8 descriptions, 3 Feature names, Laborer's Feature, 12 source stamps");

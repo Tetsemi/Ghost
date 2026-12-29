@@ -561,7 +561,7 @@ for (const events of [true, false]) {
     ["initSpellPresets", "recalcSpellStrainPenalties", "rebuildSpellReactions"].every((f) => (body.match(new RegExp(`\\b${f}\\(\\)`, "g")) || []).length === 1));
   const bare = [...code.matchAll(/getSectionIDs\(\s*["']repeating_spellpreset["']/g)].length;
   check("W5 the only getSectionIDs on the preset section is the one inside getSpellPresetIds", bare === 1, `${bare} found`);
-  check("W6 the XP watcher calls recalcSpellXp", /remove:repeating_spellpreset", function \(\) \{[\s\S]{0,200}?recalcSpellXp\(\);/.test(code));
+  check("W6 the XP watcher calls recalcSpellXp", /remove:repeating_spellpreset", function \((eventInfo)?\) \{[\s\S]{0,260}?recalcSpellXp\(\);/.test(code));
   check("W7b the pick watcher fetches the row's stored cost and hands it to logSpellPick", /getAttrs\(\[prefix \+ localAttr,[^\]]*"spellpreset_xp_mdr"\][\s\S]{0,600}?logSpellPick\([^)]*"spellpreset_xp_mdr"\] \|\| ""\);/.test(code));
   check("W7 the pick watcher calls logSpellPick before applySpellPreset", /logSpellPick\([^)]*\);\s*applySpellPreset\(prefix, parts\[0\], parts\[1\]\);/.test(code));
   { const i = code.indexOf("const reconcileSpellPresets"); const body = i < 0 ? "" : code.slice(i); check("W8 the spell reconcile pass logs with opts.always", /logChange\(logRows, \{ always: true \}\)/.test(body.slice(0, body.indexOf("\nconst ") > 0 ? body.indexOf("\nconst ") : body.length))); }

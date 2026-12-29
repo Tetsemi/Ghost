@@ -214,6 +214,10 @@ Moving a skill to another group (Anthropology and Archaeology from Science to Kn
 
 The custom skill rows at the bottom of the Skills tab (`repeating_skillsmdr`) are the same row in a repeating section since 2026-12-22: T (`checkbox_mdr`, Roll20's default value kept so old ticks stay ticked), name, Bs (`skill_base_mdr`, always 0), SP (`skill_sp_mdr`) and Val (`skill_mdr`, read-only, under the roll). `calculateAndUpdateSkillValues` reads the section itself and adds the SP to Skills Spent, and `registerSkillHandler` watches the SP and row removal. Before then the row had one typed box, `skill_mdr`; the calculator copied it into an empty SP box once, flagged by `custom_skills_sp_migrated`. `test_custom_skill_rows.js` asserts it.
 
+### Debug Output in the Worker
+
+The worker's console output goes through six helpers declared beside its five flags (Todo 163, 2026-12-28; the rules are in Claude.md, *Debug Output*): `dbgWatch` first in every in-place watcher, `dbgStart` first in every on-open function and every function a watcher passes by name, `dbgTrace` for a reported step, `dbgValue` for what was read or written, `dbgValuesOn()` around a dump that costs work, and `dbgPerf` for the open timings. `debug_on` is the master switch; `debug_on_perf` stands apart from it. Faults are `console.warn`, unguarded. A check script that evaluates only a slice of the worker must define no-op `dbg*` stubs, or the slice throws a ReferenceError at its first debug line (`test_alteri_masks.js`, `test_spell_roll_fields.js`, 2026-12-28). `test_debug_output.js` holds the rules.
+
 ### i18n in Sheet Workers
 
 Every user-visible string a worker writes goes through the sheet's `tr()` helper (general rules: the `roll20-i18n` skill):

@@ -6,7 +6,7 @@ const html = require("fs").readFileSync(process.argv[2] || "ghost_of_arcadia.htm
 const src = html.slice(html.indexOf("const SPELL_CAST_SCOPES = {"), html.indexOf("const registerSpellCastWatchers"));
 let store = {}, rolled = "";
 const cast = new Function("getAttrs", "startRoll", `
-	const debug_on = false, tr = (k) => k, strainDiscountAttrs = () => [], strainDiscountReady = () => null, applyStrainDiscount = (d, n) => n;
+	const debug_on = false, dbgStart = () => {}, dbgTrace = () => {}, dbgValue = () => {}, dbgWatch = () => {}, tr = (k) => k, strainDiscountAttrs = () => [], strainDiscountReady = () => null, applyStrainDiscount = (d, n) => n;
 	const finishRoll = () => {}, setAttrs = () => {}, spendStrain = () => ({}), useStrainDiscount = () => {};
 	${src}
 	return castSpell;`)((keys, cb) => cb(Object.fromEntries(keys.filter((k) => k in store).map((k) => [k, store[k]]))), (s) => { rolled = s; });

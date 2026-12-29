@@ -135,7 +135,7 @@ eq([S[row("secondary_career_skill_points")], S[row("secondary_career_xp_total")]
 const w = worker.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
 eq(m.initNewCharacterSkills().career_bundle_rules, "1", "B7 a new character is stamped career_bundle_rules");
 eq(/const afterAllSets[\s\S]*?recalcCareerBundles\(\);[\s\S]*?recalcSkillPointsRemaining\(\);/.test(w), true, "B7 the on-open pass calls recalcCareerBundles");
-H = {}; new Function("on", "careerDataMap", "careerBundleSkills", "recalcCareerBundles", w.match(/\non\(\[\n\t"change:repeating_secondarycareer:secondary_career add:[\s\S]*?\]\.join\(" "\), \(\) => recalcCareerBundles\(\)\);/)[0])(globalThis.on, m.careerDataMap, (c) => [...Object.keys(m.careerDataMap[c]?.primary_skills || {}), ...Object.keys(m.careerDataMap[c]?.secondary_skills || {})], () => {});
+H = {}; new Function("on", "careerDataMap", "careerBundleSkills", "recalcCareerBundles", "dbgWatch", w.match(/\non\(\[\n\t"change:repeating_secondarycareer:secondary_career add:[\s\S]*?\]\.join\(" "\), \((eventInfo)?\) => \{?[^\n]*?recalcCareerBundles\(\);? ?\}?\);/)[0])(globalThis.on, m.careerDataMap, (c) => [...Object.keys(m.careerDataMap[c]?.primary_skills || {}), ...Object.keys(m.careerDataMap[c]?.secondary_skills || {})], () => {}, () => {});
 eq(["change:repeating_secondarycareer:secondary_career", `change:cs_${C}_${sec[0]}_mdr_checkbox`, `change:${pri[0]}_mdr`, "remove:repeating_ledger", `change:cs_${C}_skills_lock`].every((e) => H[e]), true, "B7 the watcher hears the career select, a career Skill tick, a Skill value, a deleted Ledger row and the career's skill lock");
 
 /* ── B8 ── */

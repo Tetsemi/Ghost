@@ -11,6 +11,7 @@ let attrs = {}, rows = {}, lag = false, snapshot = null, handlers = {}, n = 0;
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const env = {
 	debug_on_trace: false,
+	dbgStart: () => {}, dbgTrace: () => {}, dbgValue: () => {}, dbgWatch: () => {}, dbgValuesOn: () => false,
 	uniqueRowId: () => `-NewRow${++n}`,
 	on: (ev, fn) => ev.split(" ").forEach(e => (handlers[e] = handlers[e] || []).push(fn)),
 	getSectionIDs: (s, cb) => cb([...((lag ? snapshot : rows)[s.replace("repeating_", "")] || [])]),

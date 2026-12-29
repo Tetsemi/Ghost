@@ -40,6 +40,7 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_ancestry_paths.py` | `test_ancestry_paths.js` | no arguments | 11 of 11 caught (added 2026-12-26, Todo 101) |
 | `mut_ancestry_veyra.py` | the same | no arguments | 14 of 14 caught |
 | `mut_debug_output.py` | `test_debug_output.js` | no arguments | 12 of 12 caught (added 2026-12-28, Todo 163) |
+| `mut_list_order.py` | `test_list_order.js` (the Todo 158 checks) | no arguments | 7 of 7 caught (added 2026-12-29, Todo 158) |
 | `mut_input_validity.py` | `test_input_validity.js` | `<repo>` | 8 of 8 caught |
 | `mut_second_damage.py` | `test_second_damage.js` | `<html> <translation.json>` | 12 of 12 caught |
 | `mut_spell_catalog.py` | `test_spell_catalog.js`, `test_spell_migration.js` | no arguments | 26 of 26 caught |
@@ -52,6 +53,6 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_strain_overflow.py` | `test_ancestry_mechanics.js`, `test_spell_strain.js`, `test_usage_tracking.js`, `test_counter_pool.js` | no arguments | 15 of 15 caught |
 | `mut_tracker_cards.py` | the ancestry tracker cards | no arguments | 8 of 8 caught |
 
-All 20 sets, 305 mutants, were caught on 2026-12-22 (Todo 97); with `mut_ancestry_paths.py` all 21 were caught on 2026-12-26, and with `mut_debug_output.py` all 22 on 2026-12-28. Twelve had gone stale: their anchors predated the 2026-12-18 tab indentation pass and later Strain and spell changes, and `mut_second_damage.py` and `mut_spell_strain.py` assumed CRLF files. Their anchors now match the tab-indented code, and those two read the line ending from the file, so they run on the LF repository or a CRLF working copy.
+All 20 sets, 305 mutants, were caught on 2026-12-22 (Todo 97); with `mut_ancestry_paths.py` all 21 were caught on 2026-12-26, and with `mut_debug_output.py` all 22 on 2026-12-28, and with `mut_list_order.py` all 23 on 2026-12-29. Twelve had gone stale: their anchors predated the 2026-12-18 tab indentation pass and later Strain and spell changes, and `mut_second_damage.py` and `mut_spell_strain.py` assumed CRLF files. Their anchors now match the tab-indented code, and those two read the line ending from the file, so they run on the LF repository or a CRLF working copy.
 
 A mutant that "did not apply" is not a test failure: the gate test it guards still passes. It means that mutant no longer proves the test would catch its defect. When a sheet change moves a mutant's anchor, fix the anchor in the same delivery; rerun the sets for the area you changed before delivering.

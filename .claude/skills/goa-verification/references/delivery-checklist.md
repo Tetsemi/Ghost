@@ -28,7 +28,7 @@ NODE_PATH=<node_modules with acorn and acorn-walk> bash gate.sh
 It must print `GATE_FAIL=0`. In the Claude sandbox: `npm install --prefix /tmp/nm acorn acorn-walk` once, then `NODE_PATH=/tmp/nm/node_modules`.
 
 ## 6. Mutant sets
-After any change to worker or markup, run all 22 from the repository root:
+After any change to worker or markup, run all 23 from the repository root:
 ```bash
 for m in "Apply Scripts"/mut_*.py; do
 	case "$(basename "$m")" in

@@ -34,10 +34,13 @@ const mkAttr = (characterId, name, value) => ({
 	_characterid: characterId
 });
 let handlers = {};
+const timers = [];
+let attrReads = 0;
 const ctx = {
 	module: { exports: {} },
 	console,
 	log: () => {},
+	setTimeout: (fn) => { timers.push(fn); },
 	on: (ev, fn) => { handlers[ev] = fn; },
 	playerIsGM: (id) => id === "gm",
 	sendChat: (who, text) => { world.chat.push(text.replace(/^\/w gm /, "")); },
@@ -50,6 +53,7 @@ const ctx = {
 	findObjs: (q) => {
 		if (q._type === "character") return world.characters.map((c) => ({ id: c.id, get: (k) => (k === "name" ? c.name : undefined) }));
 		if (q._type === "attribute") {
+			attrReads++;
 			const c = world.characters.find((x) => x.id === q._characterid);
 			return c ? Object.keys(c.attrs).map((n) => mkAttr(c.id, n, c.attrs[n])) : [];
 		}
@@ -198,7 +202,31 @@ const before = attrSnapshot();
 }
 
 /* ---- C: the chat command ------------------------------------------------------------------------------------------- */
-const run = (content, who = "gm") => { world.chat = []; world.created = []; handlers["chat:message"]({ type: "api", content, playerid: who }); return world.chat.map(plain); };
+/* A command reads characters in timer steps (Todo 168): run sends it, drains the steps and returns the messages after the
+   "Checking N characters" line. */
+const drain = () => { let n = 0; while (timers.length && n < 1000) { timers.shift()(); n++; } return n; };
+const run = (content, who = "gm") => { world.chat = []; world.created = []; handlers["chat:message"]({ type: "api", content, playerid: who }); drain(); return world.chat.map(plain).filter((m) => !/^Checking \d+ characters?, one at a time/.test(m)); };
+/* ---- Y: the work yields to the sandbox ------------------------------------------------------------------------------ */
+{
+	world.chat = []; attrReads = 0; timers.length = 0;
+	handlers["chat:message"]({ type: "api", content: "!spellpreview", playerid: "gm" });
+	ok(attrReads === 0 && timers.length === 1, `Y1 the command reads no character itself and schedules one step (read ${attrReads}, scheduled ${timers.length})`);
+	ok(world.chat.length === 1 && /Checking \d+ characters, one at a time/.test(plain(world.chat[0])), "Y1 the command first says it is checking the characters");
+	handlers["chat:message"]({ type: "api", content: "!spellpreview", playerid: "gm" });
+	ok(/already running/.test(plain(world.chat[world.chat.length - 1])), "Y3 a second command while one runs is refused");
+	const before = world.chat.length;
+	let steps = 0, oneEach = true, early = false;
+	while (timers.length && steps < 100) {
+		const r = attrReads;
+		timers.shift()();
+		steps++;
+		if (attrReads - r !== 1) oneEach = false;
+		if (timers.length && world.chat.length !== before) early = true;
+	}
+	ok(oneEach && steps === world.characters.length, `Y2 each step reads exactly one character (${steps} steps for ${world.characters.length} characters)`);
+	ok(!early && world.chat.length > before, "Y4 the report is sent after the last character, not before");
+	ok(!api.isRunning(), "Y3 the preview is no longer marked running once it finished");
+}
 {
 	let out = run("!spellpreview");
 	ok(out.length === 2 && out[0].includes("Spell preview") && out[0].includes(api.CATALOG_VERSION), "C1 the summary is the table message naming the catalog version, then the spells in use");
@@ -326,7 +354,7 @@ const run = (content, who = "gm") => { world.chat = []; world.created = []; hand
 	ok(/if \(!playerIsGM\(msg\.playerid\)\) return;/.test(code), "Z4 the command is GM only");
 	ok(/\/w gm/.test(code) && !/sendChat\([^)]*"\/direct/.test(code), "Z5 output is whispered to the GM");
 	ok(/wantHandout/.test(code) && /if \(wantHandout\)/.test(code), "Z6 the handout is written only when asked");
-	ok(!/\bMath\.random\b|Date\.now|setTimeout|setInterval/.test(code), "Z7 nothing random or scheduled");
+	ok(!/\bMath\.random\b|Date\.now|setInterval/.test(code) && (code.match(/setTimeout\(/g) || []).length === (code.match(/setTimeout\(step, 0\)/g) || []).length, "Z7 nothing random, and nothing scheduled but the next character's step (Todo 168)");
 }
 
 console.log(fail ? "FAIL_COUNT=" + fail : "PASS");

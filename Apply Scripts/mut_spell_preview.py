@@ -36,6 +36,9 @@ MUTANTS = [
     ("a pool attr is misnamed", "xpledger_spells_cost)", "xpledger_spell_cost)", ["F2d", "A14"]),
     ("the per-school select is misnamed", "const selectAttr = (school) => `spellpreset_spell_${", "const selectAttr = (school) => `spellpreset_pick_${", ["F2b", "A3"]),
     ("the summary column is headed Re-priced again", '"Replaced", "Changed", "Refund"', '"Replaced", "Re-priced", "Refund"', ["C3b"]),
+    ("every character read in one step", "const ch = queue.shift();\n\t\t\t\tconst attrs = readAttrs(ch.id);\n\t\t\t\tif (ownsSpells(attrs)) reports.push(analyseCharacter(ch.name, attrs));", "while (queue.length) { const ch = queue.shift(); const attrs = readAttrs(ch.id); if (ownsSpells(attrs)) reports.push(analyseCharacter(ch.name, attrs)); }", ["Y2"]),
+    ("the first character read before yielding", "\t\tsetTimeout(step, 0);\n\t};", "\t\tstep();\n\t};", ["Y1"]),
+    ("two previews may run at once", "if (running) return whisper(", "if (false) return whisper(", ["Y3"]),
     ("data: the replacement table is emptied", None, None, ["L4"]),
 ]
 

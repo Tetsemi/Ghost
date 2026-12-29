@@ -82,7 +82,7 @@ const career = Object.keys(D.retiredCareerTalents || {})[0], careerTalent = care
 const race = Object.keys(D.retiredAncestryTalents || {})[0], raceTalent = race && D.retiredAncestryTalents[race][0];
 const [rcCareer, rcSkills] = Object.entries(D.retiredCareerSkills || {})[0] || [];
 const [rbBg, rbSkills] = Object.entries(D.retiredBackgroundSkills || {})[0] || [];
-const newChar = { id: "c1", name: "Ada New", attrs: { ...stamped, sheet_build: D.sheetBuild, xp_credits_sync_stamp: "1", background_xp: "0", arcanesupply_qty: "1" } };
+const newChar = { id: "c1", name: "Ada New", attrs: { ...stamped, sheet_build: "2026-12-29", xp_credits_sync_stamp: "1", background_xp: "0", arcanesupply_qty: "1" } };
 const oldChar = { id: "c2", name: "Bram Old", attrs: {
 	sheet_build: "2026-11-02",
 	skill_pool_rules: "1",	/* the legacy formula; every other stamp is absent */
@@ -150,6 +150,8 @@ const out = plain(world.chat.slice(chatBefore).join("\n"));
 
 /* O: the output */
 ok(/3 characters checked/.test(out), "O1 the summary says 3 characters were checked");
+ok(/newest build any of them was opened at is 2026-12-29/.test(out), "O1 the summary names the newest build a character was opened at");
+ok(D.sheetBuild === undefined, "D3 the data block carries no sheet build, which would tie the report to every sheet delivery");
 ok(/Bram Old\s*2026-11-02/.test(out) || /Bram Old[\s\S]{0,40}2026-11-02/.test(out), "O1 the summary shows Bram Old's build");
 ok(/Shared gear quantity not yet split \(migrateSharedGearQty\): 1\b/.test(out), "O2 the shared gear item counts 1 character");
 ok(/Spell under a renamed key \(retiredSpellKeyMap\): none/.test(out), "O2 an item no character holds reads none");

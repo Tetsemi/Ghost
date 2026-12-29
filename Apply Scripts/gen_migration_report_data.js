@@ -5,7 +5,7 @@
 
 A Roll20 API script cannot read the sheet, so the report carries a copy of what it needs to know: the new-character
 stamps initNewCharacterSkills writes, the retired-value maps and retired lists, the renamed ancestry talents and the
-shared gear tables the one-time migrations convert, the weapons with a setup rule, and the sheet's build. It is read
+shared gear tables the one-time migrations convert, and the weapons with a setup rule. It is read
 by executing the worker under stub Roll20 globals, the way the gate tests read it, so it is what the sheet declares,
 not a copy of the source text. Only the text between the DATA START and DATA END markers is replaced; --check writes
 nothing and exits 1 when the block is out of date. Files keep their line endings.
@@ -31,7 +31,7 @@ Object.assign(globalThis, {
 	startRoll() {}, finishRoll() {},
 });
 const W = new Function(js + `
-	;return { SHEET_VERSION, SHEET_BUILD, SKILL_POOL_RULES_CURRENT, skillPoolFormulaStamps, RETIRED_CAREER_SKILLS,
+	;return { SKILL_POOL_RULES_CURRENT, skillPoolFormulaStamps, RETIRED_CAREER_SKILLS,
 		RETIRED_BACKGROUND_SKILLS, RETIRED_VEHICLE_MODS, RETIRED_LEDGER_CHOICES, retiredWeaponKeyMap, retiredAmmoKeyMap,
 		retiredSpellKeyMap, careerDataMap, ancestryDataMap, weaponDataMap, initNewCharacterSkills, migrateRetiredAncestryTalents,
 		migrateSharedGearQty };`)();
@@ -62,8 +62,6 @@ const retiredTalents = (map) => Object.fromEntries(Object.keys(map).sort()
 const sortedObj = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, Array.isArray(o[k]) ? [...o[k]].sort() : o[k]]));
 
 const data = {
-	sheetVersion: W.SHEET_VERSION,
-	sheetBuild: W.SHEET_BUILD,
 	stamps,
 	renamedAncestryTalents: renamed,
 	sharedQtyTables: sharedQty,

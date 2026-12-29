@@ -75,7 +75,19 @@ schools.forEach((sc) => {
     const want = { ac: c.ac, cast: blank(c.cast), close_cast: !!c.close_cast, damage: blank(c.damage), damage_type: blank(c.damage_type), duration: blank(c.duration), range: blank(c.range), rarity: c.rarity, resistance: blank(c.resistance), school: sc, soak_ignore_amount: blank(c.soak_ignore_amount), soak_ignore_type: blank(c.soak_ignore_type), strain: String(c.strain), tags: c.tags, type: blank(c.type), xp: c.xp };
     Object.keys(want).forEach((f) => { if (JSON.stringify(e[f]) !== JSON.stringify(want[f])) check(`D2 ${sc}::${key}.${f}`, false, `got ${JSON.stringify(e[f])} want ${JSON.stringify(want[f])}`); });
     /* Pressure Vault alone also carries roll_note_key (2026-12-13, test_spell_roll_note.js); no other spell may. */
-    eq(`D3 ${key} carries the canonical field set`, Object.keys(e).sort(), key === "pressure_vault" ? LIVE_FIELDS.concat("roll_note_key").sort() : LIVE_FIELDS);
+    /* A blank duration, range, resistance or type may carry <field>_text_key, the Guide's own wording (Todo 25 and 91): exactly when the
+       field is blank and the Guide prints something for it other than "None", and its translation is that text (D11). */
+    const textKeys = ["duration", "range", "resistance", "type"].filter((f) => e[`${f}_text_key`] !== undefined).map((f) => `${f}_text_key`);
+    eq(`D3 ${key} carries the canonical field set`, Object.keys(e).filter((f) => !textKeys.includes(f)).sort(), key === "pressure_vault" ? LIVE_FIELDS.concat("roll_note_key").sort() : LIVE_FIELDS);
+    ["duration", "range", "resistance", "type"].forEach((f) => {
+      const guide = c.pdf_text && c.pdf_text[f];
+      const wantKey = e[f] === "" && guide && guide !== "None";
+      check(`D11 ${sc}::${key}.${f}_text_key is there exactly when the field is blank and the Guide prints it`, wantKey === (e[`${f}_text_key`] !== undefined), `field ${JSON.stringify(e[f])}, Guide ${JSON.stringify(guide)}, key ${e[`${f}_text_key`]}`);
+      if (e[`${f}_text_key`] !== undefined) {
+        check(`D11 ${sc}::${key}.${f}_text_key follows the name pattern`, e[`${f}_text_key`] === e.name_key.replace(/-u$/, `_${f}-u`), e[`${f}_text_key`]);
+        check(`D11 ${sc}::${key}.${f}_text_key reads the Guide's text`, TRANS[e[`${f}_text_key`]] === guide, `${JSON.stringify(TRANS[e[`${f}_text_key`]])} vs ${JSON.stringify(guide)}`);
+      }
+    });
     check(`D4 ${key} is not flagged retired`, e.retired === undefined);
     eq(`D5 ${key} carries the catalog stamp`, [e.source.doc, e.source.version, e.source.date], ["ghost_guide_to_the_arcane-u", "3.261212", "2026-12-12"]);
     const abbr = e.name_key.match(/^spell_(\w+?)_/)[1];

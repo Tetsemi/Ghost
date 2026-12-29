@@ -135,6 +135,15 @@ def _(h, t): return once(h, 'const durKey     = data.duration ? `spell_duration_
 def _(h, t): return once(h, 'const typeKey    = data.type     ? `spell_type_${data.type}-u`         : "";', 'const typeKey    = `spell_type_${data.type}-u`;', "x"), t
 
 
+@mutant("a blank field loses the Guide's wording (Todo 91)", "D11")
+def _(h, t): return in_entry(h, "magic_warding", "breach_glyph", 'duration_text_key: "spell_war_breach_glyph_duration-u",' + NL, "", "x"), t
+
+@mutant("the Guide's wording is changed in translation (Todo 91)", "D11")
+def _(h, t): return h, once(t, '"spell_war_breach_glyph_duration-u": "8 hours or until triggered"', '"spell_war_breach_glyph_duration-u": "8 hours"', "x")
+
+@mutant("a field the sheet holds also carries the Guide's wording (Todo 91)", "D11")
+def _(h, t): return in_entry(h, "magic_alteration", "flow_state", "resistance: \"\",", "resistance: \"\"," + NL + "\t\t\tresistance_text_key: \"spell_alt_flow_state_resistance-u\",", "x"), t
+
 def run(label, expect, which, fn):
     h, t = fn(html0, trans0)
     if h == html0 and t == trans0:

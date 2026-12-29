@@ -9400,11 +9400,17 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	flex-basis: 78px;
 }
 
-/* === Range (preset rows): clipped preview, full text in the hover bubble ===
+/* === Range, Type, Contested and Duration (preset rows): clipped preview, full text in the hover bubble ===
 	The cell is 60px and the longest ranges ("Short (Allies)", "Self/Engaged") need about 90px, so the preview clips with an
 	ellipsis and the bubble shows the whole text. The wrapper must NOT clip (overflow: hidden would cut the bubble off);
-	only the preview does. The bubble is anchored to the right edge because the cell sits at the end of the row. */
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip {
+	only the preview does. The bubble is anchored to the right edge because the cell sits at the end of the row. Type,
+	Contested and Duration take the same design since they show the Guide's own wording where no fixed value fits it
+	("INT when examined", "8 hours or until triggered"; Todo 91); Duration, near the left of the advanced panel, anchors
+	its bubble to the left edge instead. */
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip {
 	display: flex;
 	align-items: stretch;
 	width: 100%;
@@ -9414,7 +9420,10 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	background-color: var(--cs_input_bg);
 	border: 1px solid var(--cs_input_border);
 }
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview {
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip-preview,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip-preview,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip-preview {
 	display: flex;
 	align-items: center;
 	flex: 1 1 0;
@@ -9425,7 +9434,10 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	color: var(--cs_input_text);
 	cursor: help;
 }
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview span {
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview span,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip-preview span,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip-preview span,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip-preview span {
 	display: block;
 	width: 100%;
 	overflow: hidden;
@@ -9433,7 +9445,10 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	text-overflow: ellipsis;
 	text-align: center;
 }
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-tooltip-bubble {
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-tooltip-bubble,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-tooltip-bubble,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-tooltip-bubble,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-tooltip-bubble {
 	left: auto;
 	right: 0;
 	min-width: 0;
@@ -9441,13 +9456,32 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	max-width: 220px;
 	text-align: center;
 }
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::before {
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::before,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip .sheet-tooltip-bubble::before,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip .sheet-tooltip-bubble::before,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip .sheet-tooltip-bubble::before {
 	left: auto;
 	right: 10px;
 }
-.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::after {
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::after,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip .sheet-tooltip-bubble::after,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip .sheet-tooltip-bubble::after,
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip .sheet-tooltip-bubble::after {
 	left: auto;
 	right: 11px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-tooltip-bubble {
+	left: 0;
+	right: auto;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip .sheet-tooltip-bubble::before {
+	left: 10px;
+	right: auto;
+}
+.ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip .sheet-tooltip-bubble::after {
+	left: 11px;
+	right: auto;
 }
 
 /* === Skill Val + Button === */

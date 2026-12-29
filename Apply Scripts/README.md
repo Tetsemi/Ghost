@@ -45,10 +45,10 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_sheet_version.py` | `test_sheet_version.js` | no arguments | 3 of 3 caught (added 2026-12-29, Todo 169) |
 | `mut_input_validity.py` | `test_input_validity.js` | `<repo>` | 8 of 8 caught |
 | `mut_second_damage.py` | `test_second_damage.js` | `<html> <translation.json>` | 12 of 12 caught |
-| `mut_spell_catalog.py` | `test_spell_catalog.js`, `test_spell_migration.js` | no arguments | 26 of 26 caught |
+| `mut_spell_catalog.py` | `test_spell_catalog.js`, `test_spell_migration.js` | no arguments | 29 of 29 caught (three D11 mutants added 2026-12-29, Todo 91) |
 | `mut_spell_pick_refund.py` | `test_spell_migration.js` | `<repo>` | 14 of 14 caught |
 | `mut_spell_preview.py` | `test_spell_preview.js` | no arguments | 28 of 28 caught (three yielding mutants added 2026-12-29, Todo 168) |
-| `mut_spell_range_cell.py` | `test_spell_range_cell.js` | `<repo>` | 20 of 20 caught |
+| `mut_spell_range_cell.py` | `test_spell_range_cell.js` | `<repo>` | 23 of 23 caught (three for the Guide's wording and the new cells added 2026-12-29, Todo 25 and 91) |
 | `mut_spell_roll_note.py` | `test_spell_roll_note.js` | `<repo>` | 19 of 19 caught |
 | `mut_spell_strain.py` | `test_spell_strain.js` | `<html> <translation.json>` | 21 of 21 caught |
 | `mut_stat_limits.py` | the attribute limits | no arguments | 9 of 9 caught |

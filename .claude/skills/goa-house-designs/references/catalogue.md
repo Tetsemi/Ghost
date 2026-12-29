@@ -14,6 +14,12 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Copy from:** any skill row on the Skills tab (`archery_desc-u`); the Major Wounds boxes for help on an input; the Tracker's Rest heading for a heading.
 - **Don't:** a `title` or `data-i18n-title` attribute (`test_tooltips.js` fails on one). Check ancestors for `pointer-events: none` (the Armor Totals label).
 
+## A narrow cell whose text can be long: the clipped preview and the bubble
+- **Markup:** `.sheet-skill-tooltip.has-notes` holding a `.sheet-skill-tooltip-preview` and a `.sheet-tooltip-bubble`, each with a `<span name="attr_x">` of the same attr. The worker writes a blank as one space, since Roll20 may not re-render a span set to `""`.
+- **CSS:** the wrapper does not clip, the preview and its span clip with an ellipsis, and the bubble is anchored to whichever edge keeps it on the sheet. Add a cell's selector to the existing rule list rather than copying the rules.
+- **Copy from:** the spell preset row's Range, Type, Contested and Duration cells (`.spell-range` and its list, Todo 91; Duration anchors left); the gear effect cells (`.clothing-effect`).
+- **Don't:** a readonly input, which clips without an ellipsis and has no way to show the rest.
+
 ## Text the worker writes for the player to read: the Note box
 - **Markup:** an `.ls-row` holding a `.ls-label-cell.ls-label-note` label and a `.ls-control-cell.ls-note-cell` box with a `.ls-note-text` span (and a hidden copy of the attr for anything that reads its value). The box takes the input colours and border, grows to hold several lines, and wraps the italic text.
 - **Copy from:** the Primary Residence Note (`attr_lifestyle_district_note_mdr`); the safehouse rows' note (`attr_safehouse_district_note_mdr`) is the repeating-row copy, and the Home District's bonus line (`home_district_hint-u`) the box alone, after its District list; the Lawless outsider line under the Downtime Event total (`attr_lifestyle_lawless_note_mdr`, Todo 99) is the box alone too, after a hidden copy that hides it while empty. Keep the label at the residence's 60px so the box follows it directly.

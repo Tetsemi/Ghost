@@ -39,7 +39,8 @@ BUB = '<div class="sheet-tooltip-bubble"><span name="attr_spellpreset_range_mdr"
 P = ".ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range"
 
 def css_rule(sel):
-    return re.compile(re.escape(sel) + r" \{\n(.*?)\n\}\n", re.S)
+    # the Range rules list the Type, Contested and Duration selectors after it (Todo 91), so the selector may lead a list
+    return re.compile(re.escape(sel) + r"(?:,\n[^{]*?)? \{\n(.*?)\n\}\n", re.S)
 
 def css_edit(rule_sel, old, new):
     def f(css):
@@ -87,18 +88,25 @@ MUTANTS = [
     ("C4 the bubble keeps the generic 180px minimum", "C4",
      css_fn(css_edit(P + " .sheet-tooltip-bubble", "min-width: 0;", "min-width: 180px;"))),
     ("C4 the arrow-before override is removed", "C4",
-     css_fn(lambda c: sub1_re(c, re.escape(P + " .sheet-skill-tooltip .sheet-tooltip-bubble::before") + r" \{.*?\}\n", ""))),
+     css_fn(lambda c: sub1(c, P + " .sheet-skill-tooltip .sheet-tooltip-bubble::before,\n", ""))),
     ("C5 the bubble rule loses its cell class and so its rank", "C4",
-     css_fn(lambda c: sub1(c, P + " .sheet-tooltip-bubble {", ".ui-dialog .tab-content .charsheet .sheet-spellblock-row .sheet-tooltip-bubble {"))),
+     css_fn(lambda c: sub1(c, P + " .sheet-tooltip-bubble,\n", ".ui-dialog .tab-content .charsheet .sheet-spellblock-row .sheet-tooltip-bubble,\n"))),
     ("C6 the Range rules are moved out of the spell block section", "C6",
      css_fn(lambda c: (lambda m: c[:m.start()] + c[m.end():] + "\n" + m.group(0))(
-         re.search(r"/\* === Range \(preset rows\).*?\n\}\n(?=\n/\* === Skill Val)", c, re.S)))),
-    ("E1 a blank range is written as an empty string", "E1",
-     html_edit(lambda h: sub1(h, 'tr(rangeKey) || data.range    || " ",', 'tr(rangeKey) || data.range    || "",'))),
+         re.search(r"/\* === Range, Type, Contested and Duration \(preset rows\).*?\n\}\n(?=\n/\* === Skill Val)", c, re.S)))),
+    ("E4 a blank range is written as an empty string", "E4",
+     html_edit(lambda h: sub1(h, 'tr(rangeKey) || data.range    || guideText("range") || " ",', 'tr(rangeKey) || data.range    || guideText("range") || "",'))),
     ("E1 a blank range is written as a dash", "E1",
-     html_edit(lambda h: sub1(h, 'tr(rangeKey) || data.range    || " ",', 'tr(rangeKey) || data.range    || "-",'))),
+     html_edit(lambda h: sub1(h, 'tr(rangeKey) || data.range    || guideText("range") || " ",', 'tr(rangeKey) || data.range    || "-",'))),
     ("E1 the raw key shows when there is no translation", "E1",
-     html_edit(lambda h: sub1(h, 'tr(rangeKey) || data.range    || " ",', 'data.range    || " ",'))),
+     html_edit(lambda h: sub1(h, 'tr(rangeKey) || data.range    || guideText("range") || " ",', 'data.range    || guideText("range") || " ",'))),
+    ("E1 the Guide's wording is not shown for a blank range (Todo 25)", "E1",
+     html_edit(lambda h: sub1(h, 'tr(rangeKey) || data.range    || guideText("range") || " ",', 'tr(rangeKey) || data.range    || " ",'))),
+    ("M8 the Type cell goes back to a readonly input (Todo 91)", "M8",
+     html_edit(lambda h: sub1(h, T * 8 + '<div class="sheet-skill-tooltip has-notes">\n' + T * 9 + PREV.replace("range", "type") + "\n" + T * 9 + BUB.replace("range", "type") + "\n" + T * 8 + "</div>\n",
+                              T * 8 + '<input type="text" name="attr_spellpreset_type_mdr" class="sheet-readonly" readonly/>\n'))),
+    ("C4 the Duration bubble is anchored right, off the left of the panel (Todo 91)", "C4",
+     css_fn(lambda c: sub1(c, ".sheet-spellblock-row.spell-duration .sheet-tooltip-bubble {\n\tleft: 0;\n\tright: auto;\n}", ".sheet-spellblock-row.spell-duration .sheet-tooltip-bubble {\n\tleft: auto;\n\tright: 0;\n}"))),
 ]
 
 

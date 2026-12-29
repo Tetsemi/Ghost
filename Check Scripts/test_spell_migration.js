@@ -149,6 +149,8 @@ const mk = (school, key, over) => {
   TRANS[`spell_zz_${key}-u`] = name;
   SDM[school][key] = Object.assign({}, template(school), { retired: undefined, name_key: `spell_zz_${key}-u`, desc_key: "", notes_key: "", school, ac: 5, xp: 10, strain: "1d4", close_cast: false, cast: "action" }, over);
   delete SDM[school][key].name;
+  /* the template is a real spell and may carry the Guide's own wording for a blank field (Todo 91); a synthetic spell does not, unless asked */
+  ["duration", "range", "resistance", "type"].forEach((f) => { if (!(`${f}_text_key` in over)) delete SDM[school][key][`${f}_text_key`]; });
   return key;
 };
 const SYN = [];
@@ -537,8 +539,15 @@ for (const events of [true, false]) {
   /* a field the Guide gave in wording the sheet cannot hold is blank on the card, not a key built from nothing */
   syn("magic_elemental", "zz_h_blank", { name: "H Blank", cast: "", duration: "", range: "", type: "", resistance: "" });
   const bb = W.spellPresetBase("magic_elemental", "zz_h_blank");
-  /* The Range cell is a span, and Roll20 may not re-render a span set to "", so a blank range is one space (test_spell_range_cell.js). */
-  eq("H5 blank cast, duration, range and type stay blank", [bb.spellpreset_cast_mdr, bb.spellpreset_duration_mdr, bb.spellpreset_range_mdr, bb.spellpreset_type_mdr, bb.spellpreset_vs_mdr], ["", "", " ", "", ""]);
+  /* Range, Duration, Type and Contested are spans (a clipped preview and a hover bubble, Todo 25 and 91), and Roll20 may not re-render a span set to "",
+     so a blank one is one space (test_spell_range_cell.js); Cast is still an input. */
+  eq("H5 blank cast, duration, range and type stay blank", [bb.spellpreset_cast_mdr, bb.spellpreset_duration_mdr, bb.spellpreset_range_mdr, bb.spellpreset_type_mdr, bb.spellpreset_vs_mdr], ["", " ", " ", " ", " "]);
+  /* a blank field that carries the Guide's own wording shows that wording (Kameron, 2026-12-29, Todo 25 and 91) */
+  TRANS["spell_zz_h_guide_duration-u"] = "8 hours or until triggered";
+  TRANS["spell_zz_h_guide_resistance-u"] = "INT when examined";
+  syn("magic_elemental", "zz_h_guide", { name: "H Guide", duration: "", duration_text_key: "spell_zz_h_guide_duration-u", resistance: "", resistance_text_key: "spell_zz_h_guide_resistance-u" });
+  const gg = W.spellPresetBase("magic_elemental", "zz_h_guide");
+  eq("H5b a blank field with the Guide's wording shows it", [gg.spellpreset_duration_mdr, gg.spellpreset_vs_mdr], ["8 hours or until triggered", "INT when examined"]);
   /* spellpreset_type_mirror is a CSS controller value (spell_type_targeted), not display text, so it is left out of the scan */
   const keyLike = Object.entries(bb).filter(([k, x]) => k !== "spellpreset_type_mirror" && /^spell_(cast|duration|range|type)_/.test(String(x)));
   check("H5 no card value is a key built from a blank", keyLike.length === 0, JSON.stringify(keyLike));

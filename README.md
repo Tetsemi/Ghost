@@ -36,7 +36,7 @@ The sheet is organised into the following tabs:
 | Tab | Contents |
 |---|---|
 | **Skills** | All percentile skills, grouped by category. Includes ancestry-specific etiquette skills. On a new character before the Character Creation Lock, the Step 7 pools' Remaining figures show above the skill columns. A skill trained by neither the Background nor the Career (an ancestry pick, the Mundane bonus, a hand tick) has its T box in the character's ancestry colours, since only Personal points can go on it. A new character with the Linguist Perk gets a Language (Linguist) row at 75%. |
-| **Combat** | Weapons, armor, grenades, explosives, and detonators. Smartlink/SATA conditional hit bonus. |
+| **Combat** | Weapons, armor, grenades, explosives, and detonators. Smartlink/SATA conditional hit bonus. Setup and bracing buttons for the heavy weapons that need them. |
 | **Cybertech** | Cosmeticware, neuralware, cyber optics, cyber audio, internal cyberware, and cyberlimbs with mod slots. |
 | **Gear** | Ten gear categories: bypass tools, comms, omni-devices, omnidecks, surveillance, arcane supplies, MedTech, strain compounds, pharmaceuticals, utility gear, survival gear, drones, bots, and entertainment. Preset items show their price. |
 | **Spells** | 281 spell entries across 10 magic schools with damage, damage type, and soak ignore fields. |
@@ -83,7 +83,7 @@ All game data lives in **DataMaps** — JavaScript objects declared at the top o
 <details>
 <summary>Full DataMap list (43 maps)</summary>
 
-`ammoDataMap` · `ancestryDataMap` · `ancestryTalentDataMap` · `arcaneSuppliesDataMap` · `armorDataMap` · `backgroundDataMap` · `botsDataMap` · `bypassToolsDataMap` · `careerDataMap` · `clothingDataMap` · `commsDataMap` · `conditionsDataMap` · `cosmeticwareDataMap` · `cyberAudioDataMap` · `cyberAudioModDataMap` · `cyberOpticsDataMap` · `cyberOpticsModDataMap` · `cyberlimbDataMap` · `cyberlimbModDataMap` · `detonatorDataMap` · `disguiseGearDataMap` · `districtDataMap` · `dronesDataMap` · `entertainmentDataMap` · `explosivesDataMap` · `flawDataMap` · `internalCyberDataMap` · `lifestyleFeatureDataMap` · `lifestyleTierDataMap` · `medtechDataMap` · `neuralwareDataMap` · `omniDevicesDataMap` · `omnidecksDataMap` · `perkDataMap` · `pharmaceuticalsDataMap` · `skillDataMap` · `strainCompoundsDataMap` · `surveillanceDataMap` · `survivalGearDataMap` · `utilityGearDataMap` · `vehicleModsDataMap` · `vehicleWeaponsDataMap` · `vehiclesDataMap` · `weaponDataMap` · `weaponModDataMap`
+`ammoDataMap` · `ancestryDataMap` · `ancestryTalentDataMap` · `arcaneSuppliesDataMap` · `armorDataMap` · `backgroundDataMap` · `botsDataMap` · `bypassToolsDataMap` · `careerDataMap` · `clothingDataMap` · `commsDataMap` · `conditionsDataMap` · `cosmeticwareDataMap` · `cyberAudioDataMap` · `cyberAudioModDataMap` · `cyberOpticsDataMap` · `cyberOpticsModDataMap` · `cyberlimbDataMap` · `cyberlimbModDataMap` · `detonatorDataMap` · `disguiseGearDataMap` · `districtDataMap` · `dronesDataMap` · `entertainmentDataMap` · `explosivesDataMap` · `flawDataMap` · `internalCyberDataMap` · `lifestyleFeatureDataMap` · `lifestyleTierDataMap` · `medtechDataMap` · `neuralwareDataMap` · `omniDevicesDataMap` · `omnidecksDataMap` · `perkDataMap` · `pharmaceuticalsDataMap` · `skillDataMap` · `strainCompoundsDataMap` · `surveillanceDataMap` · `survivalGearDataMap` · `utilityGearDataMap` · `vehicleModsDataMap` · `vehicleWeaponsDataMap` · `vehiclesDataMap` · `weaponDataMap` · `weaponModDataMap` · `weaponSetupDataMap`
 
 </details>
 

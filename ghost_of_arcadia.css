@@ -7522,6 +7522,106 @@ select[name="attr_damage_bonus"] {
 	pointer-events: auto;
 }
 
+/* ── Setup and bracing (Todo 7) ────────────────────────────────────────────
+   The rule and state inputs sit before the main row and the advanced panel, so the
+   rules below reach both: the Setup buttons under Range, and the attack, which a weapon
+   that cannot fire until set up swaps for its warning card button. */
+.ui-dialog .tab-content .charsheet .sheet-weapon-setup {
+	display: none;
+	margin-top: 4px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-weapon-setup.sheet-weapon-setup-manual,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="bipod"] ~ * .sheet-weapon-setup,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="brace"] ~ * .sheet-weapon-setup,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="brace_flat"] ~ * .sheet-weapon-setup,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="deploy"] ~ * .sheet-weapon-setup,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="tripod"] ~ * .sheet-weapon-setup,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="bipod"] ~ * .sheet-weapon-setup,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="brace"] ~ * .sheet-weapon-setup,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="brace_flat"] ~ * .sheet-weapon-setup,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="deploy"] ~ * .sheet-weapon-setup,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="tripod"] ~ * .sheet-weapon-setup {
+	display: block;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-weapon-setup-grid {
+	display: flex;
+	gap: 2px;
+	margin-top: 2px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-weapon-setup-grid .sheet-range-btn {
+	flex: 1 1 0;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-weapon-setup-rule {
+	box-sizing: border-box;
+	width: 100%;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="none"] ~ * .sheet-weapon-setup-grid,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="none"] ~ * .sheet-weapon-setup-grid {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-weapon-setup-grid .setup-partial,
+.ui-dialog .tab-content .charsheet .sheet-weapon-setup-grid .sheet-setup-brace {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="tripod"] ~ * .sheet-weapon-setup-grid .setup-partial,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="tripod"] ~ * .sheet-weapon-setup-grid .setup-partial {
+	display: block;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="brace"] ~ * .sheet-weapon-setup-grid .sheet-setup-plain,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="brace_flat"] ~ * .sheet-weapon-setup-grid .sheet-setup-plain,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="brace"] ~ * .sheet-weapon-setup-grid .sheet-setup-plain,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="brace_flat"] ~ * .sheet-weapon-setup-grid .sheet-setup-plain {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="brace"] ~ * .sheet-weapon-setup-grid .sheet-setup-brace,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="brace_flat"] ~ * .sheet-weapon-setup-grid .sheet-setup-brace,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="brace"] ~ * .sheet-weapon-setup-grid .sheet-setup-brace,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="brace_flat"] ~ * .sheet-weapon-setup-grid .sheet-setup-brace {
+	display: inline;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_state"][value="unset"] ~ * .sheet-weapon-setup-grid .setup-unset,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_state"][value="partial"] ~ * .sheet-weapon-setup-grid .setup-partial,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_state"][value="set"] ~ * .sheet-weapon-setup-grid .setup-set,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_state_mdr"][value="unset"] ~ * .sheet-weapon-setup-grid .setup-unset,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_state_mdr"][value="partial"] ~ * .sheet-weapon-setup-grid .setup-partial,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_state_mdr"][value="set"] ~ * .sheet-weapon-setup-grid .setup-set {
+	background: var(--cs_dc_color);
+	border-color: var(--cs_dc_color);
+	color: var(--cs_txt_accent);
+}
+
+.ui-dialog .tab-content .charsheet .sheet-val-roll-static button[type="roll"].sheet-roll-setup-warn {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="deploy"] ~ input[name="attr_weapon1_mdr_setup_state"][value="unset"] ~ * .sheet-roll-noimpale,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="deploy"] ~ input[name="attr_weapon1_mdr_setup_state"][value="unset"] ~ * .sheet-roll-impale,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="tripod"] ~ input[name="attr_weapon1_mdr_setup_state"][value="unset"] ~ * .sheet-roll-noimpale,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="tripod"] ~ input[name="attr_weapon1_mdr_setup_state"][value="unset"] ~ * .sheet-roll-impale,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="deploy"] ~ input[name="attr_weapon_setup_state_mdr"][value="unset"] ~ * .sheet-roll-noimpale,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="deploy"] ~ input[name="attr_weapon_setup_state_mdr"][value="unset"] ~ * .sheet-roll-impale,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="tripod"] ~ input[name="attr_weapon_setup_state_mdr"][value="unset"] ~ * .sheet-roll-noimpale,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="tripod"] ~ input[name="attr_weapon_setup_state_mdr"][value="unset"] ~ * .sheet-roll-impale {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="deploy"] ~ input[name="attr_weapon1_mdr_setup_state"][value="unset"] ~ * .sheet-val-roll-static button[type="roll"].sheet-roll-setup-warn,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_setup_rule"][value="tripod"] ~ input[name="attr_weapon1_mdr_setup_state"][value="unset"] ~ * .sheet-val-roll-static button[type="roll"].sheet-roll-setup-warn,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="deploy"] ~ input[name="attr_weapon_setup_state_mdr"][value="unset"] ~ * .sheet-val-roll-static button[type="roll"].sheet-roll-setup-warn,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_setup_rule_mdr"][value="tripod"] ~ input[name="attr_weapon_setup_state_mdr"][value="unset"] ~ * .sheet-val-roll-static button[type="roll"].sheet-roll-setup-warn {
+	display: inline-block;
+}
+
 /* ── Loadout buttons ─────────────────────────────────────────────────── */
 .ui-dialog .tab-content .charsheet .sheet-weapon-loadout-grid {
 	display: grid;

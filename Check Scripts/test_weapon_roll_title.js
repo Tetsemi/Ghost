@@ -34,8 +34,8 @@ const markup = html.slice(0, html.indexOf('<script type="text/worker">')).replac
 const skillOptions = new Set();
 const fieldset = (section) => (markup.match(new RegExp(`<fieldset class="${section}">([\\s\\S]*?)</fieldset>`)) || [])[1] || "";
 const titled = [
-	["repeating_weaponsmdr", "weapon_roll_title_mdr", 2],
-	["repeating_weaponmanual", "weapon_roll_title_mdr", 2],
+	["repeating_weaponsmdr", "weapon_roll_title_mdr", 3],	/* the two attacks and the setup warning card (Todo 7) */
+	["repeating_weaponmanual", "weapon_roll_title_mdr", 3],	/* the two attacks and the setup warning card (Todo 7) */
 	["repeating_grenadesmdr", "grenade_roll_title_mdr", 1],
 	["repeating_grenademanual", "grenade_roll_title_mdr", 1],
 ];

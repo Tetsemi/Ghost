@@ -114,6 +114,9 @@ modes, all found in `explosivesDataMap` on 2026-08-06:
 
 **Declare unresolved values, do not silently tolerate them.** `C1_EXCEPTIONS` lists the two open cases with their rationale and **self-clears**: if an exception becomes a real condition, the check fails and tells you to remove it. Copy that pattern whenever a defect cannot be fixed without an author ruling — it keeps the gap visible and bounded instead of letting it multiply.
 
+### `weaponSetupDataMap` and `weaponDataMap.setup` (Todo 7, 2026-12-29)
+- `weaponDataMap.setup` names a rule (`bipod`, `brace`, `brace_flat`, `deploy`, `tripod`) or `"none"`. Each rule: `states` (the Setup buttons it offers), `unset_penalty_dice`, `partial_penalty_dice`, `unset_flat` (the Crownbreaker's −10%, not applied until Q42: it is an ordinary modifier, so it would go inside the ±20 pool), `blocks_fire` (Torchwall, Veilcore: the attack becomes a warning card), `braced` (the buttons read Unbraced and Braced), `manual` (offered in a manual row's Setup rule select). The row stores `setup_rule` and `setup_state` (unset, partial, set); `computeWeaponDice` adds `weaponSetupPenaltyDice`, `buildTagsStr` the `weaponSetupTag`. The preset writes the rule and unset; the on-open inits refresh the rule from the data; Clear Scene returns every state to unset; a Range change does not
+
 ### `weaponDataMap` — AP fields
 
 ```javascript

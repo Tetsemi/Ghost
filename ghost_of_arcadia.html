@@ -23154,6 +23154,9 @@
 						<!-- Fixed Weapon 1 -->
 						<div class="sheet-weapon-block">
 							<input type="hidden" name="attr_show_weapon_advanced" value="0"/>
+							<!-- setup rule and state (Todo 7): before the main row and the advanced panel, which the CSS reaches from here -->
+							<input type="hidden" name="attr_weapon1_mdr_setup_rule" value="none"/>
+							<input type="hidden" name="attr_weapon1_mdr_setup_state" value="unset"/>
 							<div class="flex-row">
 								<!-- Hidden parsing fields for Weapon1 -->
 								<input type="hidden" name="attr_weapon1_mdr_damage_numdice" value="0"/>
@@ -23359,6 +23362,8 @@
 										<input type="hidden" name="attr_attack_mode_toggle" class="sheet-attack-toggle sheet-readonly" value="noimpale"/>
 										<button type="roll" class="new-roll sheet-roll-noimpale" name="roll_weapon1_mdr_attack_noimpale" value="&{template:coc-attack-1-noimpale} {{name=@{weapon1_mdr_roll_title}}} {{mode=@{weapon1_mdr_mode_label}}} {{ammo=@{weapon1_mdr_roll_ammo_label}}} {{ammonote=@{weapon1_mdr_ammo_note}}} {{tranq=@{weapon1_mdr_tranq_note}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon1_mdr_capped_hit}]]}} {{success=[[{0, @{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty}}kh1]]}} {{rating=[[@{weapon1_skill_mdr}]]}} {{hard=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/2)}kh1]]}} {{extreme=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/5)}kh1]]}} {{malf=@{weapon1_mdr_malf}}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon1_mdr_mode_num}/10) * (@{weapon1_mdr_effective_damage})@{weapon1_mdr_db}]]}} {{extremedamage=[[floor(@{weapon1_mdr_mode_num}/10) * ((@{weapon1_mdr_effective_numdice}*@{weapon1_mdr_effective_dicesize})+@{weapon1_mdr_effective_bonus})@{weapon1_mdr_db}]]}} {{strain=[[0 + @{weapon1_mdr_strain}]]}}"></button>
 										<button type="roll" class="new-roll sheet-roll-impale" name="roll_weapon1_mdr_attack_impale" value="&{template:coc-attack-1-impale} {{name=@{weapon1_mdr_roll_title}}} {{mode=@{weapon1_mdr_mode_label}}} {{ammo=@{weapon1_mdr_roll_ammo_label}}} {{ammonote=@{weapon1_mdr_ammo_note}}} {{tranq=@{weapon1_mdr_tranq_note}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon1_mdr_capped_hit}]]}} {{success=[[{0, @{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty}}kh1]]}} {{rating=[[@{weapon1_skill_mdr}]]}} {{hard=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/2)}kh1]]}} {{extreme=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/5)}kh1]]}} {{malf=@{weapon1_mdr_malf}}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon1_mdr_mode_num}/10) * (@{weapon1_mdr_effective_damage})@{weapon1_mdr_db}]]}} {{basedamage=[[floor(@{weapon1_mdr_mode_num}/10) * (@{weapon1_mdr_effective_damage})@{weapon1_mdr_db}]]}} {{extremedamage=[[floor(@{weapon1_mdr_mode_num}/10) * ((@{weapon1_mdr_effective_numdice}*@{weapon1_mdr_effective_dicesize})+@{weapon1_mdr_effective_bonus})]]}} {{strain=[[0 + @{weapon1_mdr_strain}]]}}"></button>
+										<!-- a weapon that cannot fire until set up posts this card and rolls nothing (Todo 7); the CSS shows it in place of the attack -->
+										<button type="roll" class="new-roll sheet-roll-setup-warn" name="roll_weapon1_setup_warn" value="&{template:coc-dice-roll} {{name=@{weapon1_mdr_roll_title}}} {{modifier=[[0]]}} {{norolled=1}} {{result=^{weapon_setup_cannot_fire_card-u}}}"></button>
 									</div>
 								</div>
 								<div class="flex-cell weapon-damage"><input type="text" name="attr_weapon1_mdr_damage" placeholder="Damage" data-i18n-placeholder="damage-u"/></div>
@@ -23524,6 +23529,15 @@
 											<button type="action" class="sheet-range-btn range-long"    name="act_weapon1-range-ln">Long</button>
 											<button type="action" class="sheet-range-btn range-extreme" name="act_weapon1-range-ex">Extreme</button>
 										</div>
+										<!-- Setup and bracing (Todo 7): shown for a weapon with a setup rule; a manual row picks its rule here -->
+										<div class="sheet-weapon-setup">
+											<div class="sheet-weapon-adv-label" data-i18n="weapon_setup-u">Setup</div>
+											<div class="sheet-weapon-setup-grid">
+												<button type="action" class="sheet-range-btn setup-unset" name="act_weapon1-setup-un"><span class="sheet-setup-plain" data-i18n="weapon_setup_unset-u">Not Set Up</span><span class="sheet-setup-brace" data-i18n="weapon_setup_unbraced-u">Unbraced</span></button>
+												<button type="action" class="sheet-range-btn setup-partial" name="act_weapon1-setup-pa" data-i18n="weapon_setup_partial-u">Partial</button>
+												<button type="action" class="sheet-range-btn setup-set" name="act_weapon1-setup-st"><span class="sheet-setup-plain" data-i18n="weapon_setup_set-u">Set Up</span><span class="sheet-setup-brace" data-i18n="weapon_setup_braced-u">Braced</span></button>
+											</div>
+										</div>
 									</div>
 								</div>
 								<input type="hidden" name="attr_weapon1_mdr_mods_collapsed" value="0"/>
@@ -23596,6 +23610,9 @@
 						<fieldset class="repeating_weaponsmdr">
 							<div class="sheet-weaponblock-grid-row"><!-- NEW: wrapper, like spells -->
 								<input type="hidden" name="attr_show_weapon_advanced" value="0"/>
+								<!-- setup rule and state (Todo 7): before the main row and the advanced panel, which the CSS reaches from here -->
+								<input type="hidden" name="attr_weapon_setup_rule_mdr" value="none"/>
+								<input type="hidden" name="attr_weapon_setup_state_mdr" value="unset"/>
 								<div class="flex-row">
 									<input type="hidden" name="attr_damage_numdice" value="0"/>
 									<input type="hidden" name="attr_damage_dicesize" value="0"/>
@@ -23800,6 +23817,8 @@
 											<input type="hidden" name="attr_attack_mode_toggle" class="sheet-attack-toggle" value="noimpale"/>
 											<button type="roll" class="new-roll sheet-roll-noimpale" name="roll_weaponskill_mdr_check_noimpale" value="&{template:coc-attack-1-noimpale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{tranq=@{weapon_tranq_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
 											<button type="roll" class="new-roll sheet-roll-impale" name="roll_weaponskill_mdr_check_impale" value="&{template:coc-attack-1-impale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{tranq=@{weapon_tranq_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{basedamage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
+											<!-- a weapon that cannot fire until set up posts this card and rolls nothing (Todo 7); the CSS shows it in place of the attack -->
+											<button type="roll" class="new-roll sheet-roll-setup-warn" name="roll_weapon_setup_warn" value="&{template:coc-dice-roll} {{name=@{weapon_roll_title_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=^{weapon_setup_cannot_fire_card-u}}}"></button>
 										</div>
 									</div>
 									<div class="flex-cell weapon-damage"><input type="text" name="attr_weapondamage_mdr" placeholder="Damage" data-i18n-placeholder="damage-u"/></div>
@@ -23966,6 +23985,15 @@
 												<button type="action" class="sheet-range-btn range-long"    name="act_weapon-range-ln">Long</button>
 												<button type="action" class="sheet-range-btn range-extreme" name="act_weapon-range-ex">Extreme</button>
 											</div>
+											<!-- Setup and bracing (Todo 7): shown for a weapon with a setup rule; a manual row picks its rule here -->
+											<div class="sheet-weapon-setup">
+												<div class="sheet-weapon-adv-label" data-i18n="weapon_setup-u">Setup</div>
+												<div class="sheet-weapon-setup-grid">
+													<button type="action" class="sheet-range-btn setup-unset" name="act_weapon-setup-un"><span class="sheet-setup-plain" data-i18n="weapon_setup_unset-u">Not Set Up</span><span class="sheet-setup-brace" data-i18n="weapon_setup_unbraced-u">Unbraced</span></button>
+													<button type="action" class="sheet-range-btn setup-partial" name="act_weapon-setup-pa" data-i18n="weapon_setup_partial-u">Partial</button>
+													<button type="action" class="sheet-range-btn setup-set" name="act_weapon-setup-st"><span class="sheet-setup-plain" data-i18n="weapon_setup_set-u">Set Up</span><span class="sheet-setup-brace" data-i18n="weapon_setup_braced-u">Braced</span></button>
+												</div>
+											</div>
 										</div>
 									</div>
 									<input type="hidden" name="attr_weapon_mods_collapsed_mdr" value="0"/>
@@ -24037,6 +24065,9 @@
 						<fieldset class="repeating_weaponmanual">
 							<div class="sheet-weaponblock-grid-row">
 								<input type="hidden" name="attr_show_weapon_advanced" value="0"/>
+								<!-- setup rule and state (Todo 7): before the main row and the advanced panel, which the CSS reaches from here -->
+								<input type="hidden" name="attr_weapon_setup_rule_mdr" value="none"/>
+								<input type="hidden" name="attr_weapon_setup_state_mdr" value="unset"/>
 								<input type="hidden" name="attr_attack_mode_toggle" class="sheet-attack-toggle" value="noimpale"/>
 								<div class="flex-row">
 									<input type="hidden" name="attr_damage_numdice" value="0"/>
@@ -24082,6 +24113,8 @@
 										<div class="weapon-roll">
 											<button type="roll" class="new-roll sheet-roll-noimpale" name="roll_weaponmanual_noimpale" value="&{template:coc-attack-1-noimpale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
 											<button type="roll" class="new-roll sheet-roll-impale" name="roll_weaponmanual_impale" value="&{template:coc-attack-1-impale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{basedamage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
+											<!-- a weapon that cannot fire until set up posts this card and rolls nothing (Todo 7); the CSS shows it in place of the attack -->
+											<button type="roll" class="new-roll sheet-roll-setup-warn" name="roll_weaponmanual_setup_warn" value="&{template:coc-dice-roll} {{name=@{weapon_roll_title_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=^{weapon_setup_cannot_fire_card-u}}}"></button>
 										</div>
 									</div>
 									<div class="flex-cell weapon-damage"><input type="text" name="attr_weapondamage_mdr" placeholder="Damage" data-i18n-placeholder="damage-u"/></div>
@@ -24249,6 +24282,22 @@
 												<button type="action" class="sheet-range-btn range-medium"  name="act_weapon-range-md">Medium</button>
 												<button type="action" class="sheet-range-btn range-long"    name="act_weapon-range-ln">Long</button>
 												<button type="action" class="sheet-range-btn range-extreme" name="act_weapon-range-ex">Extreme</button>
+											</div>
+											<!-- Setup and bracing (Todo 7): shown for a weapon with a setup rule; a manual row picks its rule here -->
+											<div class="sheet-weapon-setup sheet-weapon-setup-manual">
+												<div class="sheet-weapon-adv-label" data-i18n="weapon_setup-u">Setup</div>
+												<select name="attr_weapon_setup_rule_mdr" class="sheet-weapon-setup-rule">
+													<option value="none" data-i18n="weapon_setup_rule_none-u" selected>None</option>
+													<option value="bipod" data-i18n="weapon_setup_rule_bipod-u">Bipod</option>
+													<option value="brace" data-i18n="weapon_setup_rule_brace-u">Brace</option>
+													<option value="deploy" data-i18n="weapon_setup_rule_deploy-u">Deploy</option>
+													<option value="tripod" data-i18n="weapon_setup_rule_tripod-u">Tripod</option>
+												</select>
+												<div class="sheet-weapon-setup-grid">
+													<button type="action" class="sheet-range-btn setup-unset" name="act_weapon-setup-un"><span class="sheet-setup-plain" data-i18n="weapon_setup_unset-u">Not Set Up</span><span class="sheet-setup-brace" data-i18n="weapon_setup_unbraced-u">Unbraced</span></button>
+													<button type="action" class="sheet-range-btn setup-partial" name="act_weapon-setup-pa" data-i18n="weapon_setup_partial-u">Partial</button>
+													<button type="action" class="sheet-range-btn setup-set" name="act_weapon-setup-st"><span class="sheet-setup-plain" data-i18n="weapon_setup_set-u">Set Up</span><span class="sheet-setup-brace" data-i18n="weapon_setup_braced-u">Braced</span></button>
+												</div>
 											</div>
 										</div>
 									</div>
@@ -62712,6 +62761,60 @@ spellDataMap = {
 
 /* Equipment Data Maps */
 
+/* Setup and bracing (Volume II, Chapter 10, Setup and Bracing and each heavy weapon's entry; Todo 7, ruled by Kameron 2026-12-29).
+   weaponDataMap.setup names one of these rules ("none" has no entry). A setup places the weapon in a deployed configuration and a
+   brace steadies it where it stands; the sheet tracks both as one state per weapon row (setup_state: unset, partial or set), set by
+   the Setup buttons and cleared by Clear Scene. A manual row picks its rule from the same list (manual: true).
+     states               the states the rule's buttons offer
+     unset_penalty_dice   Penalty Dice while not set up
+     partial_penalty_dice Penalty Dice while partly set up (the Torchwall)
+     unset_flat           a flat percentage while not set up (the Crownbreaker's -10%): not applied until the author answers
+                          Q42, as it is an ordinary modifier and would go inside the 20 point pool (Todo 102)
+     blocks_fire          the weapon cannot fire while not set up: the attack posts a warning card and rolls nothing */
+const weaponSetupDataMap = {
+	bipod: {
+		name_key: "weapon_setup_rule_bipod-u", manual: true, braced: false,
+		states: [ "unset", "set" ], unset_penalty_dice: 1, partial_penalty_dice: 0, unset_flat: 0, blocks_fire: false,
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" }
+	},
+	brace: {
+		name_key: "weapon_setup_rule_brace-u", manual: true, braced: true,
+		states: [ "unset", "set" ], unset_penalty_dice: 1, partial_penalty_dice: 0, unset_flat: 0, blocks_fire: false,
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" }
+	},
+	brace_flat: {
+		name_key: "weapon_setup_rule_brace_flat-u", manual: false, braced: true,
+		states: [ "unset", "set" ], unset_penalty_dice: 0, partial_penalty_dice: 0, unset_flat: -10, blocks_fire: false,
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" }
+	},
+	deploy: {
+		name_key: "weapon_setup_rule_deploy-u", manual: true, braced: false,
+		states: [ "unset", "set" ], unset_penalty_dice: 0, partial_penalty_dice: 0, unset_flat: 0, blocks_fire: true,
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" }
+	},
+	tripod: {
+		name_key: "weapon_setup_rule_tripod-u", manual: true, braced: false,
+		states: [ "unset", "partial", "set" ], unset_penalty_dice: 0, partial_penalty_dice: 2, unset_flat: 0, blocks_fire: true,
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" }
+	}
+};
+/* The state a rule allows (any other stored state counts as unset), its Penalty Dice, whether it bars the attack, and its Active tag. */
+const weaponSetupState = (rule, state) => { const r = weaponSetupDataMap[rule]; return r && r.states.includes(state) ? state : "unset"; };
+const weaponSetupPenaltyDice = (rule, state) => {
+	const r = weaponSetupDataMap[rule]; if (!r) return 0;
+	const st = weaponSetupState(rule, state);
+	return st === "unset" ? r.unset_penalty_dice : st === "partial" ? r.partial_penalty_dice : 0;
+};
+const weaponSetupTag = (rule, state) => {
+	const r = weaponSetupDataMap[rule]; if (!r) return "";
+	const st = weaponSetupState(rule, state);
+	if (st === "set") return tr(r.braced ? "weapon_setup_braced-u" : "weapon_setup_set-u");
+	if (st === "unset" && r.blocks_fire) return tr("weapon_setup_tag_cannot_fire-u");
+	const dice = weaponSetupPenaltyDice(rule, st);
+	const label = tr(st === "partial" ? "weapon_setup_partial-u" : (r.braced ? "weapon_setup_unbraced-u" : "weapon_setup_unset-u"));
+	return dice ? `${label} (−${dice} ${dice === 1 ? "die" : "dice"})` : label;
+};
+
 const weaponDataMap = {
 	/* MELEE & THROWN */
 	/* Melee */
@@ -64047,10 +64150,10 @@ const weaponDataMap = {
 		cap: { rating: "tracked_5", pcell: true },
 		mod_slots: [],
 		range: ["E", "S", "M"],
-		setup: "maneuver_brace",
+		setup: "brace",
 		cost: 19000,
 		rarity: "restricted",
-		source: { doc: "gear_loadout-u", version: "2.260327", date: "2026-03-27", section: "heavy-u" },
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" },
 	},
 	arclance_anti_armor_rifle: {
 		name_key: "weapon_arclance_anti_armor_rifle-u",
@@ -64068,10 +64171,10 @@ const weaponDataMap = {
 		cap: { rating: "tracked_5", pcell: false },
 		mod_slots: [],
 		range: ["E", "S", "M"],
-		setup: "maneuver_bipod",
+		setup: "bipod",
 		cost: 18000,
 		rarity: "restricted",
-		source: { doc: "gear_loadout-u", version: "2.260327", date: "2026-03-27", section: "heavy-u" },
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" },
 	},
 	crownbreaker_recoil_cannon: {
 		name_key: "weapon_crownbreaker_recoil_cannon-u",
@@ -64083,16 +64186,16 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
-		traits: ["unbraced_penalty"],
+		traits: [],
 		mode: ["SS"],
 		mr: [0, 0],
 		cap: { rating: "tracked_10", pcell: false },
 		mod_slots: [],
 		range: ["E", "S"],
-		setup: "none",
+		setup: "brace_flat",
 		cost: 15000,
 		rarity: "restricted",
-		source: { doc: "gear_loadout-u", version: "2.260327", date: "2026-03-27", section: "heavy-u" },
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" },
 	},
 	riftpiercer_rocket_launcher: {
 		name_key: "weapon_riftpiercer_rocket_launcher-u",
@@ -64152,10 +64255,10 @@ const weaponDataMap = {
 		cap: { rating: "tracked_3", pcell: true },
 		mod_slots: [],
 		range: ["E", "S", "M"],
-		setup: "full_round",
+		setup: "deploy",
 		cost: 15000,
 		rarity: "restricted",
-		source: { doc: "gear_loadout-u", version: "2.260327", date: "2026-03-27", section: "heavy-u" },
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" },
 	},
 	/* Machine Guns */
 	razorline_mg7_lmg: {
@@ -64174,10 +64277,10 @@ const weaponDataMap = {
 		cap: { rating: "belt_10", pcell: false },
 		mod_slots: ["optics", "internal"],
 		range: ["E", "S", "M"],
-		setup: "maneuver_bipod",
+		setup: "bipod",
 		cost: 9500,
 		rarity: "restricted",
-		source: { doc: "gear_loadout-u", version: "2.260327", date: "2026-03-27", section: "heavy-u" },
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" },
 	},
 	vaultline_torchwall_hmg: {
 		name_key: "weapon_vaultline_torchwall_hmg-u",
@@ -64197,10 +64300,10 @@ const weaponDataMap = {
 		cap: { rating: "belt_15", pcell: false },
 		mod_slots: ["optics"],
 		range: ["E", "S", "M", "L"],
-		setup: "full_round_tripod",
+		setup: "tripod",
 		cost: 14000,
 		rarity: "restricted",
-		source: { doc: "gear_loadout-u", version: "2.260327", date: "2026-03-27", section: "heavy-u" },
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" },
 	},
 	/* TRANQUILIZER */
 	coreline_hush_tranq_rifle: {
@@ -70028,7 +70131,7 @@ const traitLabelMap = {
 	sigilbound: "Sigilbound", silent: "Silent", smartlink: "Smartlink",
 	stunning: "Stunning", suppression: "Suppression", thrown: "Thrown",
 	tranquilizing: "Tranquilizing", tripod_required: "Tripod Required",
-	unbalanced: "Unbalanced", unbraced_penalty: "Unbraced Penalty",
+	unbalanced: "Unbalanced",
 	unstable: "Unstable", veil_linked: "Veil-Linked", veil_residue: "Veil Residue",
 };
 
@@ -70296,6 +70399,8 @@ const weaponPresetAttrDefaults = {
 	range:                  { def: "",         both: true  },
 	rarity:                 { def: " ",        both: true  },
 	roll_ammo_label:        { def: "",         both: true  },
+	setup_rule:             { def: "none",     both: true  },
+	setup_state:            { def: "unset",    both: true  },
 	subcategory:            { def: "",         both: true  },
 	tags_display:           { def: " ",        both: false },
 	trait_concealable:      { def: "",         both: true  },
@@ -70383,6 +70488,9 @@ const weaponTagInputs = {
 	reduceEff:   { attrs: ["mod_penalty_reduce", "mod_internal"],
 		derive: g => (parseInt(g("mod_penalty_reduce"), 10) || 0) + (g("mod_internal") === "irs" ? 1 : 0) },
 	silent:      { attrs: ["trait_silent"],                       derive: g => g("trait_silent") || "" },
+	/* Setup and bracing (Todo 7): read by computeWeaponDice and buildTagsStr through weaponSetupPenaltyDice and weaponSetupTag. */
+	setupRule:   { attrs: ["setup_rule"],                         derive: g => g("setup_rule") || "none" },
+	setupState:  { attrs: ["setup_state"],                        derive: g => g("setup_state") || "unset" },
 	/* The only input that reaches outside the row — hence the globals bag. */
 	sl:          { attrs: ["mod_internal", "trait_smartlink"],
 		derive: (g, x) => ((g("mod_internal") === "smartlink" || g("trait_smartlink") === "1")
@@ -74166,6 +74274,10 @@ const initWeaponComputedAttrs = () => {
 					Object.assign(updates, computeModButtons(entry, `repeating_weaponsmdr_${id}_weapon_`));
 					updates[`repeating_weaponsmdr_${id}_weapon_trait_smartlink_mdr`]   = (entry.traits || []).includes("smartlink")  ? "1" : "";
 					updates[`repeating_weaponsmdr_${id}_weapon_traits_display_mdr`]    = traitsDisplayStr(entry.traits);
+					/* the setup rule follows the data on every open (Todo 7): a row picked before setup rules existed gets its rule,
+					   and the tags and dice below read it at once */
+					const setupRuleKey = `repeating_weaponsmdr_${id}_weapon_setup_rule_mdr`;
+					updates[setupRuleKey] = rows[setupRuleKey] = weaponSetupDataMap[entry.setup] ? entry.setup : "none";
 					updates[`repeating_weaponsmdr_${id}_weapon_tranq_note_mdr`]        = (entry.traits || []).includes("tranquilizing") ? tr("weapon_tranq_roll_note-u") : "";
 					updates[`repeating_weaponsmdr_${id}_weapon_trait_scoped_mdr`]      = (entry.traits || []).includes("scoped")      ? "1" : "";
 					updates[`repeating_weaponsmdr_${id}_weapon_trait_cq_mdr`]          = (entry.traits || []).includes("cq")          ? "1" : "";
@@ -74332,6 +74444,8 @@ const initWeapon1ModButtons = () => {
 					weapon1_mdr_trait_drum_fed:    (entry.traits || []).includes("drum_fed")    ? "1" : "",
 					weapon1_mdr_drum_eligible:     (parseCapRating(entry.cap.rating).capCount === 6 && (entry.traits || []).includes("drum_fed")) ? "1" : "",
 					weapon1_mdr_traits_display:    traitsDisplayStr(entry.traits),
+				/* the setup rule follows the data on every open, as on the repeating rows (Todo 7); refreshWeapon1Summary below reads it */
+					weapon1_mdr_setup_rule:        weaponSetupDataMap[entry.setup] ? entry.setup : "none",
 				/* Hidden, written only from the preset: a renamed label reaches the card title, rebuilt by refreshWeapon1Summary below */
 					weapon1_mdr_name:              tr(entry.name_key),
 				});
@@ -75491,6 +75605,13 @@ const weaponToggleFamilies = {
 		core: "range_band",
 		btns: { en: "engaged", sh: "short", md: "medium", ln: "long", ex: "extreme" },
 	},
+	/* kind "setup_set": assign the setup state only if the setup rule of the weapon offers it (weaponSetupDataMap states; Todo 7). */
+	setup: {
+		kind: "setup_set",
+		core: "setup_state",
+		ruleCore: "setup_rule",
+		btns: { un: "unset", pa: "partial", st: "set" },
+	},
 	/* kind "gated_set": assign only if the mode is currently available. */
 	mode: {
 		kind: "gated_set",
@@ -75549,6 +75670,13 @@ const registerWeaponToggleWatchers = (scope, section) => {
 					const maxAttr = A("max_range"), barrelAttr = A("barrel");
 					getAttrs([maxAttr, barrelAttr], (v) => {
 						if (reachableBand(val, v[maxAttr], v[barrelAttr]) === val) commit({ [attr]: val });
+					});
+					return;
+				}
+				if (spec.kind === "setup_set") {
+					const ruleAttr = A(spec.ruleCore);
+					getAttrs([ruleAttr], (v) => {
+						if (weaponSetupState(v[ruleAttr] || "none", val) === val && weaponSetupDataMap[v[ruleAttr] || "none"]) commit({ [attr]: val });
 					});
 					return;
 				}
@@ -75892,7 +76020,7 @@ const registerWeaponManualWatchers = () => {
 		"weapon_mode_mdr","weapon_mod_penalty_reduce_mdr","weapon_optics_mdr","weapon_mod_internal_mdr",
 		"weapon_range_band_mdr","weapon_barrel_mdr","weapon_trait_smartlink_mdr","weapon_trait_scoped_mdr",
 		"weapon_trait_cq_mdr","weapon_aim_mdr","weapon_target_prone_mdr","weapon_target_cover_mdr",
-		"weapon_ammo_type_mdr","weapon_ammo_active_mdr","weapon_loadout_mdr"
+		"weapon_ammo_type_mdr","weapon_ammo_active_mdr","weapon_loadout_mdr","weapon_setup_rule_mdr","weapon_setup_state_mdr"
 	].map(a => `change:${S}:${a}`).concat("change:cw_smartlink_installed").join(" "), (eventInfo) => {
 		dbgWatch("change:cw_smartlink_installed …", eventInfo);
 		const singleRowId = id(eventInfo.sourceAttribute) || null;
@@ -75905,6 +76033,7 @@ const registerWeaponManualWatchers = () => {
 					p+"weapon_mode_mdr", p+"weapon_mod_penalty_reduce_mdr",
 					p+"weapon_optics_mdr", p+"weapon_mod_internal_mdr", p+"weapon_range_band_mdr",
 					p+"weapon_barrel_mdr", p+"weapon_category_mdr", p+"weapon_max_range_mdr",
+					p + "weapon_setup_rule_mdr", p + "weapon_setup_state_mdr",
 					p+"weapon_trait_smartlink_mdr", p+"weapon_trait_scoped_mdr", p+"weapon_trait_cq_mdr",
 					p+"weapon_aim_mdr", p+"weapon_target_prone_mdr", p+"weapon_target_cover_mdr",
 					p+"weapon_ap_total_mdr",
@@ -75941,6 +76070,9 @@ const registerWeaponManualWatchers = () => {
 					const aimEff     = effectiveAim(aim, mode);
 					if (aimEff !== aim) updates[p+"weapon_aim_mdr"] = aimEff;
 					if (range !== rawRange) updates[p+"weapon_range_band_mdr"] = range;
+					/* a manual row's setup state the newly picked rule does not offer (a Tripod's Partial after a switch to Bipod) goes back to unset (Todo 7) */
+					const setupRaw = v[p+"weapon_setup_state_mdr"] || "unset";
+					if (weaponSetupState(v[p+"weapon_setup_rule_mdr"] || "none", setupRaw) !== setupRaw) updates[p+"weapon_setup_state_mdr"] = "unset";
 					const hitObj     = computeWeaponHit(optics, sl, range, aimEff);
 					const bonus      = hitObj.bonus;
 					const sitMod     = hitObj.sitMod;
@@ -76520,6 +76652,7 @@ const recalcWeaponSmartlink = (section) => {
 				p+"weapon_mode_mdr", p+"weapon_mod_penalty_reduce_mdr",
 				p+"weapon_optics_mdr", p+"weapon_mod_internal_mdr", p+"weapon_range_band_mdr",
 				p+"weapon_barrel_mdr", p+"weapon_category_mdr", p+"weapon_max_range_mdr",
+				p + "weapon_setup_rule_mdr", p + "weapon_setup_state_mdr",
 				p+"weapon_trait_smartlink_mdr", p+"weapon_trait_scoped_mdr", p+"weapon_trait_cq_mdr",
 				p+"weapon_aim_mdr", p+"weapon_target_prone_mdr", p+"weapon_target_cover_mdr",
 				p+"weapon_ap_total_mdr",
@@ -79227,7 +79360,7 @@ function computeWeaponDice(t) {
 	/* Consumes the deriveWeaponTags bag. Previously 12 positional args drawn
 	   from the same 7 derivation blocks as buildTagsStr; proved equivalent at
 	   all sites by verify_tag_derivations.py before collapsing. */
-	const { optics, aim, mode, reduceEff, range, category, maxRange, barrel, cq, prone, cover } = t;
+	const { optics, aim, mode, reduceEff, range, category, maxRange, barrel, cq, prone, cover, setupRule, setupState } = t;
 	const bandOrder   = ["engaged", "short", "medium", "long", "extreme"];
 	const maxRangeMap = { E: "engaged", S: "short", M: "medium", L: "long", X: "extreme" };
 	const longArms    = ["rifle", "shotgun", "heavy"];
@@ -79269,7 +79402,9 @@ function computeWeaponDice(t) {
 	const proneBonus   = (prone === "1" && range === "engaged") ? 1 : 0;
 	const pronePenalty = (prone === "1" && range !== "engaged") ? 1 : 0;
 	const coverPenalty = cover === "partial" ? 1 : 0;
-	const penaltyDice  = netModeDice + engagedPenDice + oorPenDice + pronePenalty + coverPenalty + magPenDice;
+	/* Setup and bracing (Todo 7): a bipod not deployed, a weapon unbraced, a tripod partly set up */
+	const setupPenDice = weaponSetupPenaltyDice(setupRule, setupState);
+	const penaltyDice  = netModeDice + engagedPenDice + oorPenDice + pronePenalty + coverPenalty + magPenDice + setupPenDice;
 	const bonusDice    = focusedBonus + proneBonus + magBonusDice;
 	return { bonusDice, penaltyDice, fullCover: cover === "full" };
 }
@@ -79282,9 +79417,12 @@ function buildTagsStr(optics, sl, barrel, irs, qst, qls, biocoded, mode, range, 
 	   call site is converted. */
 	if (arguments.length === 1 && optics && typeof optics === "object") {
 		const t = optics;
-		return buildTagsStr(t.optics, t.sl, t.barrel, t.irs, t.qst, t.qls, t.biocoded,
+		const base = buildTagsStr(t.optics, t.sl, t.barrel, t.irs, t.qst, t.qls, t.biocoded,
 			t.mode, t.range, t.category, t.maxRange, t.cq, t.aim, t.prone, t.cover,
 			t.concealable, t.loadout, t.silent);
+		/* the setup tag (Todo 7) goes after the others, unless a Full Cover warning replaces the line */
+		const setup = weaponSetupTag(t.setupRule, t.setupState);
+		return setup && t.cover !== "full" ? `${base}  •  ${setup}` : base;
 	}
 	const effectiveCover = cover || "";
 	const bandOrder   = ["engaged", "short", "medium", "long", "extreme"];
@@ -79388,7 +79526,7 @@ function refreshWeapon1Summary() {
 	dbgStart("refreshWeapon1Summary");
 	getAttrs(["weapon1_mdr_optics", "weapon1_mdr_mod_internal", "weapon1_mdr_range_band",
 		"weapon1_mdr_mod_penalty_reduce", "weapon1_mdr_mode", "weapon1_mdr_barrel",
-		"weapon1_mdr_category", "weapon1_mdr_max_range", "weapon1_mdr_trait_smartlink", "weapon1_mdr_trait_scoped", "weapon1_mdr_trait_cq", "weapon1_mdr_aim", "weapon1_mdr_target_prone", "weapon1_mdr_target_cover", "weapon1_mdr_ammo_type", "weapon1_mdr_ammo_active", "weapon1_mdr_ap_total", "weapon1_mdr_trait_concealable", "weapon1_mdr_trait_silent", "weapon1_mdr_loadout", "cw_smartlink_installed",
+		"weapon1_mdr_category", "weapon1_mdr_max_range", "weapon1_mdr_setup_rule", "weapon1_mdr_setup_state", "weapon1_mdr_trait_smartlink", "weapon1_mdr_trait_scoped", "weapon1_mdr_trait_cq", "weapon1_mdr_aim", "weapon1_mdr_target_prone", "weapon1_mdr_target_cover", "weapon1_mdr_ammo_type", "weapon1_mdr_ammo_active", "weapon1_mdr_ap_total", "weapon1_mdr_trait_concealable", "weapon1_mdr_trait_silent", "weapon1_mdr_loadout", "cw_smartlink_installed",
 		"weapon1_mdr_name", "weapon1_skill_mdr"], (v) => {
 			const optics   = v.weapon1_mdr_optics || (v.weapon1_mdr_trait_scoped === "1" ? "magnification" : "");
 			const internal = v.weapon1_mdr_mod_internal       || "";
@@ -81674,6 +81812,20 @@ on("clicked:toggle_career_skills", (eventInfo) => {
 	});
 });
 
+/* Clear Scene ends every weapon's setup and brace (Todo 7, ruled by Kameron 2026-12-29): the state goes back to unset on weapon1 and
+   on every row of both weapon sections. A change of Range does not end it; a new target range leaves the weapon set up. */
+const weaponSetupClears = (done) => {
+	dbgStart("weaponSetupClears");
+	getSectionIDs("repeating_weaponsmdr", (presetIds) => {
+		getSectionIDs("repeating_weaponmanual", (manualIds) => {
+			const updates = { weapon1_mdr_setup_state: "unset" };
+			presetIds.forEach((id) => { updates[`repeating_weaponsmdr_${id}_weapon_setup_state_mdr`] = "unset"; });
+			manualIds.forEach((id) => { updates[`repeating_weaponmanual_${id}_weapon_setup_state_mdr`] = "unset"; });
+			done(updates);
+		});
+	});
+};
+
 on("clicked:clear_scene_uses", (eventInfo) => {
 	dbgWatch("clicked:clear_scene_uses", eventInfo);
 	// Set guard flag so strain worker ignores these unchecks
@@ -81698,10 +81850,13 @@ on("clicked:clear_scene_uses", (eventInfo) => {
 			const markers = firstUseTraits().map((f) => f.marker);
 			getAttrs(markers, (m) => {
 				markers.forEach((a) => { if (m[a] === "current") updates[a] = "spent"; });
-				// Apply all updates then reset guard flag
-				setAttrs(updates, {}, () => {
-					setAttrs({ clearing_tracker: "0" });
-					postClearCard("tracker_clear_scene_title-u", "tracker_clear_scene_note-u");
+				weaponSetupClears((setupUpdates) => {
+					Object.assign(updates, setupUpdates);
+					// Apply all updates then reset guard flag
+					setAttrs(updates, {}, () => {
+						setAttrs({ clearing_tracker: "0" });
+						postClearCard("tracker_clear_scene_title-u", "tracker_clear_scene_note-u");
+					});
 				});
 			});
 		});
@@ -82423,7 +82578,7 @@ on("change:weapon1_mdr_damage", (eventInfo) => {
 	});
 });
 
-on("change:weapon1_mdr_optics change:weapon1_mdr_mod_internal change:weapon1_mdr_range_band change:weapon1_mdr_mod_penalty_reduce change:weapon1_mdr_mode change:weapon1_mdr_barrel change:weapon1_mdr_trait_smartlink change:weapon1_mdr_trait_scoped change:weapon1_mdr_trait_cq change:weapon1_mdr_aim change:weapon1_mdr_target_prone change:weapon1_mdr_target_cover change:weapon1_mdr_ammo_type change:weapon1_mdr_ammo_active change:weapon1_mdr_loadout", (eventInfo) => {
+on("change:weapon1_mdr_optics change:weapon1_mdr_mod_internal change:weapon1_mdr_range_band change:weapon1_mdr_setup_state change:weapon1_mdr_mod_penalty_reduce change:weapon1_mdr_mode change:weapon1_mdr_barrel change:weapon1_mdr_trait_smartlink change:weapon1_mdr_trait_scoped change:weapon1_mdr_trait_cq change:weapon1_mdr_aim change:weapon1_mdr_target_prone change:weapon1_mdr_target_cover change:weapon1_mdr_ammo_type change:weapon1_mdr_ammo_active change:weapon1_mdr_loadout", (eventInfo) => {
 	dbgWatch("change:weapon1_mdr_optics …", eventInfo);
 	refreshWeapon1Summary();
 });
@@ -82449,7 +82604,7 @@ on("change:weapon1_mdr_ammo_type change:weapon1_mdr_ammo_active", (eventInfo) =>
 	});
 });
 
-on("change:repeating_weaponsmdr:weapon_mode_mdr change:repeating_weaponsmdr:weapon_mod_penalty_reduce_mdr change:repeating_weaponsmdr:weapon_optics_mdr change:repeating_weaponsmdr:weapon_mod_internal_mdr change:repeating_weaponsmdr:weapon_range_band_mdr change:repeating_weaponsmdr:weapon_barrel_mdr change:repeating_weaponsmdr:weapon_trait_smartlink_mdr change:repeating_weaponsmdr:weapon_trait_scoped_mdr change:repeating_weaponsmdr:weapon_trait_cq_mdr change:repeating_weaponsmdr:weapon_aim_mdr change:repeating_weaponsmdr:weapon_target_prone_mdr change:repeating_weaponsmdr:weapon_target_cover_mdr change:repeating_weaponsmdr:weapon_ammo_type_mdr change:repeating_weaponsmdr:weapon_ammo_active_mdr change:repeating_weaponsmdr:weapon_loadout_mdr change:cw_smartlink_installed", (eventInfo) => {
+on("change:repeating_weaponsmdr:weapon_mode_mdr change:repeating_weaponsmdr:weapon_setup_state_mdr change:repeating_weaponsmdr:weapon_mod_penalty_reduce_mdr change:repeating_weaponsmdr:weapon_optics_mdr change:repeating_weaponsmdr:weapon_mod_internal_mdr change:repeating_weaponsmdr:weapon_range_band_mdr change:repeating_weaponsmdr:weapon_barrel_mdr change:repeating_weaponsmdr:weapon_trait_smartlink_mdr change:repeating_weaponsmdr:weapon_trait_scoped_mdr change:repeating_weaponsmdr:weapon_trait_cq_mdr change:repeating_weaponsmdr:weapon_aim_mdr change:repeating_weaponsmdr:weapon_target_prone_mdr change:repeating_weaponsmdr:weapon_target_cover_mdr change:repeating_weaponsmdr:weapon_ammo_type_mdr change:repeating_weaponsmdr:weapon_ammo_active_mdr change:repeating_weaponsmdr:weapon_loadout_mdr change:cw_smartlink_installed", (eventInfo) => {
 	dbgWatch("change:repeating_weaponsmdr:weapon_mode_mdr …", eventInfo);
 	const m = (eventInfo.sourceAttribute || "").match(/^repeating_weaponsmdr_([^_]+)_/);
 	const singleId = m ? m[1] : null;
@@ -82462,6 +82617,7 @@ on("change:repeating_weaponsmdr:weapon_mode_mdr change:repeating_weaponsmdr:weap
 				p + "weapon_mode_mdr", p + "weapon_mod_penalty_reduce_mdr",
 				p + "weapon_optics_mdr", p + "weapon_mod_internal_mdr", p + "weapon_range_band_mdr",
 				p + "weapon_barrel_mdr", p + "weapon_category_mdr", p + "weapon_max_range_mdr",
+				p + "weapon_setup_rule_mdr", p + "weapon_setup_state_mdr",
 				p + "weapon_trait_smartlink_mdr", p + "weapon_trait_scoped_mdr", p + "weapon_trait_cq_mdr",
 				p + "weapon_aim_mdr",
 				p + "weapon_target_prone_mdr",
@@ -83291,6 +83447,8 @@ on("change:repeating_weaponsmdr:weapon_preset_melee_mdr change:repeating_weapons
 				[p + "weapon_cap_counter_mdr"]:          parseCapRating(capRating).capCount + "/" + parseCapRating(capRating).capCount,
 				[p + "weapon_category_mdr"]:             entry.category || "",
 				[p + "weapon_max_range_mdr"]:            (entry.range && entry.range.length ? entry.range[entry.range.length - 1] : ""),
+				[p + "weapon_setup_rule_mdr"]:           weaponSetupDataMap[entry.setup] ? entry.setup : "none",	/* Todo 7: a new weapon starts not set up */
+				[p + "weapon_setup_state_mdr"]:          "unset",
 				[p + "weapon_traits_display_mdr"]:       traitsDisplayStr(entry.traits),
 				[p + "weapon_tranq_note_mdr"]:           (entry.traits || []).includes("tranquilizing") ? tr("weapon_tranq_roll_note-u") : "",
 				[p + "weapon_rarity_mdr"]:               tr(rarityAbbrevKey[entry.rarity] || ""),
@@ -83320,6 +83478,7 @@ on("change:repeating_weaponsmdr:weapon_preset_melee_mdr change:repeating_weapons
 					p + "weapon_mode_mdr", p + "weapon_mod_penalty_reduce_mdr",
 					p + "weapon_optics_mdr", p + "weapon_mod_internal_mdr", p + "weapon_range_band_mdr",
 					p + "weapon_barrel_mdr", p + "weapon_category_mdr", p + "weapon_max_range_mdr",
+					p + "weapon_setup_rule_mdr", p + "weapon_setup_state_mdr",
 					p + "weapon_trait_smartlink_mdr", p + "weapon_trait_scoped_mdr", p + "weapon_trait_cq_mdr",
 					p + "weapon_aim_mdr",
 					p + "weapon_target_prone_mdr",
@@ -83465,6 +83624,8 @@ on("change:weapon1_mdr_weapon_preset_melee change:weapon1_mdr_weapon_preset_thro
 				weapon1_mdr_cap_base:           capRating,
 				weapon1_mdr_cap_base_num:       String(parseCapRating(capRating).capCount),
 				weapon1_mdr_max_range:          (entry.range && entry.range.length ? entry.range[entry.range.length - 1] : ""),
+				weapon1_mdr_setup_rule:         weaponSetupDataMap[entry.setup] ? entry.setup : "none",	/* Todo 7: a new weapon starts not set up */
+				weapon1_mdr_setup_state:        "unset",
 				weapon1_mdr_traits_display:     traitsDisplayStr(entry.traits),
 				weapon1_mdr_tranq_note:         (entry.traits || []).includes("tranquilizing") ? tr("weapon_tranq_roll_note-u") : "",
 				weapon1_rarity:                 tr(rarityAbbrevKey[entry.rarity] || ""),

@@ -4,18 +4,19 @@ Compiled 2026-12-19, updated the same day with Kameron's answers, and on 2026-12
 
 ## Open questions
 
-Three questions are with the author, in one group each: Q40 (asked 2026-12-26, after the author answered Q27 to Q39 the same day), Q41 (2026-12-27) and Q42 (2026-12-29). Each group is one Discord message below (under 2,000 characters).
+Four questions are with the author, in one group each: Q40 (asked 2026-12-26, after the author answered Q27 to Q39 the same day), Q41 (2026-12-27), Q42 and Q43 (2026-12-29). Each group is one Discord message below (under 2,000 characters).
 
 | Q | Book | Question | Todo | Asked | Note |
 |---|---|---|---|---|---|
 | Q40 | Volume I, Ch. 5 | Alteri "Ancestral Memory in Play": what is it called on the sheet, and is it used or tracked in play? | 153 | 2026-12-26 | Only Alteri has such a section; the other ancestries' extra sections are Playing guidance and Guide sidebars |
 | Q41 | Volume I, Ch. 5 | Alteri Masks: may a prepared Mask be a generic identity, or is it always a specific person? | 160 | 2026-12-27 | Kameron ruled always specific; the book still describes generic Masks in five places |
 | Q42 | Volume I, Ch. 9 | Weapon gear and the +20% cap: do aim, range and Smartlink share the ±20% pool with every other ordinary modifier, so a weapon at +20% from gear gains nothing from a further bonus? | 128 | 2026-12-29 | The sheet follows that reading since item 102 (2026-12-24); Kameron asked for it to be confirmed |
+| Q43 | Volume I, Ch. 8 and 9 | The shared talent follow-up limit (at most one between the starts of your turns, across all careers): retired in Revision 1.2, or does it belong in the core rules? | 159 | 2026-12-29 | The November talent file printed it on 19 Career talents; Revision 1.2 prints it nowhere. The sheet's rules text follows the book, and nothing on the sheet counts it |
 
 ## Discord messages
 
 ````
-**Sheet question for the author (1/3): Volume I: Alteri Ancestral Memory**
+**Sheet question for the author (1/4): Volume I: Alteri Ancestral Memory**
 **Q40. What is Ancestral Memory in Play, and how is it tracked?** In Revision 1.2 the Alteri entry has a section between its Ancestry Features and its Talent Tree, "Ancestral Memory in Play" (Remembering a Fragment, Knowledge and Understanding), that is not one of the three Features, not the Inherent Trait and not a Talent, so the sheet shows nothing for it. The Features introduction says fragmented memory is "part of their ordinary physiology" and that its mechanical benefits come from the Features and Talents. No other ancestry has a section like it: theirs are "Playing a…" guidance and Guide sidebars. (The Alteri Shifting Rules sit in the same place, but the sheet already carries them in Shifting Form and the Prepared Masks panel.)
 1. What should the sheet call it: a rule of the ancestry, part of Fixed Tell or Shifting Form, or a feature of its own?
 2. Does it have a cost, a usage limit or anything to track (for example fragments a Guide has introduced), or is it free roleplay that the Guide adjudicates, with no roll and no limit?
@@ -24,7 +25,7 @@ Three questions are with the author, in one group each: Q40 (asked 2026-12-26, a
 ````
 
 ````
-**Sheet question for the author (2/3): Volume I: Alteri Masks**
+**Sheet question for the author (2/4): Volume I: Alteri Masks**
 **Q41. Can a prepared Mask be a generic identity?** We have ruled for the sheet that a prepared Mask is always a specific person, and that taking on a generic look is what the Shifting talents do (an Unprepared Appearance, Fluid Identity), not a Mask. The sheet no longer asks whether a Mask is Generic or Specific. Revision 1.2 still describes generic Masks in five places:
 1. The Shifting Rules table: Prepared Mask, "Assume a practiced generic identity or a studied individual's appearance and voice."
 2. Prepared Masks: each Mask represents "a generic identity or a specific person."
@@ -35,7 +36,7 @@ Should 1 to 4 drop the generic Mask, so that a prepared Mask is always a studied
 ````
 
 ````
-**Sheet question for the author (3/3): Volume I: weapon gear and the +20% cap**
+**Sheet question for the author (3/4): Volume I: weapon gear and the +20% cap**
 **Q42. Do a weapon's aim, range and Smartlink bonuses count toward the +20% cap?** §9.3 *One Pool, One Total* puts every ordinary flat modifier, equipment included, in one pool capped at +20% and floored at −20%, then adds Bloodied, Tired and Majorly Wounded, with the final value never worse than −30%. Volume II's Smartlink (+10%), Quick or Focused Aim (+10%) and range (Short +10%, Long −10%, Extreme −20%) are flat modifiers, so the sheet now rolls them inside that pool. So a weapon already at +20% or more from gear gains nothing from a further situational bonus, and at +30% from gear a −10% penalty changes nothing either. Is that intended?
 Example: SMG 60% (a RazorLine "Nixie" with Smartlink), Quick Aim, Short range: +30% from gear. Target number as the sheet reads §9.3 now (A), and if weapon gear were added after the cap and the floor (B):
 ```
@@ -56,6 +57,16 @@ Gear  Other modifiers           A    B
 1. Is A right: weapon gear, aim and range share the one ±20% pool with every other ordinary modifier?
 2. If not, is it B, or does weapon gear have a cap of its own (for example its own ±20%, added after the pool)?
 3. Under A, should a player be told when a bonus is lost to the cap, or is that left to the table?
+````
+
+````
+**Sheet question for the author (4/4): Volume I: the shared talent follow-up limit**
+**Q43. Is the shared talent follow-up limit retired?** The November career talent file ended 19 talents with "This uses your shared talent follow-up: at most one between the starts of your turns across all careers." Revision 1.2 prints those talents without that sentence, and neither Chapter 8 nor Chapter 9 states the limit anywhere else. The talents:
+Stormweaver: Woven Assault. Veil Dancer: Borrowed Momentum, Unbound Dance, Heaven-Shattering Sequence. Marksman: Sidearm Bailout, Counter-Sniper Protocol, Ghost Window. Operator: Sweep and Reposition, Kinetic Retaliation. Pilot: Combat Integration Mesh, Tethered Assault AI. Shadowblade: Phantom Execution, Phantom Reversal, Final Knife. Street Ronin: Interception Cut, Counterguard Precision, No Second Strike, Last Breath. Vanguard: Controlled Withdrawal.
+The sheet follows Revision 1.2, so its rules text no longer mentions the limit, and nothing on the sheet ever counted it.
+1. Is the limit retired, so a character with follow-ups from several careers may use more than one between turns?
+2. If it still applies, should it go in Chapter 9 as a core rule, or back into each of the 19 talents?
+3. Does it cover only these 19, or every talent that acts outside your own turn?
 ````
 
 ## Answered and withdrawn

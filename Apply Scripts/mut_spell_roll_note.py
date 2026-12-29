@@ -29,8 +29,8 @@ H = [  # (name, html pattern, replacement, expected check prefix)
  ("attack card note cell loses its wrap class", '<td class="template_label template_label_wrap" colspan="2">{{spellnote}}</td>', '<td class="template_label" colspan="2">{{spellnote}}</td>', "M2"),
 ]
 T = [  # translation mutants
- ("note text carries a brace", '"Contested if hostile. Resistance: STR (offensive use only)."', '"Contested if hostile. {Resistance}: STR (offensive use only)."', "T1"),
- ("note text emptied", '"Contested if hostile. Resistance: STR (offensive use only)."', '""', "T1"),
+ ("note text carries a brace", '"Contested if hostile."', '"{Contested} if hostile."', "T1"),
+ ("note text emptied", '"Contested if hostile."', '""', "T1"),
 ]
 
 def run(h, t, label, expect):
@@ -77,7 +77,7 @@ assert other
 seg = other.group(0); new = html.replace(seg, seg + '\t\t\troll_note_key: "spell_alt_pressure_vault_roll_note-u",\n', 1)
 assert new != html
 results.append(run(new, trans, "a second spell is given a note", "D1"))
-line = '\t"spell_alt_pressure_vault_roll_note-u": "Contested if hostile. Resistance: STR (offensive use only).",\n'
+line = '\t"spell_alt_pressure_vault_roll_note-u": "Contested if hostile.",\n'
 assert trans.count(line) == 1
 moved = trans.replace(line, "") + ""
 k = moved.rindex('\n\t"') if False else None

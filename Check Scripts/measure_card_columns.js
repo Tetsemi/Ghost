@@ -71,6 +71,8 @@ const SCEN=[
 	S("spell attack (strain rows)","coc-attack-1-noimpale",{name:"Mystic Disruption",success:75,hard:37,extreme:15,roll1:66,damage:3,damage2:3,damage2label:"(Veil)",strain:2,spellstrain_left:13,spellstrain_max:23,bonusbtn:BTN}),
 	S("strain only","coc-dice-roll",{name:"Reactive Mend - Strain",diceroll:2,remaining_strain:17,remaining_strain_max:23}),
 	S("strain + damage","coc-dice-roll",{name:"Smartshot - Strain",diceroll:2,damage:4,spellstrain_left:15,spellstrain_max:23}),
+	S("uncontested + resisted by","coc-dice-roll",{name:"Spirit Trace - Strain",diceroll:2,resistedby:"POW if directly targeting an unwilling spirit / concealment as applicable",spellstrain_left:15,spellstrain_max:23}),
+	S("targeted + resisted by","coc-attack-1-noimpale",{name:"Wardstrike",success:75,hard:37,extreme:15,roll1:40,damage:5,resistedby:"Normal defense",strain:2,spellstrain_left:13,spellstrain_max:23,bonusbtn:BTN}),
 	S("minion defence","coc-miniondef",{name:"Minion",defence:30}),
 	S("bonus/penalty dice","coc-bp-dice-roll",{name:"Bonus Die",diceroll:5}),
 	S("body hit location","coc-body-hit-loc",{roll1:12})

@@ -39273,6 +39273,12 @@
 				<td class="template_value">{{computed::spellhp}}</td>
 			</tr>
 		{{/spellhp}}
+		{{#resistedby}}
+			<tr>
+				<td class="template_label" data-i18n="spell_resisted_by-u">Resisted by:</td>
+				<td class="template_value">{{resistedby}}</td>
+			</tr>
+		{{/resistedby}}
 		{{#spellnote}}
 			<tr>
 				<td class="template_label" colspan="2">{{spellnote}}</td>
@@ -39977,6 +39983,12 @@ Body Hit Location---------------------------------------------------------------
 				<td class="template_value">{{computed::spellhp}}</td>
 			</tr>
 		{{/spellhp}}
+		{{#resistedby}}
+			<tr>
+				<td class="template_label" data-i18n="spell_resisted_by-u">Resisted by:</td>
+				<td class="template_value">{{resistedby}}</td>
+			</tr>
+		{{/resistedby}}
 		{{#spellnote}}
 			<tr>
 				<td class="template_label template_label_wrap" colspan="2">{{spellnote}}</td>
@@ -82715,7 +82727,11 @@ const buildSpellCastString = (scopeKey, kind, p, cost, opts) => {
 	const dmg2Max = `{{extremedamage2=[[(${ref(sc.numdice2)}*${ref(sc.dicesize2)})+${ref(sc.bonus2)}]]}}`;
 	const dmg2Label = `{{damage2label=${sc.label2(p, opts)}}}`;
 	/* Roll20 treats {{key=}} as present, so a blank damage type or Soak Ignore is left out of the string altogether. */
+	/* An Uncontested or Targeted cast of a spell whose row names a resistance says who resists it and how (Todo 170): False
+	   Face's "INT when examined" applies to an observer later, not to the casting roll, so the card would otherwise not say it.
+	   A Contested cast already names it in the title. */
 	const note = (opts && opts.type ? ` {{damagetype=(${opts.type})}}` : "") + (opts && opts.soak ? ` {{soakignore=${opts.soak}}}` : "")
+		+ (kind !== "contested" && opts && opts.resisted ? ` {{resistedby=${opts.resisted}}}` : "")
 		+ (sc.note ? ` {{spellnote=${ref(sc.note)}}}` : "");
 	const extras = (cost.hasCost ? ` {{spellstrain_left=[[0]]}} {{spellstrain_max=[[${(opts && opts.max) || 0}]]}}` : "")
 		+ (opts && opts.fromHp ? ` {{spellhp=[[0]]}}` : "")
@@ -82737,7 +82753,7 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 	dbgValue("castSpell", "click", scopeKey, kind, src, m ? m[1] : "NO ROW");
 	if (!m) return;
 	const p = m[1];
-	const cardAttrs = [sc.type, sc.type2, sc.soak].filter(Boolean).map((a) => p + a);
+	const cardAttrs = [sc.type, sc.type2, sc.soak, sc.contested].filter(Boolean).map((a) => p + a);
 	getAttrs([p + sc.name, p + sc.strain, p + sc.penalty, ...cardAttrs, "name", "strain", "strain_max", "hp", ...strainDiscountAttrs()], (v) => {
 		const cost = spellStrainCost(v[p + sc.strain], v[p + sc.penalty]);
 		const discount = cost.hasCost ? strainDiscountReady(v) : null;
@@ -82747,7 +82763,7 @@ const castSpell = (scopeKey, kind, eventInfo) => {
 		// the From HP row is only asked for when this cast could cost more than the Strain left
 		const fromHp = cost.hasCost && applyStrainDiscount(discount, spellCostMax(cost.rollExpr)) > cur;
 		const rowText = (a) => (a ? spellRollText(v[p + a]) : "");
-		const castStr = buildSpellCastString(scopeKey, kind, p, cost, { max, note, fromHp, type: rowText(sc.type), type2: rowText(sc.type2), soak: rowText(sc.soak) });
+		const castStr = buildSpellCastString(scopeKey, kind, p, cost, { max, note, fromHp, type: rowText(sc.type), type2: rowText(sc.type2), soak: rowText(sc.soak), resisted: rowText(sc.contested) });
 		dbgValue("castSpell", "roll", { cost, cur, max }, castStr);
 		startRoll(castStr, (r) => {
 			dbgValue("castSpell", "rolled", r && r.results);

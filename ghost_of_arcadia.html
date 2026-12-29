@@ -24396,6 +24396,10 @@
 							<div class="sheet-grenadeblock-grid-row">
 								<!-- show_grenade_advanced: first child of grid-row, sibling of flex-row and sheet-grenadeblock-advanced -->
 								<input type="hidden" name="attr_show_grenade_advanced" value="0"/>
+								<!-- Detonator flags (Todo 8): before the main row and the advanced panel, which the CSS reaches from here; the detonator
+								     input shares its name with the select in the panel, so the CSS can read the choice -->
+								<input type="hidden" name="attr_grenade_needs_detonator_mdr" value="0"/>
+								<input type="hidden" name="attr_grenade_detonator_mdr" value=""/>
 								<!-- Persistent and roll-referenced attrs at grid-row level -->
 								<input type="hidden" name="attr_grenade_name_mdr" value=""/>
 								<input type="hidden" name="attr_grenade_roll_title_mdr" value=""/>
@@ -24469,6 +24473,7 @@
 									</div>
 									<!-- Effect summary -->
 									<div class="flex-cell grenade-effect">
+										<span class="sheet-grenade-needs-det" data-i18n="grenade_needs_detonator_warn-u">⚠ Needs detonator</span>
 										<div class="sheet-skill-tooltip has-notes">
 											<div class="sheet-skill-tooltip-preview"><span name="attr_grenade_effect_preview_mdr"></span></div>
 											<div class="sheet-tooltip-bubble"><span name="attr_grenade_effect_display_mdr"></span></div>
@@ -24527,6 +24532,33 @@
 											<div class="sheet-weapon-adv-label" data-i18n="grenade_condition-u">Condition</div>
 											<span type="text" class="sheet-grenade-note-display" name="attr_grenade_condition_display_mdr"></span>
 										</div>
+									</div>
+									<!-- Detonator (Todo 8): shown for a charge whose preset needs one; every detonator is offered, as the sheet lists none owned -->
+									<div class="sheet-grenade-detonator">
+										<div class="sheet-weapon-adv-label" data-i18n="grenade_detonator-u">Detonator</div>
+										<div class="sheet-grenade-detonator-row">
+											<select name="attr_grenade_detonator_mdr" class="sheet-grenade-detonator-select">
+												<option value="" data-i18n="grenade_detonator_placeholder-u" selected>— Select Detonator —</option>
+												<option value="omnilink_detonator_chip" data-i18n="detonator_omnilink_detonator_chip-u">OmniLink Detonator Chip</option>
+												<option value="pressure_pad_trigger" data-i18n="detonator_pressure_pad_trigger-u">Pressure Pad Trigger</option>
+												<option value="remote_trigger_unit" data-i18n="detonator_remote_trigger_unit-u">Remote Trigger Unit</option>
+												<option value="standard_wired_detonator" data-i18n="detonator_standard_wired_detonator-u">Standard Wired Detonator</option>
+												<option value="timer_module" data-i18n="detonator_timer_module-u">Timer Module</option>
+											</select>
+											<span class="sheet-weapon-adv-summary-label" data-i18n="grenade_detonator_range-u">Range</span>
+											<span class="sheet-grenade-detonator-value" name="attr_grenade_detonator_range_mdr"></span>
+											<span class="sheet-weapon-adv-summary-label" data-i18n="grenade_detonator_charges-u">Charges</span>
+											<span class="sheet-grenade-detonator-value" name="attr_grenade_detonator_charges_mdr"></span>
+											<span class="sheet-weapon-adv-summary-label" data-i18n="grenade_detonator_cost-u">Cost</span>
+											<span class="sheet-grenade-detonator-value" name="attr_grenade_detonator_cost_mdr"></span>
+											<input type="hidden" name="attr_grenade_detonator_multi_mdr" value="0"/>
+											<span class="sheet-grenade-detonator-linked">
+												<span class="sheet-weapon-adv-summary-label" data-i18n="grenade_detonator_linked-u">Linked</span>
+												<input type="number" class="sheet-attr-input-small" name="attr_grenade_detonator_linked_mdr" value="1" min="1" max="4"/>
+											</span>
+											<button type="action" class="sheet-delivery-btn sheet-grenade-detonate-btn" name="act_grenade-detonate" data-i18n="grenade_detonate-u">Detonate</button>
+										</div>
+										<div class="sheet-grenade-detonator-effect"><span name="attr_grenade_detonator_effect_mdr"></span></div>
 									</div>
 								</div>
 							</div>
@@ -64531,14 +64563,14 @@ const explosivesDataMap = {
 		silent:                false,
 		arcanotech:            true,
 		immunity_notes:        null,
-		requires_detonator:    true,
+		requires_detonator:    false,	/* Volume II: triggered when a target enters Engaged range (Todo 8) */
 		skill:                 "demolitions",
 		use_action:            "maneuver_place",
 		m32_compatible:        false,
 		cost:                  550,
 		rarity:                "permit",
 		effect_summary_key:    "explosive_arcshock_pulse_mine_effect-u",
-		source: { doc: "gear_loadout-u", version: "2.260327", date: "2026-03-27", section: "explosives-u" }
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "explosives-u" }
 	},
 	emp_grenade: {
 		name_key:              "explosive_emp_grenade-u",
@@ -79714,7 +79746,7 @@ function grenadeZoneDisplay(damage, zone) {
 }
 
 /* Build ACTIVE tags string shown in the summary bar */
-function buildGrenadeTagsStr(entry, delivery) {
+function buildGrenadeTagsStr(entry, delivery, detonatorKey) {
 	const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 	if (!entry) return "";
 	const tags = [];
@@ -79734,7 +79766,11 @@ function buildGrenadeTagsStr(entry, delivery) {
 	}
 	if (entry.silent)              tags.push(tr("grenade_silent-u"));
 	if (entry.arcanotech)          tags.push(tr("arcanotech-u"));
-	if (entry.requires_detonator)  tags.push(tr("grenade_needs_detonator-u"));
+	/* a charge that needs a detonator names the one chosen on its row, or warns that none is (Todo 8) */
+	if (entry.requires_detonator) {
+		const det = detonatorDataMap[detonatorKey || ""];
+		tags.push(det ? `${tr("grenade_detonator-u")}: ${tr(det.name_key)}` : tr("grenade_needs_detonator_warn-u"));
+	}
 	if (entry.linkable)            tags.push(tr("grenade_linkable-u"));
 	if (entry.targets_surfaces_only) tags.push(tr("grenade_structural_only-u"));
 	if (delivery === "m32")        tags.push(tr("grenade_m32_medium-u"));
@@ -81361,13 +81397,83 @@ function applyGrenadePreset(p, presetKey, delivery) {
 		[p + "grenade_damage_numdice_mdr"]:     dmgParsed.numdice,
 		[p + "grenade_damage_dicesize_mdr"]:    dmgParsed.dicesize,
 		[p + "grenade_damage_bonus_mdr"]:       dmgParsed.bonus,
+		[p + "grenade_needs_detonator_mdr"]:    (entry && entry.requires_detonator) ? "1" : "0",
 	};
+	/* a charge that needs no detonator keeps none (Todo 8) */
+	if (!(entry && entry.requires_detonator)) Object.assign(updates, { [p + "grenade_detonator_mdr"]: "", [p + "grenade_detonator_linked_mdr"]: "1" });
 	setAttrs(updates, {}, () => {
 		getAttrs([skillKey], (sv) => {
 			setAttrs({ [p + "grenade_skill_display_mdr"]: sv[skillKey] || "0" });
 		});
+		refreshGrenadeDetonator(p);
 	});
 }
+
+/* ── Detonator on a charge row (Todo 8, ruled by Kameron 2026-12-29; Volume II, Chapter 10, Detonators and Trigger Devices) ──
+   A charge whose preset has requires_detonator shows a Detonator group in its advanced panel: a select of every detonatorDataMap entry
+   (the sheet lists no owned detonators, so all five are offered), a readout of the chosen one, a linked-charges count for one that
+   fires several (max_charges above 1: the OmniLink chip, up to 4) and a Detonate button. The Active line names the detonator, or
+   warns that none is chosen. */
+const grenadeDetonatorRangeKey = { short: "range_short-u", long: "range_long-u" };
+const refreshGrenadeDetonator = (p) => {
+	dbgStart("refreshGrenadeDetonator");
+	getAttrs([p + "grenade_preset_mdr", p + "grenade_delivery_mdr", p + "grenade_detonator_mdr", p + "grenade_detonator_linked_mdr"], (v) => {
+		const entry = explosivesDataMap[v[p + "grenade_preset_mdr"] || ""] || null;
+		const detKey = v[p + "grenade_detonator_mdr"] || "";
+		const det = (entry && entry.requires_detonator) ? detonatorDataMap[detKey] : null;
+		const max = det ? (det.max_charges || 1) : 1;
+		const linked = Math.max(1, Math.min(max, parseInt(v[p + "grenade_detonator_linked_mdr"], 10) || 1));
+		const updates = {
+			[p + "grenade_detonator_multi_mdr"]:  max > 1 ? "1" : "0",
+			[p + "grenade_detonator_range_mdr"]:  det ? (det.max_range ? tr(grenadeDetonatorRangeKey[det.max_range] || det.max_range) : "—") : " ",
+			[p + "grenade_detonator_charges_mdr"]: det ? (det.single_use ? tr("grenade_detonator_single_use-u") : `${max}`) : " ",
+			[p + "grenade_detonator_cost_mdr"]:   det ? `${(det.cost || 0).toLocaleString("en-US")} Cr · ${tr(`rarity_${det.rarity}-u`)}` : " ",
+			[p + "grenade_detonator_effect_mdr"]: det ? tr(det.effect_summary_key) : " ",
+		};
+		if (entry) updates[p + "grenade_tags_display_mdr"] = buildGrenadeTagsStr(entry, v[p + "grenade_delivery_mdr"] || "throw", det ? detKey : "");
+		if (String(linked) !== String(v[p + "grenade_detonator_linked_mdr"] || "")) updates[p + "grenade_detonator_linked_mdr"] = String(linked);
+		dbgValue("refreshGrenadeDetonator", "detonator", p, detKey || "(none)", linked);
+		setAttrs(updates, { silent: true });
+	});
+};
+
+/* Detonate: posts the charge, its damage, the detonator and how it fires, then uses things up (Kameron, 2026-12-29): the charges fired
+   come off the row's Qty, and a single-use detonator (Timer Module, Pressure Pad Trigger) is cleared from the row. With no detonator
+   or no charge left, a card says so and nothing is spent. A detonator that fires several charges fires the linked count, at most the Qty
+   left; linked blocks of a linkable charge add its linked_bonus_damage each (Plastic Explosives: 5d10, +2d10 a block), otherwise each
+   charge rolls its own damage. */
+const grenadeDetonate = (p) => {
+	dbgStart("grenadeDetonate");
+	const keys = ["name", ...["preset", "name", "detonator", "detonator_linked", "qty_current", "damage_numdice", "damage_dicesize", "damage_bonus"].map((k) => `${p}grenade_${k}_mdr`)];
+	getAttrs(keys, (v) => {
+		const entry = explosivesDataMap[v[p + "grenade_preset_mdr"] || ""];
+		if (!entry || !entry.requires_detonator) return;
+		const charName = v.name || "Character";
+		const charge = v[p + "grenade_name_mdr"] || tr(entry.name_key);
+		const det = detonatorDataMap[v[p + "grenade_detonator_mdr"] || ""];
+		const notice = (key) => startRoll(`&{template:coc-dice-roll} {{name=${charName}\n${charge}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${tr(key)}}}`, (r) => { finishRoll(r.rollId); });
+		if (!det) { notice("grenade_detonate_no_detonator-u"); return; }
+		const qty = parseInt(v[p + "grenade_qty_current_mdr"], 10) || 0;
+		if (qty < 1) { notice("grenade_detonate_no_charges-u"); return; }
+		const max = det.max_charges || 1;
+		const fired = Math.min(qty, max > 1 ? Math.max(1, Math.min(max, parseInt(v[p + "grenade_detonator_linked_mdr"], 10) || 1)) : 1);
+		const nd = parseInt(v[p + "grenade_damage_numdice_mdr"], 10) || 0, ds = parseInt(v[p + "grenade_damage_dicesize_mdr"], 10) || 0, bn = parseInt(v[p + "grenade_damage_bonus_mdr"], 10) || 0;
+		const one = `${nd}d${ds}${bn ? `+${bn}` : ""}`;
+		const extra = entry.linkable && entry.linked_bonus_damage ? entry.linked_bonus_damage : "";
+		const xm = String(extra).match(/^(\d+)d(\d+)$/);
+		const linkedExtra = fired > 1 && xm ? `+${(fired - 1) * parseInt(xm[1], 10)}d${xm[2]}` : "";
+		const damage = !nd ? "" : (extra ? `[[${one}${linkedExtra}]]` : Array.from({ length: fired }, () => `[[${one}]]`).join(" / "));
+		const how = `${tr(det.name_key)}: ${tr(det.effect_summary_key)}`;
+		const count = fired > 1 ? ` ${tr("grenade_detonate_charges_fired-u").replace("{n}", fired)}` : "";
+		const dmgField = damage ? ` {{damage=${damage}}} {{damagetype=${tr(entry.damage_type === "structural" ? "grenade_damage_structural-u" : "grenade_damage_physical-u")}}}` : "";
+		startRoll(`&{template:coc-dice-roll} {{name=${charName}\n${charge}: ${tr("grenade_detonate-u")}}} {{modifier=[[0]]}} {{norolled=1}}${dmgField} {{result=${how}${count}}}`, (r) => {
+			finishRoll(r.rollId);
+			const updates = { [p + "grenade_qty_current_mdr"]: String(qty - fired) };
+			if (det.single_use) updates[p + "grenade_detonator_mdr"] = "";
+			setAttrs(updates);
+		});
+	});
+};
 
 /*  Function Section - End  */
 
@@ -83883,6 +83989,20 @@ on("change:repeating_grenadesmdr:grenade_preset_mdr", (eventInfo) => {
 	getAttrs([p + "grenade_preset_mdr", p + "grenade_delivery_mdr"], (v) => {
 		applyGrenadePreset(p, v[p + "grenade_preset_mdr"] || "", v[p + "grenade_delivery_mdr"] || "throw");
 	});
+});
+
+/* ── Detonator: the choice and the linked count refresh the readout and the Active line; Detonate fires (Todo 8) ── */
+on("change:repeating_grenadesmdr:grenade_detonator_mdr change:repeating_grenadesmdr:grenade_detonator_linked_mdr", (eventInfo) => {
+	dbgWatch("change:repeating_grenadesmdr:grenade_detonator_mdr …", eventInfo);
+	const m = (eventInfo.sourceAttribute || "").match(/^repeating_grenadesmdr_([^_]+)_/);
+	if (!m) return;
+	refreshGrenadeDetonator(`repeating_grenadesmdr_${m[1]}_`);
+});
+on("clicked:repeating_grenadesmdr:grenade-detonate", (eventInfo) => {
+	dbgWatch("clicked:repeating_grenadesmdr:grenade-detonate", eventInfo);
+	const m = (eventInfo.sourceAttribute || "").match(/^repeating_grenadesmdr_([^_]+)_/);
+	if (!m) return;
+	grenadeDetonate(`repeating_grenadesmdr_${m[1]}_`);
 });
 
 /* ── Advanced panel toggle ───────────────────────────────────────────── */

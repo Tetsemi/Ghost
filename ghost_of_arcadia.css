@@ -7522,6 +7522,73 @@ select[name="attr_damage_bonus"] {
 	pointer-events: auto;
 }
 
+/* ── Detonator on a charge row (Todo 8) ─────────────────────────────────────
+   Shown for a charge whose preset needs a detonator; the needs flag and the chosen
+   detonator sit before the main row, so the Effect cell can warn while none is chosen. */
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonator {
+	border-top: 1px solid var(--cs_input_border);
+	display: none;
+	padding: 4px;
+}
+.ui-dialog .tab-content .charsheet input[name="attr_grenade_needs_detonator_mdr"][value="1"] ~ .sheet-grenadeblock-advanced .sheet-grenade-detonator {
+	display: block;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonator-row {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 2px;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonator-select {
+	width: 200px;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonator-value {
+	color: var(--cs_txt_primary);
+	font-size: 85%;
+	margin-right: 8px;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonator-row .sheet-weapon-adv-summary-label {
+	width: auto;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonator > .sheet-weapon-adv-label {
+	box-sizing: border-box;
+	width: 100%;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonator-linked {
+	align-items: center;
+	display: none;
+	gap: 4px;
+}
+.ui-dialog .tab-content .charsheet input[name="attr_grenade_detonator_multi_mdr"][value="1"] ~ .sheet-grenade-detonator-linked {
+	display: inline-flex;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonator-linked input {
+	width: 40px;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonate-btn {
+	margin-left: auto;
+	width: auto;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-detonator-effect {
+	color: var(--cs_txt_primary);
+	font-size: 85%;
+	margin-top: 3px;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-needs-det {
+	background: var(--cs_btn_alert_bg);
+	border-radius: var(--cs_border_radius_sm);
+	color: var(--cs_btn_alert_text);
+	display: none;
+	font-size: 85%;
+	margin-right: 4px;
+	padding: 0 4px;
+	white-space: nowrap;
+}
+.ui-dialog .tab-content .charsheet input[name="attr_grenade_needs_detonator_mdr"][value="1"] ~ input[name="attr_grenade_detonator_mdr"][value=""] ~ .flex-row .sheet-grenade-needs-det {
+	display: inline;
+}
+
 /* ── Setup and bracing (Todo 7) ────────────────────────────────────────────
    The rule and state inputs sit before the main row and the advanced panel, so the
    rules below reach both: the Setup buttons under Range, and the attack, which a weapon

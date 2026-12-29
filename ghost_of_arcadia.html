@@ -79756,6 +79756,7 @@ const applyGearPreset = (section, prefix, presetKey, row) => {
 /* ── initGearPresets(): on open, fill every row that holds a preset ──
    A row with no preset is left alone, apart from a section's emptyDefaults on a field that is unset. */
 const initGearPresets = () => {
+	if (debug_on_trace) console.log("[initGearPresets] Start");
 	Object.keys(gearPresetSections).forEach((section) => {
 		const sec  = gearPresetSections[section];
 		const rows = Array.from({ length: sec.staticRows }, (_, i) => i + 1);
@@ -79790,7 +79791,7 @@ const registerGearPresetWatchers = () => {
 		const event = `change:${sec.repeating}:${sec.preset}`;
 		const rowRe = new RegExp(`^${sec.repeating}_([^_]+)_`);
 		on(event, (eventInfo) => {
-			if (debug_on_trace) console.log(`[${event}]`);
+			if (debug_on_watcher) console.log(`[${event}]`);
 			const m = (eventInfo.sourceAttribute || "").match(rowRe);
 			if (!m) return;
 			const p = `${sec.repeating}_${m[1]}_`;
@@ -79799,7 +79800,7 @@ const registerGearPresetWatchers = () => {
 		Array.from({ length: sec.staticRows }, (_, i) => i + 1).forEach((n) => {
 			const attr = sec.staticPreset.replace("{n}", n);
 			on(`change:${attr}`, () => {
-				if (debug_on_trace) console.log(`[change:${attr}]`);
+				if (debug_on_watcher) console.log(`[change:${attr}]`);
 				getAttrs([attr], (v) => { applyGearPreset(section, "", v[attr] || "", n); });
 			});
 		});

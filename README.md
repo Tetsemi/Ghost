@@ -25,7 +25,9 @@ These are **server-side only** — upload each one individually via the Roll20 A
 | `bonuspenalty.js` | `!seed-bonus` | Seeds a `bonuspenalty` token action on every character. Rolls `1d10−1` using the CoC bonus/penalty dice template. Auto-seeds new characters on creation. |
 | `dexInitiative.js` | *(triggered by player)* | DEX-based initiative for PCs. Reads the character's `dex` and `dice_modifier_checkbox` attributes, rolls d100, determines tier (Critical / Extreme / Hard / Normal / Fail / Fumble), and adds the character to the Roll20 turn order. |
 | `dexInitiativeNPC.js` | `!initdexnpc <Name> <DEX> [modifier]` | Same DEX initiative logic for NPCs. DEX and optional modifier are passed as arguments rather than read from a character sheet. |
+| `migrationReport.js` | `!migrationreport [Name] [--all] [--handout]` | GM only, read only. Lists for each character which migrations and older-rule paths it still depends on (missing new-character stamps, values a one-time migration has not converted, values a retired-value map still translates) and the sheet build it was last opened at, with a count per item, so you can tell when one can be deleted (see `Documentation/Migrations.md`). Reads one character at a time, so a large campaign does not trip Roll20's infinite-loop watchdog. |
 | `moveNPC.js` | `!movenpc <Name> <MoveStat> [modifier]` | Chase/movement initiative for NPCs. Rolls `1d10`, adds MoveStat and optional modifier, outputs a roll template, and adds the NPC to the turn order. |
+| `spellPreview.js` | `!spellpreview [Name] [--all] [--handout]` | GM only, read only. Shows what the Guide to the Arcane update would do to each character's spells (retired and replaced spells with XP refunds, re-priced spells, Arcane Capacity before and after). |
 
 ---
 

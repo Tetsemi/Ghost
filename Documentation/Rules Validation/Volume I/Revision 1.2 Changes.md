@@ -107,7 +107,7 @@ New reference tables: Find your Career (roles), Reading a Talent (Charged Temper
 
 | Rule | Revision 1.2 | Sheet | Status |
 |---|---|---|---|
-| Negative effective rating | "Display and resolve that rating as 00%", keeping the raw rating for Critical, Fumble and permission. | 173 of the 175 roll buttons send `{1, rating + modifier}kh1`, so the card shows 1%. | **Differs** in display only: at 1% Regular is a natural 01, which is a Critical either way. Item 148. |
+| Negative effective rating | "Display and resolve that rating as 00%", keeping the raw rating for Critical, Fumble and permission. | 173 of the 175 roll buttons send `{1, rating + modifier}kh1`, so the card shows 1%. | **Built 2026-12-29 (item 147):** every target floors at 00%, the Luck roll and the initiative scripts included. (This row said item 148 until then; the item is 147.) |
 | Bonus and Penalty Dice | A units 0 with tens 0 reads 100; a Bonus Die keeps the lower candidate, a Penalty Die the higher; only the selected result can be Critical or Fumble. | The Bonus/Penalty ability rolls one extra tens die for the player to read. | GM-side (reading rule). |
 | Assist, Push, changing results | An ordinary Assist does not trigger effects that need the assistant to succeed; Luck and outcome conversion never combine unless stated; changing a result refreshes nothing; a new Scene cannot be made only to refresh uses. | Not modelled. | GM-side. |
 | Strain | An explicit minimum-current-Strain requirement cannot be met by paying HP; recovering Strain does not wake a character unconscious from 0 HP. | Not modelled. | GM-side. |

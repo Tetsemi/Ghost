@@ -33,13 +33,13 @@ on('chat:message', function(msg) {
 	}
 
 	const name         = nameArgs.join(' ');
-	const effectiveDex = Math.max(1, dex + modifier);
+	const effectiveDex = Math.max(0, dex + modifier);	// a negative rating reads 00% (Volume I 9.2, Todo 147)
 	const roll         = randomInteger(100);
 	let tier           = 'Fail';
 	let init           = 0;
 
-	const extreme = Math.max(1, Math.floor(effectiveDex / 5));
-	const hard    = Math.max(1, Math.floor(effectiveDex / 2));
+	const extreme = Math.max(0, Math.floor(effectiveDex / 5));
+	const hard    = Math.max(0, Math.floor(effectiveDex / 2));
 	const success = effectiveDex;
 
 	if (roll === 1)           { tier = 'Critical'; init = 4000 + effectiveDex; }

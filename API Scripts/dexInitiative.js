@@ -35,8 +35,8 @@ on('chat:message', function(msg) {
 	const dex      = parseInt(dexAttr.get("current"), 10) || 0;
 	const modifier = modAttr ? (parseInt(modAttr.get("current"), 10) || 0) : 0;
 
-	// Effective DEX after modifier, minimum 1
-	const effectiveDex = Math.max(1, dex + modifier);
+	// Effective DEX after modifier, minimum 0
+	const effectiveDex = Math.max(0, dex + modifier);	// a negative rating reads 00% (Volume I 9.2, Todo 147)
 
 	const roll = randomInteger(100);
 	let tier = 'Fail';
@@ -64,8 +64,8 @@ on('chat:message', function(msg) {
 
 	const name       = character.get("name");
 	const success    = effectiveDex;
-	const hard       = Math.max(1, Math.floor(effectiveDex / 2));
-	const extreme    = Math.max(1, Math.floor(effectiveDex / 5));
+	const hard       = Math.max(0, Math.floor(effectiveDex / 2));
+	const extreme    = Math.max(0, Math.floor(effectiveDex / 5));
 
 	// coc-1 template drives tier display from inline roll comparisons,
 	// so we pass roll, success, hard, extreme as inline rolls with fixed values.

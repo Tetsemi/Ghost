@@ -49,7 +49,7 @@ sources.forEach(([text, where]) => strings(text, where).forEach(({ where: at, bo
 	checked++;
 	const rating = body.match(/\{\{rating=\[\[(.*?)\]\]\}\}/);
 	if (!rating) { fails.push(`${at}: a Fumble-template card with no {{rating}}`); return; }
-	const success = body.match(/\{\{success=\[\[(?:\{1, )?(.*?)\+/);
+	const success = body.match(/\{\{success=\[\[(?:\{0, )?(.*?)\+/);
 	if (success && success[1] !== rating[1]) fails.push(`${at}: {{rating}} is ${rating[1]} but the success target starts from ${success[1]}`);
 	if (/dice_modifier|computed_hit|mode_penalty|\$\{mod\}/.test(rating[1])) fails.push(`${at}: {{rating}} carries a modifier: ${rating[1]}`);
 }));

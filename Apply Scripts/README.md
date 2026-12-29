@@ -39,7 +39,7 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_ancestry_lyranni.py` | the same | no arguments | 13 of 13 caught |
 | `mut_ancestry_paths.py` | `test_ancestry_paths.js` | no arguments | 11 of 11 caught (added 2026-12-26, Todo 101) |
 | `mut_ancestry_veyra.py` | the same | no arguments | 14 of 14 caught |
-| `mut_debug_output.py` | `test_debug_output.js` | no arguments | 11 of 11 caught (added 2026-12-28, Todo 163) |
+| `mut_debug_output.py` | `test_debug_output.js` | no arguments | 12 of 12 caught (added 2026-12-28, Todo 163) |
 | `mut_input_validity.py` | `test_input_validity.js` | `<repo>` | 8 of 8 caught |
 | `mut_second_damage.py` | `test_second_damage.js` | `<html> <translation.json>` | 12 of 12 caught |
 | `mut_spell_catalog.py` | `test_spell_catalog.js`, `test_spell_migration.js` | no arguments | 26 of 26 caught |

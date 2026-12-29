@@ -16,6 +16,7 @@ MUTANTS = [
 	("dbgStart ignores the master switch", 'const dbgStart = (name, ...more) => { if (debug_on && debug_on_trace)', 'const dbgStart = (name, ...more) => { if (debug_on_trace)'),
 	("dbgValue prints under the trace flag", 'if (debug_on && debug_on_values) console.log(', 'if (debug_on && debug_on_trace) console.log('),
 	("the perf timings fall under the master switch", 'const dbgPerf = (text) => { if (debug_on_perf)', 'const dbgPerf = (text) => { if (debug_on && debug_on_perf)'),
+	("a line is named by a placeholder", 'dbgValue("selected_tab", "Clicked tab", tab);', 'dbgValue("watcher", "Clicked tab", tab);'),
 	("the watcher line prints every event", 'console.log(`[${evs[0]}${evs.length > 1 ? " …" : ""}]`', 'console.log(`[${evs.join(" ")}]`'),
 ]
 bad = 0

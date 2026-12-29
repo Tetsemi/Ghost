@@ -9,6 +9,7 @@
  *      or a one-line wrapper of a function that starts with its own dbgStart
  *   D5 every function initializeSheetOnOpen calls starts with dbgStart(<its own name>) within its first three statements,
  *      apart from the pure helpers in NOT_ON_OPEN, which compute a value and report nothing
+ *   D7 no line is named by a placeholder ("watcher", "worker") where its own name was not found
  *   D6 the helpers obey the flags: the master switch silences every kind but perf, each kind's flag silences only it, and
  *      warnings print with every flag off
  * Usage: node test_debug_output.js ghost_of_arcadia.html   (needs acorn on NODE_PATH) */
@@ -106,6 +107,13 @@ walk(ast, (n) => {
 	if (!p0 || !isCallTo(first, "dbgWatch") || first.expression.arguments.length !== 2
 		|| first.expression.arguments[1].type !== "Identifier" || first.expression.arguments[1].name !== p0.name)
 		fails.push(`D3 line ${line}: the watcher does not start with dbgWatch(<events>, ${p0 ? p0.name : "<no parameter>"})`);
+});
+
+/* D7 */
+walk(ast, (n) => {
+	if (n.type === "CallExpression" && n.callee.type === "Identifier" && ["dbgStart", "dbgTrace", "dbgValue"].includes(n.callee.name)
+		&& n.arguments[0] && n.arguments[0].type === "Literal" && ["watcher", "worker", ""].includes(n.arguments[0].value))
+		fails.push(`D7 line ${n.loc.start.line}: ${n.callee.name} is named "${n.arguments[0].value}", a placeholder`);
 });
 
 /* D5 */

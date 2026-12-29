@@ -159,6 +159,14 @@ Open work and history: `Documentation/Todo list.md`.
 - **One zip per commit (ruled 2026-12-25).** A delivery with more than one commit message ships one zip per commit, numbered in the order to apply, each holding that commit's files as they stand after it (a file two commits change goes in both, at its state after each), and the reply puts each message under its zip's name. Why: a delivery of 2026-12-25 came as one zip with two messages and no way to tell which file belonged to which commit. `references/delivery-checklist.md` in the `goa-verification` skill has the steps.
 - **The reply ends with three lines (the first ruled 2026-12-23):** `Skills loaded:` (the matching rows of the skills table and the skills loaded for them; see *Skills — load before the matching work*), `Docs and skills:` and `Todo:` (see *Documentation and Skills Check*).
 
+### Debug Output (ruled 2026-12-28)
+
+- **The worker's debug lines are part of the change.** Four flags at the top of the worker guard them: `debug_on` is the master switch for all debug output, `debug_on_trace` the line a function prints when it starts (`[name] Start`), `debug_on_watcher` the line a watcher prints on entry (its event name, as `[change:...]`), and `debug_on_perf` the `[perf]` open timings.
+- **A refactor keeps the debug output it replaces**: with the flags on, the same actions print the same lines. If a line is dropped or changed, the commit body says so.
+- **New code prints like the code around it**: a new watcher logs its event on entry under `debug_on_watcher`, and a new on-open or recalc function logs `[name] Start` under `debug_on_trace`.
+- The existing lines do not follow these rules yet; Todo 163 moves them, unifies the format and makes the master switch real. Until then a new line uses its own kind's flag alone, as above.
+- Why: Todo 108 (2026-12-28) replaced 43 watchers. Their entry lines carried over only because the new watchers happened to copy them, and nothing said they had to; its new init printed nothing on open.
+
 ### Commit Messages
 
 - **Every delivery includes a commit message, unprompted.** Any change to

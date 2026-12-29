@@ -24450,9 +24450,11 @@
 									<div class="flex-cell-wrapper sheet-val-roll-static grenade-skill-wrapper">
 										<input type="text" name="attr_grenade_skill_display_mdr" class="sheet-readonly"/>
 										<div class="weapon-roll">
-											<button type="roll" class="new-roll" name="roll_grenade_mdr"
+											<button type="roll" class="new-roll sheet-roll-grenade-attack" name="roll_grenade_mdr"
 												value="&{template:coc-attack-1-noimpale} {{name=@{grenade_roll_title_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{grenade_skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{grenade_skill_mdr}]]}} {{hard=[[{0, floor((@{grenade_skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{grenade_skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[(@{grenade_damage_numdice_mdr}d@{grenade_damage_dicesize_mdr})+@{grenade_damage_bonus_mdr}]]}} {{extremedamage=[[(@{grenade_damage_numdice_mdr}*@{grenade_damage_dicesize_mdr})+@{grenade_damage_bonus_mdr}]]}} {{strain=[[0]]}}">
 											</button>
+											<!-- a charge placed by hand rolls its placement check here, without damage, which comes from Detonate (Todo 167) -->
+											<button type="roll" class="new-roll sheet-roll-grenade-place" name="roll_grenade_place_mdr" value="&{template:coc-1} {{name=^{grenade_place-u}: @{grenade_roll_title_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{grenade_skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{grenade_skill_mdr}]]}} {{hard=[[{0, floor((@{grenade_skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{grenade_skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 										</div>
 									</div>
 									<!-- Primary damage/zone -->
@@ -24524,6 +24526,7 @@
 											<div class="sheet-grenade-delivery-grid">
 												<button type="action" class="sheet-delivery-btn delivery-throw" name="act_grenade-delivery-throw" data-i18n="grenade_delivery_throw-u">Throw</button>
 												<button type="action" class="sheet-delivery-btn delivery-m32"   name="act_grenade-delivery-m32"   data-i18n="grenade_delivery_m32-u">M-32</button>
+												<button type="action" class="sheet-delivery-btn delivery-placed" name="act_grenade-delivery-placed" data-i18n="grenade_delivery_placed-u">Placed</button>
 											</div>
 											<input type="text" class="sheet-grenade-note-display sheet-readonly" name="attr_grenade_delivery_note_mdr"/>
 										</div>
@@ -24580,6 +24583,9 @@
 						<fieldset class="repeating_grenademanual">
 							<div class="sheet-grenadeblock-grid-row">
 								<input type="hidden" name="attr_show_grenade_advanced" value="0"/>
+								<!-- Detonator flags (Todo 167): as on the preset rows; a manual row needs a detonator while its Delivery is Placed -->
+								<input type="hidden" name="attr_grenade_needs_detonator_mdr" value="0"/>
+								<input type="hidden" name="attr_grenade_detonator_mdr" value=""/>
 								<input type="hidden" name="attr_grenade_name_mdr" value=""/>
 								<input type="hidden" name="attr_grenade_roll_title_mdr" value=""/>
 								<input type="hidden" name="attr_grenade_rarity_mdr" value=""/>
@@ -24613,9 +24619,11 @@
 									<div class="flex-cell-wrapper sheet-val-roll-static grenade-skill-wrapper">
 										<input type="text" name="attr_grenade_skill_display_mdr" class="sheet-readonly"/>
 										<div class="weapon-roll">
-											<button type="roll" class="new-roll" name="roll_grenademanual_mdr"
+											<button type="roll" class="new-roll sheet-roll-grenade-attack" name="roll_grenademanual_mdr"
 												value="&{template:coc-attack-1-noimpale} {{name=@{grenade_roll_title_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{grenade_skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{grenade_skill_mdr}]]}} {{hard=[[{0, floor((@{grenade_skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{grenade_skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[(@{grenade_damage_numdice_mdr}d@{grenade_damage_dicesize_mdr})+@{grenade_damage_bonus_mdr}]]}} {{extremedamage=[[(@{grenade_damage_numdice_mdr}*@{grenade_damage_dicesize_mdr})+@{grenade_damage_bonus_mdr}]]}} {{strain=[[0]]}}">
 											</button>
+											<!-- a charge placed by hand rolls its placement check here, without damage, which comes from Detonate (Todo 167) -->
+											<button type="roll" class="new-roll sheet-roll-grenade-place" name="roll_grenademanual_place_mdr" value="&{template:coc-1} {{name=^{grenade_place-u}: @{grenade_roll_title_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{grenade_skill_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{grenade_skill_mdr}]]}} {{hard=[[{0, floor((@{grenade_skill_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{grenade_skill_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}"></button>
 										</div>
 									</div>
 									<div class="flex-cell grenade-primary">
@@ -24673,9 +24681,10 @@
 										<!-- Delivery + M-32 compatible checkbox -->
 										<div class="sheet-weapon-adv-group">
 											<div class="sheet-weapon-adv-label" data-i18n="grenade_delivery-u">Delivery</div>
-											<div class="sheet-grenade-delivery-grid">
+											<div class="sheet-grenade-delivery-grid sheet-grenade-delivery-grid-manual">
 												<button type="action" class="sheet-delivery-btn delivery-throw" name="act_grenade-delivery-throw" data-i18n="grenade_delivery_throw-u">Throw</button>
 												<button type="action" class="sheet-delivery-btn delivery-m32"   name="act_grenade-delivery-m32"   data-i18n="grenade_delivery_m32-u">M-32</button>
+												<button type="action" class="sheet-delivery-btn delivery-placed" name="act_grenade-delivery-placed" data-i18n="grenade_delivery_placed-u">Placed</button>
 											</div>
 											<input type="text" class="sheet-grenade-note-display sheet-readonly" name="attr_grenade_delivery_note_mdr"/>
 											<label style="font-size:80%;display:flex;align-items:center;gap:3px;margin-top:3px;">
@@ -24688,6 +24697,33 @@
 											<div class="sheet-weapon-adv-label" data-i18n="grenade_condition-u">Condition</div>
 											<span class="sheet-grenade-note-display" name="attr_grenade_condition_display_mdr"></span>
 										</div>
+									</div>
+									<!-- Detonator (Todo 167): shown while the Delivery is Placed; every detonator is offered, as the sheet lists none owned -->
+									<div class="sheet-grenade-detonator">
+										<div class="sheet-weapon-adv-label" data-i18n="grenade_detonator-u">Detonator</div>
+										<div class="sheet-grenade-detonator-row">
+											<select name="attr_grenade_detonator_mdr" class="sheet-grenade-detonator-select">
+												<option value="" data-i18n="grenade_detonator_placeholder-u" selected>— Select Detonator —</option>
+												<option value="omnilink_detonator_chip" data-i18n="detonator_omnilink_detonator_chip-u">OmniLink Detonator Chip</option>
+												<option value="pressure_pad_trigger" data-i18n="detonator_pressure_pad_trigger-u">Pressure Pad Trigger</option>
+												<option value="remote_trigger_unit" data-i18n="detonator_remote_trigger_unit-u">Remote Trigger Unit</option>
+												<option value="standard_wired_detonator" data-i18n="detonator_standard_wired_detonator-u">Standard Wired Detonator</option>
+												<option value="timer_module" data-i18n="detonator_timer_module-u">Timer Module</option>
+											</select>
+											<span class="sheet-weapon-adv-summary-label" data-i18n="grenade_detonator_range-u">Range</span>
+											<span class="sheet-grenade-detonator-value" name="attr_grenade_detonator_range_mdr"></span>
+											<span class="sheet-weapon-adv-summary-label" data-i18n="grenade_detonator_charges-u">Charges</span>
+											<span class="sheet-grenade-detonator-value" name="attr_grenade_detonator_charges_mdr"></span>
+											<span class="sheet-weapon-adv-summary-label" data-i18n="grenade_detonator_cost-u">Cost</span>
+											<span class="sheet-grenade-detonator-value" name="attr_grenade_detonator_cost_mdr"></span>
+											<input type="hidden" name="attr_grenade_detonator_multi_mdr" value="0"/>
+											<span class="sheet-grenade-detonator-linked">
+												<span class="sheet-weapon-adv-summary-label" data-i18n="grenade_detonator_linked-u">Linked</span>
+												<input type="number" class="sheet-attr-input-small" name="attr_grenade_detonator_linked_mdr" value="1" min="1" max="4"/>
+											</span>
+											<button type="action" class="sheet-delivery-btn sheet-grenade-detonate-btn" name="act_grenade-detonate" data-i18n="grenade_detonate-u">Detonate</button>
+										</div>
+										<div class="sheet-grenade-detonator-effect"><span name="attr_grenade_detonator_effect_mdr"></span></div>
 									</div>
 								</div>
 							</div>
@@ -70198,7 +70234,7 @@ const weaponRollTitle = (name, skillRef) => {
 const grenadeRollTitle = (name, delivery) => {
 	const typed = String(name || "").trim();
 	if (typed) return typed;
-	const key = delivery === "m32" ? "grenade_roll_title_m32-u" : "grenade_roll_title_throw-u";
+	const key = delivery === "m32" ? "grenade_roll_title_m32-u" : (delivery === "placed" ? "grenade_roll_title_placed-u" : "grenade_roll_title_throw-u");
 	return (typeof getTranslationByKey === "function" && getTranslationByKey(key)) || "";
 };
 
@@ -75815,7 +75851,7 @@ const initGrenadeManualAttrs = () => {
 				`${S}_${id}_grenade_blast_primary_mdr`, `${S}_${id}_grenade_blast_secondary_mdr`,
 				`${S}_${id}_grenade_save_stat_mdr`, `${S}_${id}_grenade_save_fail_mdr`,
 				`${S}_${id}_grenade_save_pass_mdr`, `${S}_${id}_grenade_rarity_mdr`,
-				`${S}_${id}_grenade_m32_eligible_mdr`])], (v) => {
+				`${S}_${id}_grenade_m32_eligible_mdr`, `${S}_${id}_grenade_detonator_mdr`])], (v) => {
 					const updates = {};
 					ids.forEach(id => {
 						const p        = `${S}_${id}_`;
@@ -75831,13 +75867,19 @@ const initGrenadeManualAttrs = () => {
 						const savePass  = (v[p + "grenade_save_pass_mdr"]     || "").trim();
 						const rarity    = v[p + "grenade_rarity_mdr"]         || "";
 						const tags = [];
-						const skillLabel = delivery === "m32" ? "Rifles" : "Throw";
+						const skillLabel = delivery === "m32" ? "Rifles" : (delivery === "placed" ? tr((skillDataMap.demolitions || {}).label) : "Throw");
 						tags.push(skillLabel);
 						const zoneLabel = { engaged: "Engaged", short: "Short", medium: "Medium" };
 						if (primary)   tags.push("Blast: " + (zoneLabel[primary]   || primary));
 						if (secondary) tags.push("+ "     + (zoneLabel[secondary]  || secondary));
 						if (saveStat)  tags.push(saveStat.toUpperCase() + " save");
 						if (delivery === "m32") tags.push("M-32 — Medium range");
+						/* as recompute in registerGrenadeManualWatchers: a placed charge names its detonator or warns (Todo 167) */
+						if (delivery === "placed") {
+							const det = detonatorDataMap[v[p + "grenade_detonator_mdr"] || ""];
+							tags.push(det ? `${tr("grenade_detonator-u")}: ${tr(det.name_key)}` : tr("grenade_needs_detonator_warn-u"));
+						}
+						updates[p + "grenade_needs_detonator_mdr"] = delivery === "placed" ? "1" : "0";
 						const rarityLabel = { C: "Common", P: "Permit Required", R: "Restricted", I: "Illegal" };
 						if (rarity && rarityLabel[rarity]) tags.push(rarityLabel[rarity]);
 						let condDisp = "";
@@ -75850,7 +75892,9 @@ const initGrenadeManualAttrs = () => {
 						updates[p + "grenade_tags_display_mdr"]      = tags.join("  •  ");
 						updates[p + "grenade_condition_display_mdr"] = condDisp;
 					});
-					if (Object.keys(updates).length) setAttrs(updates);
+					if (Object.keys(updates).length) setAttrs(updates, {}, () => {
+						ids.filter((id) => v[`${S}_${id}_grenade_delivery_mdr`] === "placed").forEach((id) => refreshGrenadeDetonator(`${S}_${id}_`));
+					});
 				});
 	});
 };
@@ -76322,7 +76366,7 @@ const registerGrenadeManualWatchers = () => {
 	const stateAttrs = [
 		"grenade_delivery_mdr", "grenade_blast_primary_mdr", "grenade_blast_secondary_mdr",
 		"grenade_save_stat_mdr", "grenade_save_fail_mdr", "grenade_save_pass_mdr",
-		"grenade_m32_eligible_mdr", "grenade_rarity_mdr", "grenade_name_mdr", "grenade_skill_mdr",
+		"grenade_m32_eligible_mdr", "grenade_rarity_mdr", "grenade_name_mdr", "grenade_skill_mdr", "grenade_detonator_mdr",
 	];
 
 	/* Rebuild tags_display, condition_display, the card title and Val (the skill value) from current user-entered
@@ -76342,13 +76386,18 @@ const registerGrenadeManualWatchers = () => {
 
 			/* Tags — mirrors buildGrenadeTagsStr logic */
 			const tags = [];
-			const skillLabel = delivery === "m32" ? "Rifles" : "Throw";
+			const skillLabel = delivery === "m32" ? "Rifles" : (delivery === "placed" ? tr((skillDataMap.demolitions || {}).label) : "Throw");
 			tags.push(skillLabel);
 			const zoneLabel = { engaged: "Engaged", short: "Short", medium: "Medium" };
 			if (primary)   tags.push("Blast: " + (zoneLabel[primary]   || primary));
 			if (secondary) tags.push("+ "     + (zoneLabel[secondary]  || secondary));
 			if (saveStat)  tags.push(saveStat.toUpperCase() + " save");
 			if (delivery === "m32") tags.push("M-32 — Medium range");
+			/* a placed charge names its detonator or warns that none is chosen (Todo 167) */
+			if (delivery === "placed") {
+				const det = detonatorDataMap[v[p + "grenade_detonator_mdr"] || ""];
+				tags.push(det ? `${tr("grenade_detonator-u")}: ${tr(det.name_key)}` : tr("grenade_needs_detonator_warn-u"));
+			}
 			const rarityLabel = { C: "Common", P: "Permit Required", R: "Restricted", I: "Illegal" };
 			if (rarity && rarityLabel[rarity]) tags.push(rarityLabel[rarity]);
 
@@ -76368,7 +76417,8 @@ const registerGrenadeManualWatchers = () => {
 				[p + "grenade_condition_display_mdr"]: condDisp,
 				[p + "grenade_roll_title_mdr"]:        grenadeRollTitle(v[p + "grenade_name_mdr"], delivery),
 				[p + "grenade_skill_display_mdr"]:     v[skillKey] || "0",
-			});
+				[p + "grenade_needs_detonator_mdr"]:   delivery === "placed" ? "1" : "0",
+			}, {}, () => refreshGrenadeDetonator(p));
 		});
 	};
 
@@ -76436,6 +76486,18 @@ const registerGrenadeManualWatchers = () => {
 		}, {}, () => recompute(p));
 	});
 
+	/* Delivery — Placed (Todo 167): placed by hand with Demolitions, and fired by a detonator */
+	on(`clicked:${S}:grenade-delivery-placed`, (eventInfo) => {
+		dbgWatch(`clicked:${S}:grenade-delivery-placed`, eventInfo);
+		const rowId = id(eventInfo.sourceAttribute); if (!rowId) return;
+		const p = `${S}_${rowId}_`;
+		setAttrs({
+			[p + "grenade_delivery_mdr"]:      "placed",
+			[p + "grenade_skill_mdr"]:         "@{demolitions_mdr}",
+			[p + "grenade_delivery_note_mdr"]: tr("grenade_delivery_note_place-u"),
+		}, {}, () => recompute(p));
+	});
+
 	/* Delivery — M-32 */
 	on(`clicked:${S}:grenade-delivery-m32`, (eventInfo) => {
 		dbgWatch(`clicked:${S}:grenade-delivery-m32`, eventInfo);
@@ -76472,7 +76534,8 @@ const registerGrenadeManualWatchers = () => {
 	/* Every other field of the row → rebuild tags, condition, title and Val */
 	on([
 		"grenade_save_stat_mdr","grenade_save_fail_mdr","grenade_save_pass_mdr","grenade_rarity_mdr","grenade_name_mdr",
-		"grenade_secondary_display_mdr","grenade_qty_current_mdr","grenade_qty_max_mdr","grenade_effect_display_mdr"
+		"grenade_secondary_display_mdr","grenade_qty_current_mdr","grenade_qty_max_mdr","grenade_effect_display_mdr",
+		"grenade_detonator_mdr","grenade_detonator_linked_mdr"
 	].map(a => `change:${S}:${a}`).join(" "), (eventInfo) => {
 		dbgWatch("registerGrenadeManualWatchers …", eventInfo);
 		const rowId = id(eventInfo.sourceAttribute); if (!rowId) return;
@@ -81348,8 +81411,10 @@ const recalcLifestyleTotals = () => {
 /* ── Core: compute and write all display attrs for one grenade row ────── */
 function applyGrenadePreset(p, presetKey, delivery) {
 	const entry = presetKey ? explosivesDataMap[presetKey] : null;
-	/* If M-32 requested but not compatible, fall back to throw */
-	const effectiveDelivery = (delivery === "m32" && entry && !entry.m32_compatible) ? "throw" : (delivery || "throw");
+	/* If M-32 requested but not compatible, fall back to throw; a charge or mine placed by hand is always Placed, and anything
+	   else switched to from one goes back to Throw (Todo 167) */
+	const effectiveDelivery = (entry && entry.use_action === "maneuver_place") ? "placed"
+		: ((delivery === "placed" || (delivery === "m32" && entry && !entry.m32_compatible)) ? "throw" : (delivery || "throw"));
 	/* Translated name for roll caption */
 	const nameKey  = entry ? (entry.name_key || "") : "";
 	const name     = (nameKey && typeof getTranslationByKey === "function")
@@ -81418,9 +81483,12 @@ const grenadeDetonatorRangeKey = { short: "range_short-u", long: "range_long-u" 
 const refreshGrenadeDetonator = (p) => {
 	dbgStart("refreshGrenadeDetonator");
 	getAttrs([p + "grenade_preset_mdr", p + "grenade_delivery_mdr", p + "grenade_detonator_mdr", p + "grenade_detonator_linked_mdr"], (v) => {
-		const entry = explosivesDataMap[v[p + "grenade_preset_mdr"] || ""] || null;
+		/* a manual row needs a detonator while its Delivery is Placed (Todo 167); a preset row when its charge says so */
+		const manual = p.startsWith("repeating_grenademanual_");
+		const entry = manual ? null : (explosivesDataMap[v[p + "grenade_preset_mdr"] || ""] || null);
+		const needs = manual ? v[p + "grenade_delivery_mdr"] === "placed" : !!(entry && entry.requires_detonator);
 		const detKey = v[p + "grenade_detonator_mdr"] || "";
-		const det = (entry && entry.requires_detonator) ? detonatorDataMap[detKey] : null;
+		const det = needs ? detonatorDataMap[detKey] : null;
 		const max = det ? (det.max_charges || 1) : 1;
 		const linked = Math.max(1, Math.min(max, parseInt(v[p + "grenade_detonator_linked_mdr"], 10) || 1));
 		const updates = {
@@ -81444,12 +81512,14 @@ const refreshGrenadeDetonator = (p) => {
    charge rolls its own damage. */
 const grenadeDetonate = (p) => {
 	dbgStart("grenadeDetonate");
-	const keys = ["name", ...["preset", "name", "detonator", "detonator_linked", "qty_current", "damage_numdice", "damage_dicesize", "damage_bonus"].map((k) => `${p}grenade_${k}_mdr`)];
+	const keys = ["name", ...["preset", "name", "delivery", "detonator", "detonator_linked", "qty_current", "damage_numdice", "damage_dicesize", "damage_bonus"].map((k) => `${p}grenade_${k}_mdr`)];
 	getAttrs(keys, (v) => {
-		const entry = explosivesDataMap[v[p + "grenade_preset_mdr"] || ""];
-		if (!entry || !entry.requires_detonator) return;
+		/* a manual row fires while its Delivery is Placed (Todo 167), with its own name and damage */
+		const manual = p.startsWith("repeating_grenademanual_");
+		const entry = manual ? null : explosivesDataMap[v[p + "grenade_preset_mdr"] || ""];
+		if (manual ? v[p + "grenade_delivery_mdr"] !== "placed" : !(entry && entry.requires_detonator)) return;
 		const charName = v.name || "Character";
-		const charge = v[p + "grenade_name_mdr"] || tr(entry.name_key);
+		const charge = v[p + "grenade_name_mdr"] || (entry ? tr(entry.name_key) : "");
 		const det = detonatorDataMap[v[p + "grenade_detonator_mdr"] || ""];
 		const notice = (key) => startRoll(`&{template:coc-dice-roll} {{name=${charName}\n${charge}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${tr(key)}}}`, (r) => { finishRoll(r.rollId); });
 		if (!det) { notice("grenade_detonate_no_detonator-u"); return; }
@@ -81459,13 +81529,14 @@ const grenadeDetonate = (p) => {
 		const fired = Math.min(qty, max > 1 ? Math.max(1, Math.min(max, parseInt(v[p + "grenade_detonator_linked_mdr"], 10) || 1)) : 1);
 		const nd = parseInt(v[p + "grenade_damage_numdice_mdr"], 10) || 0, ds = parseInt(v[p + "grenade_damage_dicesize_mdr"], 10) || 0, bn = parseInt(v[p + "grenade_damage_bonus_mdr"], 10) || 0;
 		const one = `${nd}d${ds}${bn ? `+${bn}` : ""}`;
-		const extra = entry.linkable && entry.linked_bonus_damage ? entry.linked_bonus_damage : "";
+		const extra = entry && entry.linkable && entry.linked_bonus_damage ? entry.linked_bonus_damage : "";
 		const xm = String(extra).match(/^(\d+)d(\d+)$/);
 		const linkedExtra = fired > 1 && xm ? `+${(fired - 1) * parseInt(xm[1], 10)}d${xm[2]}` : "";
 		const damage = !nd ? "" : (extra ? `[[${one}${linkedExtra}]]` : Array.from({ length: fired }, () => `[[${one}]]`).join(" / "));
 		const how = `${tr(det.name_key)}: ${tr(det.effect_summary_key)}`;
 		const count = fired > 1 ? ` ${tr("grenade_detonate_charges_fired-u").replace("{n}", fired)}` : "";
-		const dmgField = damage ? ` {{damage=${damage}}} {{damagetype=${tr(entry.damage_type === "structural" ? "grenade_damage_structural-u" : "grenade_damage_physical-u")}}}` : "";
+		const dmgType = entry ? ` {{damagetype=${tr(entry.damage_type === "structural" ? "grenade_damage_structural-u" : "grenade_damage_physical-u")}}}` : "";
+		const dmgField = damage ? ` {{damage=${damage}}}${dmgType}` : "";
 		startRoll(`&{template:coc-dice-roll} {{name=${charName}\n${charge}: ${tr("grenade_detonate-u")}}} {{modifier=[[0]]}} {{norolled=1}}${dmgField} {{result=${how}${count}}}`, (r) => {
 			finishRoll(r.rollId);
 			const updates = { [p + "grenade_qty_current_mdr"]: String(qty - fired) };
@@ -83998,11 +84069,11 @@ on("change:repeating_grenadesmdr:grenade_detonator_mdr change:repeating_grenades
 	if (!m) return;
 	refreshGrenadeDetonator(`repeating_grenadesmdr_${m[1]}_`);
 });
-on("clicked:repeating_grenadesmdr:grenade-detonate", (eventInfo) => {
-	dbgWatch("clicked:repeating_grenadesmdr:grenade-detonate", eventInfo);
-	const m = (eventInfo.sourceAttribute || "").match(/^repeating_grenadesmdr_([^_]+)_/);
+on("clicked:repeating_grenadesmdr:grenade-detonate clicked:repeating_grenademanual:grenade-detonate", (eventInfo) => {
+	dbgWatch("clicked:repeating_grenadesmdr:grenade-detonate …", eventInfo);
+	const m = (eventInfo.sourceAttribute || "").match(/^(repeating_grenade(?:smdr|manual))_([^_]+)_/);
 	if (!m) return;
-	grenadeDetonate(`repeating_grenadesmdr_${m[1]}_`);
+	grenadeDetonate(`${m[1]}_${m[2]}_`);
 });
 
 /* ── Advanced panel toggle ───────────────────────────────────────────── */

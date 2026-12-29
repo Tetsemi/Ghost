@@ -7522,6 +7522,45 @@ select[name="attr_damage_bonus"] {
 	pointer-events: auto;
 }
 
+/* ── A placed charge (Todo 167) ──────────────────────────────────────────────
+   A preset charge placed by hand shows only Placed, which a manual row offers beside
+   Throw and M-32; a charge that needs a detonator rolls its placement check in the Val
+   cell instead of an attack, and an empty Condition group is hidden. */
+.ui-dialog .tab-content .charsheet .sheet-grenade-delivery-grid.sheet-grenade-delivery-grid-manual {
+	grid-template-columns: 1fr 1fr 1fr;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-delivery-grid .delivery-placed {
+	display: none;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenade-delivery-grid-manual .delivery-placed,
+.ui-dialog .tab-content .charsheet .sheet-grenadeblock-advanced input[name="attr_grenade_delivery_mdr"][value="placed"] ~ .sheet-weapon-advanced-grid .delivery-placed {
+	display: block;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenadeblock-advanced input[name="attr_grenade_delivery_mdr"][value="placed"] ~ .sheet-weapon-advanced-grid .sheet-grenade-delivery-grid:not(.sheet-grenade-delivery-grid-manual) .delivery-throw,
+.ui-dialog .tab-content .charsheet .sheet-grenadeblock-advanced input[name="attr_grenade_delivery_mdr"][value="placed"] ~ .sheet-weapon-advanced-grid .sheet-grenade-delivery-grid:not(.sheet-grenade-delivery-grid-manual) .delivery-m32 {
+	display: none;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenadeblock-advanced input[name="attr_grenade_delivery_mdr"][value="placed"] ~ .sheet-weapon-advanced-grid .sheet-grenade-delivery-grid:not(.sheet-grenade-delivery-grid-manual) {
+	grid-template-columns: 1fr;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenadeblock-advanced input[name="attr_grenade_delivery_mdr"][value="placed"] ~ .sheet-weapon-advanced-grid .delivery-placed {
+	background: var(--cs_dc_color);
+	border-color: var(--cs_dc_color);
+	color: var(--cs_txt_accent);
+}
+.ui-dialog .tab-content .charsheet .sheet-val-roll-static button[type="roll"].sheet-roll-grenade-place {
+	display: none;
+}
+.ui-dialog .tab-content .charsheet input[name="attr_grenade_needs_detonator_mdr"][value="1"] ~ .flex-row .sheet-val-roll-static button[type="roll"].sheet-roll-grenade-attack {
+	display: none;
+}
+.ui-dialog .tab-content .charsheet input[name="attr_grenade_needs_detonator_mdr"][value="1"] ~ .flex-row .sheet-val-roll-static button[type="roll"].sheet-roll-grenade-place {
+	display: inline-block;
+}
+.ui-dialog .tab-content .charsheet .sheet-grenadeblock-advanced .sheet-weapon-adv-group:has(> span.sheet-grenade-note-display:empty) {
+	display: none;
+}
+
 /* ── Detonator on a charge row (Todo 8) ─────────────────────────────────────
    Shown for a charge whose preset needs a detonator; the needs flag and the chosen
    detonator sit before the main row, so the Effect cell can warn while none is chosen. */

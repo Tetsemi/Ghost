@@ -36,8 +36,8 @@ const fieldset = (section) => (markup.match(new RegExp(`<fieldset class="${secti
 const titled = [
 	["repeating_weaponsmdr", "weapon_roll_title_mdr", 3],	/* the two attacks and the setup warning card (Todo 7) */
 	["repeating_weaponmanual", "weapon_roll_title_mdr", 3],	/* the two attacks and the setup warning card (Todo 7) */
-	["repeating_grenadesmdr", "grenade_roll_title_mdr", 1],
-	["repeating_grenademanual", "grenade_roll_title_mdr", 1],
+	["repeating_grenadesmdr", "grenade_roll_title_mdr", 2],	/* the attack and the placement check of a charge placed by hand (Todo 167) */
+	["repeating_grenademanual", "grenade_roll_title_mdr", 2],	/* the attack and the placement check of a charge placed by hand (Todo 167) */
 ];
 for (const [section, attr, count] of titled) {
 	const body = fieldset(section);
@@ -46,8 +46,10 @@ for (const [section, attr, count] of titled) {
 	const btns = [...body.matchAll(/<button\b[^>]*type="roll"[^>]*>/g)].map((m) => m[0]);
 	check(btns.length === count, `${section}: expected ${count} roll button(s), found ${btns.length}`);
 	btns.forEach((b) => {
-		const t = (b.match(/\{\{name=([^}]*\}?)\}\}/) || [])[1];
-		check(t === `@{${attr}}`, `${section} ${(b.match(/name="([^"]*)"/) || [])[1]}: card title is ${t}, not @{${attr}}`);
+		const t = (b.match(/\{\{name=(.*?\}?)\}\}(?!\})/) || [])[1];
+		/* a placement check names itself before the row's title (Todo 167) */
+		const want = /sheet-roll-grenade-place/.test(b) ? `^{grenade_place-u}: @{${attr}}` : `@{${attr}}`;
+		check(t === want, `${section} ${(b.match(/name="([^"]*)"/) || [])[1]}: card title is ${t}, not ${want}`);
 	});
 	const sel = (body.match(/<select name="attr_weaponskill_mdr">([\s\S]*?)<\/select>/) || [])[1] || "";
 	[...sel.matchAll(/<option value="([^"]+)"/g)].forEach((m) => skillOptions.add(m[1]));

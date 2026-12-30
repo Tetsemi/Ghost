@@ -6400,11 +6400,15 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .program-damage { flex: 1 1 7%; }
 .ui-dialog .tab-content .charsheet .program-effect { flex: 1 1 65%; }
 
-/*  Header Row */
+/*  Header Row: Weapons, Armor, OmniDeck and Programs, and since 2026-12-30 (Todo 176) the Vehicles and Vehicle-Mounted
+    Weapons headers and the vehicle stat panel's header row, which had only a small-text rule and drew unlike these */
 .ui-dialog .tab-content .charsheet .sheet-weapon-header,
 .ui-dialog .tab-content .charsheet .sheet-armor-header,
 .ui-dialog .tab-content .charsheet .sheet-omnideck-header ,
-.ui-dialog .tab-content .charsheet .sheet-program-header {
+.ui-dialog .tab-content .charsheet .sheet-program-header,
+.ui-dialog .tab-content .charsheet .sheet-vehicle-header,
+.ui-dialog .tab-content .charsheet .sheet-vweapon-header,
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head {
 	background-color: var(--cs_btn_inactive_bg);
 	color: var(--cs_btn_inactive_text);
 	font-weight: bold;
@@ -6413,10 +6417,20 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-weapon-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-armor-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-omnideck-header .flex-cell,
-.ui-dialog .tab-content .charsheet .sheet-program-header .flex-cell {
+.ui-dialog .tab-content .charsheet .sheet-program-header .flex-cell,
+.ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-cell,
+.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-cell,
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head .flex-cell {
 	background-color: var(--cs_btn_inactive_bg);
 	color: var(--cs_btn_inactive_text);
 	text-align: center;
+}
+
+/* The Vehicles and Vehicle-Mounted Weapons column classes set x-small for their data rows (Condition, Skill, Mode and the
+    rest); in the header row the labels keep the header size, as on the Armor and Weapons headers (Todo 176) */
+.ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-cell,
+.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-cell {
+	font-size: inherit;
 }
 
 .ui-dialog .tab-content .charsheet  .flex-wrapper-cell {
@@ -14181,13 +14195,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	flex: 1 1 auto;
 	min-width: 0;
 }
-/* vehicle rows — smaller text; the shared Gear row rule sets the rest */
-.ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-row,
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head,
-.ui-dialog .tab-content .charsheet .repeating_vehiclegear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_vehiclemanual .flex-row {
-	font-size: x-small;
-}
 
 /* vehicle stat panel (expandable secondary row) */
 .ui-dialog .tab-content .charsheet .sheet-vehicle-statpanel {
@@ -14254,10 +14261,10 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-vehicle-stat-grid .flex-row > .sheet-vstat-skill { flex: 1 1 170px; }
 .ui-dialog .tab-content .charsheet .sheet-vstat-kind    { width: 100px; }
 .ui-dialog .tab-content .charsheet .sheet-vstat-vs      { width: 45px; }
-.ui-dialog .tab-content .charsheet .sheet-vstat-speed   { width: 90px; }
-.ui-dialog .tab-content .charsheet .sheet-vstat-dice    { width: 80px; }
-.ui-dialog .tab-content .charsheet .sheet-vstat-upkeep  { width: 100px; }
-.ui-dialog .tab-content .charsheet .sheet-vstat-unmaint { width: 85px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-speed   { width: 115px; }	/* sized for the bold header labels (Todo 176) */
+.ui-dialog .tab-content .charsheet .sheet-vstat-dice    { width: 100px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-upkeep  { width: 125px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-unmaint { width: 110px; }
 .ui-dialog .tab-content .charsheet .sheet-vehicle-stat-values .flex-cell input[type="text"] {
 	text-align: center;
 }
@@ -14308,13 +14315,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .vmod-effect .sheet-skill-tooltip { display: flex; width: 100%; min-width: 0; align-items: stretch; }
 .ui-dialog .tab-content .charsheet .vmod-effect .sheet-skill-tooltip-preview { font-size: x-small; flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ui-dialog .tab-content .charsheet .vmod-effect .sheet-skill-tooltip-preview span { display: block; width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* vweapon rows — smaller text; the shared Gear row rule sets the rest */
-.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_vehicleweapongear .flex-row,
-.ui-dialog .tab-content .charsheet .repeating_vehicleweaponmanual .flex-row {
-	font-size: x-small;
-}
-
 /* ---- vmod section flex-cell column sizing ---- */
 .ui-dialog .tab-content .charsheet .vmod-name      { width: 210px; }
 .ui-dialog .tab-content .charsheet .vmod-rarity    { width: 24px; text-align: center; }

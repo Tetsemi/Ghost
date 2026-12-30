@@ -322,6 +322,13 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	   cell's spare room under it (38px) and pushed "/40" right, 2026-12-30 */
 	check("V23b the HP inputs are 26px on both row kinds, by a rule that outranks the .flex-cell input width", /\.flex-cell input\[type="text"\]\.sheet-vehicle-hp-input \{[^}]*flex: 0 0 auto;[^}]*width: 26px;/.test(css) && /class="sheet-vehicle-hp-input" name="attr_vehicle_hp_current"/.test(section("repeating_vehiclegear")) && /class="sheet-vehicle-hp-input" name="attr_vehicle_hp_max_manual"/.test(section("repeating_vehiclemanual")));
 	check("V23c a preset row's maximum HP is a readonly box of the same class as the manual row's, so the two cells match", /class="sheet-vehicle-hp-input" name="attr_vehicle_hp_current" value="0"\/>\s*<span class="sheet-vehicle-hp-sep">\/<\/span>\s*<input type="text" class="sheet-vehicle-hp-input" name="attr_vehicle_hp_max_display_mdr" readonly\/>/.test(section("repeating_vehiclegear")) && !/<span name="attr_vehicle_hp_max_display_mdr">/.test(html));
+	// Todo 176: the Vehicles headers take the house header rules of the Armor and Weapons headers, at the header size
+	const ruleSelectors = (anchor) => { const m = css.match(new RegExp("([^{}]*" + anchor + "[^{}]*)\\{([^}]*)\\}")); return m ? [ m[1], m[2] ] : [ "", "" ]; };
+	const [ headSel, headBody ] = ruleSelectors("\\.sheet-armor-header,");
+	const [ cellSel ] = ruleSelectors("\\.sheet-armor-header \\.flex-cell,");
+	const headers = [ "sheet-vehicle-header", "sheet-vweapon-header", "sheet-vehicle-stat-head" ];
+	check("V24a the Vehicles, Vehicle-Mounted Weapons and stat panel headers are in the Armor and Weapons header rules (bold, header colours, centred)", /font-weight: bold/.test(headBody) && headers.every(h => headSel.includes("." + h + ",") || headSel.includes("." + h + " ")) && headers.every(h => cellSel.includes("." + h + " .flex-cell")));
+	check("V24b no rule sets x-small on a Vehicles header, and the header cells reset the column classes' x-small to the header size", !/sheet-(vehicle|vweapon)-header[^{}]*\{[^}]*font-size: x-small/.test(css) && !/sheet-vehicle-stat-head[^{}]*\{[^}]*font-size: x-small/.test(css) && /\.sheet-vehicle-header \.flex-cell,\s*\n[^{]*\.sheet-vweapon-header \.flex-cell \{\s*font-size: inherit;/.test(css));
 	const tpl = (html.match(/<rolltemplate class="sheet-rolltemplate-coc-vehicleattack">([\s\S]*?)<\/rolltemplate>/) || [])[1] || "";
 	check("V24 the card prints the Ram Condition and Unmaintained rows", /\{\{#ramcond\}\}[\s\S]*?\{\{ramcond\}\}[\s\S]*?\{\{\/ramcond\}\}/.test(tpl) && /\{\{#ramunmaint\}\}[\s\S]*?\{\{ramunmaint\}\}[\s\S]*?\{\{\/ramunmaint\}\}/.test(tpl));
 	const sd = (tpl.match(/\{\{#sysdmg\}\}[\s\S]*?\{\{\/sysdmg\}\}/) || [""])[0];

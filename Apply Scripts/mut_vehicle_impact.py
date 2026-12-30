@@ -64,6 +64,11 @@ MUTANTS = [
 	("a Wreck can Ram", H, 'if ((kind === "ram" || kind === "crash") && tier && tier.immobile) {', 'if (kind === "crash" && tier && tier.immobile) {'),
 	("a Wreck shows 0 penalty dice", H, '(immobile ? "\\u2014" : (tier.penalty_dice', '(false ? "\\u2014" : (tier.penalty_dice'),
 	("the fallback text drifts from the translation", J, '"vehicle_ram_rammer-u": "Rammer:"', '"vehicle_ram_rammer-u": "Rammer"'),
+	('the Vehicles header leaves the house header rule', C, '.ui-dialog .tab-content .charsheet .sheet-program-header,\n.ui-dialog .tab-content .charsheet .sheet-vehicle-header,\n', '.ui-dialog .tab-content .charsheet .sheet-program-header,\n'),
+	('the Vehicle-Mounted Weapons header cells leave the header cell rule', C, '.ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-cell,\n.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-cell,\n.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head .flex-cell {', '.ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-cell,\n.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head .flex-cell {'),
+	('the stat panel header leaves the header cell rule', C, '.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-cell,\n.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head .flex-cell {', '.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-cell {'),
+	("the header cells keep the column classes' x-small", C, '.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-cell {\n\tfont-size: inherit;', '.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-cell {\n\tfont-size: x-small;'),
+	('the Vehicles header goes back to x-small', C, '.ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-cell,\n.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-cell {\n\tfont-size: inherit;\n}', '.ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-cell,\n.ui-dialog .tab-content .charsheet .sheet-vweapon-header .flex-cell {\n\tfont-size: inherit;\n}\n.ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-row { font-size: x-small; }'),
 ]
 bad = 0
 for name, f, old, new in MUTANTS:

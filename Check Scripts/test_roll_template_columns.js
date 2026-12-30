@@ -8,6 +8,8 @@
  *   K3 no card rule has a selector line that is missing its comma (the next selector would turn it into a descendant selector that matches nothing; the Strain
  *      card's centred values were lost that way until 2026-12-19)
  *   K4 the Remaining Strain label of the spell attack card may wrap (it carries template_label_wrap), because attack labels otherwise never wrap
+ *   K5 each of those cards bolds its td.sheet-template_value, so a text row reads "Label: text" in the same weight on every card (Kameron, 2026-12-29,
+ *      Todo 171: the first Resisted by row was bold on the attack card and plain on the Strain card)
  * Usage: node test_roll_template_columns.js ghost_of_arcadia.html [ghost_of_arcadia.css] */
 const fs = require("fs");
 const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
@@ -23,6 +25,9 @@ for (const c of CARDS) {
 	if (!t.some((r) => /table-layout:\s*fixed/.test(r.body) && /(^|[;\s])width:\s*100%/.test(r.body))) fails.push(`K1 ${c}: no table rule with table-layout: fixed and width: 100%`);
 	const l = find(`.sheet-rolltemplate-${c} td.sheet-template_label`);
 	if (!l.some((r) => /(^|[;\s])width:\s*45%/.test(r.body))) fails.push(`K2 ${c}: no td.sheet-template_label rule with width: 45%`);
+	/* the last weight any rule listing the value cell gives it wins, as they are of equal specificity */
+	const w = find(`.sheet-rolltemplate-${c} td.sheet-template_value`).map((r) => (r.body.match(/font-weight\s*:\s*([^;]+)/) || [])[1]).filter(Boolean).map((x) => x.trim());
+	if (w[w.length - 1] !== "bold") fails.push(`K5 ${c}: td.sheet-template_value is not bold (${w.length ? w.join(", ") : "no weight set"})`);
 }
 for (const r of rules) {
 	const lines = r.text.split("\n").map((s) => s.trim()).filter(Boolean);
@@ -34,4 +39,4 @@ const t = html.match(/<rolltemplate class="sheet-rolltemplate-coc-attack-1-noimp
 const rs = t && t[0].match(/<td class="([^"]*)" data-i18n="remaining_strain-u">/);
 if (!rs || !/\btemplate_label_wrap\b/.test(rs[1])) fails.push("K4 the Remaining Strain label of coc-attack-1-noimpale does not carry template_label_wrap");
 if (fails.length) { console.log("FAIL\n" + fails.join("\n")); process.exit(1); }
-console.log("PASS: " + CARDS.length + " cards have table-layout fixed and a 45 percent label column; no selector line is missing its comma; the Remaining Strain label can wrap");
+console.log("PASS: " + CARDS.length + " cards have table-layout fixed and a 45 percent label column; no selector line is missing its comma; the Remaining Strain label can wrap; every card's values are bold");

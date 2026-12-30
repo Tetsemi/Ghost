@@ -23,6 +23,7 @@ MUTANTS = [
 	("the Feature readouts go back through the fieldset", C, P + '.repcontainer[data-groupname="repeating_lifestylefeatures"] .flex-cell span,', P + ".repeating_lifestylefeatures .flex-cell span,", "L2 the lifestylefeatures"),
 	("a Weapons row selector through the fieldset comes back", C, P + ".sheet-weapon-block .flex-row {", P + ".sheet-weapon-block .flex-row,\n" + P + ".repeating_weaponsmdr .flex-row {", "D1"),
 	("the Inventory container rule comes back", C, P + ".sheet-gear-flex {", P + ".repeating_inventory-item { background-color: var(--cs_ui_element_bg); }\n" + P + ".sheet-gear-flex {", "D1"),
+	("the Cyber Optics header row loses its header colour", C, P + ".sheet-cybertech .sheet-cw-opt-header,\n" + P + ".sheet-cybertech .sheet-cw-aud-header {\n\tbackground-color: var(--cs_section_head_bg_color);", P + ".sheet-cybertech .sheet-cw-aud-header {\n\tbackground-color: var(--cs_section_head_bg_color);", "H6 the Cybertech .sheet-cw-opt-header"),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:

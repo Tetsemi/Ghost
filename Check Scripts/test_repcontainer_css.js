@@ -7,10 +7,11 @@
  * found twenty such selectors: the Med-Tech, strain compound and pharmaceutical Use buttons stayed 24px wide over a 41px
  * box, and the Lifestyle rows never took the Residence row's cell colour. This test holds what that item built:
  *
- *   H  every header inside a Possessions gear section (.sheet-gear-collapsible), and the Weapons, Armor, OmniDeck,
+ *   H  every header inside a Gear tab section (.sheet-gear-collapsible), and the Weapons, Armor, OmniDeck,
  *      Programs and Inventory headers and the vehicle stat panel's header row, is in the house header rule and its
  *      .flex-cell rule, so it draws bold, centred and in the header colours; the Inventory header keeps its Scene and
- *      Session column colours; the Entertainment Price label is reset to the header size
+ *      Session column colours; the Entertainment Price label is reset to the header size; the six Cybertech section
+ *      header rows take the header colour on the row itself, so a row whose columns stop short still fills the width
  *   U  the five Use buttons are full-size overlays through their .repcontainer
  *   L  the Safehouse, Lifestyle Feature and Amenity cells take the input colours, and the Feature and Amenity readouts
  *      0.85em, through their .repcontainer
@@ -57,6 +58,9 @@ houseHeaders.forEach((h) => {
 	check(`H4 the Inventory header keeps its ${k} column colours`, r.length === 1 && r[0].sels.includes(`${P}.sheet-inventory-item-appl-header .item-appl-used-${k}`) && r[0].decl.has(`background-color: var(--cs_btn_${v}_bg)`));
 });
 check("H5 the Entertainment header cells are reset to the header size", ruleWith(`${P}.sheet-entertainment-header .flex-cell`).some((r) => r.decl.has("font-size: inherit")));
+[ "cos", "int", "limb", "neu", "opt", "aud" ].forEach((h) => {
+	check(`H6 the Cybertech .sheet-cw-${h}-header row takes the header colour across its width`, ruleWith(`${P}.sheet-cybertech .sheet-cw-${h}-header`).some((r) => r.decl.has("background-color: var(--cs_section_head_bg_color)")));
+});
 
 /* U. Use buttons. */
 const useSel = (s) => `${P}.repcontainer[data-groupname="repeating_${s}"] .sheet-val-roll-static button[type="roll"].new-roll`;

@@ -26,6 +26,15 @@ MUTANTS = [
 	("the Ram card loses its occupants row for one case", H, '<tr><td class="template_label" data-i18n="vehicle_occupants-u">Occupants:</td><td class="template_value">{{computed::ramlargerocc}}</td></tr>\n', ''),
 	("the Crash card prints the placeholder, not the computed tier", H, "{{computed::crashtier}}", "{{crashtier}}"),
 	("a Ram Fumble note is dropped", H, '\t\t\t\t\t\t{{#ram}}\n\t\t\t\t\t\t\t<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_fumble-u">Fumble: the rammer Crashes at its current Speed.</td></tr>\n\t\t\t\t\t\t{{/ram}}\n\t\t\t\t\t{{/rollGreater() roll1 95}}', '\t\t\t\t\t{{/rollGreater() roll1 95}}'),
+	("an unset Kind defaults to Arcbike", H, 'const VEHICLE_MANUAL_DEFAULT_KIND = "ground";', 'const VEHICLE_MANUAL_DEFAULT_KIND = "arcbike";'),
+	("the Kind ignores its preset category's skill", H, 'return entry && skillDataMap[entry.skill] ? entry.skill : "drive_auto";', 'return "drive_auto";'),
+	("the Kind select loses Water", H, '\t\t\t\t\t\t\t\t\t\t\t<option value="water" data-i18n="vehicle_kind_water-u">Water</option>\n', ''),
+	("Ground is not the select's default", H, '<option value="ground" selected data-i18n="vehicle_kind_ground-u">', '<option value="ground" data-i18n="vehicle_kind_ground-u">'),
+	("the on-open init skips the manual skills", H, '\t\t\trecalcVehicleManualSkills();\t/* the manual rows', '\t\t\t/* the manual rows'),
+	("a Kind change does not rewrite the rows", H, 'on(`change:${S}:vehicle_category_manual change:${S}:vehicle_name_mdr`', 'on(`change:${S}:vehicle_name_mdr`'),
+	("a skill change leaves the manual rows stale", H, '\t});\n\trecalcVehicleManualSkills();\n});', '\t});\n});'),
+	("the manual skill roll reads the row-scoped Drive copy", H, '{{rating=[[@{vehicle_skill_val_manual_mdr}]]}}', '{{rating=[[@{drive_auto_mdr}]]}}'),
+	("the manual Ram ignores the row's Kind", H, 'ram.exposed_categories.includes(String(v[p + sc.category] || "").trim() || sc.defaultCategory || "")', 'ram.exposed_categories.includes(String(v[p + sc.name] || "").trim() || sc.defaultCategory || "")'),
 	("the fallback text drifts from the translation", J, '"vehicle_ram_rammer-u": "Rammer:"', '"vehicle_ram_rammer-u": "Rammer"'),
 ]
 bad = 0

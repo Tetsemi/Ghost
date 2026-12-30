@@ -15,6 +15,9 @@
  *                 manual row with the manual note
  *   C  crash      the Speed modifier comes from the row (preset key; manual key or label, any case); each tier is read from
  *                 the modified roll with its vehicle, occupant, HP ceiling and fire values; a row with no Speed refuses
+ *   K  kind       a manual row's Kind select (Todo 172) offers every preset category, Ground by default; it picks the skill
+ *                 the row rolls and whether its riders are exposed; the rows' skill and Gunnery values are written on open,
+ *                 on a Kind or name change and on a skill change
  *   T  template   coc-vehicleattack prints the skill rows only when roll1 is sent, the Ram rows in the data's case order,
  *                 the Crash rows from computed values, and a Fumble note on a Ram; every data-i18n key exists
  *
@@ -35,7 +38,7 @@ const check = (name, ok, detail) => { if (!ok) fails.push(`${name}${detail ? ` �
 const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);
 
 /* ── stubs ────────────────────────────────────────────────────────────── */
-let STORE = {}, CAPTURE = null, FACE = 3, STARTED = [], FINISHED = [];
+let SECTIONS = {}, STORE = {}, CAPTURE = null, FACE = 3, STARTED = [], FINISHED = [];
 const HANDLERS = [];
 const on = (ev, fn) => { if (CAPTURE) CAPTURE.push({ events: String(ev).split(/\s+/), fn }); };
 const getAttrs = (keys, cb) => { const out = {}; keys.forEach((k) => { out[k] = STORE[k] !== undefined ? STORE[k] : ""; }); cb(out); };
@@ -57,14 +60,15 @@ const startRoll = (str, cb) => {
 	return rollId;
 };
 const finishRoll = (rollId, computed) => { FINISHED.push({ rollId, computed: computed || null }); };
-Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs: (s, cb) => cb([]), removeRepeatingRow() {}, generateRowID: () => "-gen", getTranslationByKey: (k) => TRANS[k], startRoll, finishRoll });
+Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs: (s, cb) => cb(SECTIONS[s] || []), removeRepeatingRow() {}, generateRowID: () => "-gen", getTranslationByKey: (k) => TRANS[k], startRoll, finishRoll });
 
 let W;
 try {
 	CAPTURE = HANDLERS;
 	W = new Function(worker + `
-return { vehicleImpactDataMap, VEHICLE_IMPACT_SCOPES, VEHICLE_IMPACT_KINDS, vehicleSpeedKey, vehicleCrashTier };`)();
+return { vehicleImpactDataMap, VEHICLE_IMPACT_SCOPES, VEHICLE_IMPACT_KINDS, vehicleSpeedKey, vehicleCrashTier, vehicleKindSkill, recalcVehicleManualSkills, vehiclesDataMap, skillDataMap, registerVehicleManualWatchers };`)();
 } catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
+W.registerVehicleManualWatchers();	/* registered from the on-open init in the sheet */
 CAPTURE = null;
 const DM = W.vehicleImpactDataMap;
 
@@ -117,11 +121,15 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	r = last();
 	eq("M7 Arcbike riders take all the rammer's damage", r.comp, { ramequalocc: 10, ramlargerocc: 5, ramsmallerocc: 15 });
 	check("M8 the exposed note", r.str.includes(`{{ramnote=${TRANS["vehicle_ram_note_exposed-u"]}}}`));
-	seed({ [P("manual") + "vehicle_name_mdr"]: "" });
+	seed({ [P("manual") + "vehicle_name_mdr"]: "", [P("manual") + "vehicle_skill_val_manual_mdr"]: "45" });
 	click("manual", "ram");
 	r = last();
-	check("M9 a manual Ram rolls Drive (Auto) and titles a blank name Vehicle", /\{\{rating=\[\[40\]\]\}\}/.test(r.str) && r.str.includes(`{{name=${TRANS["vehicle_unnamed-u"]} - ${TRANS["vehicle_ram-u"]}}}`), r.str);
-	eq("M10 a manual row's occupants are shown as enclosed, with the manual note", [r.comp, r.str.includes(`{{ramnote=${TRANS["vehicle_ram_note_manual-u"]}}}`)], [{ ramequalocc: 5, ramlargerocc: 2, ramsmallerocc: 7 }, true]);
+	check("M9 a manual Ram rolls the row's own skill value and titles a blank name Vehicle", /\{\{rating=\[\[45\]\]\}\}/.test(r.str) && r.str.includes(`{{name=${TRANS["vehicle_unnamed-u"]} - ${TRANS["vehicle_ram-u"]}}}`), r.str);
+	eq("M10 a manual row with no Kind is Ground: enclosed occupants, the enclosed note", [r.comp, r.str.includes(`{{ramnote=${TRANS["vehicle_ram_note_enclosed-u"]}}}`)], [{ ramequalocc: 5, ramlargerocc: 2, ramsmallerocc: 7 }, true]);
+	seed({ [P("manual") + "vehicle_name_mdr"]: "Bike", [P("manual") + "vehicle_category_manual"]: "arcbike" });
+	click("manual", "ram");
+	r = last();
+	eq("M10b a manual Arcbike's riders take all of it, with the exposed note", [r.comp, r.str.includes(`{{ramnote=${TRANS["vehicle_ram_note_exposed-u"]}}}`)], [{ ramequalocc: 10, ramlargerocc: 5, ramsmallerocc: 15 }, true]);
 	seed({ [P("manual") + "vehicle_name_mdr"]: "Hot {{Rod}} | [[1]]" });
 	click("manual", "ram");
 	check("M11 roll syntax typed into the name never reaches the roll string", !/Hot \{\{|\[\[1\]\]/.test(last().str));
@@ -159,6 +167,38 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	click("manual", "crash");
 	r = last();
 	check("C11 no readable Speed posts a refusal card that rolls nothing", /coc-dice-roll/.test(r.str) && r.str.includes("{{norolled=1}}") && r.str.includes(TRANS["vehicle_crash_no_speed-u"]) && r.f === 1, r.str);
+}
+
+/* ── K. manual Kind (Todo 172) ────────────────────────────────────────── */
+{
+	eq("K1 each kind rolls its preset category's skill; no kind is Ground", ["aerial", "arcbike", "arcrunner", "ground", "sentinel", "water", "", "bogus"].map(W.vehicleKindSkill), ["pilot_aircraft", "drive_auto", "drive_auto", "drive_auto", "pilot_mech_walker", "pilot_watercraft", "drive_auto", "drive_auto"]);
+	const cats = [...new Set(Object.values(W.vehiclesDataMap).map((x) => x.category))].sort();
+	const cats2 = [...new Set(Object.values(W.vehiclesDataMap).map((x) => x.category))];
+	cats2.forEach((c) => eq(`K1b every ${c} preset names the same skill`, [...new Set(Object.values(W.vehiclesDataMap).filter((x) => x.category === c).map((x) => x.skill))].length, 1));
+	const man = section("repeating_vehiclemanual");
+	const sel = (man.match(/<select name="attr_vehicle_category_manual"[^>]*>([\s\S]*?)<\/select>/) || [])[1] || "";
+	eq("K2 the Kind select offers every preset category", [...sel.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]).sort(), cats);
+	eq("K3 Ground is the select's default", (sel.match(/<option value="([^"]+)" selected/) || [])[1], "ground");
+	check("K4 the manual row holds no row-scoped copy of a character skill attr", !/name="attr_(drive_auto|gunnery)_mdr"/.test(man) && !/@\{(drive_auto|gunnery)_mdr\}/.test(man));
+	check("K5 the manual row's rolls use its own skill and Gunnery values", /name="attr_vehicle_skill_val_manual_mdr" readonly/.test(man) && /\{\{rating=\[\[@\{vehicle_skill_val_manual_mdr\}\]\]\}\}/.test(man) && /\{\{rating=\[\[@\{vehicle_gunnery_val_manual_mdr\}\]\]\}\}/.test(man));
+	const R = "repeating_vehiclemanual";
+	SECTIONS = { [R]: ["-a", "-b"] };
+	seed({ drive_auto_mdr: "40", pilot_aircraft_mdr: "55", gunnery_mdr: "30", [`${R}_-a_vehicle_category_manual`]: "aerial" });
+	W.recalcVehicleManualSkills();
+	eq("K6 recalc writes each row's skill from its Kind, and Gunnery", [STORE[`${R}_-a_vehicle_skill_val_manual_mdr`], STORE[`${R}_-a_vehicle_skill_display_manual_mdr`], STORE[`${R}_-b_vehicle_skill_val_manual_mdr`], STORE[`${R}_-b_vehicle_skill_display_manual_mdr`], STORE[`${R}_-a_vehicle_gunnery_val_manual_mdr`], STORE[`${R}_-b_vehicle_gunnery_val_manual_mdr`]],
+		["55", TRANS["pilot_aircraft-u"], "40", TRANS["drive_auto-u"], "30", "30"]);
+	STORE[`${R}_-b_vehicle_category_manual`] = "water"; STORE.pilot_watercraft_mdr = "62";
+	fire(`change:${R}:vehicle_category_manual`, { sourceAttribute: `${R}_-b_vehicle_category_manual` });
+	eq("K7 a Kind change rewrites the rows", STORE[`${R}_-b_vehicle_skill_val_manual_mdr`], "62");
+	STORE.pilot_aircraft_mdr = "70";
+	fire("change:pilot_aircraft_mdr", { sourceAttribute: "pilot_aircraft_mdr" });
+	eq("K8 a skill change refreshes the manual rows", STORE[`${R}_-a_vehicle_skill_val_manual_mdr`], "70");
+	STORE[`${R}_-a_vehicle_skill_val_manual_mdr`] = "";
+	fire(`change:${R}:vehicle_name_mdr`, { sourceAttribute: `${R}_-a_vehicle_name_mdr` });
+	eq("K9 naming a new row seeds its skill", STORE[`${R}_-a_vehicle_skill_val_manual_mdr`], "70");
+	const init = (worker.match(/const initializeSheetOnOpen = [\s\S]*?\n};/) || [""])[0].replace(/\/\*[\s\S]*?\*\//g, "");
+	check("K10 the on-open init calls recalcVehicleManualSkills", /\brecalcVehicleManualSkills\(\)/.test(init));
+	SECTIONS = {};
 }
 
 /* ── T. template ──────────────────────────────────────────────────────── */

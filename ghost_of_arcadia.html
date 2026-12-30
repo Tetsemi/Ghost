@@ -38220,25 +38220,40 @@
 									</div>
 									<div class="flex-cell vehicle-skillval">
 										<div class="sheet-val-roll-static">
-											<input type="text" class="sheet-skill-input" name="attr_drive_auto_mdr" readonly/>
+											<input type="text" class="sheet-skill-input" name="attr_vehicle_skill_val_manual_mdr" readonly/>
 											<button type="roll" name="roll_vehicle_manual_skill"
-												value="&{template:coc-1} {{name=@{vehicle_name_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{drive_auto_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{drive_auto_mdr}]]}} {{hard=[[{0, floor((@{drive_auto_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{drive_auto_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}">
+												value="&{template:coc-1} {{name=@{vehicle_name_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{vehicle_skill_val_manual_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{vehicle_skill_val_manual_mdr}]]}} {{hard=[[{0, floor((@{vehicle_skill_val_manual_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{vehicle_skill_val_manual_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}">
 											</button>
 										</div>
 									</div>
 									<div class="flex-cell vehicle-gunneryval">
 										<div class="sheet-val-roll-static">
-											<input type="text" class="sheet-skill-input" name="attr_gunnery_mdr" readonly/>
+											<input type="text" class="sheet-skill-input" name="attr_vehicle_gunnery_val_manual_mdr" readonly/>
 											<button type="roll" name="roll_vehicle_manual_gunnery"
-												value="&{template:coc-1} {{name=@{vehicle_name_mdr} — Gunnery}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{gunnery_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{gunnery_mdr}]]}} {{hard=[[{0, floor((@{gunnery_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{gunnery_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}">
+												value="&{template:coc-1} {{name=@{vehicle_name_mdr} — Gunnery}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{vehicle_gunnery_val_manual_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{vehicle_gunnery_val_manual_mdr}]]}} {{hard=[[{0, floor((@{vehicle_gunnery_val_manual_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{vehicle_gunnery_val_manual_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}}">
 											</button>
 										</div>
 									</div>
 									<div class="flex-cell vehicle-expand-cell"><span></span></div>
 								</div><!-- /flex-row -->
 
-								<!-- Expandable stat panel: Ram and Crash (Todo 68) -->
+								<!-- Expandable stat panel: the vehicle's kind, which sets the skill rolled and whether its riders are exposed (Todo 172), and Ram and Crash (Todo 68) -->
 								<div class="sheet-vehicle-statpanel">
+									<div class="sheet-vehicle-stat-group">
+										<span class="sheet-label" data-i18n="vehicle_kind-u">Kind</span>
+										<select name="attr_vehicle_category_manual" class="sheet-vehicle-kind-select">
+											<option value="aerial" data-i18n="vehicle_kind_aerial-u">Aerial</option>
+											<option value="arcbike" data-i18n="vehicle_kind_arcbike-u">Arcbike</option>
+											<option value="arcrunner" data-i18n="vehicle_kind_arcrunner-u">Arcrunner</option>
+											<option value="ground" selected data-i18n="vehicle_kind_ground-u">Ground</option>
+											<option value="sentinel" data-i18n="vehicle_kind_sentinel-u">Sentinel</option>
+											<option value="water" data-i18n="vehicle_kind_water-u">Water</option>
+										</select>
+									</div>
+									<div class="sheet-vehicle-stat-group">
+										<span class="sheet-label" data-i18n="vehicle_skill-u">Skill</span>
+										<span name="attr_vehicle_skill_display_manual_mdr"></span>
+									</div>
 									<div class="sheet-vehicle-stat-group">
 										<button type="action" name="act_vehicle-ram" class="sheet-vehicle-impact-btn" data-i18n="vehicle_ram-u">Ram</button>
 										<button type="action" name="act_vehicle-crash" class="sheet-vehicle-impact-btn" data-i18n="vehicle_crash-u">Crash</button>
@@ -40096,8 +40111,8 @@ const dbgPerf = (text) => { if (debug_on_perf) console.log(`[perf] ${text}`); };
    delivery's date and SHEET_VERSION is "3." and the same date as YY.MM.DD. DataMap source stamps are not touched by it; they
    stay with the rules document each entry follows. The migration report reads sheet_build to tell whether a character has
    been opened since a migration shipped. test_sheet_version.js holds the rule. */
-const SHEET_VERSION = "3.26.12.29";
-const SHEET_BUILD   = "2026-12-29";
+const SHEET_VERSION = "3.26.12.30";
+const SHEET_BUILD   = "2026-12-30";
 const SHEET_SCHEMA  = 2;            // bump when you do a breaking data migration
 const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 
@@ -75311,6 +75326,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 			syncVehicleWeaponSkillVals();
 			initVehicleModPresets();
 			registerVehicleManualWatchers();
+			recalcVehicleManualSkills();	/* the manual rows' skill values are written, not linked: an existing row has none until this runs (Todo 172) */
 			initLifestylePresets();
 			initContactTypeCtrl();
 			initNpcDbRoll();
@@ -77827,6 +77843,38 @@ const initVehicleModPresets = () => {
 	});
 };
 
+/* A manual vehicle row's kind (Todo 172) decides the skill it rolls, as a preset's category does: every vehiclesDataMap
+   entry of one kind names the same skill, so the kind's skill is read from the first entry of that kind. A row whose
+   kind was never set (every row made before the Kind select) is Ground, which rolls Drive (Auto) as manual rows
+   always did. The row's own skill and Gunnery values are written here, because a row attr named after a character
+   attr (the row's drive_auto_mdr and gunnery_mdr before Todo 172) shows the row's value, which nothing wrote. */
+const VEHICLE_MANUAL_DEFAULT_KIND = "ground";
+const vehicleKindSkill = (kind) => {
+	const k = String(kind || "").trim() || VEHICLE_MANUAL_DEFAULT_KIND;
+	const entry = Object.values(vehiclesDataMap).find((x) => x.category === k);
+	return entry && skillDataMap[entry.skill] ? entry.skill : "drive_auto";
+};
+
+const recalcVehicleManualSkills = () => {
+	dbgStart("recalcVehicleManualSkills");
+	getSectionIDs("repeating_vehiclemanual", (ids) => {
+		if (!ids.length) return;
+		const skillAttrs = [...new Set(Object.values(vehiclesDataMap).map((x) => x.skill).filter((k) => skillDataMap[k]).map((k) => skillDataMap[k].bonus))];
+		getAttrs(ids.map((rid) => `repeating_vehiclemanual_${rid}_vehicle_category_manual`).concat(skillAttrs, ["gunnery_mdr"]), (v) => {
+			const updates = {};
+			ids.forEach((rid) => {
+				const p = `repeating_vehiclemanual_${rid}_`;
+				const entry = skillDataMap[vehicleKindSkill(v[p + "vehicle_category_manual"])];
+				updates[p + "vehicle_skill_val_manual_mdr"] = String(parseInt(v[entry.bonus], 10) || 0);
+				updates[p + "vehicle_skill_display_manual_mdr"] = tr(entry.label);
+				updates[p + "vehicle_gunnery_val_manual_mdr"] = String(parseInt(v.gunnery_mdr, 10) || 0);
+			});
+			dbgValue("recalcVehicleManualSkills", "updates", updates);
+			setAttrs(updates, { silent: true });
+		});
+	});
+};
+
 const registerVehicleManualWatchers = () => {
 	dbgStart("registerVehicleManualWatchers");
 	/* Registers handlers only; nothing here is per-character. The sandbox keeps one worker alive across
@@ -77854,6 +77902,11 @@ const registerVehicleManualWatchers = () => {
 			else if (pct <= 0.50) condition = tr("vehicle_condition_heavily_damaged-u");
 			setAttrs({ [p + "vehicle_condition_manual_mdr"]: condition });
 		});
+	});
+	/* A new row never passes through the on-open init, so its skill values appear when it is named or given a kind */
+	on(`change:${S}:vehicle_category_manual change:${S}:vehicle_name_mdr`, (eventInfo) => {
+		dbgWatch(`change:${S}:vehicle_category_manual change:${S}:vehicle_name_mdr`, eventInfo);
+		recalcVehicleManualSkills();
 	});
 };
 
@@ -82674,6 +82727,7 @@ on("change:drive_auto_mdr change:pilot_aircraft_mdr change:pilot_watercraft_mdr 
 			});
 		});
 	});
+	recalcVehicleManualSkills();
 });
 
 /* ── Vehicle weapon Skill column — mirror Gunnery into every row ── */
@@ -82874,11 +82928,11 @@ registerSpellCastWatchers();
    Two action buttons on every vehicle row, preset and manual, replace the old Impact Attack roll. The rules are in
    vehicleImpactDataMap. The Ram card rolls the operator's Drive or Pilot and every relative-size case, and the worker
    works out what the occupants take from the damage rolled against this vehicle. The Crash card rolls the crash die
-   with the row's Speed modifier, and the worker reads the tier from the table and fills in its rows. A manual row has
-   no vehicle kind, so its occupants are shown as enclosed and the note says what exposed riders take. */
+   with the row's Speed modifier, and the worker reads the tier from the table and fills in its rows. A manual row's
+   Kind select (Todo 172) stands in for the preset's category, Ground when unset. */
 const VEHICLE_IMPACT_SCOPES = {
 	preset: { section: "repeating_vehiclegear", name: "vehicle_name_display_mdr", skill: "vehicle_skill_val_mdr", speed: "vehicle_speed_mdr", hpMax: "vehicle_hp_max_mdr", category: "vehicle_category_mdr" },
-	manual: { section: "repeating_vehiclemanual", name: "vehicle_name_mdr", skill: "drive_auto_mdr", skillGlobal: true, speed: "vehicle_speed_manual", hpMax: "vehicle_hp_max_manual", category: null }
+	manual: { section: "repeating_vehiclemanual", name: "vehicle_name_mdr", skill: "vehicle_skill_val_manual_mdr", speed: "vehicle_speed_manual", hpMax: "vehicle_hp_max_manual", category: "vehicle_category_manual", defaultCategory: VEHICLE_MANUAL_DEFAULT_KIND }
 };
 const VEHICLE_IMPACT_KINDS = ["ram", "crash"];
 
@@ -82920,16 +82974,16 @@ const rollVehicleImpact = (scopeKey, kind, eventInfo) => {
 	dbgValue("rollVehicleImpact", "click", scopeKey, kind, src, m ? m[1] : "NO ROW");
 	if (!m) return;
 	const p = m[1];
-	const skillAttr = sc.skillGlobal ? sc.skill : p + sc.skill;
-	const rowAttrs = [p + sc.name, p + sc.speed, p + sc.hpMax, skillAttr].concat(sc.category ? [p + sc.category] : []);
+	const skillAttr = p + sc.skill;
+	const rowAttrs = [p + sc.name, p + sc.speed, p + sc.hpMax, skillAttr, p + sc.category];
 	getAttrs(rowAttrs, (v) => {
 		const title = vehicleImpactTitle(v[p + sc.name], kind);
 		const num = (x) => { const n = parseInt(x, 10); return isNaN(n) ? 0 : n; };
 		const result = (r, key) => num(r && r.results && r.results[key] && r.results[key].result);
 		if (kind === "ram") {
 			const ram = vehicleImpactDataMap.ram;
-			const exposed = sc.category ? ram.exposed_categories.includes(String(v[p + sc.category] || "").trim()) : false;
-			const note = tr(!sc.category ? "vehicle_ram_note_manual-u" : (exposed ? "vehicle_ram_note_exposed-u" : "vehicle_ram_note_enclosed-u"));
+			const exposed = ram.exposed_categories.includes(String(v[p + sc.category] || "").trim() || sc.defaultCategory || "");
+			const note = tr(exposed ? "vehicle_ram_note_exposed-u" : "vehicle_ram_note_enclosed-u");
 			const str = buildVehicleRamString(title, num(v[skillAttr]), note);
 			dbgValue("rollVehicleImpact", "ram", { exposed }, str);
 			startRoll(str, (r) => {

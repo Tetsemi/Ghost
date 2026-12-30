@@ -37957,6 +37957,12 @@
 								<input type="hidden" name="attr_lifestyle_upkeep_total_mdr" value="0"/>
 								<span class="ls-summary-val" name="attr_lifestyle_upkeep_total_mdr"></span>
 							</div>
+							<div class="ls-summary-row">
+								<span class="ls-summary-label" data-i18n="lifestyle_vehicle_upkeep_total-u">Vehicle Upkeep</span>
+								<input type="hidden" name="attr_vehicle_upkeep_total" value="0"/>
+								<input type="hidden" name="attr_lifestyle_vehicle_upkeep_total_mdr" value="0"/>
+								<span class="ls-summary-val" name="attr_lifestyle_vehicle_upkeep_total_mdr"></span>
+							</div>
 							<div class="ls-summary-row ls-summary-total">
 								<span class="ls-summary-label" data-i18n="lifestyle_monthly_total-u">Total</span>
 								<input type="hidden" name="attr_lifestyle_monthly_total_mdr" value="0"/>
@@ -38094,7 +38100,8 @@
 										<span name="attr_vehicle_defense_display_mdr"></span>
 									</div>
 									<div class="flex-cell vehicle-speed">
-										<span name="attr_vehicle_speed_display_mdr"></span>
+										<input type="hidden" name="attr_vehicle_speed_reduced_mdr" value="0"/>
+										<span name="attr_vehicle_speed_shown_mdr"></span>
 									</div>
 									<div class="flex-cell vehicle-handling">
 										<span name="attr_vehicle_handling_display_mdr"></span>
@@ -38143,6 +38150,23 @@
 									<div class="sheet-vehicle-stat-group">
 										<button type="action" name="act_vehicle-ram" class="sheet-vehicle-impact-btn" data-i18n="vehicle_ram-u">Ram</button>
 										<button type="action" name="act_vehicle-crash" class="sheet-vehicle-impact-btn" data-i18n="vehicle_crash-u">Crash</button>
+										<button type="action" name="act_vehicle-sysdmg" class="sheet-vehicle-impact-btn" data-i18n="vehicle_sysdmg-u">System Damage</button>
+									</div>
+									<div class="sheet-vehicle-stat-group">
+										<span class="sheet-label" data-i18n="vehicle_speed_current-u">Current Speed</span>
+										<span name="attr_vehicle_speed_current_mdr"></span>
+									</div>
+									<div class="sheet-vehicle-stat-group">
+										<span class="sheet-label" data-i18n="vehicle_penalty_dice-u">Penalty Dice</span>
+										<span name="attr_vehicle_penalty_dice_mdr"></span>
+									</div>
+									<div class="sheet-vehicle-stat-group">
+										<span class="sheet-label" data-i18n="vehicle_upkeep-u">Monthly Upkeep</span>
+										<input type="text" class="sheet-vehicle-upkeep-input" name="attr_vehicle_upkeep" value="0"/>
+									</div>
+									<div class="sheet-vehicle-stat-group">
+										<input type="checkbox" name="attr_vehicle_unmaintained" value="1"/>
+										<span class="sheet-label" data-i18n="vehicle_unmaintained-u">Unmaintained</span>
 									</div>
 									<div class="sheet-vehicle-stat-group sheet-vehicle-notes-group">
 										<span class="sheet-label" data-i18n="vehicle_notes-u">Notes</span>
@@ -38257,6 +38281,23 @@
 									<div class="sheet-vehicle-stat-group">
 										<button type="action" name="act_vehicle-ram" class="sheet-vehicle-impact-btn" data-i18n="vehicle_ram-u">Ram</button>
 										<button type="action" name="act_vehicle-crash" class="sheet-vehicle-impact-btn" data-i18n="vehicle_crash-u">Crash</button>
+										<button type="action" name="act_vehicle-sysdmg" class="sheet-vehicle-impact-btn" data-i18n="vehicle_sysdmg-u">System Damage</button>
+									</div>
+									<div class="sheet-vehicle-stat-group">
+										<span class="sheet-label" data-i18n="vehicle_speed_current-u">Current Speed</span>
+										<span name="attr_vehicle_speed_current_mdr"></span>
+									</div>
+									<div class="sheet-vehicle-stat-group">
+										<span class="sheet-label" data-i18n="vehicle_penalty_dice-u">Penalty Dice</span>
+										<span name="attr_vehicle_penalty_dice_mdr"></span>
+									</div>
+									<div class="sheet-vehicle-stat-group">
+										<span class="sheet-label" data-i18n="vehicle_upkeep-u">Monthly Upkeep</span>
+										<input type="text" class="sheet-vehicle-upkeep-input" name="attr_vehicle_upkeep" value="0"/>
+									</div>
+									<div class="sheet-vehicle-stat-group">
+										<input type="checkbox" name="attr_vehicle_unmaintained" value="1"/>
+										<span class="sheet-label" data-i18n="vehicle_unmaintained-u">Unmaintained</span>
 									</div>
 								</div><!-- /sheet-vehicle-statpanel -->
 							</div>
@@ -39507,6 +39548,12 @@ Body Hit Location---------------------------------------------------------------
 			{{/rollGreater() roll1 success}}
 		{{/roll1}}
 		{{#ram}}
+			{{#ramcond}}
+				<tr><td class="template_label" data-i18n="vehicle_ram_condition-u">Condition:</td><td class="template_value">{{ramcond}}</td></tr>
+			{{/ramcond}}
+			{{#ramunmaint}}
+				<tr><td class="template_label" data-i18n="vehicle_unmaintained_label-u">Unmaintained:</td><td class="template_value">{{ramunmaint}}</td></tr>
+			{{/ramunmaint}}
 			<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_equal-u">Equal size</td></tr>
 			<tr><td class="template_label" data-i18n="vehicle_ram_rammer-u">Rammer:</td><td class="template_value">{{ramequalself}}</td></tr>
 			<tr><td class="template_label" data-i18n="vehicle_ram_target-u">Target:</td><td class="template_value">{{ramequaltarget}}</td></tr>
@@ -39531,6 +39578,12 @@ Body Hit Location---------------------------------------------------------------
 			<tr><td class="template_label" data-i18n="vehicle_crash_fire-u">Fire:</td><td class="template_value">{{computed::crashfire}}</td></tr>
 			<tr><td class="template_label" colspan="2" data-i18n="vehicle_crash_note-u">DR applies to the vehicle's damage; occupants' Physical Soak applies to theirs.</td></tr>
 		{{/crash}}
+		{{#sysdmg}}
+			<tr><td class="template_label" data-i18n="vehicle_sysdmg_roll-u">System roll:</td><td class="template_value">{{sysroll}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_crash_result-u">Result:</td><td class="template_value">{{computed::systier}}</td></tr>
+			<tr><td class="template_label" colspan="2">{{computed::systext}}</td></tr>
+			<tr><td class="template_label" colspan="2" data-i18n="vehicle_sysdmg_note-u">If the same failure comes up again and cannot meaningfully worsen, the Guide may reroll or apply it to another plausible system.</td></tr>
+		{{/sysdmg}}
 	</table>
 </rolltemplate>
 
@@ -68535,6 +68588,43 @@ const vehicleImpactDataMap = {
 	}
 };
 
+/* ── Vehicle Condition, System Damage and Upkeep (Todo 74) ───────────────
+   Volume II Chapters 14 and 15. condition.tiers is read in order and the first tier whose max_pct the vehicle's
+   current HP, as a percent of maximum, does not exceed is its Condition (0 HP is Wrecked). A tier's penalty_dice go on
+   every Drive or Pilot roll, and speed_drop lowers the rated Speed that many steps of speed_order, to a minimum of
+   Slow. name_key is the short label the row's Condition column shows, card_key the full name a card prints.
+   system_damage.results is the System Failure table, rolled on system_damage.die. An Unmaintained vehicle, one
+   whose Monthly Upkeep went unpaid, takes upkeep.unmaintained_penalty_dice on its first Drive or Pilot roll each
+   Scene. */
+const vehicleConditionDataMap = {
+	condition: {
+		speed_order: [ "slow", "standard", "fast", "rapid" ],
+		tiers: [
+			{ key: "wrecked", name_key: "vehicle_condition_wrecked-u", card_key: "vehicle_condition_wrecked-u", max_pct: 0, penalty_dice: 0, speed_drop: 0 },
+			{ key: "critical", name_key: "vehicle_condition_critical-u", card_key: "vehicle_condition_critical-u", max_pct: 25, penalty_dice: 2, speed_drop: 2 },
+			{ key: "heavily_damaged", name_key: "vehicle_condition_heavily_damaged-u", card_key: "vehicle_condition_heavily_damaged_full-u", max_pct: 50, penalty_dice: 1, speed_drop: 1 },
+			{ key: "operational", name_key: "vehicle_condition_operational-u", card_key: "vehicle_condition_operational-u", max_pct: 100, penalty_dice: 0, speed_drop: 0 }
+		],
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "combat-u" }
+	},
+	system_damage: {
+		die: "1d6",
+		results: [
+			{ roll: 1, key: "control_failure",    name_key: "vehicle_sysdmg_control_failure-u",    text_key: "vehicle_sysdmg_control_failure_text-u" },
+			{ roll: 2, key: "weapons_offline",    name_key: "vehicle_sysdmg_weapons_offline-u",    text_key: "vehicle_sysdmg_weapons_offline_text-u" },
+			{ roll: 3, key: "speed_reduction",    name_key: "vehicle_sysdmg_speed_reduction-u",    text_key: "vehicle_sysdmg_speed_reduction_text-u" },
+			{ roll: 4, key: "comms_blackout",     name_key: "vehicle_sysdmg_comms_blackout-u",     text_key: "vehicle_sysdmg_comms_blackout_text-u" },
+			{ roll: 5, key: "power_leak",         name_key: "vehicle_sysdmg_power_leak-u",         text_key: "vehicle_sysdmg_power_leak_text-u" },
+			{ roll: 6, key: "structural_failure", name_key: "vehicle_sysdmg_structural_failure-u", text_key: "vehicle_sysdmg_structural_failure_text-u" }
+		],
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "combat-u" }
+	},
+	upkeep: {
+		unmaintained_penalty_dice: 1,
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "vehicles-u" }
+	}
+};
+
 /* ══════════════════════════════════════════════════════════════════════
    CYBERWARE DATAMAPS
    Source: Gear & Loadout PDF, Chapter 11 — version 1.260322 2026-03-22
@@ -75327,6 +75417,8 @@ const initializeSheetOnOpen = (eventInfo) => {
 			initVehicleModPresets();
 			registerVehicleManualWatchers();
 			recalcVehicleManualSkills();	/* the manual rows' skill values are written, not linked: an existing row has none until this runs (Todo 172) */
+			recalcVehicleConditions();	/* Condition, current Speed and penalty dice are written, not linked: a manual row has none until this runs (Todo 74) */
+			recalcVehicleUpkeepTotal();	/* the Lifestyle Monthly Budget's Vehicle Upkeep line and Total read the vehicle rows (Todo 74) */
 			initLifestylePresets();
 			initContactTypeCtrl();
 			initNpcDbRoll();
@@ -77887,21 +77979,11 @@ const registerVehicleManualWatchers = () => {
 		const m = (src || "").match(new RegExp(`^${S}_([^_]+)_`));
 		return m ? m[1] : null;
 	};
-	on(`change:${S}:vehicle_hp_current_manual change:${S}:vehicle_hp_max_manual`, (eventInfo) => {
-		dbgWatch(`change:${S}:vehicle_hp_current_manual change:${S}:vehicle_hp_max_manual`, eventInfo);
+	/* HP or Speed changes: the Condition, current Speed and penalty dice come from vehicleConditionDataMap (Todo 74) */
+	on(`change:${S}:vehicle_hp_current_manual change:${S}:vehicle_hp_max_manual change:${S}:vehicle_speed_manual`, (eventInfo) => {
+		dbgWatch(`change:${S}:vehicle_hp_current_manual change:${S}:vehicle_hp_max_manual change:${S}:vehicle_speed_manual`, eventInfo);
 		const rowId = id(eventInfo.sourceAttribute); if (!rowId) return;
-		const p = `${S}_${rowId}_`;
-		getAttrs([p + "vehicle_hp_current_manual", p + "vehicle_hp_max_manual"], (v) => {
-			const cur = parseInt(v[p + "vehicle_hp_current_manual"]) || 0;
-			const max = parseInt(v[p + "vehicle_hp_max_manual"]) || 1;
-			const pct = cur / max;
-																												  
-			let condition = tr("vehicle_condition_operational-u");
-			if (cur <= 0)         condition = tr("vehicle_condition_wrecked-u");
-			else if (pct <= 0.25) condition = tr("vehicle_condition_critical-u");
-			else if (pct <= 0.50) condition = tr("vehicle_condition_heavily_damaged-u");
-			setAttrs({ [p + "vehicle_condition_manual_mdr"]: condition });
-		});
+		refreshVehicleCondition("manual", `${S}_${rowId}_`);
 	});
 	/* A new row never passes through the on-open init, so its skill values appear when it is named or given a kind */
 	on(`change:${S}:vehicle_category_manual change:${S}:vehicle_name_mdr`, (eventInfo) => {
@@ -81036,7 +81118,7 @@ const applyVehiclePreset = (prefix, key, preserveHp = false) => {
 		if (h < 0)  return String(h);
 		return "Std";
 	};
-	const writeAttrs = (skillVal, gunVal) => {
+	const writeAttrs = (skillVal, gunVal, done) => {
 		setAttrs({
 			[prefix + "vehicle_name_display_mdr"]:       data ? tr(data.name_key)                                              : " ",
 			[prefix + "vehicle_hp_max_mdr"]:             data ? data.hp                                                        : 0,
@@ -81068,17 +81150,17 @@ const applyVehiclePreset = (prefix, key, preserveHp = false) => {
 			[prefix + "vehicle_rarity_mdr"]:             data ? tr(rarityAbbrevKey[data.rarity] || " ")                       : " ",
 			[prefix + "vehicle_effect_mdr"]:             data ? tr(data.effect_key)                                           : " ",
 			[prefix + "vehicle_gunnery_val_mdr"]:        gunVal !== null ? String(gunVal)                                      : " ",
-			[prefix + "vehicle_condition_mdr"]:          data ? tr("vehicle_condition_operational-u")                          : " ",
-		});
+		}, {}, done);
 	};
 	const attrsToFetch = skillAttr ? [skillAttr, "gunnery_mdr"] : ["gunnery_mdr"];
 	getAttrs(attrsToFetch, (v) => {
 		const skillVal = skillAttr ? (parseInt(v[skillAttr]) || 0) : null;
 		const gunVal   = parseInt(v["gunnery_mdr"]) || 0;
-		writeAttrs(skillVal, gunVal);
-		if (!preserveHp && data) {
-			setAttrs({ [prefix + "vehicle_hp_current"]: data.hp });
-		}
+		/* the Condition follows the HP the preset leaves (Todo 74): a fresh preset is at full HP, a refresh on open keeps the row's */
+		writeAttrs(skillVal, gunVal, () => {
+			if (!preserveHp && data) setAttrs({ [prefix + "vehicle_hp_current"]: data.hp }, {}, () => refreshVehicleCondition("preset", prefix));
+			else refreshVehicleCondition("preset", prefix);
+		});
 	});
 };
 
@@ -81479,8 +81561,11 @@ const recalcLifestyleTotals = () => {
 		"lifestyle_sec_private",
 		"lifestyle_split",
 		"lifestyle_slots_total_mdr",
+		"vehicle_upkeep_total",
 	], (v) => {
 		const dtTier     = parseInt(v["lifestyle_dt_tier_mdr"])     || 0;
+		/* every vehicle row's Monthly Upkeep, summed by recalcVehicleUpkeepTotal (Todo 74) */
+		const vehicleUpkeep = parseInt(v["vehicle_upkeep_total"], 10) || 0;
 		const dtDistrict = parseInt(v["lifestyle_dt_district_mdr"]) || 0;
 
 		/* Primary residence split divisor */
@@ -81593,7 +81678,7 @@ const recalcLifestyleTotals = () => {
 						});
 
 						const splitSecCost = Math.floor(secCost / primarySplit);
-						const monthlyTotal = primaryCost + safehouseTotal + splitSecCost + upkeepTotal;
+						const monthlyTotal = primaryCost + safehouseTotal + splitSecCost + upkeepTotal + vehicleUpkeep;
 						const dtSign = (n) => n > 0 ? "+" + n : String(n);
 
 							/* Write per-safehouse slots_used */
@@ -82690,18 +82775,8 @@ on("change:repeating_vehiclegear:vehicle_hp_current", (eventInfo) => {
 	dbgWatch("change:repeating_vehiclegear:vehicle_hp_current", eventInfo);
 	const m = (eventInfo.sourceAttribute || "").match(/^repeating_vehiclegear_([^_]+)_/);
 	if (!m) return;
-	const p = `repeating_vehiclegear_${m[1]}_`;
-	getAttrs([p + "vehicle_hp_current", p + "vehicle_hp_max_mdr"], (v) => {
-		const cur = parseInt(v[p + "vehicle_hp_current"]) || 0;
-		const max = parseInt(v[p + "vehicle_hp_max_mdr"]) || 1;
-		const pct = cur / max;
-																												 
-		let condition = tr("vehicle_condition_operational-u");
-		if (cur <= 0)         condition = tr("vehicle_condition_wrecked-u");
-		else if (pct <= 0.25) condition = tr("vehicle_condition_critical-u");
-		else if (pct <= 0.50) condition = tr("vehicle_condition_heavily_damaged-u");
-		setAttrs({ [p + "vehicle_condition_mdr"]: condition });
-	});
+	/* the Condition, current Speed and penalty dice come from vehicleConditionDataMap (Todo 74) */
+	refreshVehicleCondition("preset", `repeating_vehiclegear_${m[1]}_`);
 });
 
 /* ── Vehicle skill value sync — keep in sync when drive/pilot/gunnery change ── */
@@ -82931,10 +83006,81 @@ registerSpellCastWatchers();
    with the row's Speed modifier, and the worker reads the tier from the table and fills in its rows. A manual row's
    Kind select (Todo 172) stands in for the preset's category, Ground when unset. */
 const VEHICLE_IMPACT_SCOPES = {
-	preset: { section: "repeating_vehiclegear", name: "vehicle_name_display_mdr", skill: "vehicle_skill_val_mdr", speed: "vehicle_speed_mdr", hpMax: "vehicle_hp_max_mdr", category: "vehicle_category_mdr" },
-	manual: { section: "repeating_vehiclemanual", name: "vehicle_name_mdr", skill: "vehicle_skill_val_manual_mdr", speed: "vehicle_speed_manual", hpMax: "vehicle_hp_max_manual", category: "vehicle_category_manual", defaultCategory: VEHICLE_MANUAL_DEFAULT_KIND }
+	preset: { section: "repeating_vehiclegear", name: "vehicle_name_display_mdr", skill: "vehicle_skill_val_mdr", speed: "vehicle_speed_mdr", hpMax: "vehicle_hp_max_mdr", hpCur: "vehicle_hp_current", category: "vehicle_category_mdr", condition: "vehicle_condition_mdr", speedShown: "vehicle_speed_shown_mdr" },
+	manual: { section: "repeating_vehiclemanual", name: "vehicle_name_mdr", skill: "vehicle_skill_val_manual_mdr", speed: "vehicle_speed_manual", hpMax: "vehicle_hp_max_manual", hpCur: "vehicle_hp_current_manual", category: "vehicle_category_manual", defaultCategory: VEHICLE_MANUAL_DEFAULT_KIND, condition: "vehicle_condition_manual_mdr", speedShown: null }
 };
-const VEHICLE_IMPACT_KINDS = ["ram", "crash"];
+/* The action buttons on every vehicle row: act_vehicle-ram, act_vehicle-crash and act_vehicle-sysdmg (Todo 74) */
+const VEHICLE_IMPACT_KINDS = ["ram", "crash", "sysdmg"];
+
+/* ── Vehicle Condition (Todo 74) ─────────────────────────────────────────
+   The Condition tier a vehicle's HP puts it in, from vehicleConditionDataMap; a vehicle with no maximum HP (an empty
+   preset row, a manual row not filled in yet) has none. */
+const vehicleConditionTier = (cur, max) => {
+	const hpMax = parseInt(max, 10) || 0;
+	if (hpMax <= 0) return null;
+	const pct = (parseInt(cur, 10) || 0) * 100 / hpMax;
+	return vehicleConditionDataMap.condition.tiers.find((tr0) => pct <= tr0.max_pct) || vehicleConditionDataMap.condition.tiers[vehicleConditionDataMap.condition.tiers.length - 1];
+};
+
+/* The Speed a vehicle moves at: its rated Speed less its Condition's speed_drop, never below the slowest. */
+const vehicleCurrentSpeed = (ratedKey, tier) => {
+	const order = vehicleConditionDataMap.condition.speed_order;
+	const i = order.indexOf(ratedKey);
+	if (i < 0) return "";
+	return order[Math.max(0, i - (tier ? tier.speed_drop : 0))];
+};
+
+/* Writes a vehicle row's Condition, its current Speed and its penalty dice; a preset row's Speed column shows the
+   current Speed with the rated one beside it when they differ (Kameron, 2026-12-30). */
+const refreshVehicleCondition = (scopeKey, p, done) => {
+	dbgStart("refreshVehicleCondition");
+	const sc = VEHICLE_IMPACT_SCOPES[scopeKey];
+	getAttrs([p + sc.hpCur, p + sc.hpMax, p + sc.speed], (v) => {
+		const tier = vehicleConditionTier(v[p + sc.hpCur], v[p + sc.hpMax]);
+		const rated = vehicleSpeedKey(v[p + sc.speed]);
+		const current = vehicleCurrentSpeed(rated, tier);
+		const label = (k) => (k ? tr(`vehicle_speed_${k}-u`) : " ");
+		const updates = {
+			[p + sc.condition]: tier ? tr(tier.name_key) : " ",
+			[p + "vehicle_speed_current_mdr"]: current ? label(current) : " ",
+			[p + "vehicle_penalty_dice_mdr"]: tier ? (tier.penalty_dice ? `\u2212${tier.penalty_dice}` : "0") : " "
+		};
+		if (sc.speedShown) {
+			const reduced = !!rated && !!current && current !== rated;
+			updates[p + sc.speedShown] = !rated ? " " : (reduced ? `${label(current)} (${label(rated)})` : label(rated));
+			updates[p + "vehicle_speed_reduced_mdr"] = reduced ? "1" : "0";	/* the column's smaller type, so both Speeds fit */
+		}
+		dbgValue("refreshVehicleCondition", scopeKey, tier ? tier.key : "none", updates);
+		setAttrs(updates, { silent: true }, () => { if (typeof done === "function") done(); });
+	});
+};
+
+/* Every vehicle row's Condition, on open: an existing row has none written until this runs, and a preset row's apply
+   on open no longer writes it. */
+const recalcVehicleConditions = () => {
+	dbgStart("recalcVehicleConditions");
+	Object.keys(VEHICLE_IMPACT_SCOPES).forEach((scopeKey) => {
+		getSectionIDs(VEHICLE_IMPACT_SCOPES[scopeKey].section, (ids) => {
+			(ids || []).forEach((rid) => refreshVehicleCondition(scopeKey, `${VEHICLE_IMPACT_SCOPES[scopeKey].section}_${rid}_`));
+		});
+	});
+};
+
+/* ── Vehicle Monthly Upkeep (Todo 74) ────────────────────────────────────
+   Sums every vehicle row's Monthly Upkeep for the Lifestyle tab's Monthly Budget, which adds it to its Total. */
+const recalcVehicleUpkeepTotal = () => {
+	dbgStart("recalcVehicleUpkeepTotal");
+	getSectionIDs("repeating_vehiclegear", (gIds) => {
+		getSectionIDs("repeating_vehiclemanual", (mIds) => {
+			const keys = (gIds || []).map((rid) => `repeating_vehiclegear_${rid}_vehicle_upkeep`).concat((mIds || []).map((rid) => `repeating_vehiclemanual_${rid}_vehicle_upkeep`));
+			getAttrs(keys, (v) => {
+				const total = keys.reduce((sum, k) => sum + (parseInt(String(v[k] || "0").replace(/[^0-9]/g, ""), 10) || 0), 0);
+				dbgValue("recalcVehicleUpkeepTotal", "total", total);
+				setAttrs({ vehicle_upkeep_total: String(total), lifestyle_vehicle_upkeep_total_mdr: lsFmtCr(total) }, { silent: true }, () => recalcLifestyleTotals());
+			});
+		});
+	});
+};
 
 /* The Speed key a row holds: a preset row stores the key, a manual row the text the player typed, which may be the key
    or its label in the sheet's language. Anything else is not a Speed. */
@@ -82952,19 +83098,19 @@ const vehicleCrashTier = (total) => {
 
 const vehicleImpactTitle = (name, kind) => `${spellRollText(name) || tr("vehicle_unnamed-u")} - ${tr(`vehicle_${kind}-u`)}`;
 
-const buildVehicleRamString = (title, skill, note) => {
+const buildVehicleRamString = (title, skill, note, cond, unmaint) => {
 	const cases = vehicleImpactDataMap.ram.cases.map((c) => `{{ram${c.key}self=[[${c.self}]]}} {{ram${c.key}target=[[${c.target}]]}} {{ram${c.key}occ=[[0]]}}`).join(" ");
 	return `&{template:coc-vehicleattack} {{name=${title}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} `
 		+ `{{success=[[{0, ${skill}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[${skill}]]}} {{hard=[[{0, floor((${skill}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((${skill}+@{dice_modifier_checkbox})/5)}kh1]]}} `
-		+ `{{roll1=[[1d100]]}} {{ram=1}} ${cases} {{ramnote=${note}}}`;
+		+ `{{roll1=[[1d100]]}} {{ram=1}} ${cases} {{ramnote=${note}}}` + (cond ? ` {{ramcond=${cond}}}` : "") + (unmaint ? ` {{ramunmaint=${unmaint}}}` : "");
 };
 
-const buildVehicleCrashString = (title, speedKey) => {
+const buildVehicleCrashString = (title, speedKey, ratedKey) => {
 	const cr = vehicleImpactDataMap.crash;
 	const mod = cr.speed_mod[speedKey];
 	const dice = cr.tiers.map((t) => (t.vehicle ? `{{crashv${t.key}=[[${t.vehicle}]]}} ` : "") + `{{crasho${t.key}=[[${t.occupants}]]}}` + (t.fire === "roll" ? ` {{crashf${t.key}=[[${t.fire_die}]]}}` : "")).join(" ");
 	return `&{template:coc-vehicleattack} {{name=${title}}} {{modifier=[[0]]}} {{crash=1}} {{crashroll=[[${cr.crash_die} + ${mod}]]}} `
-		+ `{{crashspeed=${tr(`vehicle_speed_${speedKey}-u`)} (+${mod})}} {{crashtier=[[0]]}} {{crashvehicle=[[0]]}} {{crashocc=[[0]]}} {{crashceiling=[[0]]}} {{crashfire=[[0]]}} ${dice}`;
+		+ `{{crashspeed=${tr(`vehicle_speed_${speedKey}-u`)} (+${mod})${ratedKey ? `, ${tr("vehicle_crash_speed_rated-u").replace("{rated}", tr(`vehicle_speed_${ratedKey}-u`))}` : ""}}} {{crashtier=[[0]]}} {{crashvehicle=[[0]]}} {{crashocc=[[0]]}} {{crashceiling=[[0]]}} {{crashfire=[[0]]}} ${dice}`;
 };
 
 const rollVehicleImpact = (scopeKey, kind, eventInfo) => {
@@ -82975,16 +83121,33 @@ const rollVehicleImpact = (scopeKey, kind, eventInfo) => {
 	if (!m) return;
 	const p = m[1];
 	const skillAttr = p + sc.skill;
-	const rowAttrs = [p + sc.name, p + sc.speed, p + sc.hpMax, skillAttr, p + sc.category];
+	const rowAttrs = [p + sc.name, p + sc.speed, p + sc.hpMax, p + sc.hpCur, skillAttr, p + sc.category, p + "vehicle_unmaintained"];
 	getAttrs(rowAttrs, (v) => {
 		const title = vehicleImpactTitle(v[p + sc.name], kind);
 		const num = (x) => { const n = parseInt(x, 10); return isNaN(n) ? 0 : n; };
 		const result = (r, key) => num(r && r.results && r.results[key] && r.results[key].result);
+		const tier = vehicleConditionTier(v[p + sc.hpCur], v[p + sc.hpMax]);
+		if (kind === "sysdmg") {
+			const sd = vehicleConditionDataMap.system_damage;
+			const str = `&{template:coc-vehicleattack} {{name=${title}}} {{modifier=[[0]]}} {{sysdmg=1}} {{sysroll=[[${sd.die}]]}} {{systier=[[0]]}} {{systext=[[0]]}}`;
+			dbgValue("rollVehicleImpact", "system damage", str);
+			startRoll(str, (r) => {
+				const rolled = result(r, "sysroll");
+				const res = sd.results.find((x) => x.roll === rolled) || sd.results[0];
+				const computed = { systier: tr(res.name_key), systext: tr(res.text_key) };
+				dbgValue("rollVehicleImpact", "system damage computed", rolled, computed);
+				finishRoll(r.rollId, computed);
+			});
+			return;
+		}
 		if (kind === "ram") {
 			const ram = vehicleImpactDataMap.ram;
 			const exposed = ram.exposed_categories.includes(String(v[p + sc.category] || "").trim() || sc.defaultCategory || "");
 			const note = tr(exposed ? "vehicle_ram_note_exposed-u" : "vehicle_ram_note_enclosed-u");
-			const str = buildVehicleRamString(title, num(v[skillAttr]), note);
+			const dice = (n) => tr(n === 1 ? "vehicle_penalty_die_one-u" : "vehicle_penalty_dice_many-u").replace("{n}", String(n));
+			const cond = tier && tier.penalty_dice ? `${tr(tier.card_key)}: ${dice(tier.penalty_dice)}` : "";
+			const unmaint = v[p + "vehicle_unmaintained"] === "1" ? tr("vehicle_unmaintained_note-u").replace("{dice}", dice(vehicleConditionDataMap.upkeep.unmaintained_penalty_dice)) : "";
+			const str = buildVehicleRamString(title, num(v[skillAttr]), note, cond, unmaint);
 			dbgValue("rollVehicleImpact", "ram", { exposed }, str);
 			startRoll(str, (r) => {
 				const computed = {};
@@ -82997,14 +83160,16 @@ const rollVehicleImpact = (scopeKey, kind, eventInfo) => {
 			});
 			return;
 		}
-		const speedKey = vehicleSpeedKey(v[p + sc.speed]);
+		const ratedKey = vehicleSpeedKey(v[p + sc.speed]);
+		/* Volume II: a Crash uses the Speed after Condition reductions (Todo 74) */
+		const speedKey = vehicleCurrentSpeed(ratedKey, tier);
 		if (!speedKey) {
 			dbgValue("rollVehicleImpact", "crash refused, no Speed", v[p + sc.speed]);
 			startRoll(`&{template:coc-dice-roll} {{name=${title}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${tr("vehicle_crash_no_speed-u")}}}`, (r) => { finishRoll(r.rollId); });
 			return;
 		}
 		const hpMax = num(v[p + sc.hpMax]);
-		const str = buildVehicleCrashString(title, speedKey);
+		const str = buildVehicleCrashString(title, speedKey, speedKey !== ratedKey ? ratedKey : "");
 		dbgValue("rollVehicleImpact", "crash", { speedKey, hpMax }, str);
 		startRoll(str, (r) => {
 			const tier = vehicleCrashTier(result(r, "crashroll"));
@@ -83031,6 +83196,12 @@ const registerVehicleImpactWatchers = () => {
 	});
 };
 registerVehicleImpactWatchers();
+
+/* ── Vehicle Monthly Upkeep → Lifestyle Monthly Budget (Todo 74) ────────── */
+on("change:repeating_vehiclegear:vehicle_upkeep change:repeating_vehiclemanual:vehicle_upkeep remove:repeating_vehiclegear remove:repeating_vehiclemanual", (eventInfo) => {
+	dbgWatch("change:repeating_vehiclegear:vehicle_upkeep change:repeating_vehiclemanual:vehicle_upkeep remove:repeating_vehiclegear remove:repeating_vehiclemanual", eventInfo);
+	recalcVehicleUpkeepTotal();
+});
 
 on("clicked:repeating_spellsmdr:spelladvanced", function(eventInfo) {
 	dbgWatch("clicked:repeating_spellsmdr:spelladvanced", eventInfo);

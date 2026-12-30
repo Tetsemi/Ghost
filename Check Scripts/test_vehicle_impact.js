@@ -18,6 +18,10 @@
  *   K  kind       a manual row's Kind select (Todo 172) offers every preset category, Ground by default; it picks the skill
  *                 the row rolls and whether its riders are exposed; the rows' skill and Gunnery values are written on open,
  *                 on a Kind or name change and on a skill change
+ *   V  condition  vehicleConditionDataMap: the Condition tier by HP, current Speed and penalty dice on each row (and the
+ *                 preset Speed column), refreshed on HP or Speed change, on preset apply and on open; the Ram card's
+ *                 Condition and Unmaintained rows, the Crash at current Speed, the System Damage card, and Monthly Upkeep
+ *                 summed into the Lifestyle Monthly Budget (Todo 74)
  *   T  template   coc-vehicleattack prints the skill rows only when roll1 is sent, the Ram rows in the data's case order,
  *                 the Crash rows from computed values, and a Fumble note on a Ram; every data-i18n key exists
  *
@@ -66,7 +70,7 @@ let W;
 try {
 	CAPTURE = HANDLERS;
 	W = new Function(worker + `
-return { vehicleImpactDataMap, VEHICLE_IMPACT_SCOPES, VEHICLE_IMPACT_KINDS, vehicleSpeedKey, vehicleCrashTier, vehicleKindSkill, recalcVehicleManualSkills, vehiclesDataMap, skillDataMap, registerVehicleManualWatchers };`)();
+return { vehicleImpactDataMap, VEHICLE_IMPACT_SCOPES, VEHICLE_IMPACT_KINDS, vehicleSpeedKey, vehicleCrashTier, vehicleKindSkill, recalcVehicleManualSkills, vehiclesDataMap, skillDataMap, registerVehicleManualWatchers, vehicleConditionDataMap, vehicleConditionTier, vehicleCurrentSpeed, refreshVehicleCondition, recalcVehicleConditions, recalcVehicleUpkeepTotal, applyVehiclePreset, lsFmtCr };`)();
 } catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 W.registerVehicleManualWatchers();	/* registered from the on-open init in the sheet */
 CAPTURE = null;
@@ -85,11 +89,11 @@ DM.crash.tiers.concat(DM.ram.cases).forEach((x) => check(`R6 ${x.key} name key e
 const section = (name) => { const m = html.match(new RegExp(`<fieldset class="${name}">([\\s\\S]*?)</fieldset>`)); return m ? m[1] : ""; };
 ["repeating_vehiclegear", "repeating_vehiclemanual"].forEach((s) => {
 	const body = section(s);
-	["ram", "crash"].forEach((k) => eq(`B1 ${s} has one act_vehicle-${k} action button`, (body.match(new RegExp(`<button type="action" name="act_vehicle-${k}"`, "g")) || []).length, 1));
+	["ram", "crash", "sysdmg"].forEach((k) => eq(`B1 ${s} has one act_vehicle-${k} action button`, (body.match(new RegExp(`<button type="action" name="act_vehicle-${k}"`, "g")) || []).length, 1));
 	check(`B2 ${s} rows carry the expand checkbox before the stat panel`, /<input type="checkbox" class="sheet-vehicle-expand"[\s\S]*class="sheet-vehicle-statpanel"/.test(body));
 });
 check("B3 no action button name has an underscore after act_", !/name="act_vehicle[^"]*_/.test(html));
-eq("B4 four handlers, one per scope and kind", Object.keys(W.VEHICLE_IMPACT_SCOPES).flatMap((s) => W.VEHICLE_IMPACT_KINDS.map((k) => HANDLERS.filter((h) => h.events.includes(`clicked:${W.VEHICLE_IMPACT_SCOPES[s].section}:vehicle-${k}`)).length)), [1, 1, 1, 1]);
+eq("B4 one handler per scope and kind (Ram, Crash, System Damage)", [W.VEHICLE_IMPACT_KINDS, Object.keys(W.VEHICLE_IMPACT_SCOPES).flatMap((s) => W.VEHICLE_IMPACT_KINDS.map((k) => HANDLERS.filter((h) => h.events.includes(`clicked:${W.VEHICLE_IMPACT_SCOPES[s].section}:vehicle-${k}`)).length))], [["ram", "crash", "sysdmg"], [1, 1, 1, 1, 1, 1]]);
 check("B5 the Impact Attack roll and its HP-based formula are gone", !/roll_vehicle_impact_attack|builddam|vehicle_impact_attack-u/.test(html) && !("vehicle_impact_attack-u" in TRANS));
 /* Roll20 does not recognise an action button inside a positioned container (roll20-buttons). */
 const positioned = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /(^|[;\s])position\s*:\s*(relative|absolute|fixed|sticky)/.test(m[2])).flatMap((m) => m[1].split(",").map((x) => x.trim()));
@@ -201,12 +205,105 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	SECTIONS = {};
 }
 
+/* ── V. Condition, System Damage and Upkeep (Todo 74) ─────────────────── */
+{
+	const VC = W.vehicleConditionDataMap;
+	eq("V1 the Condition tiers as Volume II prints them", VC.condition.tiers.map((x) => [x.key, x.max_pct, x.penalty_dice, x.speed_drop]), [["wrecked", 0, 0, 0], ["critical", 25, 2, 2], ["heavily_damaged", 50, 1, 1], ["operational", 100, 0, 0]]);
+	eq("V1b Speed order, the Unmaintained die and the System Failure table", [VC.condition.speed_order, VC.upkeep.unmaintained_penalty_dice, VC.system_damage.die, VC.system_damage.results.map((x) => [x.roll, x.key])],
+		[["slow", "standard", "fast", "rapid"], 1, "1d6", [[1, "control_failure"], [2, "weapons_offline"], [3, "speed_reduction"], [4, "comms_blackout"], [5, "power_leak"], [6, "structural_failure"]]]);
+	VC.condition.tiers.forEach((x) => check(`V1c ${x.key} keys exist`, !!TRANS[x.name_key] && !!TRANS[x.card_key]));
+	VC.system_damage.results.forEach((x) => check(`V1d ${x.key} keys exist`, !!TRANS[x.name_key] && !!TRANS[x.text_key]));
+	["condition", "system_damage", "upkeep"].forEach((k) => check(`V1e ${k} carries a Volume II source`, VC[k].source && VC[k].source.doc === "field_reference-u"));
+	const tierAt = (c, m) => { const x = W.vehicleConditionTier(c, m); return x ? x.key : null; };
+	eq("V2 Condition by HP: above 50% Operational, 50% Heavily Damaged, 25% Critical, 0 Wrecked, no maximum none",
+		[[40, 40], [21, 40], [20, 40], [11, 40], [10, 40], [1, 40], [0, 40], [-3, 40], [5, 0], ["", ""]].map(([c, m]) => tierAt(c, m)),
+		["operational", "operational", "heavily_damaged", "heavily_damaged", "critical", "critical", "wrecked", "wrecked", null, null]);
+	const T = (k) => VC.condition.tiers.find((x) => x.key === k);
+	eq("V3 current Speed drops by Condition, never below Slow", [["fast", "heavily_damaged"], ["standard", "critical"], ["rapid", "critical"], ["slow", "heavily_damaged"], ["fast", "operational"], ["", "critical"]].map(([s, k]) => W.vehicleCurrentSpeed(s, T(k))), ["standard", "slow", "standard", "slow", "fast", ""]);
+	const G = P("preset"), Mn = P("manual");
+	seed({ [G + "vehicle_hp_current"]: "10", [G + "vehicle_hp_max_mdr"]: "40", [G + "vehicle_speed_mdr"]: "fast" });
+	W.refreshVehicleCondition("preset", G);
+	eq("V4 a Critical preset row: Condition, current Speed, the Speed column, its small-type flag and penalty dice", [STORE[G + "vehicle_condition_mdr"], STORE[G + "vehicle_speed_current_mdr"], STORE[G + "vehicle_speed_shown_mdr"], STORE[G + "vehicle_speed_reduced_mdr"], STORE[G + "vehicle_penalty_dice_mdr"]],
+		[TRANS["vehicle_condition_critical-u"], TRANS["vehicle_speed_slow-u"], `${TRANS["vehicle_speed_slow-u"]} (${TRANS["vehicle_speed_fast-u"]})`, "1", "\u22122"]);
+	STORE[G + "vehicle_hp_current"] = "40";
+	fire("change:repeating_vehiclegear:vehicle_hp_current", { sourceAttribute: G + "vehicle_hp_current" });
+	eq("V5 an HP change refreshes it: full HP is Operational, the rated Speed alone, no dice", [STORE[G + "vehicle_condition_mdr"], STORE[G + "vehicle_speed_shown_mdr"], STORE[G + "vehicle_speed_reduced_mdr"], STORE[G + "vehicle_penalty_dice_mdr"]], [TRANS["vehicle_condition_operational-u"], TRANS["vehicle_speed_fast-u"], "0", "0"]);
+	seed({ [Mn + "vehicle_hp_current_manual"]: "0", [Mn + "vehicle_hp_max_manual"]: "0", [Mn + "vehicle_speed_manual"]: "Standard" });
+	fire("change:repeating_vehiclemanual:vehicle_speed_manual", { sourceAttribute: Mn + "vehicle_speed_manual" });
+	eq("V6 a manual row with no maximum HP shows no Condition and no dice, and its Speed", [STORE[Mn + "vehicle_condition_manual_mdr"], STORE[Mn + "vehicle_penalty_dice_mdr"], STORE[Mn + "vehicle_speed_current_mdr"]], [" ", " ", TRANS["vehicle_speed_standard-u"]]);
+	STORE[Mn + "vehicle_hp_max_manual"] = "30"; STORE[Mn + "vehicle_hp_current_manual"] = "15";
+	fire("change:repeating_vehiclemanual:vehicle_hp_current_manual", { sourceAttribute: Mn + "vehicle_hp_current_manual" });
+	eq("V7 a manual HP change: Heavily Damaged, Speed one step down, one die", [STORE[Mn + "vehicle_condition_manual_mdr"], STORE[Mn + "vehicle_speed_current_mdr"], STORE[Mn + "vehicle_penalty_dice_mdr"]], [TRANS["vehicle_condition_heavily_damaged-u"], TRANS["vehicle_speed_slow-u"], "\u22121"]);
+	const presetKey = Object.keys(W.vehiclesDataMap).find((k) => W.vehiclesDataMap[k].speed === "fast");
+	const pd = W.vehiclesDataMap[presetKey];
+	seed({ [G + "vehicle_hp_current"]: String(Math.floor(pd.hp / 4)) });
+	W.applyVehiclePreset(G, presetKey, true);
+	eq("V8 a preset refresh on open keeps the row's HP and its Condition follows it", STORE[G + "vehicle_condition_mdr"], TRANS["vehicle_condition_critical-u"]);
+	seed({});
+	W.applyVehiclePreset(G, presetKey, false);
+	eq("V9 a new preset starts at full HP, Operational", [STORE[G + "vehicle_hp_current"], STORE[G + "vehicle_condition_mdr"]], [String(pd.hp), TRANS["vehicle_condition_operational-u"]]);
+	check("V10 applyVehiclePreset writes no Condition of its own", !/\[prefix \+ "vehicle_condition_mdr"\]/.test(worker));
+	SECTIONS = { repeating_vehiclegear: ["-g"], repeating_vehiclemanual: ["-m"] };
+	seed({ "repeating_vehiclegear_-g_vehicle_hp_current": "5", "repeating_vehiclegear_-g_vehicle_hp_max_mdr": "40", "repeating_vehiclemanual_-m_vehicle_hp_current_manual": "30", "repeating_vehiclemanual_-m_vehicle_hp_max_manual": "30" });
+	W.recalcVehicleConditions();
+	eq("V11 the on-open recalc covers both sections", [STORE["repeating_vehiclegear_-g_vehicle_condition_mdr"], STORE["repeating_vehiclemanual_-m_vehicle_condition_manual_mdr"]], [TRANS["vehicle_condition_critical-u"], TRANS["vehicle_condition_operational-u"]]);
+	const init = (worker.match(/const initializeSheetOnOpen = [\s\S]*?\n};/) || [""])[0].replace(/\/\*[\s\S]*?\*\//g, "");
+	check("V12 the on-open init calls recalcVehicleConditions and recalcVehicleUpkeepTotal", /\brecalcVehicleConditions\(\)/.test(init) && /\brecalcVehicleUpkeepTotal\(\)/.test(init));
+	SECTIONS = {};
+	/* Ram and Crash read the Condition */
+	FACE = 4;
+	seed({ [G + "vehicle_name_display_mdr"]: "Van", [G + "vehicle_skill_val_mdr"]: "50", [G + "vehicle_category_mdr"]: "ground", [G + "vehicle_hp_current"]: "10", [G + "vehicle_hp_max_mdr"]: "40", [G + "vehicle_unmaintained"]: "1" });
+	click("preset", "ram");
+	let r = last();
+	check("V13 a Critical Ram card notes its penalty dice", r.str.includes(`{{ramcond=${TRANS["vehicle_condition_critical-u"]}: ${TRANS["vehicle_penalty_dice_many-u"].replace("{n}", "2")}}}`), r.str);
+	check("V14 an Unmaintained Ram card notes the first-roll die", r.str.includes(`{{ramunmaint=${TRANS["vehicle_unmaintained_note-u"].replace("{dice}", TRANS["vehicle_penalty_die_one-u"])}}}`), r.str);
+	seed({ [G + "vehicle_name_display_mdr"]: "Van", [G + "vehicle_skill_val_mdr"]: "50", [G + "vehicle_hp_current"]: "40", [G + "vehicle_hp_max_mdr"]: "40" });
+	click("preset", "ram");
+	check("V15 an Operational, maintained Ram card sends neither", !/ramcond=|ramunmaint=/.test(last().str));
+	seed({ [G + "vehicle_name_display_mdr"]: "Van", [G + "vehicle_speed_mdr"]: "fast", [G + "vehicle_hp_current"]: "10", [G + "vehicle_hp_max_mdr"]: "40" });
+	click("preset", "crash");
+	r = last();
+	check("V16 a Critical Fast vehicle crashes at Slow, and the card names the rated Speed", r.str.includes("{{crashroll=[[1d10 + 0]]}}") && r.str.includes(`{{crashspeed=${TRANS["vehicle_speed_slow-u"]} (+0), ${TRANS["vehicle_crash_speed_rated-u"].replace("{rated}", TRANS["vehicle_speed_fast-u"])}}}`), r.str);
+	[[1, "control_failure"], [6, "structural_failure"], [3, "speed_reduction"]].forEach(([face, key]) => {
+		FACE = face;
+		seed({ [G + "vehicle_name_display_mdr"]: "Van" });
+		click("preset", "sysdmg");
+		const s = last();
+		const res = VC.system_damage.results.find((x) => x.key === key);
+		eq(`V17 System Damage ${face}: ${key}`, [/\{\{sysroll=\[\[1d6\]\]\}\}/.test(s.str), s.str.includes(`{{name=Van - ${TRANS["vehicle_sysdmg-u"]}}}`), s.comp], [true, true, { systier: TRANS[res.name_key], systext: TRANS[res.text_key] }]);
+	});
+	FACE = 3;
+	/* Upkeep */
+	SECTIONS = { repeating_vehiclegear: ["-g"], repeating_vehiclemanual: ["-m", "-n"] };
+	seed({ "repeating_vehiclegear_-g_vehicle_upkeep": "1,200", "repeating_vehiclemanual_-m_vehicle_upkeep": "300 Cr", "repeating_vehiclemanual_-n_vehicle_upkeep": "" });
+	W.recalcVehicleUpkeepTotal();
+	eq("V18 every vehicle row's upkeep is summed into the Lifestyle line and the Total", [STORE.vehicle_upkeep_total, STORE.lifestyle_vehicle_upkeep_total_mdr, STORE.lifestyle_monthly_total_mdr], ["1500", W.lsFmtCr(1500), W.lsFmtCr(1500)]);
+	STORE["repeating_vehiclemanual_-m_vehicle_upkeep"] = "100";
+	fire("change:repeating_vehiclemanual:vehicle_upkeep", { sourceAttribute: "repeating_vehiclemanual_-m_vehicle_upkeep" });
+	eq("V19 an upkeep change updates it", STORE.vehicle_upkeep_total, "1300");
+	SECTIONS = { repeating_vehiclegear: [], repeating_vehiclemanual: ["-m", "-n"] };
+	fire("remove:repeating_vehiclegear", {});
+	eq("V20 a deleted vehicle row leaves the total", STORE.vehicle_upkeep_total, "100");
+	SECTIONS = {};
+	/* Markup and template */
+	["repeating_vehiclegear", "repeating_vehiclemanual"].forEach((s) => {
+		const body = section(s);
+		["attr_vehicle_speed_current_mdr", "attr_vehicle_penalty_dice_mdr", "attr_vehicle_upkeep", "attr_vehicle_unmaintained"].forEach((a) => check(`V21 ${s} stat panel holds ${a}`, new RegExp(`class="sheet-vehicle-statpanel"[\\s\\S]*name="${a}"`).test(body)));
+	});
+	check("V22 the preset Speed column shows the current Speed, after its small-type flag", /<div class="flex-cell vehicle-speed">\s*<input type="hidden" name="attr_vehicle_speed_reduced_mdr" value="0"\/>\s*<span name="attr_vehicle_speed_shown_mdr"><\/span>/.test(section("repeating_vehiclegear")) && /input\[name="attr_vehicle_speed_reduced_mdr"\]\[value="1"\] \+ span \{[^}]*white-space: nowrap/.test(css));
+	check("V23 the Lifestyle Monthly Budget has a Vehicle Upkeep line before its Total", /data-i18n="lifestyle_vehicle_upkeep_total-u">[\s\S]*?name="attr_vehicle_upkeep_total"[\s\S]*?name="attr_lifestyle_vehicle_upkeep_total_mdr"[\s\S]*?data-i18n="lifestyle_monthly_total-u"/.test(html));
+	const tpl = (html.match(/<rolltemplate class="sheet-rolltemplate-coc-vehicleattack">([\s\S]*?)<\/rolltemplate>/) || [])[1] || "";
+	check("V24 the card prints the Ram Condition and Unmaintained rows", /\{\{#ramcond\}\}[\s\S]*?\{\{ramcond\}\}[\s\S]*?\{\{\/ramcond\}\}/.test(tpl) && /\{\{#ramunmaint\}\}[\s\S]*?\{\{ramunmaint\}\}[\s\S]*?\{\{\/ramunmaint\}\}/.test(tpl));
+	const sd = (tpl.match(/\{\{#sysdmg\}\}[\s\S]*?\{\{\/sysdmg\}\}/) || [""])[0];
+	check("V25 the System Damage rows print the roll and the computed result and text", sd.includes("{{sysroll}}") && sd.includes("{{computed::systier}}") && sd.includes("{{computed::systext}}") && !/\{\{#roll1\}\}/.test(sd));
+}
+
 /* ── T. template ──────────────────────────────────────────────────────── */
 {
 	const tpl = (html.match(/<rolltemplate class="sheet-rolltemplate-coc-vehicleattack">([\s\S]*?)<\/rolltemplate>/) || [])[1] || "";
 	const r1 = tpl.indexOf("{{#roll1}}"), r1e = tpl.indexOf("{{/roll1}}");
 	check("T1 the skill rows sit inside {{#roll1}}", r1 > 0 && tpl.indexOf("Value:") > r1 && tpl.indexOf("Value:") < r1e && tpl.lastIndexOf("template_value_fumble") < r1e);
-	const ram = (tpl.match(/\{\{#ram\}\}\s*<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_equal-u">[\s\S]*?\{\{\/ram\}\}/) || [""])[0];
+	const ram = (tpl.match(/\{\{#ram\}\}\s*\{\{#ramcond\}\}[\s\S]*?\{\{\/ram\}\}/) || [""])[0];
 	eq("T2 Ram rows follow the data's case order", [...ram.matchAll(/\{\{ram([a-z]+)self\}\}/g)].map((m) => m[1]), DM.ram.cases.map((c) => c.key));
 	DM.ram.cases.forEach((c) => check(`T3 ${c.key} prints its target and the computed occupants`, ram.includes(`{{ram${c.key}target}}`) && ram.includes(`{{computed::ram${c.key}occ}}`)));
 	check("T4 the Ram note prints", ram.includes("{{ramnote}}"));

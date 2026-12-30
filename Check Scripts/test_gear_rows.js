@@ -56,10 +56,11 @@ for (const tab of ["gear", "vehicles"]) {
 	if (!fieldsets) fails.push(`the ${tab} tab has no gear or manual repeating section; the scan is broken`);
 }
 
-/* 4. The Pharma value-roll button joined the weapon/MedTech/Strain rule rather than keeping its own copy. */
+/* 4. The Pharma value-roll button joined the weapon/MedTech/Strain rule rather than keeping its own copy, reached through the
+   .repcontainer Roll20 draws its rows in (Todo 177). */
 const rollRules = rules.filter((r) => r.sels.some((s) => s.endsWith('.sheet-val-roll-static button[type="roll"].new-roll')) && r.decl.has("width: 100%"));
 if (rollRules.length !== 1) fails.push(`${rollRules.length} value-roll new-roll rules; expected one`);
-else if (!rollRules[0].sels.includes(`${P}.repeating_pharmagear .sheet-val-roll-static button[type="roll"].new-roll`)) fails.push("the Pharma value-roll button is not in the shared rule");
+else if (!rollRules[0].sels.includes(`${P}.repcontainer[data-groupname="repeating_pharmagear"] .sheet-val-roll-static button[type="roll"].new-roll`)) fails.push("the Pharma value-roll button is not in the shared rule");
 
 if (fails.length) { console.log("FAIL\n  " + fails.join("\n  ")); process.exit(1); }
 console.log(`PASS — one row rule for ${sections.length} Gear and Vehicles sections, one fieldset reset, one value-roll rule`);

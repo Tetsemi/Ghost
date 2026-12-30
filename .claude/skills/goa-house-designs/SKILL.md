@@ -13,4 +13,16 @@ Claude.md rules that the sheet's existing design is reused for anything it alrea
 4. If nothing fits, or reusing seems wrong, ask Kameron before building.
 5. Name the design reused in the commit body.
 
+## Adding to or changing an existing screen
+
+Reusing a design means extending a good one, not copying its faults. Ruled 2026-12-30, after the vehicle stat panel grew from two items to nine over items 68, 172 and 74 by copying its first layout: the preset and manual panels held different items in one wrapping line, the values were loose text, and the row stopped 20px short of its width. Each delivery passed every test; Kameron's screenshot showed the result.
+
+1. **Look first.** Before adding to a screen, see it as the player does: a screenshot, or a headless render with real values in every field. Judge whether the design can take what you are adding.
+2. **Fix or ask before extending a weak design.** If it shows loose text where its neighbours use boxes, items in one wrapping line, sizes that do not line up, or space it does not fill, say so and ask Kameron whether to fix it first. Do not add more of it.
+3. **One feature, one layout.** A block that appears on more than one kind of row or tab (preset and manual rows, a tab and its Tracker copy) holds the same items in the same order and place on each. A row kind that lacks a value gets the cell anyway: a readout, or a field to type in.
+4. **Match the neighbours.** Values sit in boxes like the row's cells, labels match the labels around them in size and colour, and controls share one height. A group of values is a grid of fixed widths, not a line of items that wraps where it runs out of room.
+5. **Fill the space.** A row's columns add up to its width; nothing wraps into a stray line; the longest real value fits.
+6. **Check by looking.** Render the changed area beside its sibling rows, every row kind, with real and longest values, and look at the image before delivery. Hold the layout in a test where it can be held (the same cells in the same order on each row kind), and name a sandbox step that looks at it.
+7. **Record it.** The catalogue entry says how the screen is laid out, not only how it works.
+
 Locations are given by attr, class or function name, never line number: search for them. When a delivery adds a design, or changes one listed here, update the entry in the same delivery.

@@ -20,6 +20,7 @@ The table in Claude.md, every row that matches the work: the Roll20 skills as we
 - Every sheet change gets a new or updated gate test, run against `/tmp/oldd` to confirm it fails there and names the expected check.
 - Adding, removing or renaming a named top-level function or an `on()` call site: update `Documentation/Sheet Workers.md` (section 5 rows, W### rows numbered 1..N, the summary counts, and the Called by cells of the functions a new or changed watcher uses: `on <first event>` for a top-level watcher, the registrar's name otherwise, never a W number) and run `node "Check Scripts/test_sheet_workers_doc.js" ghost_of_arcadia.html`.
 - A new or changed check script gets its row in `scripts-and-practices.md`.
+- A change to anything the player sees (markup, CSS, a written display value): follow *Adding to or changing an existing screen* in the `goa-house-designs` skill. Render the changed area headless beside its sibling rows, every row kind, with real and longest values, look at the image, and name a sandbox step that looks at the layout (Kameron, 2026-12-30).
 - Any change to `ghost_of_arcadia.html`, `ghost_of_arcadia.css` or `translation.json`: set `SHEET_BUILD` to the delivery's date and `SHEET_VERSION` to "3." and the same date as YY.MM.DD (Kameron, 2026-12-29, Todo 169). DataMap `source` stamps are not touched by it. `test_sheet_version.js` fails when the sheet files changed and the build did not.
 
 ## 5. Gate

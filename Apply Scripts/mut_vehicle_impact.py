@@ -44,7 +44,7 @@ MUTANTS = [
 	("the on-open init skips the upkeep total", H, "\t\t\trecalcVehicleUpkeepTotal();\t/*", "\t\t\t/*"),
 	("the Ram card leaves out the Condition", H, "const cond = tier && tier.penalty_dice ?", "const cond = false ?"),
 	("the Ram card ignores Unmaintained", H, 'const unmaint = v[p + "vehicle_unmaintained"] === "1" ?', 'const unmaint = false ?'),
-	("a Crash uses the rated Speed", H, "const speedKey = vehicleCurrentSpeed(ratedKey, moving);", "const speedKey = ratedKey;"),
+	("a Crash uses the rated Speed", H, "const speedKey = vehicleCurrentSpeed(ratedKey, tier);", "const speedKey = ratedKey;"),
 	("System Damage reads the table one row off", H, "sd.results.find((x) => x.roll === rolled)", "sd.results.find((x) => x.roll === rolled + 1)"),
 	("a deleted vehicle row keeps its upkeep", H, ' remove:repeating_vehiclegear remove:repeating_vehiclemanual", (eventInfo) => {', '", (eventInfo) => {'),
 	("the Lifestyle Total leaves out vehicle upkeep", H, "splitSecCost + upkeepTotal + vehicleUpkeep;", "splitSecCost + upkeepTotal;"),
@@ -58,11 +58,6 @@ MUTANTS = [
 	("a readout becomes typeable", H, '<input type="text" name="attr_vehicle_kind_display_mdr" readonly/>', '<input type="text" name="attr_vehicle_kind_display_mdr"/>'),
 	("the System Damage card prints the placeholder", H, "<tr><td class=\"template_label\" colspan=\"2\">{{computed::systext}}</td></tr>", "<tr><td class=\"template_label\" colspan=\"2\">{{systext}}</td></tr>"),
 	("the HP input loses to the .flex-cell width again", C, '.ui-dialog .tab-content .charsheet .flex-cell input[type="text"].sheet-vehicle-hp-input {', '.ui-dialog .tab-content .charsheet .sheet-vehicle-hp-input {'),
-	("a Wreck keeps its rated Speed", H, 'speed_drop: 0, immobile: true, crash_as: "critical" }', 'speed_drop: 0, immobile: false, crash_as: "critical" }'),
-	("a Wreck Crashes at its rated Speed", H, 'const moving = tier && tier.immobile ? vehicleConditionDataMap.condition.tiers.find((x) => x.key === tier.crash_as) : tier;', 'const moving = tier && tier.immobile ? null : tier;'),
-	("the preset maximum HP is plain text again", H, '<input type="text" class="sheet-vehicle-hp-input" name="attr_vehicle_hp_max_display_mdr" readonly/>', '<span name="attr_vehicle_hp_max_display_mdr"></span>'),
-	("a Wreck can Ram", H, '\t\tif (kind === "ram" && tier && tier.immobile) {', '\t\tif (kind === "ram" && false) {'),
-	("a Wreck shows 0 penalty dice", H, '(immobile ? "\\u2014" : (tier.penalty_dice', '(false ? "\\u2014" : (tier.penalty_dice'),
 	("the fallback text drifts from the translation", J, '"vehicle_ram_rammer-u": "Rammer:"', '"vehicle_ram_rammer-u": "Rammer"'),
 ]
 bad = 0

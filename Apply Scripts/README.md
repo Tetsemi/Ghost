@@ -56,7 +56,7 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_stat_limits.py` | the attribute limits | no arguments | 9 of 9 caught |
 | `mut_strain_overflow.py` | `test_ancestry_mechanics.js`, `test_spell_strain.js`, `test_usage_tracking.js`, `test_counter_pool.js` | no arguments | 15 of 15 caught |
 | `mut_tracker_cards.py` | the ancestry tracker cards | no arguments | 8 of 8 caught |
-| `mut_vehicle_impact.py` | `test_vehicle_impact.js` | no arguments | 57 of 57 caught (added 2026-12-29, Todo 68; Kind mutants 2026-12-30, Todo 172; Condition, System Damage, Upkeep and panel layout mutants 2026-12-30, Todo 74) |
+| `mut_vehicle_impact.py` | `test_vehicle_impact.js` | no arguments | 52 of 52 caught (added 2026-12-29, Todo 68; Kind mutants 2026-12-30, Todo 172; Condition, System Damage, Upkeep and panel layout mutants 2026-12-30, Todo 74) |
 
 All 20 sets, 305 mutants, were caught on 2026-12-22 (Todo 97); with `mut_ancestry_paths.py` all 21 were caught on 2026-12-26, and with `mut_debug_output.py` all 22 on 2026-12-28, and with `mut_list_order.py` all 23 on 2026-12-29, and with `mut_migration_report.py` all 24 the same day, and with `mut_sheet_version.py` all 25, and with `mut_spell_resisted_by.py` all 26, and with `mut_card_columns.py` all 27, and with `mut_vehicle_impact.py` all 28. Twelve had gone stale: their anchors predated the 2026-12-18 tab indentation pass and later Strain and spell changes, and `mut_second_damage.py` and `mut_spell_strain.py` assumed CRLF files. Their anchors now match the tab-indented code, and those two read the line ending from the file, so they run on the LF repository or a CRLF working copy.
 

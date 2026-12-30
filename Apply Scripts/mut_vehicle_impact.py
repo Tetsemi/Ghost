@@ -60,6 +60,7 @@ MUTANTS = [
 	("the HP input loses to the .flex-cell width again", C, '.ui-dialog .tab-content .charsheet .flex-cell input[type="text"].sheet-vehicle-hp-input {', '.ui-dialog .tab-content .charsheet .sheet-vehicle-hp-input {'),
 	("a Wreck keeps its rated Speed", H, 'speed_drop: 0, immobile: true, crash_as: "critical" }', 'speed_drop: 0, immobile: false, crash_as: "critical" }'),
 	("a Wreck Crashes at its rated Speed", H, 'const moving = tier && tier.immobile ? vehicleConditionDataMap.condition.tiers.find((x) => x.key === tier.crash_as) : tier;', 'const moving = tier && tier.immobile ? null : tier;'),
+	("the preset maximum HP is plain text again", H, '<input type="text" class="sheet-vehicle-hp-input" name="attr_vehicle_hp_max_display_mdr" readonly/>', '<span name="attr_vehicle_hp_max_display_mdr"></span>'),
 	("a Wreck can Ram", H, '\t\tif (kind === "ram" && tier && tier.immobile) {', '\t\tif (kind === "ram" && false) {'),
 	("a Wreck shows 0 penalty dice", H, '(immobile ? "\\u2014" : (tier.penalty_dice', '(false ? "\\u2014" : (tier.penalty_dice'),
 	("the fallback text drifts from the translation", J, '"vehicle_ram_rammer-u": "Rammer:"', '"vehicle_ram_rammer-u": "Rammer"'),

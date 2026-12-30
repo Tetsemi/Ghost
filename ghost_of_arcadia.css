@@ -14282,9 +14282,12 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 /* condition badge colours */
 .ui-dialog .tab-content .charsheet .sheet-vcond-label { font-size: var(--cs_font_size_xs); }
 
-/* HP tracker inline inputs */
-.ui-dialog .tab-content .charsheet .sheet-vehicle-hp-input {
-	width: 24px;
+/* HP tracker inline inputs: 26px, the width the manual row's two inputs already took by sharing the cell. Named as
+   the .flex-cell text input rule is, so this outranks its width: 100% (a preset row has one input beside the maximum,
+   which that rule widened to 38px, pushing "/40" right; 2026-12-30). */
+.ui-dialog .tab-content .charsheet .flex-cell input[type="text"].sheet-vehicle-hp-input {
+	flex: 0 0 auto;
+	width: 26px;
 	text-align: center;
 }
 .ui-dialog .tab-content .charsheet .sheet-vehicle-hp-sep {

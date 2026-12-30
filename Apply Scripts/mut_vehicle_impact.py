@@ -57,6 +57,7 @@ MUTANTS = [
 	("a preset row never writes its kind", H, '[prefix + "vehicle_kind_display_mdr"]:       data ? tr(`vehicle_kind_${data.category}-u`)', '[prefix + "vehicle_kind_shown_mdr"]:       data ? tr(`vehicle_kind_${data.category}-u`)'),
 	("a readout becomes typeable", H, '<input type="text" name="attr_vehicle_kind_display_mdr" readonly/>', '<input type="text" name="attr_vehicle_kind_display_mdr"/>'),
 	("the System Damage card prints the placeholder", H, "<tr><td class=\"template_label\" colspan=\"2\">{{computed::systext}}</td></tr>", "<tr><td class=\"template_label\" colspan=\"2\">{{systext}}</td></tr>"),
+	("the HP input loses to the .flex-cell width again", C, '.ui-dialog .tab-content .charsheet .flex-cell input[type="text"].sheet-vehicle-hp-input {', '.ui-dialog .tab-content .charsheet .sheet-vehicle-hp-input {'),
 	("the fallback text drifts from the translation", J, '"vehicle_ram_rammer-u": "Rammer:"', '"vehicle_ram_rammer-u": "Rammer"'),
 ]
 bad = 0

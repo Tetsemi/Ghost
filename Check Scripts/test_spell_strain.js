@@ -115,7 +115,7 @@ const cardStrain = (s, k) => (STARTED[0] ? STARTED[0].str : "");
       .replace(/\[\[0 \+ @\{[^}]*strain_mdr\} \+ @\{[^}]*strain_penalty[^}]*\}\]\]/, `[[${expr}]]`);
     const none = { valid: true, hasCost: false, rollExpr: "0" };
     /* The preset scope also carries the per-spell roll note (2026-12-13, test_spell_roll_note.js): one field, after the damage fields and before the Strain-left ones. */
-    const noteStr = s === "preset" ? ` {{spellnote=@{${p}spellpreset_roll_note_mdr}}}` : "";
+    const noteStr = s === "preset" ? ` {{spellnote=@{${p}spellpreset_roll_note_mdr}}} {{spellnotelabel=@{${p}spellpreset_roll_note_label_mdr}}}` : "";
     eq(`D1 ${s}:${k} with no cost is the old string with the row prefix`, W.buildSpellCastString(s, k, p, none, { max: 10 }), norm("0") + noteStr);
     const cost = W.spellStrainCost("1d4", "1");
     eq(`D2 ${s}:${k} with a cost adds only the two Remaining Strain fields`, W.buildSpellCastString(s, k, p, cost, { max: 10 }), `${norm("0 + 1d4 + 1")}${noteStr} {{spellstrain_left=[[0]]}} {{spellstrain_max=[[10]]}}`);

@@ -78,7 +78,7 @@ schools.forEach((sc) => {
     /* A blank duration, range, resistance or type may carry <field>_text_key, the Guide's own wording (Todo 25 and 91): exactly when the
        field is blank and the Guide prints something for it other than "None", and its translation is that text (D11). */
     const textKeys = ["duration", "range", "resistance", "type"].filter((f) => e[`${f}_text_key`] !== undefined).map((f) => `${f}_text_key`);
-    eq(`D3 ${key} carries the canonical field set`, Object.keys(e).filter((f) => !textKeys.includes(f)).sort(), key === "pressure_vault" ? LIVE_FIELDS.concat("roll_note_key").sort() : LIVE_FIELDS);
+    eq(`D3 ${key} carries the canonical field set`, Object.keys(e).filter((f) => !textKeys.includes(f)).sort(), key === "pressure_vault" ? LIVE_FIELDS.concat("roll_note_key", "roll_note_label_key").sort() : LIVE_FIELDS);
     ["duration", "range", "resistance", "type"].forEach((f) => {
       const guide = c.pdf_text && c.pdf_text[f];
       const wantKey = e[f] === "" && guide && guide !== "None";

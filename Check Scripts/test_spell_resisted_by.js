@@ -35,6 +35,7 @@ printing.forEach((cls) => {
 	const b = templates.find(([c]) => c === cls)[1];
 	check(`M2 ${cls}: one balanced block`, (b.match(/\{\{#resistedby\}\}/g) || []).length === 1 && (b.match(/\{\{\/resistedby\}\}/g) || []).length === 1);
 	const blk = (b.match(/\{\{#resistedby\}\}([\s\S]*?)\{\{\/resistedby\}\}/) || [])[1] || "";
+	check(`M3 ${cls}: the spell note row sits above it (Kameron, 2026-12-29)`, b.indexOf("{{#spellnote}}") >= 0 && b.indexOf("{{#spellnote}}") < b.indexOf("{{#resistedby}}"));
 	check(`M2 ${cls}: the row has the Resisted by label and prints the value once`, /<td class="template_label" data-i18n="spell_resisted_by-u">Resisted by:<\/td>/.test(blk) && (blk.match(/\{\{resistedby\}\}/g) || []).length === 1, blk.trim().slice(0, 120));
 });
 

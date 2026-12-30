@@ -13,7 +13,9 @@
  *                 attr the row declares; no manual cast string carries one
  *   T  translation  the key exists, is not empty and carries no character the roll string would treat as syntax;
  *                 translation.json stays strictly alphabetical and unique
- *   D  data       exactly one live spell carries roll_note_key (Pressure Vault), and its key resolves
+ *   D  data       exactly one live spell carries roll_note_key (Pressure Vault), and its key resolves; every note has a
+ *                 roll_note_label_key, its label on the card (2026-12-29, Todo 170: the note is a label and value row, above
+ *                 the Resisted by row)
  *   B  base       a spell with a note gives the text, every other spell gives an empty string
  *   A  apply      applying Pressure Vault writes the note, and re-applying a spell without one clears it
  *   R  reconcile  a stored row of a spell with no note is not stale because it lacks the attr; a Pressure Vault row stored
@@ -65,7 +67,9 @@ check("M1 and is a hidden input, which is what a roll string reads", new RegExp(
     eq(`M2 ${cls}: the value is printed once`, (body.match(/\{\{spellnote\}\}/g) || []).length, 1);
     const blk = body.match(/\{\{#spellnote\}\}([\s\S]*?)\{\{\/spellnote\}\}/);
     /* The attack card sets white-space: nowrap on every label cell but a template_label_wrap one, so a long note widens the card and clips in a narrow chat pane. */
-    if (cls === "sheet-rolltemplate-coc-attack-1-noimpale") check(`M2 ${cls}: the note cell wraps`, /<td class="template_label template_label_wrap" colspan="2">\{\{spellnote\}\}<\/td>/.test(body));
+    /* a label and value row like every other row: the note's label in the label column, the note in the value column (Kameron, 2026-12-29, Todo 170) */
+    check(`M2 ${cls}: the note is a label and value row`, !!blk && /<td class="template_label">\{\{spellnotelabel\}\}<\/td>\s*<td class="template_value">\{\{spellnote\}\}<\/td>/.test(blk[1]), blk && blk[1]);
+    check(`M2 ${cls}: the note sits above the Resisted by row`, body.indexOf("{{#spellnote}}") < body.indexOf("{{#resistedby}}"));
     check(`M2 ${cls}: the block is one balanced table row`, !!blk && (blk[1].match(/<tr>/g) || []).length === 1 && (blk[1].match(/<\/tr>/g) || []).length === 1, blk && blk[1]);
   });
 }
@@ -117,6 +121,7 @@ say("module loaded and evaluated without error");
     eq(`C1 preset ${kind}: one {{spellnote=…}}`, m.length, 1);
     check(`C1 preset ${kind}: it reads the row's own note attr`, m.length === 1 && m[0][1] === pre + ATTR, m[0] && m[0][1]);
     check(`C1 preset ${kind}: the attr is one the row declares`, declared(preset, ATTR) === 1);
+    check(`C1 preset ${kind}: the note's label reads the row's own label attr, which the row declares`, s.includes(`{{spellnotelabel=@{${pre}spellpreset_roll_note_label_mdr}}}`) && declared(preset, "spellpreset_roll_note_label_mdr") === 1);
     const man = W.buildSpellCastString("manual", kind, "repeating_spellsmdr_-r1_", cost, { max: 0 });
     check(`C2 manual ${kind}: no note`, !/spellnote/.test(man));
   });
@@ -132,6 +137,8 @@ const SDM = W.spellDataMap;
   Object.keys(SDM).forEach((sc) => Object.entries(SDM[sc]).forEach(([k, d]) => { if (d.roll_note_key) carrying.push(`${sc}:${k}${d.retired ? " (retired)" : ""}`); }));
   eq("D1 exactly one spell carries roll_note_key, and it is live Pressure Vault", carrying, ["magic_alteration:pressure_vault"]);
   eq("D1 its key is the one the translation holds", SDM.magic_alteration.pressure_vault.roll_note_key, KEY);
+  /* every note has a label, so the card reads it as a label and value row (Todo 170) */
+  Object.keys(SDM).forEach((sc) => Object.entries(SDM[sc]).forEach(([k, d]) => { if (d.roll_note_key) check(`D2 ${sc}:${k} has a roll_note_label_key that resolves`, !!(d.roll_note_label_key && TRANS[d.roll_note_label_key]), d.roll_note_label_key); }));
   eq("D2 Pressure Vault still has a blank Type and the engaged-or-self Range, which is why it needs the note", [SDM.magic_alteration.pressure_vault.type, SDM.magic_alteration.pressure_vault.range], ["", "self_or_engaged"]);
 }
 
@@ -160,9 +167,10 @@ const SDM = W.spellDataMap;
   STORE = { magic_alteration_mdr: "40" }; WRITES = [];
   W.applySpellPreset(p, "magic_alteration", "pressure_vault", () => {});
   eq("A1 applying Pressure Vault writes the note", STORE[p + ATTR], TRANS[KEY]);
+  eq("A1 and its label", [STORE[p + "spellpreset_roll_note_label_mdr"], TRANS["spell_alt_pressure_vault_roll_note_label-u"]], [TRANS["spell_alt_pressure_vault_roll_note_label-u"], "Contested:"]);
   const other = Object.keys(SDM.magic_alteration).find((k) => k !== "pressure_vault" && !SDM.magic_alteration[k].retired);
   W.applySpellPreset(p, "magic_alteration", other, () => {});
-  eq(`A2 re-applying ${other}, which has none, clears it`, STORE[p + ATTR], "");
+  eq(`A2 re-applying ${other}, which has none, clears it`, [STORE[p + ATTR], STORE[p + "spellpreset_roll_note_label_mdr"]], ["", ""]);
 }
 
 /* ── R. reconcile ───────────────────────────────────────────────────── */

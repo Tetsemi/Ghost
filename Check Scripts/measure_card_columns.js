@@ -73,6 +73,7 @@ const SCEN=[
 	S("strain + damage","coc-dice-roll",{name:"Smartshot - Strain",diceroll:2,damage:4,spellstrain_left:15,spellstrain_max:23}),
 	S("uncontested + resisted by","coc-dice-roll",{name:"Spirit Trace - Strain",diceroll:2,resistedby:"POW if directly targeting an unwilling spirit / concealment as applicable",spellstrain_left:15,spellstrain_max:23}),
 	S("targeted + resisted by","coc-attack-1-noimpale",{name:"Wardstrike",success:75,hard:37,extreme:15,roll1:40,damage:5,resistedby:"Normal defense",strain:2,spellstrain_left:13,spellstrain_max:23,bonusbtn:BTN}),
+	S("targeted + note + resisted by","coc-attack-1-noimpale",{name:"Pressure Vault",success:0,hard:0,extreme:0,roll1:27,damage:0,strain:5,spellstrain_left:0,spellstrain_max:22,spellnotelabel:"Contested:",spellnote:"Contested if hostile.",resistedby:"STR (offensive use only)",bonusbtn:BTN}),
 	S("minion defence","coc-miniondef",{name:"Minion",defence:30}),
 	S("bonus/penalty dice","coc-bp-dice-roll",{name:"Bonus Die",diceroll:5}),
 	S("body hit location","coc-body-hit-loc",{roll1:12})

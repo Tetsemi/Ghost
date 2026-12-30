@@ -18,7 +18,9 @@ H = [  # (name, html pattern, replacement, expected check prefix)
  ("base writes a space for no note", '(tr(data.roll_note_key) || "") : "",', '(tr(data.roll_note_key) || "") : " ",', "B2"),
  ("base drops an unresolved key", '(tr(data.roll_note_key) || "") : "",', '(tr(data.roll_note_key) !== data.roll_note_key ? tr(data.roll_note_key) : "") : "",', "B4"),
  ("data key removed from Pressure Vault", '\t\t\troll_note_key: "spell_alt_pressure_vault_roll_note-u",\n', "", "D1"),
- ("preset scope loses its note attr", '\t\tnote: "spellpreset_roll_note_mdr",\n', "", "C1"),
+ ("preset scope loses its note attr", 'note: "spellpreset_roll_note_mdr", noteLabel:', 'noteLabel:', "C1"),
+ ("preset scope loses its note label attr", ', noteLabel: "spellpreset_roll_note_label_mdr",', ',', "C1"),
+ ("Pressure Vault loses its note label", '\t\t\troll_note_label_key: "spell_alt_pressure_vault_roll_note_label-u",\n', "", "D2"),
  ("manual scope gains a note attr", '\t\tlabel2: (p, opts) => "^{spell_damage2-u}" + (opts && opts.type2 ? ` (${opts.type2})` : ""),\n', '\t\tlabel2: (p, opts) => "^{spell_damage2-u}" + (opts && opts.type2 ? ` (${opts.type2})` : ""),\n\t\tnote: "spellpreset_roll_note_mdr",\n', "C2"),
  ("uncontested string drops the note", '${dmg} ${dmg2} ${dmg2Label}${note}${extras}`;', '${dmg} ${dmg2} ${dmg2Label}${extras}`;', "C1"),
  ("attack string drops the note", '{{strain=[[${cost.rollExpr}]]}}${note}${extras}`;', '{{strain=[[${cost.rollExpr}]]}}${extras}`;', "C1"),
@@ -26,7 +28,7 @@ H = [  # (name, html pattern, replacement, expected check prefix)
  ("Strain card stops printing the note", None, None, "M2"),
  ("attack card stops printing the note", None, None, "M2"),
  ("block left unbalanced", None, None, "M2"),
- ("attack card note cell loses its wrap class", '<td class="template_label template_label_wrap" colspan="2">{{spellnote}}</td>', '<td class="template_label" colspan="2">{{spellnote}}</td>', "M2"),
+ ("the attack card's note goes back to one full-width cell (Todo 170)", '\t\t\t\t<td class="template_label">{{spellnotelabel}}</td>\n\t\t\t\t<td class="template_value">{{spellnote}}</td>\n\t\t\t</tr>\n\t\t{{/spellnote}}\n\t\t{{#resistedby}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" data-i18n="spell_resisted_by-u">Resisted by:</td>\n\t\t\t\t<td class="template_value">{{resistedby}}</td>\n\t\t\t</tr>\n\t\t{{/resistedby}}\n\t\t{{#strainnote}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" colspan="2">{{strainnote}}</td>\n\t\t\t</tr>\n\t\t{{/strainnote}}\n\n\t\t{{#bonusbtn}}', '\t\t\t\t<td class="template_label" colspan="2">{{spellnote}}</td>\n\t\t\t</tr>\n\t\t{{/spellnote}}\n\t\t{{#resistedby}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" data-i18n="spell_resisted_by-u">Resisted by:</td>\n\t\t\t\t<td class="template_value">{{resistedby}}</td>\n\t\t\t</tr>\n\t\t{{/resistedby}}\n\t\t{{#strainnote}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" colspan="2">{{strainnote}}</td>\n\t\t\t</tr>\n\t\t{{/strainnote}}\n\n\t\t{{#bonusbtn}}', "M2"),
 ]
 T = [  # translation mutants
  ("note text carries a brace", '"Contested if hostile."', '"{Contested} if hostile."', "T1"),

@@ -49,8 +49,8 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_spell_pick_refund.py` | `test_spell_migration.js` | `<repo>` | 14 of 14 caught |
 | `mut_spell_preview.py` | `test_spell_preview.js` | no arguments | 28 of 28 caught (three yielding mutants added 2026-12-29, Todo 168) |
 | `mut_spell_range_cell.py` | `test_spell_range_cell.js` | `<repo>` | 23 of 23 caught (three for the Guide's wording and the new cells added 2026-12-29, Todo 25 and 91) |
-| `mut_spell_resisted_by.py` | `test_spell_resisted_by.js` | no arguments | 6 of 6 caught (added 2026-12-29, Todo 170) |
-| `mut_spell_roll_note.py` | `test_spell_roll_note.js` | `<repo>` | 19 of 19 caught |
+| `mut_spell_resisted_by.py` | `test_spell_resisted_by.js` | no arguments | 7 of 7 caught (added 2026-12-29, Todo 170) |
+| `mut_spell_roll_note.py` | `test_spell_roll_note.js` | `<repo>` | 21 of 21 caught (the note's label and layout, 2026-12-29, Todo 170) |
 | `mut_spell_strain.py` | `test_spell_strain.js` | `<html> <translation.json>` | 21 of 21 caught |
 | `mut_stat_limits.py` | the attribute limits | no arguments | 9 of 9 caught |
 | `mut_strain_overflow.py` | `test_ancestry_mechanics.js`, `test_spell_strain.js`, `test_usage_tracking.js`, `test_counter_pool.js` | no arguments | 15 of 15 caught |

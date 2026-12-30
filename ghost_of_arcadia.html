@@ -68594,8 +68594,8 @@ const vehicleImpactDataMap = {
    current HP, as a percent of maximum, does not exceed is its Condition (0 HP is Wrecked). A tier's penalty_dice go on
    every Drive or Pilot roll, and speed_drop lowers the rated Speed that many steps of speed_order, to a minimum of
    Slow. name_key is the short label the row's Condition column shows, card_key the full name a card prints. An
-   immobile tier (Wrecked) cannot travel or be driven, so it has no current Speed, penalty dice or Ram; it Crashes at
-   the Speed of its crash_as tier, the last it could move at (Kameron, 2026-12-30).
+   immobile tier (Wrecked) cannot travel or be driven, so it has no current Speed, penalty dice, Ram or Crash: the Crash
+   from the hit that Wrecked a moving vehicle is rolled before it reaches 0 HP (Kameron, 2026-12-30).
    system_damage.results is the System Failure table, rolled on system_damage.die. An Unmaintained vehicle, one
    whose Monthly Upkeep went unpaid, takes upkeep.unmaintained_penalty_dice on its first Drive or Pilot roll each
    Scene. */
@@ -68603,7 +68603,7 @@ const vehicleConditionDataMap = {
 	condition: {
 		speed_order: [ "slow", "standard", "fast", "rapid" ],
 		tiers: [
-			{ key: "wrecked", name_key: "vehicle_condition_wrecked-u", card_key: "vehicle_condition_wrecked-u", max_pct: 0, penalty_dice: 0, speed_drop: 0, immobile: true, crash_as: "critical" },
+			{ key: "wrecked", name_key: "vehicle_condition_wrecked-u", card_key: "vehicle_condition_wrecked-u", max_pct: 0, penalty_dice: 0, speed_drop: 0, immobile: true },
 			{ key: "critical", name_key: "vehicle_condition_critical-u", card_key: "vehicle_condition_critical-u", max_pct: 25, penalty_dice: 2, speed_drop: 2 },
 			{ key: "heavily_damaged", name_key: "vehicle_condition_heavily_damaged-u", card_key: "vehicle_condition_heavily_damaged_full-u", max_pct: 50, penalty_dice: 1, speed_drop: 1 },
 			{ key: "operational", name_key: "vehicle_condition_operational-u", card_key: "vehicle_condition_operational-u", max_pct: 100, penalty_dice: 0, speed_drop: 0 }
@@ -83106,12 +83106,12 @@ const buildVehicleRamString = (title, skill, note, cond, unmaint) => {
 		+ `{{roll1=[[1d100]]}} {{ram=1}} ${cases} {{ramnote=${note}}}` + (cond ? ` {{ramcond=${cond}}}` : "") + (unmaint ? ` {{ramunmaint=${unmaint}}}` : "");
 };
 
-const buildVehicleCrashString = (title, speedKey, ratedKey, wreckNote) => {
+const buildVehicleCrashString = (title, speedKey, ratedKey) => {
 	const cr = vehicleImpactDataMap.crash;
 	const mod = cr.speed_mod[speedKey];
 	const dice = cr.tiers.map((t) => (t.vehicle ? `{{crashv${t.key}=[[${t.vehicle}]]}} ` : "") + `{{crasho${t.key}=[[${t.occupants}]]}}` + (t.fire === "roll" ? ` {{crashf${t.key}=[[${t.fire_die}]]}}` : "")).join(" ");
 	return `&{template:coc-vehicleattack} {{name=${title}}} {{modifier=[[0]]}} {{crash=1}} {{crashroll=[[${cr.crash_die} + ${mod}]]}} `
-		+ `{{crashspeed=${tr(`vehicle_speed_${speedKey}-u`)} (+${mod})${ratedKey ? `, ${tr("vehicle_crash_speed_rated-u").replace("{rated}", tr(`vehicle_speed_${ratedKey}-u`))}` : ""}${wreckNote ? `; ${wreckNote}` : ""}}} {{crashtier=[[0]]}} {{crashvehicle=[[0]]}} {{crashocc=[[0]]}} {{crashceiling=[[0]]}} {{crashfire=[[0]]}} ${dice}`;
+		+ `{{crashspeed=${tr(`vehicle_speed_${speedKey}-u`)} (+${mod})${ratedKey ? `, ${tr("vehicle_crash_speed_rated-u").replace("{rated}", tr(`vehicle_speed_${ratedKey}-u`))}` : ""}}} {{crashtier=[[0]]}} {{crashvehicle=[[0]]}} {{crashocc=[[0]]}} {{crashceiling=[[0]]}} {{crashfire=[[0]]}} ${dice}`;
 };
 
 const rollVehicleImpact = (scopeKey, kind, eventInfo) => {
@@ -83141,9 +83141,9 @@ const rollVehicleImpact = (scopeKey, kind, eventInfo) => {
 			});
 			return;
 		}
-		if (kind === "ram" && tier && tier.immobile) {
-			dbgValue("rollVehicleImpact", "ram refused, immobile", tier.key);
-			startRoll(`&{template:coc-dice-roll} {{name=${title}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${tr("vehicle_ram_immobile-u")}}}`, (r) => { finishRoll(r.rollId); });
+		if ((kind === "ram" || kind === "crash") && tier && tier.immobile) {
+			dbgValue("rollVehicleImpact", `${kind} refused, immobile`, tier.key);
+			startRoll(`&{template:coc-dice-roll} {{name=${title}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${tr(`vehicle_${kind}_immobile-u`)}}}`, (r) => { finishRoll(r.rollId); });
 			return;
 		}
 		if (kind === "ram") {
@@ -83168,16 +83168,14 @@ const rollVehicleImpact = (scopeKey, kind, eventInfo) => {
 		}
 		const ratedKey = vehicleSpeedKey(v[p + sc.speed]);
 		/* Volume II: a Crash uses the Speed after Condition reductions (Todo 74) */
-		/* a Wreck Crashes at the Speed of its crash_as tier, the last it could move at (Kameron, 2026-12-30) */
-		const moving = tier && tier.immobile ? vehicleConditionDataMap.condition.tiers.find((x) => x.key === tier.crash_as) : tier;
-		const speedKey = vehicleCurrentSpeed(ratedKey, moving);
+		const speedKey = vehicleCurrentSpeed(ratedKey, tier);
 		if (!speedKey) {
 			dbgValue("rollVehicleImpact", "crash refused, no Speed", v[p + sc.speed]);
 			startRoll(`&{template:coc-dice-roll} {{name=${title}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${tr("vehicle_crash_no_speed-u")}}}`, (r) => { finishRoll(r.rollId); });
 			return;
 		}
 		const hpMax = num(v[p + sc.hpMax]);
-		const str = buildVehicleCrashString(title, speedKey, speedKey !== ratedKey ? ratedKey : "", tier && tier.immobile ? tr("vehicle_crash_speed_wrecked-u") : "");
+		const str = buildVehicleCrashString(title, speedKey, speedKey !== ratedKey ? ratedKey : "");
 		dbgValue("rollVehicleImpact", "crash", { speedKey, hpMax }, str);
 		startRoll(str, (r) => {
 			const tier = vehicleCrashTier(result(r, "crashroll"));

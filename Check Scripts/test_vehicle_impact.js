@@ -146,7 +146,7 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	eq("C2 tiers by modified roll", [1, 3, 4, 6, 7, 9, 10, 16].map(tierAt), ["minor", "minor", "moderate", "moderate", "severe", "severe", "catastrophic", "catastrophic"]);
 	const crash = (speed, face, hp) => {
 		FACE = face;
-		seed({ [P("preset") + "vehicle_name_display_mdr"]: "Cargo Van", [P("preset") + "vehicle_speed_mdr"]: speed, [P("preset") + "vehicle_hp_max_mdr"]: String(hp) });
+		seed({ [P("preset") + "vehicle_name_display_mdr"]: "Cargo Van", [P("preset") + "vehicle_speed_mdr"]: speed, [P("preset") + "vehicle_hp_current"]: String(hp), [P("preset") + "vehicle_hp_max_mdr"]: String(hp) });
 		click("preset", "crash");
 		return last();
 	};
@@ -163,7 +163,7 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	r = crash("rapid", 4, 41);
 	eq("C9 Catastrophic: Wrecked, 3d10 to occupants, fire starts", r.comp, { crashtier: TRANS["vehicle_crash_catastrophic-u"], crashvehicle: TRANS["vehicle_crash_wrecked-u"], crashocc: 12, crashceiling: TRANS["vehicle_crash_none-u"], crashfire: TRANS["vehicle_crash_fire_auto-u"] });
 	FACE = 3;
-	seed({ [P("manual") + "vehicle_name_mdr"]: "Skiff", [P("manual") + "vehicle_speed_manual"]: "Fast", [P("manual") + "vehicle_hp_max_manual"]: "30" });
+	seed({ [P("manual") + "vehicle_name_mdr"]: "Skiff", [P("manual") + "vehicle_speed_manual"]: "Fast", [P("manual") + "vehicle_hp_current_manual"]: "30", [P("manual") + "vehicle_hp_max_manual"]: "30" });
 	click("manual", "crash");
 	r = last();
 	check("C10 a manual row's typed Speed sets the modifier", r.str.includes("{{crashroll=[[1d10 + 4]]}}"), r.str);
@@ -250,6 +250,24 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	const init = (worker.match(/const initializeSheetOnOpen = [\s\S]*?\n};/) || [""])[0].replace(/\/\*[\s\S]*?\*\//g, "");
 	check("V12 the on-open init calls recalcVehicleConditions and recalcVehicleUpkeepTotal", /\brecalcVehicleConditions\(\)/.test(init) && /\brecalcVehicleUpkeepTotal\(\)/.test(init));
 	SECTIONS = {};
+	/* A Wreck cannot travel or be driven (Volume II; Kameron, 2026-12-30) */
+	eq("V12b the Wrecked tier is immobile, and the only one", [T("wrecked").immobile, VC.condition.tiers.filter((x) => x.immobile).map((x) => x.key)], [true, ["wrecked"]]);
+	seed({ [G + "vehicle_hp_current"]: "0", [G + "vehicle_hp_max_mdr"]: "40", [G + "vehicle_speed_mdr"]: "fast" });
+	W.refreshVehicleCondition("preset", G);
+	eq("V12c a Wrecked preset row: Immobile in the panel and the Speed column, no dice", [STORE[G + "vehicle_condition_mdr"], STORE[G + "vehicle_speed_current_mdr"], STORE[G + "vehicle_speed_shown_mdr"], STORE[G + "vehicle_penalty_dice_mdr"]],
+		[TRANS["vehicle_condition_wrecked-u"], TRANS["vehicle_speed_immobile-u"], TRANS["vehicle_speed_immobile-u"], "\u2014"]);
+	seed({ [Mn + "vehicle_hp_current_manual"]: "0", [Mn + "vehicle_hp_max_manual"]: "30", [Mn + "vehicle_speed_manual"]: "Rapid" });
+	W.refreshVehicleCondition("manual", Mn);
+	eq("V12d a Wrecked manual row: Immobile, no dice", [STORE[Mn + "vehicle_speed_current_mdr"], STORE[Mn + "vehicle_penalty_dice_mdr"]], [TRANS["vehicle_speed_immobile-u"], "\u2014"]);
+	FACE = 3;
+	seed({ [G + "vehicle_name_display_mdr"]: "Van", [G + "vehicle_skill_val_mdr"]: "50", [G + "vehicle_hp_current"]: "0", [G + "vehicle_hp_max_mdr"]: "40" });
+	click("preset", "ram");
+	let w = last();
+	check("V12e a Wrecked vehicle's Ram posts a refusal that rolls nothing", /coc-dice-roll/.test(w.str) && w.str.includes("{{norolled=1}}") && w.str.includes(TRANS["vehicle_ram_immobile-u"]) && !/roll1=/.test(w.str) && w.f === 1, w.str);
+	seed({ [G + "vehicle_name_display_mdr"]: "Van", [G + "vehicle_speed_mdr"]: "rapid", [G + "vehicle_hp_current"]: "0", [G + "vehicle_hp_max_mdr"]: "40" });
+	click("preset", "crash");
+	w = last();
+	check("V12f a Wrecked vehicle's Crash posts a refusal that rolls nothing (Kameron, 2026-12-30: a Wreck has already stopped)", /coc-dice-roll/.test(w.str) && w.str.includes("{{norolled=1}}") && w.str.includes(TRANS["vehicle_crash_immobile-u"]) && !/crashroll=/.test(w.str) && w.f === 1, w.str);
 	/* Ram and Crash read the Condition */
 	FACE = 4;
 	seed({ [G + "vehicle_name_display_mdr"]: "Van", [G + "vehicle_skill_val_mdr"]: "50", [G + "vehicle_category_mdr"]: "ground", [G + "vehicle_hp_current"]: "10", [G + "vehicle_hp_max_mdr"]: "40", [G + "vehicle_unmaintained"]: "1" });
@@ -303,6 +321,7 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	/* The .flex-cell text input rule sets width: 100% at (0,5,1); a preset row's one HP input beside its maximum took the
 	   cell's spare room under it (38px) and pushed "/40" right, 2026-12-30 */
 	check("V23b the HP inputs are 26px on both row kinds, by a rule that outranks the .flex-cell input width", /\.flex-cell input\[type="text"\]\.sheet-vehicle-hp-input \{[^}]*flex: 0 0 auto;[^}]*width: 26px;/.test(css) && /class="sheet-vehicle-hp-input" name="attr_vehicle_hp_current"/.test(section("repeating_vehiclegear")) && /class="sheet-vehicle-hp-input" name="attr_vehicle_hp_max_manual"/.test(section("repeating_vehiclemanual")));
+	check("V23c a preset row's maximum HP is a readonly box of the same class as the manual row's, so the two cells match", /class="sheet-vehicle-hp-input" name="attr_vehicle_hp_current" value="0"\/>\s*<span class="sheet-vehicle-hp-sep">\/<\/span>\s*<input type="text" class="sheet-vehicle-hp-input" name="attr_vehicle_hp_max_display_mdr" readonly\/>/.test(section("repeating_vehiclegear")) && !/<span name="attr_vehicle_hp_max_display_mdr">/.test(html));
 	const tpl = (html.match(/<rolltemplate class="sheet-rolltemplate-coc-vehicleattack">([\s\S]*?)<\/rolltemplate>/) || [])[1] || "";
 	check("V24 the card prints the Ram Condition and Unmaintained rows", /\{\{#ramcond\}\}[\s\S]*?\{\{ramcond\}\}[\s\S]*?\{\{\/ramcond\}\}/.test(tpl) && /\{\{#ramunmaint\}\}[\s\S]*?\{\{ramunmaint\}\}[\s\S]*?\{\{\/ramunmaint\}\}/.test(tpl));
 	const sd = (tpl.match(/\{\{#sysdmg\}\}[\s\S]*?\{\{\/sysdmg\}\}/) || [""])[0];

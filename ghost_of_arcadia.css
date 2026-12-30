@@ -14163,7 +14163,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .vehicle-hp          { width: 60px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vehicle-dr          { width: 30px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vehicle-defense     { width: 50px; text-align: center; }
-.ui-dialog .tab-content .charsheet .vehicle-speed       { width: 80px; text-align: center; }	/* 80, not 60, so the columns fill the row and "Slow (Std)" fits (2026-12-30) */
+.ui-dialog .tab-content .charsheet .vehicle-speed       { flex: 1 1 80px; min-width: 0; text-align: center; }	/* grows to fill the row, at least 80px so "Slow (Std)" fits (2026-12-30) */
 .ui-dialog .tab-content .charsheet .vehicle-handling    { width: 45px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vehicle-crew        { width: 40px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vehicle-hardpoints  { width: 35px; text-align: center; }
@@ -14173,8 +14173,17 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .vehicle-gunneryval  { width: 50px; position: relative; }
 .ui-dialog .tab-content .charsheet .vehicle-expand-cell { width: 22px; text-align: center; }														
 
+/* A vehicle row fills its .repitem (2026-12-30): .repitem is a flex row, so without this the row is a flex item as wide
+   as its columns, and the columns, not the section, set its width (20px short of the border at 796px, 2px past it at
+   816px). The Speed column grows to take the rest, in the header and every row alike. */
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] .repitem > .sheet-vehicle-row,
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclemanual"] .repitem > .sheet-vehicle-row {
+	flex: 1 1 auto;
+	min-width: 0;
+}
 /* vehicle rows — smaller text; the shared Gear row rule sets the rest */
 .ui-dialog .tab-content .charsheet .sheet-vehicle-header .flex-row,
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head,
 .ui-dialog .tab-content .charsheet .repeating_vehiclegear .flex-row,
 .ui-dialog .tab-content .charsheet .repeating_vehiclemanual .flex-row {
 	font-size: x-small;
@@ -14206,7 +14215,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclemanual"] input[type="checkbox"].sheet-vehicle-expand {
 	display: block;
 	position: relative;
-	left: 794px; /* sum of the column widths before the arrow cell */
+	left: calc(100% - 22px); /* over the arrow cell, the row's last 22px: the Speed column grows, so the columns before it have no fixed width */
 	width: 22px;
 	height: var(--cs_row_height);
 	margin: 0 0 calc(-1 * var(--cs_row_height)) 0;
@@ -14224,9 +14233,10 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* vehicle stat panel — individual stat group */
-/* The panel's lines (laid out 2026-12-30): one line of value cells, each a small label over a box, the same on preset
-   and manual rows; then the action buttons; then Notes. Fixed cell widths, so the cells sit in the same place on
-   every row. */
+/* The panel's lines (laid out 2026-12-30): a grid of value cells, then the action buttons, then Notes, the same on
+   preset and manual rows. The grid is the vehicle row's own design: a header .flex-row of centred labels over a
+   .flex-row of value cells, each a bordered .flex-cell, so the inputs, the select and the tick take the shared
+   .flex-cell rules. Fixed widths, with Skill taking the rest, so the cells sit in the same place on every row. */
 .ui-dialog .tab-content .charsheet .sheet-vehicle-stat-line {
 	display: flex;
 	flex: 1 1 100%;
@@ -14234,61 +14244,39 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	align-items: flex-end;
 	gap: 6px;
 }
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell {
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-grid {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
-	flex: 0 0 auto;
+	flex: 1 1 100%;
 	min-width: 0;
 }
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell .sheet-label,
-.ui-dialog .tab-content .charsheet .sheet-vehicle-notes-group .sheet-label {
-	color: var(--cs_disabled_text);
-	font-size: var(--cs_font_size_xs);
-	white-space: nowrap;
-}
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-grid .flex-row > .flex-cell { flex: 0 0 auto; min-width: 0; }
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-grid .flex-row > .sheet-vstat-skill { flex: 1 1 170px; }
 .ui-dialog .tab-content .charsheet .sheet-vstat-kind    { width: 100px; }
-.ui-dialog .tab-content .charsheet .sheet-vstat-skill   { width: 170px; }
 .ui-dialog .tab-content .charsheet .sheet-vstat-vs      { width: 45px; }
-.ui-dialog .tab-content .charsheet .sheet-vstat-speed   { width: 80px; }
-.ui-dialog .tab-content .charsheet .sheet-vstat-dice    { width: 70px; }
-.ui-dialog .tab-content .charsheet .sheet-vstat-upkeep  { width: 85px; }
-.ui-dialog .tab-content .charsheet .sheet-vstat-unmaint { width: 75px; }
-/* A value box: the readouts are readonly inputs of the attr the worker writes, so they draw as the row's boxes do; VS on
-   a manual row and Monthly Upkeep are typed. The Kind select (Todo 172) takes the same box, with no bottom margin
-   (Roll20's form styles give a select one). */
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell input.sheet-vehicle-stat-box,
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell select.sheet-vehicle-kind-select {
-	width: 100%;
-	height: var(--cs_row_height_xs);
-	margin: 0;
-	padding: 0 3px;
-	font-size: 12px;
+.ui-dialog .tab-content .charsheet .sheet-vstat-speed   { width: 90px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-dice    { width: 80px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-upkeep  { width: 100px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-unmaint { width: 85px; }
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-values .flex-cell input[type="text"] {
 	text-align: center;
-	border: 1px solid var(--cs_input_border);
-	box-sizing: border-box;
-	white-space: nowrap;
-	text-overflow: ellipsis;
 }
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell select.sheet-vehicle-kind-select {
-	text-align: left;
-}
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell input.sheet-vehicle-stat-check {
-	align-self: center;
-	height: var(--cs_row_height_xs);
+/* The Kind select fills its cell (Todo 172); the shared .flex-cell select rule sets the rest */
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-values .flex-cell select.sheet-vehicle-kind-select {
+	width: 100%;
 	margin: 0;
 }
-.ui-dialog .tab-content .charsheet .sheet-vehicle-notes-group {
-	align-items: flex-start;
-	padding-top: 2px;
-}
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-grid .flex-row > .sheet-vstat-notes { flex: 1 1 100%; }
 .ui-dialog .tab-content .charsheet .sheet-vehicle-notes-input {
-	flex: 1;
+	display: block;
 	min-height: 36px;
 	resize: vertical;
+	margin: 0;
 	padding: 2px 4px;
 	width: 100%;
 	box-sizing: border-box;
+	border: 1px solid var(--cs_input_border);
+	border-top: none;
 }
 
 /* condition badge colours */

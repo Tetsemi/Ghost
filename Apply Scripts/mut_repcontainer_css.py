@@ -21,6 +21,8 @@ MUTANTS = [
 	("the pharmaceutical Use button goes back through the fieldset", C, P + '.repcontainer[data-groupname="repeating_pharmagear"]' + USE, P + ".repeating_pharmagear" + USE, "U1 the pharmagear"),
 	("the Safehouse cells go back through the fieldset", C, P + '.repcontainer[data-groupname="repeating_safehouses"] .flex-cell,', P + ".repeating_safehouses .flex-cell,", "L1 the safehouses"),
 	("the Feature readouts go back through the fieldset", C, P + '.repcontainer[data-groupname="repeating_lifestylefeatures"] .flex-cell span,', P + ".repeating_lifestylefeatures .flex-cell span,", "L2 the lifestylefeatures"),
+	("a Weapons row selector through the fieldset comes back", C, P + ".sheet-weapon-block .flex-row {", P + ".sheet-weapon-block .flex-row,\n" + P + ".repeating_weaponsmdr .flex-row {", "D1"),
+	("the Inventory container rule comes back", C, P + ".sheet-gear-flex {", P + ".repeating_inventory-item { background-color: var(--cs_ui_element_bg); }\n" + P + ".sheet-gear-flex {", "D1"),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:

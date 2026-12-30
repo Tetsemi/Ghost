@@ -43,7 +43,7 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_debug_output.py` | `test_debug_output.js` | no arguments | 12 of 12 caught (added 2026-12-28, Todo 163) |
 | `mut_list_order.py` | `test_list_order.js` (the Todo 158 checks) | no arguments | 7 of 7 caught (added 2026-12-29, Todo 158) |
 | `mut_migration_report.py` | `test_migration_report.js` | no arguments | 8 of 8 caught (added 2026-12-29, Todo 140) |
-| `mut_repcontainer_css.py` | `test_repcontainer_css.js` | no arguments | 11 of 11 caught, each by the check it names (added 2026-12-30, Todo 177) |
+| `mut_repcontainer_css.py` | `test_repcontainer_css.js` | no arguments | 13 of 13 caught, each by the check it names (added 2026-12-30, Todo 177) |
 | `mut_sheet_version.py` | `test_sheet_version.js` | no arguments | 3 of 3 caught (added 2026-12-29, Todo 169) |
 | `mut_input_validity.py` | `test_input_validity.js` | `<repo>` | 8 of 8 caught |
 | `mut_second_damage.py` | `test_second_damage.js` | `<html> <translation.json>` | 12 of 12 caught |

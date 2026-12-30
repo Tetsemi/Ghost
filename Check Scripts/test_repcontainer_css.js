@@ -14,6 +14,8 @@
  *   U  the five Use buttons are full-size overlays through their .repcontainer
  *   L  the Safehouse, Lifestyle Feature and Amenity cells take the input colours, and the Feature and Amenity readouts
  *      0.85em, through their .repcontainer
+ *   D  no selector reaches through a .repeating_ class: the fieldset itself is styled only by the shared
+ *      fieldset[class^="repeating_"] reset, and rows through their .repcontainer
  *
  * Usage: node test_repcontainer_css.js ghost_of_arcadia.html
  */
@@ -72,6 +74,11 @@ const useSel = (s) => `${P}.repcontainer[data-groupname="repeating_${s}"] .sheet
 	const r = ruleWith(`${P}.repcontainer[data-groupname="repeating_${s}"] .flex-cell span`);
 	check(`L2 the ${s} readouts are 0.85em through their .repcontainer`, r.some((x) => x.decl.has("font-size: 0.85em")));
 });
+
+/* D. No selector through the hidden fieldset. */
+const dead = [];
+rules.forEach((r) => r.sels.forEach((s) => { if (/\.repeating_[a-z0-9_-]/i.test(s)) dead.push(s.replace(P, "")); }));
+check(`D1 no selector reaches through a .repeating_ class, which matches only the hidden fieldset template (point it at the .repcontainer): ${dead.slice(0, 4).join("; ")}`, dead.length === 0);
 
 if (fails.length) { console.log(`FAIL test_repcontainer_css (${fails.length})`); fails.forEach((f) => console.log("  " + f)); process.exit(1); }
 console.log("PASS test_repcontainer_css");

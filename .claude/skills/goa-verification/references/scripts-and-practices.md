@@ -386,6 +386,10 @@ Two legitimate options:
 
 **Assert intended divergence precisely, not as "differs".** The ammo display name changed from a key-derived string to `tr(name_key)`. The test asserts the new value *equals the resolved translation*, with `getTranslationByKey` stubbed from the real `translation.json`, so a missing key falling back to the raw key string fails. "It changed" would have passed.
 
+### Compare a Row Across the Cards That Print It
+
+A column check proves where a row sits, not how it looks. On 2026-12-29 the new Resisted by row (Todo 170) went to the attack card and the Strain card; `measure_card_columns.js` found the value column at the same place on both and the delivery said so, but its screenshot also showed the text bold on one card and plain on the other, and nothing compared them. Kameron found it in the sandbox. When a row is added to more than one card, look at it on each card in the screenshot and check weight, alignment and wrapping, not only the measured columns; and when the cards differ, raise it as a defect against the house design (every card row reads "Label: text", text bold) rather than describing each card's own style as correct. `test_spell_resisted_by.js` M4 holds the weight for the two spell cards; item 171 is the check for every card.
+
 ### Byte-Level Edits
 
 `assert count == exp` on every replacement caught three wrong-target edits in one session, including a 4-tab pattern that matched as a **substring** inside a 5-tab line — which happened to be the one call site needing different handling. Anchor on the preceding newline or a following distinctive line when a pattern could match at multiple indent depths.

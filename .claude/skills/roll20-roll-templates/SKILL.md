@@ -48,3 +48,4 @@ Chat is outside the sheet, and Roll20 processes the stylesheet before it reaches
 
 ## Testing
 Offline checks (headless Chrome, a render of every Handlebars branch) cannot see what Roll20 does to a card. After every card change, have the player roll one card of each kind affected and run a console snippet that reports each live card's computed styles, before calling the change done. Name that test in the delivery.
+- A row added to more than one card must look the same on each. Compare it across the cards in the render for weight, alignment and wrapping, not only the columns: each card can carry its own value style, so the same text can come out bold on one and plain on another. GoA case (2026-12-29): the spell Resisted by row was bold on the attack card and plain on the Strain card; the column measurement passed, the screenshot showed the difference, and nothing compared them.

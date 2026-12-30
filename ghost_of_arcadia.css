@@ -14163,7 +14163,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .vehicle-hp          { width: 60px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vehicle-dr          { width: 30px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vehicle-defense     { width: 50px; text-align: center; }
-.ui-dialog .tab-content .charsheet .vehicle-speed       { width: 60px; text-align: center; }
+.ui-dialog .tab-content .charsheet .vehicle-speed       { width: 80px; text-align: center; }	/* 80, not 60, so the columns fill the row and "Slow (Std)" fits (2026-12-30) */
 .ui-dialog .tab-content .charsheet .vehicle-handling    { width: 45px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vehicle-crew        { width: 40px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vehicle-hardpoints  { width: 35px; text-align: center; }
@@ -14206,7 +14206,7 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclemanual"] input[type="checkbox"].sheet-vehicle-expand {
 	display: block;
 	position: relative;
-	left: 774px; /* sum of the column widths before the arrow cell */
+	left: 794px; /* sum of the column widths before the arrow cell */
 	width: 22px;
 	height: var(--cs_row_height);
 	margin: 0 0 calc(-1 * var(--cs_row_height)) 0;
@@ -14224,51 +14224,63 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 }
 
 /* vehicle stat panel — individual stat group */
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-group {
+/* The panel's lines (laid out 2026-12-30): one line of value cells, each a small label over a box, the same on preset
+   and manual rows; then the action buttons; then Notes. Fixed cell widths, so the cells sit in the same place on
+   every row. */
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-line {
 	display: flex;
-	align-items: center;
-	gap: 4px;
-	height: var(--cs_row_height);
+	flex: 1 1 100%;
+	flex-wrap: nowrap;
+	align-items: flex-end;
+	gap: 6px;
 }
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-group .sheet-label {
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: 0 0 auto;
+	min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell .sheet-label,
+.ui-dialog .tab-content .charsheet .sheet-vehicle-notes-group .sheet-label {
 	color: var(--cs_disabled_text);
 	font-size: var(--cs_font_size_xs);
 	white-space: nowrap;
 }
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-group .sheet-wide-input {
-	width: 45px;
-}
-/* A preset row's Speed column when Condition has lowered it, "Slow (Fast)" (Todo 74): the condition labels' size, on one line */
-.ui-dialog .tab-content .charsheet .vehicle-speed input[name="attr_vehicle_speed_reduced_mdr"][value="1"] + span {
-	font-size: var(--cs_font_size_xs);
-	white-space: nowrap;
-}
-/* A vehicle row's Monthly Upkeep, in credits (Todo 74) */
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-group input.sheet-vehicle-upkeep-input {
-	width: 60px;
-	height: calc(var(--cs_row_height) - 2px);
+.ui-dialog .tab-content .charsheet .sheet-vstat-kind    { width: 100px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-skill   { width: 170px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-vs      { width: 45px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-speed   { width: 80px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-dice    { width: 70px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-upkeep  { width: 85px; }
+.ui-dialog .tab-content .charsheet .sheet-vstat-unmaint { width: 75px; }
+/* A value box: the readouts are readonly inputs of the attr the worker writes, so they draw as the row's boxes do; VS on
+   a manual row and Monthly Upkeep are typed. The Kind select (Todo 172) takes the same box, with no bottom margin
+   (Roll20's form styles give a select one). */
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell input.sheet-vehicle-stat-box,
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell select.sheet-vehicle-kind-select {
+	width: 100%;
+	height: var(--cs_row_height_xs);
 	margin: 0;
-	padding: 0 2px;
+	padding: 0 3px;
+	font-size: 12px;
 	text-align: center;
 	border: 1px solid var(--cs_input_border);
 	box-sizing: border-box;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
-/* A manual row's Kind select (Todo 172): sized to its widest option, and no bottom margin, so it sits level with the
-   labels beside it (Roll20's form styles give a select one). */
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-group select.sheet-vehicle-kind-select {
-	width: 95px;
-	height: calc(var(--cs_row_height) - 2px);
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell select.sheet-vehicle-kind-select {
+	text-align: left;
+}
+.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-cell input.sheet-vehicle-stat-check {
+	align-self: center;
+	height: var(--cs_row_height_xs);
 	margin: 0;
-	padding: 0 2px;
-	font-size: var(--cs_font_size_xs);
 }
 .ui-dialog .tab-content .charsheet .sheet-vehicle-notes-group {
-	flex: 1 1 100%;
 	align-items: flex-start;
 	padding-top: 2px;
-}
-.ui-dialog .tab-content .charsheet .sheet-vehicle-stat-group.sheet-vehicle-notes-group {
-	height: auto;
 }
 .ui-dialog .tab-content .charsheet .sheet-vehicle-notes-input {
 	flex: 1;

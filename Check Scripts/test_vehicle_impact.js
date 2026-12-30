@@ -223,11 +223,11 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	const G = P("preset"), Mn = P("manual");
 	seed({ [G + "vehicle_hp_current"]: "10", [G + "vehicle_hp_max_mdr"]: "40", [G + "vehicle_speed_mdr"]: "fast" });
 	W.refreshVehicleCondition("preset", G);
-	eq("V4 a Critical preset row: Condition, current Speed, the Speed column, its small-type flag and penalty dice", [STORE[G + "vehicle_condition_mdr"], STORE[G + "vehicle_speed_current_mdr"], STORE[G + "vehicle_speed_shown_mdr"], STORE[G + "vehicle_speed_reduced_mdr"], STORE[G + "vehicle_penalty_dice_mdr"]],
-		[TRANS["vehicle_condition_critical-u"], TRANS["vehicle_speed_slow-u"], `${TRANS["vehicle_speed_slow-u"]} (${TRANS["vehicle_speed_fast-u"]})`, "1", "\u22122"]);
+	eq("V4 a Critical preset row: Condition, current Speed, the Speed column and penalty dice", [STORE[G + "vehicle_condition_mdr"], STORE[G + "vehicle_speed_current_mdr"], STORE[G + "vehicle_speed_shown_mdr"], STORE[G + "vehicle_penalty_dice_mdr"]],
+		[TRANS["vehicle_condition_critical-u"], TRANS["vehicle_speed_slow-u"], `${TRANS["vehicle_speed_slow-u"]} (${TRANS["vehicle_speed_fast-u"]})`, "\u22122"]);
 	STORE[G + "vehicle_hp_current"] = "40";
 	fire("change:repeating_vehiclegear:vehicle_hp_current", { sourceAttribute: G + "vehicle_hp_current" });
-	eq("V5 an HP change refreshes it: full HP is Operational, the rated Speed alone, no dice", [STORE[G + "vehicle_condition_mdr"], STORE[G + "vehicle_speed_shown_mdr"], STORE[G + "vehicle_speed_reduced_mdr"], STORE[G + "vehicle_penalty_dice_mdr"]], [TRANS["vehicle_condition_operational-u"], TRANS["vehicle_speed_fast-u"], "0", "0"]);
+	eq("V5 an HP change refreshes it: full HP is Operational, the rated Speed alone, no dice", [STORE[G + "vehicle_condition_mdr"], STORE[G + "vehicle_speed_shown_mdr"], STORE[G + "vehicle_penalty_dice_mdr"]], [TRANS["vehicle_condition_operational-u"], TRANS["vehicle_speed_fast-u"], "0"]);
 	seed({ [Mn + "vehicle_hp_current_manual"]: "0", [Mn + "vehicle_hp_max_manual"]: "0", [Mn + "vehicle_speed_manual"]: "Standard" });
 	fire("change:repeating_vehiclemanual:vehicle_speed_manual", { sourceAttribute: Mn + "vehicle_speed_manual" });
 	eq("V6 a manual row with no maximum HP shows no Condition and no dice, and its Speed", [STORE[Mn + "vehicle_condition_manual_mdr"], STORE[Mn + "vehicle_penalty_dice_mdr"], STORE[Mn + "vehicle_speed_current_mdr"]], [" ", " ", TRANS["vehicle_speed_standard-u"]]);
@@ -286,11 +286,17 @@ const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : ""
 	eq("V20 a deleted vehicle row leaves the total", STORE.vehicle_upkeep_total, "100");
 	SECTIONS = {};
 	/* Markup and template */
+	const cellsOf = (s) => { const body = section(s); const pan = body.slice(body.indexOf('class="sheet-vehicle-statpanel"')); return [...pan.matchAll(/class="sheet-vehicle-stat-cell sheet-vstat-([a-z]+)"/g)].map((m) => m[1]); };
+	eq("V21 both stat panels hold the same value cells in the same order", [cellsOf("repeating_vehiclegear"), cellsOf("repeating_vehiclemanual")], [["kind", "skill", "vs", "speed", "dice", "upkeep", "unmaint"], ["kind", "skill", "vs", "speed", "dice", "upkeep", "unmaint"]]);
 	["repeating_vehiclegear", "repeating_vehiclemanual"].forEach((s) => {
 		const body = section(s);
-		["attr_vehicle_speed_current_mdr", "attr_vehicle_penalty_dice_mdr", "attr_vehicle_upkeep", "attr_vehicle_unmaintained"].forEach((a) => check(`V21 ${s} stat panel holds ${a}`, new RegExp(`class="sheet-vehicle-statpanel"[\\s\\S]*name="${a}"`).test(body)));
+		["attr_vehicle_speed_current_mdr", "attr_vehicle_penalty_dice_mdr", "attr_vehicle_upkeep", "attr_vehicle_unmaintained", "attr_vehicle_notes"].forEach((a) => check(`V21b ${s} stat panel holds ${a}`, new RegExp(`class="sheet-vehicle-statpanel"[\\s\\S]*name="${a}"`).test(body)));
+		check(`V21c ${s} panel readouts are readonly boxes`, ["vehicle_speed_current_mdr", "vehicle_penalty_dice_mdr"].every((a) => new RegExp(`<input type="text" class="sheet-vehicle-stat-box" name="attr_${a}" readonly/>`).test(body)));
 	});
-	check("V22 the preset Speed column shows the current Speed, after its small-type flag", /<div class="flex-cell vehicle-speed">\s*<input type="hidden" name="attr_vehicle_speed_reduced_mdr" value="0"\/>\s*<span name="attr_vehicle_speed_shown_mdr"><\/span>/.test(section("repeating_vehiclegear")) && /input\[name="attr_vehicle_speed_reduced_mdr"\]\[value="1"\] \+ span \{[^}]*white-space: nowrap/.test(css));
+	check("V21c2 the preset's kind, skill and VS are readonly boxes", ["vehicle_kind_display_mdr", "vehicle_skill_display_mdr", "vehicle_vs_display_mdr"].every((a) => new RegExp(`<input type="text" class="sheet-vehicle-stat-box" name="attr_${a}" readonly/>`).test(section("repeating_vehiclegear"))));
+	check("V21d a preset shows its kind, read from the category, and a manual row types its VS", /\[prefix \+ "vehicle_kind_display_mdr"\]:\s*data \? tr\(`vehicle_kind_\$\{data\.category\}-u`\)/.test(worker) && /name="attr_vehicle_vs_manual" value="0"/.test(section("repeating_vehiclemanual")));
+	Object.values(W.vehiclesDataMap).forEach((x) => check(`V21e kind label for ${x.category}`, !!TRANS[`vehicle_kind_${x.category}-u`]));
+	check("V22 the preset Speed column shows the current Speed, and the columns fill the row: Speed is 80px and the expand box sits after the 794px before it", /<div class="flex-cell vehicle-speed">\s*<span name="attr_vehicle_speed_shown_mdr"><\/span>/.test(section("repeating_vehiclegear")) && /\.vehicle-speed\s*\{ width: 80px;/.test(css) && /sheet-vehicle-expand \{[^}]*left: 794px;/.test(css));
 	check("V23 the Lifestyle Monthly Budget has a Vehicle Upkeep line before its Total", /data-i18n="lifestyle_vehicle_upkeep_total-u">[\s\S]*?name="attr_vehicle_upkeep_total"[\s\S]*?name="attr_lifestyle_vehicle_upkeep_total_mdr"[\s\S]*?data-i18n="lifestyle_monthly_total-u"/.test(html));
 	const tpl = (html.match(/<rolltemplate class="sheet-rolltemplate-coc-vehicleattack">([\s\S]*?)<\/rolltemplate>/) || [])[1] || "";
 	check("V24 the card prints the Ram Condition and Unmaintained rows", /\{\{#ramcond\}\}[\s\S]*?\{\{ramcond\}\}[\s\S]*?\{\{\/ramcond\}\}/.test(tpl) && /\{\{#ramunmaint\}\}[\s\S]*?\{\{ramunmaint\}\}[\s\S]*?\{\{\/ramunmaint\}\}/.test(tpl));

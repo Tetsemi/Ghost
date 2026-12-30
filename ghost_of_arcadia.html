@@ -38100,7 +38100,6 @@
 										<span name="attr_vehicle_defense_display_mdr"></span>
 									</div>
 									<div class="flex-cell vehicle-speed">
-										<input type="hidden" name="attr_vehicle_speed_reduced_mdr" value="0"/>
 										<span name="attr_vehicle_speed_shown_mdr"></span>
 									</div>
 									<div class="flex-cell vehicle-handling">
@@ -38137,38 +38136,44 @@
 									<div class="flex-cell vehicle-expand-cell"><span></span></div>
 								</div><!-- /flex-row -->
 
-								<!-- Expandable stat panel -->
+								<!-- Expandable stat panel (Todo 68, 74, 172; laid out 2026-12-30): one line of boxed values, the same on preset and manual rows, then the action buttons, then Notes -->
 								<div class="sheet-vehicle-statpanel">
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_vs-u">VS</span>
-										<span name="attr_vehicle_vs_display_mdr"></span>
+									<div class="sheet-vehicle-stat-line">
+										<div class="sheet-vehicle-stat-cell sheet-vstat-kind">
+											<span class="sheet-label" data-i18n="vehicle_kind-u">Kind</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_kind_display_mdr" readonly/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-skill">
+											<span class="sheet-label" data-i18n="vehicle_skill-u">Skill</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_skill_display_mdr" readonly/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-vs">
+											<span class="sheet-label" data-i18n="vehicle_vs-u">VS</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_vs_display_mdr" readonly/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-speed">
+											<span class="sheet-label" data-i18n="vehicle_speed_current-u">Current Speed</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_speed_current_mdr" readonly/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-dice">
+											<span class="sheet-label" data-i18n="vehicle_penalty_dice-u">Penalty Dice</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_penalty_dice_mdr" readonly/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-upkeep">
+											<span class="sheet-label" data-i18n="vehicle_upkeep-u">Monthly Upkeep</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_upkeep" value="0"/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-unmaint">
+											<span class="sheet-label" data-i18n="vehicle_unmaintained-u">Unmaintained</span>
+											<input type="checkbox" class="sheet-vehicle-stat-check" name="attr_vehicle_unmaintained" value="1"/>
+										</div>
 									</div>
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_skill-u">Skill</span>
-										<span name="attr_vehicle_skill_display_mdr"></span>
-									</div>
-									<div class="sheet-vehicle-stat-group">
+									<div class="sheet-vehicle-stat-line">
 										<button type="action" name="act_vehicle-ram" class="sheet-vehicle-impact-btn" data-i18n="vehicle_ram-u">Ram</button>
 										<button type="action" name="act_vehicle-crash" class="sheet-vehicle-impact-btn" data-i18n="vehicle_crash-u">Crash</button>
 										<button type="action" name="act_vehicle-sysdmg" class="sheet-vehicle-impact-btn" data-i18n="vehicle_sysdmg-u">System Damage</button>
 									</div>
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_speed_current-u">Current Speed</span>
-										<span name="attr_vehicle_speed_current_mdr"></span>
-									</div>
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_penalty_dice-u">Penalty Dice</span>
-										<span name="attr_vehicle_penalty_dice_mdr"></span>
-									</div>
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_upkeep-u">Monthly Upkeep</span>
-										<input type="text" class="sheet-vehicle-upkeep-input" name="attr_vehicle_upkeep" value="0"/>
-									</div>
-									<div class="sheet-vehicle-stat-group">
-										<input type="checkbox" name="attr_vehicle_unmaintained" value="1"/>
-										<span class="sheet-label" data-i18n="vehicle_unmaintained-u">Unmaintained</span>
-									</div>
-									<div class="sheet-vehicle-stat-group sheet-vehicle-notes-group">
+									<div class="sheet-vehicle-stat-line sheet-vehicle-notes-group">
 										<span class="sheet-label" data-i18n="vehicle_notes-u">Notes</span>
 										<textarea name="attr_vehicle_notes" class="sheet-vehicle-notes-input"></textarea>
 									</div>
@@ -38261,43 +38266,53 @@
 									<div class="flex-cell vehicle-expand-cell"><span></span></div>
 								</div><!-- /flex-row -->
 
-								<!-- Expandable stat panel: the vehicle's kind, which sets the skill rolled and whether its riders are exposed (Todo 172), and Ram and Crash (Todo 68) -->
+								<!-- Expandable stat panel (Todo 68, 74, 172; laid out 2026-12-30): one line of boxed values, the same on preset and manual rows, then the action buttons, then Notes -->
 								<div class="sheet-vehicle-statpanel">
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_kind-u">Kind</span>
-										<select name="attr_vehicle_category_manual" class="sheet-vehicle-kind-select">
-											<option value="aerial" data-i18n="vehicle_kind_aerial-u">Aerial</option>
-											<option value="arcbike" data-i18n="vehicle_kind_arcbike-u">Arcbike</option>
-											<option value="arcrunner" data-i18n="vehicle_kind_arcrunner-u">Arcrunner</option>
-											<option value="ground" selected data-i18n="vehicle_kind_ground-u">Ground</option>
-											<option value="sentinel" data-i18n="vehicle_kind_sentinel-u">Sentinel</option>
-											<option value="water" data-i18n="vehicle_kind_water-u">Water</option>
-										</select>
+									<div class="sheet-vehicle-stat-line">
+										<div class="sheet-vehicle-stat-cell sheet-vstat-kind">
+											<span class="sheet-label" data-i18n="vehicle_kind-u">Kind</span>
+											<select name="attr_vehicle_category_manual" class="sheet-vehicle-kind-select">
+												<option value="aerial" data-i18n="vehicle_kind_aerial-u">Aerial</option>
+												<option value="arcbike" data-i18n="vehicle_kind_arcbike-u">Arcbike</option>
+												<option value="arcrunner" data-i18n="vehicle_kind_arcrunner-u">Arcrunner</option>
+												<option value="ground" selected data-i18n="vehicle_kind_ground-u">Ground</option>
+												<option value="sentinel" data-i18n="vehicle_kind_sentinel-u">Sentinel</option>
+												<option value="water" data-i18n="vehicle_kind_water-u">Water</option>
+											</select>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-skill">
+											<span class="sheet-label" data-i18n="vehicle_skill-u">Skill</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_skill_display_manual_mdr" readonly/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-vs">
+											<span class="sheet-label" data-i18n="vehicle_vs-u">VS</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_vs_manual" value="0"/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-speed">
+											<span class="sheet-label" data-i18n="vehicle_speed_current-u">Current Speed</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_speed_current_mdr" readonly/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-dice">
+											<span class="sheet-label" data-i18n="vehicle_penalty_dice-u">Penalty Dice</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_penalty_dice_mdr" readonly/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-upkeep">
+											<span class="sheet-label" data-i18n="vehicle_upkeep-u">Monthly Upkeep</span>
+											<input type="text" class="sheet-vehicle-stat-box" name="attr_vehicle_upkeep" value="0"/>
+										</div>
+										<div class="sheet-vehicle-stat-cell sheet-vstat-unmaint">
+											<span class="sheet-label" data-i18n="vehicle_unmaintained-u">Unmaintained</span>
+											<input type="checkbox" class="sheet-vehicle-stat-check" name="attr_vehicle_unmaintained" value="1"/>
+										</div>
 									</div>
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_skill-u">Skill</span>
-										<span name="attr_vehicle_skill_display_manual_mdr"></span>
-									</div>
-									<div class="sheet-vehicle-stat-group">
+									<div class="sheet-vehicle-stat-line">
 										<button type="action" name="act_vehicle-ram" class="sheet-vehicle-impact-btn" data-i18n="vehicle_ram-u">Ram</button>
 										<button type="action" name="act_vehicle-crash" class="sheet-vehicle-impact-btn" data-i18n="vehicle_crash-u">Crash</button>
 										<button type="action" name="act_vehicle-sysdmg" class="sheet-vehicle-impact-btn" data-i18n="vehicle_sysdmg-u">System Damage</button>
 									</div>
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_speed_current-u">Current Speed</span>
-										<span name="attr_vehicle_speed_current_mdr"></span>
-									</div>
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_penalty_dice-u">Penalty Dice</span>
-										<span name="attr_vehicle_penalty_dice_mdr"></span>
-									</div>
-									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_upkeep-u">Monthly Upkeep</span>
-										<input type="text" class="sheet-vehicle-upkeep-input" name="attr_vehicle_upkeep" value="0"/>
-									</div>
-									<div class="sheet-vehicle-stat-group">
-										<input type="checkbox" name="attr_vehicle_unmaintained" value="1"/>
-										<span class="sheet-label" data-i18n="vehicle_unmaintained-u">Unmaintained</span>
+									<div class="sheet-vehicle-stat-line sheet-vehicle-notes-group">
+										<span class="sheet-label" data-i18n="vehicle_notes-u">Notes</span>
+										<textarea name="attr_vehicle_notes" class="sheet-vehicle-notes-input"></textarea>
 									</div>
 								</div><!-- /sheet-vehicle-statpanel -->
 							</div>
@@ -81146,6 +81161,7 @@ const applyVehiclePreset = (prefix, key, preserveHp = false) => {
 			[prefix + "vehicle_skill_val_mdr"]:          skillVal !== null ? String(skillVal)                                  : " ",
 			[prefix + "vehicle_skill_display_mdr"]:      skillEntry ? tr(skillEntry.label)                                    : " ",
 			[prefix + "vehicle_category_mdr"]:           data ? data.category                                                  : " ",
+			[prefix + "vehicle_kind_display_mdr"]:       data ? tr(`vehicle_kind_${data.category}-u`)                          : " ",
 			[prefix + "vehicle_cost_mdr"]:               data ? data.cost                                                      : 0,
 			[prefix + "vehicle_rarity_mdr"]:             data ? tr(rarityAbbrevKey[data.rarity] || " ")                       : " ",
 			[prefix + "vehicle_effect_mdr"]:             data ? tr(data.effect_key)                                           : " ",
@@ -83045,11 +83061,7 @@ const refreshVehicleCondition = (scopeKey, p, done) => {
 			[p + "vehicle_speed_current_mdr"]: current ? label(current) : " ",
 			[p + "vehicle_penalty_dice_mdr"]: tier ? (tier.penalty_dice ? `\u2212${tier.penalty_dice}` : "0") : " "
 		};
-		if (sc.speedShown) {
-			const reduced = !!rated && !!current && current !== rated;
-			updates[p + sc.speedShown] = !rated ? " " : (reduced ? `${label(current)} (${label(rated)})` : label(rated));
-			updates[p + "vehicle_speed_reduced_mdr"] = reduced ? "1" : "0";	/* the column's smaller type, so both Speeds fit */
-		}
+		if (sc.speedShown) updates[p + sc.speedShown] = !rated ? " " : (current && current !== rated ? `${label(current)} (${label(rated)})` : label(rated));
 		dbgValue("refreshVehicleCondition", scopeKey, tier ? tier.key : "none", updates);
 		setAttrs(updates, { silent: true }, () => { if (typeof done === "function") done(); });
 	});

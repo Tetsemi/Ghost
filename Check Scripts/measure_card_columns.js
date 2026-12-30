@@ -63,7 +63,8 @@ const S=(label,name,v)=>({label,name,v:Object.assign({modifier:0,strain:0},v)});
 const SCEN=[
 	S("skill check (fail)","coc-1",{name:"Spirit Lore Roll",success:51,hard:25,extreme:10,roll1:84,bonusbtn:BTN}),
 	S("skill check (success)","coc-1",{name:"Fred vs.",success:75,hard:37,extreme:15,roll1:12,bonusbtn:BTN}),
-	S("vehicle impact","coc-vehicleattack",{name:"Cargo Van Impact Attack",success:20,hard:10,extreme:4,roll1:44,builddam:19.7}),
+	S("vehicle ram","coc-vehicleattack",{name:"Cargo Van - Ram",success:20,hard:10,extreme:4,rating:20,roll1:44,ram:1,ramequalself:11,ramequaltarget:9,ramequalocc:5,ramlargerself:4,ramlargertarget:27,ramlargerocc:2,ramsmallerself:18,ramsmallertarget:3,ramsmallerocc:9,ramnote:"DR applies to each vehicle. Occupants take half the damage rolled against the rammer, before its DR; their Physical Soak applies."}),
+	S("vehicle crash","coc-vehicleattack",{name:"Cargo Van - Crash",crash:1,crashroll:8,crashspeed:"Standard (+2)",crashtier:"Severe",crashvehicle:17,crashocc:11,crashceiling:"Down to 10 (25% of max) if above",crashfire:"Breaks out: 1d10 damage at the start of each Round until put out"}),
 	S("attack, no impale","coc-attack-1-noimpale",{name:"Unarmed Combat Roll",success:25,hard:12,extreme:5,roll1:35,damage:7,bonusbtn:BTN}),
 	S("attack, malf row","coc-attack-1-impale",{name:"Corvus 'Flatline'",success:60,hard:30,extreme:12,malf:"96-100",roll1:75,damage:7,bonusbtn:BTN}),
 	S("attack, extreme + max dam","coc-attack-1-noimpale",{name:"Fred vs.",success:75,hard:37,extreme:15,roll1:12,damage:3,extremedamage:6,damage2:1,damage2label:"(Veil)",extremedamage2:0,bonusbtn:BTN}),

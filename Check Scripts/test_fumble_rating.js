@@ -46,6 +46,7 @@ const sources = [[html, path.basename(htmlPath)]];
 });
 sources.forEach(([text, where]) => strings(text, where).forEach(({ where: at, body }) => {
 	if (/\{\{name=Test\}\}/.test(body)) return;	// the template's sample line in an HTML comment
+	if (!/\{\{roll1=/.test(body)) return;	// a card that rolls no d100 never reaches the Fumble rows (the vehicle Crash card, Todo 68)
 	checked++;
 	const rating = body.match(/\{\{rating=\[\[(.*?)\]\]\}\}/);
 	if (!rating) { fails.push(`${at}: a Fumble-template card with no {{rating}}`); return; }

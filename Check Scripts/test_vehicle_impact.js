@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+/* test_vehicle_impact.js — vehicle Ram and Crash (Todo 68, 2026-12-29).
+ *
+ * Executes the whole worker under stub Roll20 globals and drives the real click handlers. startRoll evaluates every inline roll
+ * of the string the sheet built (each die shows a fixed face), so the occupant damage and the Crash tier the worker gives the
+ * card come from the dice the card rolled.
+ *
+ *   R  data       vehicleImpactDataMap holds the Volume II Chapter 15 numbers: ram cases, occupant divisor, exposed kinds,
+ *                 crash die, Speed modifiers and the four Crash tiers; both entries carry a source
+ *   B  buttons    act_vehicle-ram and act_vehicle-crash sit once in each vehicle row (preset and manual), with no underscore
+ *                 after act_; four handlers are registered once each; the old Impact Attack roll and its HP-based formula
+ *                 are gone; no container around the buttons is positioned
+ *   M  ram        the card rolls the row's skill (preset row's value, manual row's Drive (Auto)), every case's dice from the
+ *                 data, and occupants get half the rammer's damage rounded down (enclosed), all of it (Arcbike), half on a
+ *                 manual row with the manual note
+ *   C  crash      the Speed modifier comes from the row (preset key; manual key or label, any case); each tier is read from
+ *                 the modified roll with its vehicle, occupant, HP ceiling and fire values; a row with no Speed refuses
+ *   T  template   coc-vehicleattack prints the skill rows only when roll1 is sent, the Ram rows in the data's case order,
+ *                 the Crash rows from computed values, and a Fumble note on a Ram; every data-i18n key exists
+ *
+ * Usage: node test_vehicle_impact.js ghost_of_arcadia.html [ghost_of_arcadia.css]
+ */
+const fs = require("fs");
+const nodePath = require("path");
+const say = console.log.bind(console);
+console.log = () => {};
+const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
+const cssPath = process.argv[3] || nodePath.join(nodePath.dirname(htmlPath), "ghost_of_arcadia.css");
+const html = fs.readFileSync(htmlPath, "utf8");
+const css = fs.readFileSync(cssPath, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const TRANS = JSON.parse(fs.readFileSync(nodePath.join(nodePath.dirname(htmlPath), "translation.json"), "utf8"));
+const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+const fails = [];
+const check = (name, ok, detail) => { if (!ok) fails.push(`${name}${detail ? ` — ${detail}` : ""}`); };
+const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);
+
+/* ── stubs ────────────────────────────────────────────────────────────── */
+let STORE = {}, CAPTURE = null, FACE = 3, STARTED = [], FINISHED = [];
+const HANDLERS = [];
+const on = (ev, fn) => { if (CAPTURE) CAPTURE.push({ events: String(ev).split(/\s+/), fn }); };
+const getAttrs = (keys, cb) => { const out = {}; keys.forEach((k) => { out[k] = STORE[k] !== undefined ? STORE[k] : ""; }); cb(out); };
+const setAttrs = (obj, opt, cb) => { Object.keys(obj).forEach((k) => { STORE[k] = String(obj[k]); }); const done = typeof opt === "function" ? opt : cb; if (typeof done === "function") done(); };
+const fire = (token, info) => HANDLERS.filter((h) => h.events.includes(token)).forEach((h) => h.fn(info));
+const evalInline = (expr) => {
+	let e = expr.replace(/@\{([^}]*)\}/g, (m, a) => (STORE[a] !== undefined && STORE[a] !== "" ? `(${STORE[a]})` : "0"));
+	e = e.replace(/\{0,\s*([^{}]*)\}kh1/g, "Math.max(0, $1)").replace(/floor/g, "Math.floor");
+	e = e.replace(/(\d+)d(\d+)/gi, (m, n, s) => String(Number(n) * Math.min(FACE, Number(s))));
+	try { return Function(`return (${e || 0})`)(); } catch (x) { return NaN; }
+};
+let ROLLID = 0;
+const startRoll = (str, cb) => {
+	const rollId = `r${++ROLLID}`;
+	STARTED.push({ rollId, str });
+	const results = {};
+	for (const m of str.matchAll(/\{\{([a-z0-9_]+)=\[\[([\s\S]*?)\]\]\}\}/g)) results[m[1]] = { result: evalInline(m[2]) };
+	if (typeof cb === "function") cb({ rollId, results });
+	return rollId;
+};
+const finishRoll = (rollId, computed) => { FINISHED.push({ rollId, computed: computed || null }); };
+Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs: (s, cb) => cb([]), removeRepeatingRow() {}, generateRowID: () => "-gen", getTranslationByKey: (k) => TRANS[k], startRoll, finishRoll });
+
+let W;
+try {
+	CAPTURE = HANDLERS;
+	W = new Function(worker + `
+return { vehicleImpactDataMap, VEHICLE_IMPACT_SCOPES, VEHICLE_IMPACT_KINDS, vehicleSpeedKey, vehicleCrashTier };`)();
+} catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
+CAPTURE = null;
+const DM = W.vehicleImpactDataMap;
+
+/* ── R. data ──────────────────────────────────────────────────────────── */
+eq("R1 ram cases (key, self, target) as Volume II prints them", DM.ram.cases.map((c) => [c.key, c.self, c.target]), [["equal", "2d10", "2d10"], ["larger", "1d6", "3d10+10"], ["smaller", "3d10", "1d6"]]);
+eq("R2 occupants of an enclosed vehicle take half, and Arcbikes are exposed", [DM.ram.occupant_divisor, DM.ram.exposed_categories], [2, ["arcbike"]]);
+eq("R3 the crash die and Speed modifiers", [DM.crash.crash_die, DM.crash.speed_mod], ["1d10", { slow: 0, standard: 2, fast: 4, rapid: 6 }]);
+eq("R4 the Crash table", DM.crash.tiers.map((t) => [t.key, t.min, t.vehicle, t.occupants, t.hp_ceiling, t.wrecked, t.fire, t.fire_on || null]),
+	[["minor", 1, "1d10", "1d6", 0, false, "none", null], ["moderate", 4, "2d10", "1d10", 50, false, "none", null], ["severe", 7, "3d10", "2d10", 25, false, "roll", 3], ["catastrophic", 10, null, "3d10", 0, true, "auto", null]]);
+["crash", "ram"].forEach((k) => check(`R5 ${k} carries a Volume II source`, DM[k].source && DM[k].source.doc === "field_reference-u" && /^\d\.\d{6}$/.test(DM[k].source.version)));
+DM.crash.tiers.concat(DM.ram.cases).forEach((x) => check(`R6 ${x.key} name key exists`, !!TRANS[x.name_key], x.name_key));
+
+/* ── B. buttons ───────────────────────────────────────────────────────── */
+const section = (name) => { const m = html.match(new RegExp(`<fieldset class="${name}">([\\s\\S]*?)</fieldset>`)); return m ? m[1] : ""; };
+["repeating_vehiclegear", "repeating_vehiclemanual"].forEach((s) => {
+	const body = section(s);
+	["ram", "crash"].forEach((k) => eq(`B1 ${s} has one act_vehicle-${k} action button`, (body.match(new RegExp(`<button type="action" name="act_vehicle-${k}"`, "g")) || []).length, 1));
+	check(`B2 ${s} rows carry the expand checkbox before the stat panel`, /<input type="checkbox" class="sheet-vehicle-expand"[\s\S]*class="sheet-vehicle-statpanel"/.test(body));
+});
+check("B3 no action button name has an underscore after act_", !/name="act_vehicle[^"]*_/.test(html));
+eq("B4 four handlers, one per scope and kind", Object.keys(W.VEHICLE_IMPACT_SCOPES).flatMap((s) => W.VEHICLE_IMPACT_KINDS.map((k) => HANDLERS.filter((h) => h.events.includes(`clicked:${W.VEHICLE_IMPACT_SCOPES[s].section}:vehicle-${k}`)).length)), [1, 1, 1, 1]);
+check("B5 the Impact Attack roll and its HP-based formula are gone", !/roll_vehicle_impact_attack|builddam|vehicle_impact_attack-u/.test(html) && !("vehicle_impact_attack-u" in TRANS));
+/* Roll20 does not recognise an action button inside a positioned container (roll20-buttons). */
+const positioned = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /(^|[;\s])position\s*:\s*(relative|absolute|fixed|sticky)/.test(m[2])).flatMap((m) => m[1].split(",").map((x) => x.trim()));
+const around = ["sheet-vehicle-row", "sheet-vehicle-statpanel", "sheet-vehicle-stat-group", "flex-row"];
+positioned.forEach((sel) => {
+	const last = sel.split(/\s+/).pop();
+	if (/vehicle/.test(sel) && around.some((c) => new RegExp(`\\.${c}(?![\\w-])`).test(last))) fails.push(`B6 a container around the Ram and Crash buttons is positioned: ${sel}`);
+});
+check("B7 the expand checkbox overlays the arrow with a negative margin, not absolute position", positioned.some((s) => /vehiclemanual"\] input\[type="checkbox"\]\.sheet-vehicle-expand$/.test(s)) && !/sheet-vehicle-expand\s*\{[^}]*position:\s*absolute/.test(css));
+
+/* ── M. ram ───────────────────────────────────────────────────────────── */
+const P = (s) => `${W.VEHICLE_IMPACT_SCOPES[s].section}_-r1_`;
+const click = (s, k) => fire(`clicked:${W.VEHICLE_IMPACT_SCOPES[s].section}:vehicle-${k}`, { sourceAttribute: `${P(s)}vehicle-${k}` });
+const seed = (over) => { STORE = Object.assign({ dice_modifier_checkbox: "0", drive_auto_mdr: "40" }, over || {}); STARTED = []; FINISHED = []; };
+const last = () => ({ str: STARTED.length ? STARTED[STARTED.length - 1].str : "", comp: FINISHED.length ? FINISHED[FINISHED.length - 1].computed : null, n: STARTED.length, f: FINISHED.length });
+{
+	FACE = 5;
+	seed({ [P("preset") + "vehicle_name_display_mdr"]: "Cargo Van", [P("preset") + "vehicle_skill_val_mdr"]: "55", [P("preset") + "vehicle_category_mdr"]: "ground" });
+	click("preset", "ram");
+	let r = last();
+	check("M1 a preset Ram rolls the row's skill value", /\{\{rating=\[\[55\]\]\}\}/.test(r.str) && /\{\{success=\[\[\{0, 55\+@\{dice_modifier_checkbox\}\}kh1\]\]\}\}/.test(r.str), r.str);
+	check("M2 the card title is the vehicle and Ram", /\{\{name=Cargo Van - Ram\}\}/.test(r.str));
+	DM.ram.cases.forEach((c) => check(`M3 ${c.key} rolls ${c.self} and ${c.target}`, r.str.includes(`{{ram${c.key}self=[[${c.self}]]}}`) && r.str.includes(`{{ram${c.key}target=[[${c.target}]]}}`)));
+	eq("M4 enclosed occupants take half the rammer's damage, rounded down", r.comp, { ramequalocc: 5, ramlargerocc: 2, ramsmallerocc: 7 });
+	check("M5 the enclosed note", r.str.includes(`{{ramnote=${TRANS["vehicle_ram_note_enclosed-u"]}}}`));
+	eq("M6 every Ram roll is finished", [r.n, r.f], [1, 1]);
+	seed({ [P("preset") + "vehicle_name_display_mdr"]: "Streetjack", [P("preset") + "vehicle_skill_val_mdr"]: "30", [P("preset") + "vehicle_category_mdr"]: "arcbike" });
+	click("preset", "ram");
+	r = last();
+	eq("M7 Arcbike riders take all the rammer's damage", r.comp, { ramequalocc: 10, ramlargerocc: 5, ramsmallerocc: 15 });
+	check("M8 the exposed note", r.str.includes(`{{ramnote=${TRANS["vehicle_ram_note_exposed-u"]}}}`));
+	seed({ [P("manual") + "vehicle_name_mdr"]: "" });
+	click("manual", "ram");
+	r = last();
+	check("M9 a manual Ram rolls Drive (Auto) and titles a blank name Vehicle", /\{\{rating=\[\[40\]\]\}\}/.test(r.str) && r.str.includes(`{{name=${TRANS["vehicle_unnamed-u"]} - ${TRANS["vehicle_ram-u"]}}}`), r.str);
+	eq("M10 a manual row's occupants are shown as enclosed, with the manual note", [r.comp, r.str.includes(`{{ramnote=${TRANS["vehicle_ram_note_manual-u"]}}}`)], [{ ramequalocc: 5, ramlargerocc: 2, ramsmallerocc: 7 }, true]);
+	seed({ [P("manual") + "vehicle_name_mdr"]: "Hot {{Rod}} | [[1]]" });
+	click("manual", "ram");
+	check("M11 roll syntax typed into the name never reaches the roll string", !/Hot \{\{|\[\[1\]\]/.test(last().str));
+}
+
+/* ── C. crash ─────────────────────────────────────────────────────────── */
+{
+	eq("C1 Speed keys from a preset key and a manual label in any case", ["fast", "Rapid", " STANDARD ", TRANS["vehicle_speed_slow-u"], "warp", ""].map(W.vehicleSpeedKey), ["fast", "rapid", "standard", "slow", "", ""]);
+	const tierAt = (n) => W.vehicleCrashTier(n).key;
+	eq("C2 tiers by modified roll", [1, 3, 4, 6, 7, 9, 10, 16].map(tierAt), ["minor", "minor", "moderate", "moderate", "severe", "severe", "catastrophic", "catastrophic"]);
+	const crash = (speed, face, hp) => {
+		FACE = face;
+		seed({ [P("preset") + "vehicle_name_display_mdr"]: "Cargo Van", [P("preset") + "vehicle_speed_mdr"]: speed, [P("preset") + "vehicle_hp_max_mdr"]: String(hp) });
+		click("preset", "crash");
+		return last();
+	};
+	let r = crash("slow", 2, 40);
+	check("C3 a Slow crash adds +0 and shows the Speed", r.str.includes("{{crashroll=[[1d10 + 0]]}}") && r.str.includes(`{{crashspeed=${TRANS["vehicle_speed_slow-u"]} (+0)}}`), r.str);
+	check("C4 a Crash rolls no skill", !/\{\{roll1=/.test(r.str));
+	eq("C5 Minor: 1d10 to the vehicle, 1d6 to occupants, no ceiling, no fire", r.comp, { crashtier: TRANS["vehicle_crash_minor-u"], crashvehicle: 2, crashocc: 2, crashceiling: TRANS["vehicle_crash_none-u"], crashfire: TRANS["vehicle_crash_none-u"] });
+	r = crash("standard", 3, 41);
+	eq("C6 Moderate: 2d10, 1d10, ceiling 50% rounded down", r.comp, { crashtier: TRANS["vehicle_crash_moderate-u"], crashvehicle: 6, crashocc: 3, crashceiling: TRANS["vehicle_crash_hp_ceiling_value-u"].replace("{hp}", "20").replace("{pct}", "50"), crashfire: TRANS["vehicle_crash_none-u"] });
+	r = crash("fast", 3, 41);
+	eq("C7 Severe with the fire die at 3: 3d10, 2d10, ceiling 25%, fire breaks out", r.comp, { crashtier: TRANS["vehicle_crash_severe-u"], crashvehicle: 9, crashocc: 6, crashceiling: TRANS["vehicle_crash_hp_ceiling_value-u"].replace("{hp}", "10").replace("{pct}", "25"), crashfire: TRANS["vehicle_crash_fire_out-u"] });
+	r = crash("standard", 5, 41);
+	eq("C8 Severe with the fire die at 5: no fire", [r.comp.crashtier, r.comp.crashfire], [TRANS["vehicle_crash_severe-u"], TRANS["vehicle_crash_none-u"]]);
+	r = crash("rapid", 4, 41);
+	eq("C9 Catastrophic: Wrecked, 3d10 to occupants, fire starts", r.comp, { crashtier: TRANS["vehicle_crash_catastrophic-u"], crashvehicle: TRANS["vehicle_crash_wrecked-u"], crashocc: 12, crashceiling: TRANS["vehicle_crash_none-u"], crashfire: TRANS["vehicle_crash_fire_auto-u"] });
+	FACE = 3;
+	seed({ [P("manual") + "vehicle_name_mdr"]: "Skiff", [P("manual") + "vehicle_speed_manual"]: "Fast", [P("manual") + "vehicle_hp_max_manual"]: "30" });
+	click("manual", "crash");
+	r = last();
+	check("C10 a manual row's typed Speed sets the modifier", r.str.includes("{{crashroll=[[1d10 + 4]]}}"), r.str);
+	seed({ [P("manual") + "vehicle_name_mdr"]: "Skiff", [P("manual") + "vehicle_speed_manual"]: "zippy" });
+	click("manual", "crash");
+	r = last();
+	check("C11 no readable Speed posts a refusal card that rolls nothing", /coc-dice-roll/.test(r.str) && r.str.includes("{{norolled=1}}") && r.str.includes(TRANS["vehicle_crash_no_speed-u"]) && r.f === 1, r.str);
+}
+
+/* ── T. template ──────────────────────────────────────────────────────── */
+{
+	const tpl = (html.match(/<rolltemplate class="sheet-rolltemplate-coc-vehicleattack">([\s\S]*?)<\/rolltemplate>/) || [])[1] || "";
+	const r1 = tpl.indexOf("{{#roll1}}"), r1e = tpl.indexOf("{{/roll1}}");
+	check("T1 the skill rows sit inside {{#roll1}}", r1 > 0 && tpl.indexOf("Value:") > r1 && tpl.indexOf("Value:") < r1e && tpl.lastIndexOf("template_value_fumble") < r1e);
+	const ram = (tpl.match(/\{\{#ram\}\}\s*<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_equal-u">[\s\S]*?\{\{\/ram\}\}/) || [""])[0];
+	eq("T2 Ram rows follow the data's case order", [...ram.matchAll(/\{\{ram([a-z]+)self\}\}/g)].map((m) => m[1]), DM.ram.cases.map((c) => c.key));
+	DM.ram.cases.forEach((c) => check(`T3 ${c.key} prints its target and the computed occupants`, ram.includes(`{{ram${c.key}target}}`) && ram.includes(`{{computed::ram${c.key}occ}}`)));
+	check("T4 the Ram note prints", ram.includes("{{ramnote}}"));
+	eq("T5 a Ram Fumble notes the Crash, in both Fumble branches", (tpl.match(/\{\{#ram\}\}\s*<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_fumble-u">/g) || []).length, 2);
+	const cr = (tpl.match(/\{\{#crash\}\}[\s\S]*?\{\{\/crash\}\}/) || [""])[0];
+	["crashroll", "crashspeed"].forEach((p) => check(`T6 Crash prints {{${p}}}`, cr.includes(`{{${p}}}`)));
+	["crashtier", "crashvehicle", "crashocc", "crashceiling", "crashfire"].forEach((p) => check(`T7 Crash prints {{computed::${p}}}`, cr.includes(`{{computed::${p}}}`)));
+	[...tpl.matchAll(/data-i18n="([^"]+)"/g)].forEach((m) => check(`T8 key ${m[1]} exists`, m[1] in TRANS || ["critical", "success", "hard", "extreme", "fumble", "fail"].includes(m[1]), m[1]));
+	[...tpl.matchAll(/data-i18n="(vehicle_[^"]+)">([^<]*)</g)].forEach((m) => eq(`T9 ${m[1]} fallback matches its translation`, m[2], TRANS[m[1]]));
+}
+
+if (fails.length) { say(`FAIL — ${fails.length} check(s):`); fails.forEach((f) => say("  " + f)); process.exit(1); }
+say("PASS — vehicle Ram and Crash: data, buttons, Ram occupants, Crash tiers and refusal, and the card");

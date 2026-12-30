@@ -3801,8 +3801,8 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .sheet-amask-row textarea.sheet-amask-notes { order: 1; flex: 0 0 100%; width: 100%; max-width: 100%; height: 44px; min-height: 44px; margin: 0; resize: vertical; box-sizing: border-box; }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .sheet-amask-actions { flex: 0 0 150px; display: flex; flex-direction: column; gap: 3px; }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .sheet-amask-wearing { display: none; font-size: 12px; font-weight: 600; text-align: center; color: var(--cs_input_text); }
-.ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn { display: block; margin: 0; padding: 3px 6px; font-size: 12px; line-height: 1.2; color: var(--cs_btn_inactive_text); background: var(--cs_btn_inactive_bg); border: 1px solid var(--cs_input_border); border-radius: var(--cs_border_radius_sm); box-shadow: none; text-shadow: none; }
-.ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn:hover { color: var(--cs_btn_roll_hover_text); background: var(--cs_btn_roll_hover_bg); }
+.ui-dialog .tab-content .charsheet .sheet-vehicle-statpanel button.sheet-vehicle-impact-btn, .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn { display: block; margin: 0; padding: 3px 6px; font-size: 12px; line-height: 1.2; color: var(--cs_btn_inactive_text); background: var(--cs_btn_inactive_bg); border: 1px solid var(--cs_input_border); border-radius: var(--cs_border_radius_sm); box-shadow: none; text-shadow: none; }
+.ui-dialog .tab-content .charsheet .sheet-vehicle-statpanel button.sheet-vehicle-impact-btn:hover, .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn:hover { color: var(--cs_btn_roll_hover_text); background: var(--cs_btn_roll_hover_bg); }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn.sheet-amask-drop, .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn.sheet-amask-replace { display: none; }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .repitem input.sheet-amask-worn-flag[value="1"] ~ .sheet-amask-row .sheet-amask-wearing { display: block; }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .repitem input.sheet-amask-worn-flag[value="1"] ~ .sheet-amask-row button.sheet-amask-btn.sheet-amask-drop { display: block; }
@@ -14192,30 +14192,34 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	width: 100%;
 	box-sizing: border-box;
 }
-.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] input[type="checkbox"].sheet-vehicle-expand:checked ~ .sheet-vehicle-statpanel {
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] input[type="checkbox"].sheet-vehicle-expand:checked ~ .sheet-vehicle-statpanel,
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclemanual"] input[type="checkbox"].sheet-vehicle-expand:checked ~ .sheet-vehicle-statpanel {
 	display: flex;
 }
 
 /* The toggle: an invisible checkbox laid over the arrow cell at the end of the row. Rendered rows live in the
-   repcontainer; the repeating_ class stays on the hidden fieldset and matches nothing on screen. */
-.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] .sheet-vehicle-row {
+   repcontainer; the repeating_ class stays on the hidden fieldset and matches nothing on screen. The stat panel holds
+   action buttons (Ram and Crash, Todo 68), and Roll20 does not recognise an action button inside a positioned
+   container, so the row is not positioned: the checkbox is offset relative to itself and its negative bottom margin
+   lays it over the row below it. */
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] input[type="checkbox"].sheet-vehicle-expand,
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclemanual"] input[type="checkbox"].sheet-vehicle-expand {
+	display: block;
 	position: relative;
-}
-.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] input[type="checkbox"].sheet-vehicle-expand {
-	position: absolute;
 	left: 774px; /* sum of the column widths before the arrow cell */
-	top: 0;
 	width: 22px;
 	height: var(--cs_row_height);
-	margin: 0;
+	margin: 0 0 calc(-1 * var(--cs_row_height)) 0;
 	opacity: 0;
 	z-index: 2;
 	cursor: pointer;
 }
-.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] .vehicle-expand-cell span::before {
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] .vehicle-expand-cell span::before,
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclemanual"] .vehicle-expand-cell span::before {
 	content: "▼";
 }
-.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] input[type="checkbox"].sheet-vehicle-expand:checked ~ .flex-row .vehicle-expand-cell span::before {
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"] input[type="checkbox"].sheet-vehicle-expand:checked ~ .flex-row .vehicle-expand-cell span::before,
+.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclemanual"] input[type="checkbox"].sheet-vehicle-expand:checked ~ .flex-row .vehicle-expand-cell span::before {
 	content: "▲";
 }
 

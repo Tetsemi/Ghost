@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Negative tests for test_vehicle_impact.js (Todo 68): each one-edit mutant, to the sheet, its CSS or translation.json, must be caught.
+Usage (repository root): python3 -I "Apply Scripts/mut_vehicle_impact.py" """
+import os, shutil, subprocess, sys, tempfile
+
+H, J, C = "ghost_of_arcadia.html", "translation.json", "ghost_of_arcadia.css"
+T = os.path.abspath("Check Scripts/test_vehicle_impact.js")
+G = '.ui-dialog .tab-content .charsheet .repcontainer[data-groupname="repeating_vehiclegear"]'
+MUTANTS = [
+	("a larger rammer deals 3d10 instead of 3d10+10", H, '{ key: "larger",  name_key: "vehicle_ram_larger-u",  self: "1d6",  target: "3d10+10" }', '{ key: "larger",  name_key: "vehicle_ram_larger-u",  self: "1d6",  target: "3d10" }'),
+	("Fast adds +3", H, "speed_mod:  { slow: 0, standard: 2, fast: 4, rapid: 6 }", "speed_mod:  { slow: 0, standard: 2, fast: 3, rapid: 6 }"),
+	("Severe starts at 8", H, '{ key: "severe",       name_key: "vehicle_crash_severe-u",       min: 7,', '{ key: "severe",       name_key: "vehicle_crash_severe-u",       min: 8,'),
+	("Moderate forces 25%", H, 'vehicle: "2d10", occupants: "1d10", hp_ceiling: 50,', 'vehicle: "2d10", occupants: "1d10", hp_ceiling: 25,'),
+	("Arcbikes are no longer exposed", H, 'exposed_categories: [ "arcbike" ]', 'exposed_categories: [ ]'),
+	("occupants are not rounded down", H, "Math.floor(self / ram.occupant_divisor)", "self / ram.occupant_divisor"),
+	("exposed riders also take half", H, "computed[`ram${c.key}occ`] = exposed ? self : Math.floor", "computed[`ram${c.key}occ`] = false ? self : Math.floor"),
+	("the fire breaks out above fire_on", H, "fireRolled <= tier.fire_on", "fireRolled >= tier.fire_on"),
+	("an unreadable Speed is treated as Slow", H, 'Object.keys(vehicleImpactDataMap.crash.speed_mod).find((k) => k === s || String(tr(`vehicle_speed_${k}-u`) || "").trim().toLowerCase() === s) || ""', 'Object.keys(vehicleImpactDataMap.crash.speed_mod).find((k) => k === s || String(tr(`vehicle_speed_${k}-u`) || "").trim().toLowerCase() === s) || "slow"'),
+	("a manual row reads its label case-sensitively", H, 'const s = String(text == null ? "" : text).trim().toLowerCase();', 'const s = String(text == null ? "" : text).trim();'),
+	("the ram rolls the modified value as its rating", H, "{{rating=[[${skill}]]}}", "{{rating=[[${skill}+@{dice_modifier_checkbox}]]}}"),
+	("the name is not cleaned of roll syntax", H, "`${spellRollText(name) || tr(\"vehicle_unnamed-u\")}", "`${String(name || \"\") || tr(\"vehicle_unnamed-u\")}"),
+	("the manual row loses its Crash button", H, '\t\t\t\t\t\t\t\t\t\t<button type="action" name="act_vehicle-crash" class="sheet-vehicle-impact-btn" data-i18n="vehicle_crash-u">Crash</button>\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t</div><!-- /sheet-vehicle-statpanel -->\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</fieldset>\n\n\t\t\t\t\t</div>', '\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t</div><!-- /sheet-vehicle-statpanel -->\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</fieldset>\n\n\t\t\t\t\t</div>'),
+	("a button name uses an underscore", H, '<span name="attr_vehicle_skill_display_mdr"></span>\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t\t<div class="sheet-vehicle-stat-group">\n\t\t\t\t\t\t\t\t\t\t<button type="action" name="act_vehicle-ram"', '<span name="attr_vehicle_skill_display_mdr"></span>\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t\t<div class="sheet-vehicle-stat-group">\n\t\t\t\t\t\t\t\t\t\t<button type="action" name="act_vehicle_ram"'),
+	("the vehicle row is positioned again", C, G + ' input[type="checkbox"].sheet-vehicle-expand:checked ~ .sheet-vehicle-statpanel,', G + ' .sheet-vehicle-row { position: relative; }\n' + G + ' input[type="checkbox"].sheet-vehicle-expand:checked ~ .sheet-vehicle-statpanel,'),
+	("the skill rows show on a Crash card", H, "\t\t{{/roll1}}\n\t\t{{#ram}}", "\t\t{{#ram}}"),
+	("the Ram card loses its occupants row for one case", H, '<tr><td class="template_label" data-i18n="vehicle_occupants-u">Occupants:</td><td class="template_value">{{computed::ramlargerocc}}</td></tr>\n', ''),
+	("the Crash card prints the placeholder, not the computed tier", H, "{{computed::crashtier}}", "{{crashtier}}"),
+	("a Ram Fumble note is dropped", H, '\t\t\t\t\t\t{{#ram}}\n\t\t\t\t\t\t\t<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_fumble-u">Fumble: the rammer Crashes at its current Speed.</td></tr>\n\t\t\t\t\t\t{{/ram}}\n\t\t\t\t\t{{/rollGreater() roll1 95}}', '\t\t\t\t\t{{/rollGreater() roll1 95}}'),
+	("the fallback text drifts from the translation", J, '"vehicle_ram_rammer-u": "Rammer:"', '"vehicle_ram_rammer-u": "Rammer"'),
+]
+bad = 0
+for name, f, old, new in MUTANTS:
+	d = tempfile.mkdtemp()
+	for x in (H, J, C): shutil.copy(x, d)
+	p = os.path.join(d, f)
+	s = open(p, encoding="utf-8", newline="").read().replace("\r\n", "\n")
+	if s.count(old) != 1:
+		print("MUTANT DID NOT APPLY:", name); bad += 1; shutil.rmtree(d); continue
+	open(p, "w", encoding="utf-8", newline="").write(s.replace(old, new, 1))
+	r = subprocess.run(["node", T, os.path.join(d, H), os.path.join(d, C)], capture_output=True, text=True)
+	caught = r.returncode != 0
+	first = (r.stdout.split("\n")[1].strip() if len(r.stdout.split("\n")) > 1 else r.stdout.strip())[:110]
+	print("caught " if caught else "MISSED ", name, ("— " + first) if caught else "")
+	bad += 0 if caught else 1
+	shutil.rmtree(d)
+print("%d mutants, %d not caught" % (len(MUTANTS), bad))
+sys.exit(1 if bad else 0)

@@ -37,6 +37,9 @@ Used like the logic tags, and closed with the same arguments: `{{#rollWasCrit() 
 
 ## Computed values
 An action button with `startRoll` sends the roll, reads `results.results.prop.result`, and passes a value to `finishRoll(rollId, { prop: value })`. The card shows it with `{{computed::prop}}`, while `{{prop}}` still shows the roll. The wiki's Custom Roll Parsing page has the full contract; roll20-buttons has why a plain roll button cannot do this.
+- A computed value may be text or a whole number (Custom Roll Parsing page). Only a property sent as an inline roll is in `results` and can take a computed value, so a row whose value the worker picks after the roll is sent as a placeholder (`{{tier=[[0]]}}`) and printed with `{{computed::tier}}`.
+- The helper functions cannot compare a computed value (the page: they expect an integer). To pick between rows by a rolled result, either compare the inline roll itself with a helper, or roll every candidate's dice in the string and pass the chosen one as a computed value. GoA case (Todo 68, 2026-12-29): the vehicle Crash card rolls every tier's dice and the worker gives the card the tier the modified roll reached, so the tier table stays in a DataMap rather than in the template.
+- If `finishRoll` is not called within 5 seconds, the roll posts by itself, without the computed values.
 
 ## Card CSS: the short version
 Chat is outside the sheet, and Roll20 processes the stylesheet before it reaches a card. A card that passes every offline check can still lose its styling in chat. `references/chat-css.md` has the full list with the evidence; the rules that bite most:

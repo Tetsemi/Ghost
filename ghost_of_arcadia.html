@@ -38141,11 +38141,8 @@
 										<span name="attr_vehicle_skill_display_mdr"></span>
 									</div>
 									<div class="sheet-vehicle-stat-group">
-										<span class="sheet-label" data-i18n="vehicle_impact_attack-u">Impact Attack</span>
-										<button class="smallbutton-roll" type="roll"
-											name="roll_vehicle_impact_attack"
-											value="&{template:coc-vehicleattack} {{name=@{vehicle_name_display_mdr} Impact Attack}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{vehicle_skill_val_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{vehicle_skill_val_mdr}]]}} {{hard=[[{0, floor((@{vehicle_skill_val_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{vehicle_skill_val_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{builddam=[[@{vehicle_hp_max_mdr}d10/10]]}}">
-										</button>
+										<button type="action" name="act_vehicle-ram" class="sheet-vehicle-impact-btn" data-i18n="vehicle_ram-u">Ram</button>
+										<button type="action" name="act_vehicle-crash" class="sheet-vehicle-impact-btn" data-i18n="vehicle_crash-u">Crash</button>
 									</div>
 									<div class="sheet-vehicle-stat-group sheet-vehicle-notes-group">
 										<span class="sheet-label" data-i18n="vehicle_notes-u">Notes</span>
@@ -38177,7 +38174,9 @@
 							</div>
 						</div>
 						<fieldset class="repeating_vehiclemanual">
-							<div>
+							<div class="sheet-vehicle-row">
+								<!-- The expand checkbox comes first so it can reach the arrow and the stat panel with ~, as on the preset rows -->
+								<input type="checkbox" class="sheet-vehicle-expand" name="attr_vehicle_expand" value="1"/>
 								<div class="flex-row">
 									<div class="flex-cell vehicle-name">
 										<input type="text" name="attr_vehicle_name_mdr" placeholder="Vehicle name"/>
@@ -38235,8 +38234,16 @@
 											</button>
 										</div>
 									</div>
-									<div class="flex-cell vehicle-expand-cell"></div>
+									<div class="flex-cell vehicle-expand-cell"><span></span></div>
 								</div><!-- /flex-row -->
+
+								<!-- Expandable stat panel: Ram and Crash (Todo 68) -->
+								<div class="sheet-vehicle-statpanel">
+									<div class="sheet-vehicle-stat-group">
+										<button type="action" name="act_vehicle-ram" class="sheet-vehicle-impact-btn" data-i18n="vehicle_ram-u">Ram</button>
+										<button type="action" name="act_vehicle-crash" class="sheet-vehicle-impact-btn" data-i18n="vehicle_crash-u">Crash</button>
+									</div>
+								</div><!-- /sheet-vehicle-statpanel -->
 							</div>
 						</fieldset>
 
@@ -39402,82 +39409,113 @@ Body Hit Location---------------------------------------------------------------
 		{{#^rollTotal() modifier 0}}
 			<caption>{{name}} | {{modifier}}</caption>
 		{{/^rollTotal() modifier 0}}
-		<tr><td class="template_label">Value:</td><td class="template_value">{{success}}/{{hard}}/{{extreme}}</td></tr>
-		<tr><td class="template_label">Rolled:</td><td class="template_value">{{roll1}}</td></tr>
-		<!-- 01 is always Critical -->
-		{{#rollTotal() roll1 1}}
-			<tr class="template_row_background">
-				<td class="template_label">Result:</td>
-				<td class="template_value_critical" data-i18n="critical">Critical</td>
-			</tr>
-		{{/rollTotal() roll1 1}}
-		<!-- Is Success -->
-		{{#rollBetween() roll1 2 success}}
-			<!-- Is Standard -->
-			{{#rollGreater() roll1 hard}}
+		<!-- A Ram rolls the operator's skill; a Crash rolls no skill, so it sends no roll1 -->
+		{{#roll1}}
+			<tr><td class="template_label">Value:</td><td class="template_value">{{success}}/{{hard}}/{{extreme}}</td></tr>
+			<tr><td class="template_label">Rolled:</td><td class="template_value">{{roll1}}</td></tr>
+			<!-- 01 is always Critical -->
+			{{#rollTotal() roll1 1}}
 				<tr class="template_row_background">
 					<td class="template_label">Result:</td>
-					<td class="template_value_success" data-i18n="success">Success</td>
+					<td class="template_value_critical" data-i18n="critical">Critical</td>
 				</tr>
-			{{/rollGreater() roll1 hard}}
-			<!-- Is Hard or Extreme -->
-			{{#rollBetween() roll1 2 hard}}
-				<!-- Is Hard -->
-				{{#rollGreater() roll1 extreme}}
+			{{/rollTotal() roll1 1}}
+			<!-- Is Success -->
+			{{#rollBetween() roll1 2 success}}
+				<!-- Is Standard -->
+				{{#rollGreater() roll1 hard}}
 					<tr class="template_row_background">
 						<td class="template_label">Result:</td>
-						<td class="template_value_hard" data-i18n="hard">Hard</td>
+						<td class="template_value_success" data-i18n="success">Success</td>
 					</tr>
-				{{/rollGreater() roll1 extreme}}
-				<!-- Is Extreme -->
-				{{#rollBetween() roll1 2 extreme}}
-					<tr class="template_row_background">
-						<td class="template_label">Result:</td>
-						<td class="template_value_extreme" data-i18n="extreme">Extreme</td>
-					</tr>
-				{{/rollBetween() roll1 2 extreme}}
-			{{/rollBetween() roll1 2 hard}}
-		{{/rollBetween() roll1 2 success}}
-		<!-- Is Not Success -->
-		{{#rollGreater() roll1 success}}
-			<!-- Is the unmodified rating >= 50 (the Fumble range uses the raw rating, Todo 44) -->
-			{{#rollGreater() rating 49}}
-				<!-- Is Fumble -->
-				{{#rollTotal() roll1 100}}
-					<tr class="template_row_background">
-						<td class="template_label">Result:</td>
-						<td class="template_value_fumble" data-i18n="fumble">Fumble</td>
-					</tr>
-				{{/rollTotal() roll1 100}}
-				<!-- Is Fail -->
-				{{#rollLess() roll1 100}}
-					<tr class="template_row_background">
-						<td class="template_label">Result:</td>
-						<td class="template_value_fail" data-i18n="fail">Fail</td>
-					</tr>
-				{{/rollLess() roll1 100}}
-			{{/rollGreater() rating 49}}
-			<!-- Is the unmodified rating < 50 -->
-			{{#rollLess() rating 50}}
-				<!-- Is Fumble -->
-				{{#rollGreater() roll1 95}}
-					<tr class="template_row_background">
-						<td class="template_label">Result:</td>
-						<td class="template_value_fumble" data-i18n="fumble">Fumble</td>
-					</tr>
-				{{/rollGreater() roll1 95}}
-				<!-- Is Fail -->
-				{{#rollLess() roll1 96}}
-					<tr class="template_row_background">
-						<td class="template_label">Result:</td>
-						<td class="template_value_fail" data-i18n="fail">Fail</td>
-					</tr>
-				{{/rollLess() roll1 96}}
-			{{/rollLess() rating 50}}
-		{{/rollGreater() roll1 success}}
-		<tr>
-			<td class="template_label">Build Dam:</td><td class="template_value">{{builddam}}</td>
-		</tr>
+				{{/rollGreater() roll1 hard}}
+				<!-- Is Hard or Extreme -->
+				{{#rollBetween() roll1 2 hard}}
+					<!-- Is Hard -->
+					{{#rollGreater() roll1 extreme}}
+						<tr class="template_row_background">
+							<td class="template_label">Result:</td>
+							<td class="template_value_hard" data-i18n="hard">Hard</td>
+						</tr>
+					{{/rollGreater() roll1 extreme}}
+					<!-- Is Extreme -->
+					{{#rollBetween() roll1 2 extreme}}
+						<tr class="template_row_background">
+							<td class="template_label">Result:</td>
+							<td class="template_value_extreme" data-i18n="extreme">Extreme</td>
+						</tr>
+					{{/rollBetween() roll1 2 extreme}}
+				{{/rollBetween() roll1 2 hard}}
+			{{/rollBetween() roll1 2 success}}
+			<!-- Is Not Success -->
+			{{#rollGreater() roll1 success}}
+				<!-- Is the unmodified rating >= 50 (the Fumble range uses the raw rating, Todo 44) -->
+				{{#rollGreater() rating 49}}
+					<!-- Is Fumble -->
+					{{#rollTotal() roll1 100}}
+						<tr class="template_row_background">
+							<td class="template_label">Result:</td>
+							<td class="template_value_fumble" data-i18n="fumble">Fumble</td>
+						</tr>
+						{{#ram}}
+							<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_fumble-u">Fumble: the rammer Crashes at its current Speed.</td></tr>
+						{{/ram}}
+					{{/rollTotal() roll1 100}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 100}}
+						<tr class="template_row_background">
+							<td class="template_label">Result:</td>
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						</tr>
+					{{/rollLess() roll1 100}}
+				{{/rollGreater() rating 49}}
+				<!-- Is the unmodified rating < 50 -->
+				{{#rollLess() rating 50}}
+					<!-- Is Fumble -->
+					{{#rollGreater() roll1 95}}
+						<tr class="template_row_background">
+							<td class="template_label">Result:</td>
+							<td class="template_value_fumble" data-i18n="fumble">Fumble</td>
+						</tr>
+						{{#ram}}
+							<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_fumble-u">Fumble: the rammer Crashes at its current Speed.</td></tr>
+						{{/ram}}
+					{{/rollGreater() roll1 95}}
+					<!-- Is Fail -->
+					{{#rollLess() roll1 96}}
+						<tr class="template_row_background">
+							<td class="template_label">Result:</td>
+							<td class="template_value_fail" data-i18n="fail">Fail</td>
+						</tr>
+					{{/rollLess() roll1 96}}
+				{{/rollLess() rating 50}}
+			{{/rollGreater() roll1 success}}
+		{{/roll1}}
+		{{#ram}}
+			<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_equal-u">Equal size</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_ram_rammer-u">Rammer:</td><td class="template_value">{{ramequalself}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_ram_target-u">Target:</td><td class="template_value">{{ramequaltarget}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_occupants-u">Occupants:</td><td class="template_value">{{computed::ramequalocc}}</td></tr>
+			<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_larger-u">Rammer larger</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_ram_rammer-u">Rammer:</td><td class="template_value">{{ramlargerself}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_ram_target-u">Target:</td><td class="template_value">{{ramlargertarget}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_occupants-u">Occupants:</td><td class="template_value">{{computed::ramlargerocc}}</td></tr>
+			<tr><td class="template_label" colspan="2" data-i18n="vehicle_ram_smaller-u">Rammer smaller</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_ram_rammer-u">Rammer:</td><td class="template_value">{{ramsmallerself}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_ram_target-u">Target:</td><td class="template_value">{{ramsmallertarget}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_occupants-u">Occupants:</td><td class="template_value">{{computed::ramsmallerocc}}</td></tr>
+			<tr><td class="template_label" colspan="2">{{ramnote}}</td></tr>
+		{{/ram}}
+		{{#crash}}
+			<tr><td class="template_label" data-i18n="vehicle_crash_roll-u">Crash roll:</td><td class="template_value">{{crashroll}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_crash_speed-u">Speed:</td><td class="template_value">{{crashspeed}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_crash_result-u">Result:</td><td class="template_value">{{computed::crashtier}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_crash_vehicle-u">Vehicle:</td><td class="template_value">{{computed::crashvehicle}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_occupants-u">Occupants:</td><td class="template_value">{{computed::crashocc}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_crash_hp_ceiling-u">HP ceiling:</td><td class="template_value">{{computed::crashceiling}}</td></tr>
+			<tr><td class="template_label" data-i18n="vehicle_crash_fire-u">Fire:</td><td class="template_value">{{computed::crashfire}}</td></tr>
+			<tr><td class="template_label" colspan="2" data-i18n="vehicle_crash_note-u">DR applies to the vehicle's damage; occupants' Physical Soak applies to theirs.</td></tr>
+		{{/crash}}
 	</table>
 </rolltemplate>
 
@@ -68451,6 +68489,37 @@ const vehicleModsDataMap = {
 	},
 };
 
+/* ── Ram and Crash damage (Todo 68) ─────────────────────────────────────
+   Volume II Chapter 15, Ramming and Crash Damage. A ram's damage depends on relative size, which the Guide decides,
+   so the Ram card shows every case. Occupants of an enclosed vehicle take the damage rolled against it, before DR,
+   divided by occupant_divisor and rounded down; riders of an exposed vehicle take all of it. A Crash rolls crash_die
+   plus the Speed modifier and reads the tier from the table; a tier's hp_ceiling is the percent of maximum HP the
+   vehicle is forced down to if it is still above it, and fire is none, roll (fire_die, a fire on fire_on or less)
+   or auto. */
+const vehicleImpactDataMap = {
+	crash: {
+		crash_die:  "1d10",
+		speed_mod:  { slow: 0, standard: 2, fast: 4, rapid: 6 },
+		tiers: [
+			{ key: "minor",        name_key: "vehicle_crash_minor-u",        min: 1,  vehicle: "1d10", occupants: "1d6",  hp_ceiling: 0,  wrecked: false, fire: "none" },
+			{ key: "moderate",     name_key: "vehicle_crash_moderate-u",     min: 4,  vehicle: "2d10", occupants: "1d10", hp_ceiling: 50, wrecked: false, fire: "none" },
+			{ key: "severe",       name_key: "vehicle_crash_severe-u",       min: 7,  vehicle: "3d10", occupants: "2d10", hp_ceiling: 25, wrecked: false, fire: "roll", fire_die: "1d10", fire_on: 3 },
+			{ key: "catastrophic", name_key: "vehicle_crash_catastrophic-u", min: 10, vehicle: null,   occupants: "3d10", hp_ceiling: 0,  wrecked: true,  fire: "auto" }
+		],
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "combat-u" }
+	},
+	ram: {
+		cases: [
+			{ key: "equal",   name_key: "vehicle_ram_equal-u",   self: "2d10", target: "2d10" },
+			{ key: "larger",  name_key: "vehicle_ram_larger-u",  self: "1d6",  target: "3d10+10" },
+			{ key: "smaller", name_key: "vehicle_ram_smaller-u", self: "3d10", target: "1d6" }
+		],
+		occupant_divisor: 2,
+		exposed_categories: [ "arcbike" ],
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "combat-u" }
+	}
+};
+
 /* ══════════════════════════════════════════════════════════════════════
    CYBERWARE DATAMAPS
    Source: Gear & Loadout PDF, Chapter 11 — version 1.260322 2026-03-22
@@ -82800,6 +82869,114 @@ const registerSpellCastWatchers = () => {
 	});
 };
 registerSpellCastWatchers();
+
+/* ── Vehicle Ram and Crash (Todo 68) ─────────────────────────────────────
+   Two action buttons on every vehicle row, preset and manual, replace the old Impact Attack roll. The rules are in
+   vehicleImpactDataMap. The Ram card rolls the operator's Drive or Pilot and every relative-size case, and the worker
+   works out what the occupants take from the damage rolled against this vehicle. The Crash card rolls the crash die
+   with the row's Speed modifier, and the worker reads the tier from the table and fills in its rows. A manual row has
+   no vehicle kind, so its occupants are shown as enclosed and the note says what exposed riders take. */
+const VEHICLE_IMPACT_SCOPES = {
+	preset: { section: "repeating_vehiclegear", name: "vehicle_name_display_mdr", skill: "vehicle_skill_val_mdr", speed: "vehicle_speed_mdr", hpMax: "vehicle_hp_max_mdr", category: "vehicle_category_mdr" },
+	manual: { section: "repeating_vehiclemanual", name: "vehicle_name_mdr", skill: "drive_auto_mdr", skillGlobal: true, speed: "vehicle_speed_manual", hpMax: "vehicle_hp_max_manual", category: null }
+};
+const VEHICLE_IMPACT_KINDS = ["ram", "crash"];
+
+/* The Speed key a row holds: a preset row stores the key, a manual row the text the player typed, which may be the key
+   or its label in the sheet's language. Anything else is not a Speed. */
+const vehicleSpeedKey = (text) => {
+	const s = String(text == null ? "" : text).trim().toLowerCase();
+	if (!s) return "";
+	return Object.keys(vehicleImpactDataMap.crash.speed_mod).find((k) => k === s || String(tr(`vehicle_speed_${k}-u`) || "").trim().toLowerCase() === s) || "";
+};
+
+/* The tier a modified crash roll falls in: the last tier whose min it reaches. */
+const vehicleCrashTier = (total) => {
+	const tiers = vehicleImpactDataMap.crash.tiers;
+	return tiers.filter((t) => total >= t.min).pop() || tiers[0];
+};
+
+const vehicleImpactTitle = (name, kind) => `${spellRollText(name) || tr("vehicle_unnamed-u")} - ${tr(`vehicle_${kind}-u`)}`;
+
+const buildVehicleRamString = (title, skill, note) => {
+	const cases = vehicleImpactDataMap.ram.cases.map((c) => `{{ram${c.key}self=[[${c.self}]]}} {{ram${c.key}target=[[${c.target}]]}} {{ram${c.key}occ=[[0]]}}`).join(" ");
+	return `&{template:coc-vehicleattack} {{name=${title}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} `
+		+ `{{success=[[{0, ${skill}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[${skill}]]}} {{hard=[[{0, floor((${skill}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((${skill}+@{dice_modifier_checkbox})/5)}kh1]]}} `
+		+ `{{roll1=[[1d100]]}} {{ram=1}} ${cases} {{ramnote=${note}}}`;
+};
+
+const buildVehicleCrashString = (title, speedKey) => {
+	const cr = vehicleImpactDataMap.crash;
+	const mod = cr.speed_mod[speedKey];
+	const dice = cr.tiers.map((t) => (t.vehicle ? `{{crashv${t.key}=[[${t.vehicle}]]}} ` : "") + `{{crasho${t.key}=[[${t.occupants}]]}}` + (t.fire === "roll" ? ` {{crashf${t.key}=[[${t.fire_die}]]}}` : "")).join(" ");
+	return `&{template:coc-vehicleattack} {{name=${title}}} {{modifier=[[0]]}} {{crash=1}} {{crashroll=[[${cr.crash_die} + ${mod}]]}} `
+		+ `{{crashspeed=${tr(`vehicle_speed_${speedKey}-u`)} (+${mod})}} {{crashtier=[[0]]}} {{crashvehicle=[[0]]}} {{crashocc=[[0]]}} {{crashceiling=[[0]]}} {{crashfire=[[0]]}} ${dice}`;
+};
+
+const rollVehicleImpact = (scopeKey, kind, eventInfo) => {
+	const sc = VEHICLE_IMPACT_SCOPES[scopeKey];
+	const src = String((eventInfo && eventInfo.sourceAttribute) || "");
+	const m = src.match(new RegExp(`^(${sc.section}_.+?_)vehicle-${kind}`));
+	dbgValue("rollVehicleImpact", "click", scopeKey, kind, src, m ? m[1] : "NO ROW");
+	if (!m) return;
+	const p = m[1];
+	const skillAttr = sc.skillGlobal ? sc.skill : p + sc.skill;
+	const rowAttrs = [p + sc.name, p + sc.speed, p + sc.hpMax, skillAttr].concat(sc.category ? [p + sc.category] : []);
+	getAttrs(rowAttrs, (v) => {
+		const title = vehicleImpactTitle(v[p + sc.name], kind);
+		const num = (x) => { const n = parseInt(x, 10); return isNaN(n) ? 0 : n; };
+		const result = (r, key) => num(r && r.results && r.results[key] && r.results[key].result);
+		if (kind === "ram") {
+			const ram = vehicleImpactDataMap.ram;
+			const exposed = sc.category ? ram.exposed_categories.includes(String(v[p + sc.category] || "").trim()) : false;
+			const note = tr(!sc.category ? "vehicle_ram_note_manual-u" : (exposed ? "vehicle_ram_note_exposed-u" : "vehicle_ram_note_enclosed-u"));
+			const str = buildVehicleRamString(title, num(v[skillAttr]), note);
+			dbgValue("rollVehicleImpact", "ram", { exposed }, str);
+			startRoll(str, (r) => {
+				const computed = {};
+				ram.cases.forEach((c) => {
+					const self = result(r, `ram${c.key}self`);
+					computed[`ram${c.key}occ`] = exposed ? self : Math.floor(self / ram.occupant_divisor);
+				});
+				dbgValue("rollVehicleImpact", "ram computed", computed);
+				finishRoll(r.rollId, computed);
+			});
+			return;
+		}
+		const speedKey = vehicleSpeedKey(v[p + sc.speed]);
+		if (!speedKey) {
+			dbgValue("rollVehicleImpact", "crash refused, no Speed", v[p + sc.speed]);
+			startRoll(`&{template:coc-dice-roll} {{name=${title}}} {{modifier=[[0]]}} {{norolled=1}} {{result=${tr("vehicle_crash_no_speed-u")}}}`, (r) => { finishRoll(r.rollId); });
+			return;
+		}
+		const hpMax = num(v[p + sc.hpMax]);
+		const str = buildVehicleCrashString(title, speedKey);
+		dbgValue("rollVehicleImpact", "crash", { speedKey, hpMax }, str);
+		startRoll(str, (r) => {
+			const tier = vehicleCrashTier(result(r, "crashroll"));
+			const fireRolled = tier.fire === "roll" ? result(r, `crashf${tier.key}`) : 0;
+			const computed = {
+				crashtier: tr(tier.name_key),
+				crashvehicle: tier.wrecked ? tr("vehicle_crash_wrecked-u") : result(r, `crashv${tier.key}`),
+				crashocc: result(r, `crasho${tier.key}`),
+				crashceiling: tier.hp_ceiling ? tr("vehicle_crash_hp_ceiling_value-u").replace("{hp}", String(Math.floor(hpMax * tier.hp_ceiling / 100))).replace("{pct}", String(tier.hp_ceiling)) : tr("vehicle_crash_none-u"),
+				crashfire: tier.fire === "auto" ? tr("vehicle_crash_fire_auto-u") : (tier.fire === "roll" && fireRolled <= tier.fire_on ? tr("vehicle_crash_fire_out-u") : tr("vehicle_crash_none-u"))
+			};
+			dbgValue("rollVehicleImpact", "crash computed", tier.key, computed);
+			finishRoll(r.rollId, computed);
+		});
+	});
+};
+
+const registerVehicleImpactWatchers = () => {
+	Object.keys(VEHICLE_IMPACT_SCOPES).forEach((scopeKey) => {
+		const section = VEHICLE_IMPACT_SCOPES[scopeKey].section;
+		VEHICLE_IMPACT_KINDS.forEach((kind) => {
+			on(`clicked:${section}:vehicle-${kind}`, (eventInfo) => { dbgWatch(`clicked:${section}:vehicle-${kind}`, eventInfo); rollVehicleImpact(scopeKey, kind, eventInfo); });
+		});
+	});
+};
+registerVehicleImpactWatchers();
 
 on("clicked:repeating_spellsmdr:spelladvanced", function(eventInfo) {
 	dbgWatch("clicked:repeating_spellsmdr:spelladvanced", eventInfo);

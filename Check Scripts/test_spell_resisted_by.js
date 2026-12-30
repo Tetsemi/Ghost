@@ -13,6 +13,7 @@
  *   W  worker     clicking the Uncontested and Contested buttons of a preset row and a manual row reads that row's Contested
  *                 value: the Uncontested card carries it, the Contested card carries it in the title only, and a row with no
  *                 resistance sends no row
+ *   M4 css        the value cells of both cards are bold (the Strain card's since 2026-12-29)
  *   T  text       the label key reads "Resisted by:", and Pressure Vault's note no longer repeats its resistance
  *
  * Usage: node test_spell_resisted_by.js ghost_of_arcadia.html [ghost_of_arcadia.css]
@@ -38,6 +39,14 @@ printing.forEach((cls) => {
 	check(`M3 ${cls}: the spell note row sits above it (Kameron, 2026-12-29)`, b.indexOf("{{#spellnote}}") >= 0 && b.indexOf("{{#spellnote}}") < b.indexOf("{{#resistedby}}"));
 	check(`M2 ${cls}: the row has the Resisted by label and prints the value once`, /<td class="template_label" data-i18n="spell_resisted_by-u">Resisted by:<\/td>/.test(blk) && (blk.match(/\{\{resistedby\}\}/g) || []).length === 1, blk.trim().slice(0, 120));
 });
+
+/* M4: the value is bold on both cards, as Kameron asked after the sandbox (2026-12-29) */
+{
+	const cssPath = process.argv[3] || nodePath.join(nodePath.dirname(htmlPath), "ghost_of_arcadia.css");
+	const css = fs.readFileSync(cssPath, "utf8").replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+	const bold = (card) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some((m) => m[1].split(",").map((x) => x.trim()).includes(`.sheet-rolltemplate-${card} td.sheet-template_value`) && /font-weight\s*:\s*bold/.test(m[2]));
+	["coc-dice-roll", "coc-attack-1-noimpale"].forEach((card) => check(`M4 ${card}: a value cell is bold, so the Resisted by text reads the same on both cards`, bold(card)));
+}
 
 /* Worker under stub globals */
 const H = {}; let S = {}; const q = []; const rolls = [];

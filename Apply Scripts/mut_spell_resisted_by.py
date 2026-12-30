@@ -3,7 +3,7 @@
 Usage (repository root): python3 -I "Apply Scripts/mut_spell_resisted_by.py" """
 import os, shutil, subprocess, sys, tempfile
 
-H, J = "ghost_of_arcadia.html", "translation.json"
+H, J, C = "ghost_of_arcadia.html", "translation.json", "ghost_of_arcadia.css"
 T = os.path.abspath("Check Scripts/test_spell_resisted_by.js")
 MUTANTS = [
 	("a Contested cast also prints the row", H, '(kind !== "contested" && opts && opts.resisted ?', '(opts && opts.resisted ?'),
@@ -11,19 +11,20 @@ MUTANTS = [
 	("the resistance is not passed to the card", H, ", resisted: rowText(sc.contested) });", " });"),
 	("the attack card loses its row", H, '\t\t{{#resistedby}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" data-i18n="spell_resisted_by-u">Resisted by:</td>\n\t\t\t\t<td class="template_value">{{resistedby}}</td>\n\t\t\t</tr>\n\t\t{{/resistedby}}\n\t\t{{#strainnote}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" colspan="2">{{strainnote}}</td>\n\t\t\t</tr>\n\t\t{{/strainnote}}\n\n\t\t{{#bonusbtn}}', '\t\t{{#strainnote}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" colspan="2">{{strainnote}}</td>\n\t\t\t</tr>\n\t\t{{/strainnote}}\n\n\t\t{{#bonusbtn}}'),
 	("the note goes back below Resisted by", H, '\t\t{{#spellnote}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label">{{spellnotelabel}}</td>\n\t\t\t\t<td class="template_value">{{spellnote}}</td>\n\t\t\t</tr>\n\t\t{{/spellnote}}\n\t\t{{#resistedby}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" data-i18n="spell_resisted_by-u">Resisted by:</td>\n\t\t\t\t<td class="template_value">{{resistedby}}</td>\n\t\t\t</tr>\n\t\t{{/resistedby}}\n\t\t{{#strainnote}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" colspan="2">{{strainnote}}</td>\n\t\t\t</tr>\n\t\t{{/strainnote}}\n\t\t{{#result}}', '\t\t{{#resistedby}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" data-i18n="spell_resisted_by-u">Resisted by:</td>\n\t\t\t\t<td class="template_value">{{resistedby}}</td>\n\t\t\t</tr>\n\t\t{{/resistedby}}\n\t\t{{#spellnote}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label">{{spellnotelabel}}</td>\n\t\t\t\t<td class="template_value">{{spellnote}}</td>\n\t\t\t</tr>\n\t\t{{/spellnote}}\n\t\t{{#strainnote}}\n\t\t\t<tr>\n\t\t\t\t<td class="template_label" colspan="2">{{strainnote}}</td>\n\t\t\t</tr>\n\t\t{{/strainnote}}\n\t\t{{#result}}'),
+	("the Strain card's values are no longer bold", C, ".sheet-rolltemplate-coc-dice-roll td.sheet-template_value {\n\tfont-weight: bold;\n}", ".sheet-rolltemplate-coc-dice-roll td.sheet-template_value {\n\tfont-weight: normal;\n}"),
 	("the label key is renamed", J, '"spell_resisted_by-u": "Resisted by:"', '"spell_resisted_by-u": "Resists:"'),
 	("Pressure Vault's note repeats its resistance again", J, '"spell_alt_pressure_vault_roll_note-u": "Contested if hostile."', '"spell_alt_pressure_vault_roll_note-u": "Contested if hostile. Resistance: STR (offensive use only)."'),
 ]
 bad = 0
 for name, f, old, new in MUTANTS:
 	d = tempfile.mkdtemp()
-	for x in (H, J): shutil.copy(x, d)
+	for x in (H, J, C): shutil.copy(x, d)
 	p = os.path.join(d, f)
 	s = open(p, encoding="utf-8", newline="").read().replace("\r\n", "\n")
 	if s.count(old) != 1:
 		print("MUTANT DID NOT APPLY:", name); bad += 1; shutil.rmtree(d); continue
 	open(p, "w", encoding="utf-8", newline="").write(s.replace(old, new, 1))
-	r = subprocess.run(["node", T, os.path.join(d, H)], capture_output=True, text=True)
+	r = subprocess.run(["node", T, os.path.join(d, H), os.path.join(d, C)], capture_output=True, text=True)
 	caught = r.returncode != 0
 	first = (r.stdout.split("\n")[1].strip() if len(r.stdout.split("\n")) > 1 else r.stdout.strip())[:110]
 	print("caught " if caught else "MISSED ", name, ("— " + first) if caught else "")

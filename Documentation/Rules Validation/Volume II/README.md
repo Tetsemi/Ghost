@@ -4,6 +4,8 @@ One document per chapter of *Ghost of Arcadia Core Rules, Volume II: Field Refer
 
 These documents change nothing on the sheet. Each finding is meant to be ruled on and then fixed in its own delivery, with its own commit and sandbox test, using the chapter's checklist as the pass conditions.
 
+**They describe the sheet at `dc8b78c` and are not kept current.** Findings built since keep their original wording, with a "Built" note added where one was found (for example Chapter 11 E1, the armor layers, built 2026-12-22 as Todo 50; Chapter 18 H9, per-wound Major Wounds, built 2026-12-30 as Todo 70). Before acting on a finding, or quoting one as the sheet's current state, check `Documentation/Archive/Todo Done.md` and the code. Why: on 2026-12-30 the armor layer rule was put to Kameron as still open eight days after it had been built.
+
 ## Chapters
 
 | Chapter | Book entries compared | Agree | Differ | Book only | Sheet only | Headline |

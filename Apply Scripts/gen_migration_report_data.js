@@ -34,7 +34,8 @@ const W = new Function(js + `
 	;return { SKILL_POOL_RULES_CURRENT, skillPoolFormulaStamps, RETIRED_CAREER_SKILLS,
 		RETIRED_BACKGROUND_SKILLS, RETIRED_VEHICLE_MODS, RETIRED_LEDGER_CHOICES, retiredWeaponKeyMap, retiredAmmoKeyMap,
 		retiredSpellKeyMap, careerDataMap, ancestryDataMap, weaponDataMap, initNewCharacterSkills, migrateRetiredAncestryTalents,
-		migrateSharedGearQty, gearPresetSections };`)();
+		migrateSharedGearQty, gearPresetSections, cosmeticwareDataMap, neuralwareDataMap, cyberOpticsDataMap, cyberOpticsModDataMap,
+		cyberAudioDataMap, cyberAudioModDataMap, internalCyberDataMap, cyberlimbDataMap, cyberlimbModDataMap };`)();
 console.log = quiet;
 
 const fail = (m) => { console.log("FAIL gen_migration_report_data: " + m); process.exit(1); };
@@ -82,6 +83,40 @@ const gearMoves = Object.fromEntries(Object.keys(W.gearPresetSections).sort().fl
 }));
 if (!Object.keys(gearMoves).length) fail("no gear item is moved");
 
+/* The cyberware sections (Todo 62): which attributes hold each section's preset (the row's revision date is the same name with _rev for
+   _preset), each revised key's newest revision date, the keys a revision retired, and the keys moved to another section. */
+const CYBER_UNITS = {
+	cosmeticware:    ["cosmeticwareDataMap",   "^repeating_cosmeticware_[^_]+_cos_preset$"],
+	cyberaudio:      ["cyberAudioDataMap",     "^cyberaudio_preset$"],
+	cyberaudiomods:  ["cyberAudioModDataMap",  "^cyberaudio_mod[1-8]_preset$"],
+	cyberlimbmods:   ["cyberlimbModDataMap",   "^repeating_cyberlimbs_[^_]+_limb_mod[1-8]_preset$"],
+	cyberlimbs:      ["cyberlimbDataMap",      "^repeating_cyberlimbs_[^_]+_limb_preset$"],
+	cyberoptics:     ["cyberOpticsDataMap",    "^cyberoptics_preset$"],
+	cyberopticsmods: ["cyberOpticsModDataMap", "^cyberoptics_mod[1-8]_preset$"],
+	internal:        ["internalCyberDataMap",  "^repeating_internal_[^_]+_int_preset$"],
+	neuralware:      ["neuralwareDataMap",     "^repeating_neuralware_[^_]+_neu_preset$"],
+};
+const cyberMap = (name) => W[name] || fail(`${name} is not in the worker`);
+const cyberRevisions = Object.fromEntries(Object.keys(CYBER_UNITS).flatMap((u) => {
+	const [m, pattern] = CYBER_UNITS[u];
+	const map = cyberMap(m);
+	const revised = Object.keys(map).sort().filter((k) => map[k].revisions && map[k].revisions.length);
+	if (!revised.length) return [];
+	return [[u, {
+		pattern,
+		latest: Object.fromEntries(revised.map((k) => [k, map[k].revisions[map[k].revisions.length - 1].date])),
+		retired: revised.filter((k) => map[k].retired === true),
+	}]];
+}));
+if (!Object.keys(cyberRevisions).length) fail("no cyberware section has a revision");
+const cyberMoves = Object.fromEntries(Object.keys(CYBER_UNITS).flatMap((u) => {
+	const [m, pattern] = CYBER_UNITS[u];
+	const map = cyberMap(m);
+	const keys = Object.keys(map).sort().filter((k) => map[k].moved_to);
+	return keys.length ? [[u, { pattern, keys }]] : [];
+}));
+if (!Object.keys(cyberMoves).length) fail("no cyberware item is moved");
+
 const sortedObj = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, Array.isArray(o[k]) ? [...o[k]].sort() : o[k]]));
 
 const data = {
@@ -97,6 +132,8 @@ const data = {
 	retiredSpellKeys: Object.keys(W.retiredSpellKeyMap).sort(),
 	retiredCareerTalents: retiredTalents(W.careerDataMap),
 	retiredAncestryTalents: retiredTalents(W.ancestryDataMap),
+	cyberMoves,
+	cyberRevisions,
 	gearMoves,
 	gearRevisions,
 	weaponSetup: Object.fromEntries(Object.keys(W.weaponDataMap).sort()

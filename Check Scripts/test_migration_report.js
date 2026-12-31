@@ -88,6 +88,12 @@ const gearSec = (D.gearRevisions || {})[gearKey] || { staticPresets: [""], lates
 const gearChanged = Object.keys(gearSec.latest).find((k) => !gearSec.retired.includes(k));
 /* a row holding an item a rules update moved to another section (Todo 57) */
 const moveSec = Object.values(D.gearMoves || {})[0] || { repeating: "", preset: "", keys: [""] };
+/* cyberware (Todo 62): a Neuralware row holding a changed preset with no revision date, the optics slot holding the retired Veil Sight,
+   and an Internal row holding a moved implant */
+const cyRev = (D.cyberRevisions || {}).neuralware || { latest: {}, retired: [] };
+const cyChanged = Object.keys(cyRev.latest).find((k) => !cyRev.retired.includes(k));
+const cyOptRetired = (((D.cyberRevisions || {}).cyberopticsmods || {}).retired || [])[0];
+const cyMoved = (((D.cyberMoves || {}).internal || {}).keys || [])[0];
 const newChar = { id: "c1", name: "Ada New", attrs: { ...stamped, sheet_build: "2026-12-29", xp_credits_sync_stamp: "1", background_xp: "0", arcanesupply_qty: "1" } };
 const oldChar = { id: "c2", name: "Bram Old", attrs: {
 	sheet_build: "2026-11-02",
@@ -109,6 +115,7 @@ const oldChar = { id: "c2", name: "Bram Old", attrs: {
 	[gearSec.staticPresets[0]]: gearChanged, [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: gearSec.retired[0],
 	[`${moveSec.repeating}_-gm1_${moveSec.preset}`]: moveSec.keys[0],
 	strain_meter_1: "1",
+	"repeating_neuralware_-cn1_neu_preset": cyChanged, cyberoptics_mod1_preset: cyOptRetired, "repeating_internal_-ci1_int_preset": cyMoved,
 } };
 /* Same attrs, but converted: what an older character holds after it is opened */
 const openedChar = { id: "c3", name: "Cass Opened", attrs: { ...oldChar.attrs, [D.renamedAncestryTalents[0]]: "0", [`${D.sharedQtyTables[0]}_qty`]: "1", skill_points_talent_refund: "0",
@@ -117,7 +124,8 @@ const openedChar = { id: "c3", name: "Cass Opened", attrs: { ...oldChar.attrs, [
 	"repeating_safehouses_-sh1_safehouse_tier": "low", [`${career}_${careerTalent}`]: "0", [`${race}_${raceTalent}`]: "0",
 	"repeating_weaponsmdr_-ab1_weapon_ammo_type_mdr": "standard", "repeating_vehiclemodgear_-vm1_vmod_preset": "", "repeating_ledger_-lg1_ledger_choice": "xp_gained",
 	[`${gearKey}1_rev`]: gearSec.latest[gearChanged], [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: "",
-	[`${moveSec.repeating}_-gm1_${moveSec.preset}`]: "", strain_dose_count: "1" } };
+	[`${moveSec.repeating}_-gm1_${moveSec.preset}`]: "", strain_dose_count: "1",
+	"repeating_neuralware_-cn1_neu_rev": cyRev.latest[cyChanged], cyberoptics_mod1_preset: "", "repeating_internal_-ci1_int_preset": "" } };
 world.characters.push(newChar, oldChar, openedChar);
 
 /* F: the findings */
@@ -127,7 +135,7 @@ ok(repNew.findings.length === 0, `F1 a new character holds nothing, but the repo
 const repOld = api.analyseCharacter(oldChar.name, oldChar.attrs);
 const wantOld = [...(D.stamps || []).map((s) => `stamp:${s.attr}`), "renamed_ancestry_talents", "tranq_category", "shared_gear_qty", "talent_skill_refund", "background_xp",
 	"xp_credits_sync", "retired_career_skills", "retired_background_skills", "setup_rule", "safehouse_streets", "retired_career_talents", "retired_ancestry_talents",
-	"retired_ammo_keys", "retired_vehicle_mods", "retired_ledger_rows", "gear_revisions", "retired_gear", "gear_moved", "strain_dose_count"].sort();
+	"retired_ammo_keys", "retired_vehicle_mods", "retired_ledger_rows", "gear_revisions", "retired_gear", "gear_moved", "strain_dose_count", "cyber_revisions", "retired_cyber", "cyber_moved"].sort();
 ok(JSON.stringify(ids(repOld)) === JSON.stringify(wantOld), `F2 an older character's findings are ${ids(repOld).join(", ")}; want ${wantOld.join(", ")}`);
 ok(repOld.build === "2026-11-02" && repOld.counts.rules === (D.stamps || []).length, `F2 the older character's build and rules count are ${repOld.build} and ${repOld.counts.rules}`);
 const setupFinding = repOld.findings.find((f) => f.id === "setup_rule");

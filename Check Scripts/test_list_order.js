@@ -133,15 +133,15 @@ const INTENDED = {
 	attr_weapon_mode_num_mdr:  ["SS", "SA", "BF", "FA"],
 	attr_weapon_setup_rule_mdr: ["None", "Bipod", "Brace", "Deploy", "Tripod"],
 };
-/* GRADED: a family (the text before " — " or " (", or before " Level") whose entries are grades, held to this order */
+/* GRADED: a family (the text before " — ", " (" or ": ", or before " Level") whose entries are grades, held to this order */
 const GRADED = {
-	attr_int_preset:       { "Bone Lacing": ["Bone Lacing — Veyshari Arc-Metal Ossification", "Bone Lacing — Duracore Polymer Weave", "Bone Lacing — Titanium Thread Matrix"] },
+	attr_int_preset:       { "Bone Lacing": ["Bone Lacing: Arc-Metal", "Bone Lacing: Duracore", "Bone Lacing: Titanium"] },	/* Volume II names, Todo 62 */
 	attr_lf_preset_select: { "Training Facility": ["Training Facility (Basic)", "Training Facility (Standard)", "Training Facility (Advanced)"] },
 };
 const isRarity = (n) => /rarity/.test(n);
 const optLabel = (attrs, text) => { const k = (attrs.match(/data-i18n="([^"]+)"/) || [])[1]; return k ? (TR[k] || k) : text.trim(); };
 const textKey = (l) => l.toLowerCase().replace(/[^a-z0-9 ()]/g, "");
-const family = (l) => l.split(/ — | \(| Level /)[0];
+const family = (l) => l.split(/ — | \(| Level |: /)[0];
 const lcmp = (x, y) => { const a = [textKey(family(x)), textKey(x)], b = [textKey(family(y)), textKey(y)]; return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0; };
 const seen = new Set();
 let otherSelects = 0;

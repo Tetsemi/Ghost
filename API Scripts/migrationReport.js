@@ -100,6 +100,112 @@
 			lyranni: ["arcane_composure", "bearing_of_power", "between_the_currents", "born_adjacent", "caste_memory", "heir_to_the_veiled_houses", "held_intent", "i_will_not_be_carried", "let_it_pass_through_me", "quiet_read", "spirit_marked", "the_veil_knows_my_name", "the_weight_before_the_step", "unspoken_leverage", "veil_hardened_mind", "veil_literate", "veil_touch", "veiled_composure"],
 			veyra: ["acoustic_shadow", "compression_instinct", "dark_geometry", "dead_air", "everywhere_at_once", "fault_line", "ghost_in_the_infrastructure", "ghost_work", "gone_before_the_echo", "perfect_fit", "pressure_map", "read_the_fault", "repurposed", "resonance_network", "still_as_the_shaft", "structural_exploit", "the_invisible_repair", "the_last_working_part", "the_narrow_path", "the_system_knows_me"]
 		},
+		cyberMoves: {
+			internal: {
+				pattern: "^repeating_internal_[^_]+_int_preset$",
+				keys: ["kinetic_reflex_suite_level_1", "kinetic_reflex_suite_level_2"]
+			},
+			neuralware: {
+				pattern: "^repeating_neuralware_[^_]+_neu_preset$",
+				keys: ["voice_modulator_level_1", "voice_modulator_level_2"]
+			}
+		},
+		cyberRevisions: {
+			cosmeticware: {
+				pattern: "^repeating_cosmeticware_[^_]+_cos_preset$",
+				latest: {
+					chromastrand: "2026-12-31",
+					chromatic_iris_mesh: "2026-12-31",
+					neolocks: "2026-12-31",
+					pulseline_nails: "2026-12-31",
+					reactive_ink_lattice: "2026-12-31",
+					realskinn_signature_weave: "2026-12-31",
+					staticweave_hair_grid: "2026-12-31",
+					subdermal_veinlights: "2026-12-31"
+				},
+				retired: []
+			},
+			cyberaudio: {
+				pattern: "^cyberaudio_preset$",
+				latest: { clarity_systems_enhanced_suite: "2026-12-31", echotech_basic_suite: "2026-12-31", voxcore_tactical_suite: "2026-12-31" },
+				retired: []
+			},
+			cyberaudiomods: {
+				pattern: "^cyberaudio_mod[1-8]_preset$",
+				latest: { enhanced_balance_module: "2026-12-31", enhanced_hearing_1: "2026-12-31", enhanced_hearing_2: "2026-12-31" },
+				retired: []
+			},
+			cyberlimbmods: {
+				pattern: "^repeating_cyberlimbs_[^_]+_limb_mod[1-8]_preset$",
+				latest: { veil_renders: "2026-12-31" },
+				retired: []
+			},
+			cyberoptics: {
+				pattern: "^cyberoptics_preset$",
+				latest: {
+					cybereyes_level_2: "2026-12-31",
+					cybereyes_level_3: "2026-12-31",
+					cybereyes_level_4: "2026-12-31",
+					hyperion_etheric_vision: "2026-12-31"
+				},
+				retired: []
+			},
+			cyberopticsmods: {
+				pattern: "^cyberoptics_mod[1-8]_preset$",
+				latest: {
+					chameleon_mode: "2026-12-31",
+					flash_compensation: "2026-12-31",
+					multi_spectrum_optics: "2026-12-31",
+					sata_interface: "2026-12-31",
+					thermal_vision: "2026-12-31",
+					veil_sight: "2026-12-31"
+				},
+				retired: ["veil_sight"]
+			},
+			internal: {
+				pattern: "^repeating_internal_[^_]+_int_preset$",
+				latest: {
+					auto_injector_rig: "2026-12-31",
+					bone_lacing_duracore: "2026-12-31",
+					bone_lacing_titanium: "2026-12-31",
+					dermal_plating_level_1: "2026-12-31",
+					dermal_plating_level_2: "2026-12-31",
+					filtration_lung: "2026-12-31",
+					myostim_accelerators: "2026-12-31",
+					nanosurgeons: "2026-12-31",
+					neural_recovery_dampener: "2026-12-31",
+					olfactory_suite: "2026-12-31",
+					tailored_pheromones: "2026-12-31",
+					toxin_extractor: "2026-12-31",
+					voice_modulator_level_1: "2026-12-31",
+					voice_modulator_level_2: "2026-12-31"
+				},
+				retired: []
+			},
+			neuralware: {
+				pattern: "^repeating_neuralware_[^_]+_neu_preset$",
+				latest: {
+					chip_socket_level_3: "2026-12-31",
+					cortex_buffer: "2026-12-31",
+					cortexnode_mk1: "2026-12-31",
+					cortexnode_mk2: "2026-12-31",
+					cortexnode_mk3: "2026-12-31",
+					dreamfeed_recorder: "2026-12-31",
+					integrated_commlink_suite: "2026-12-31",
+					kinetic_reflex_suite_level_1: "2026-12-31",
+					kinetic_reflex_suite_level_2: "2026-12-31",
+					neural_link: "2026-12-31",
+					paincut: "2026-12-31",
+					reactive_threat_system_level_1: "2026-12-31",
+					reactive_threat_system_level_2: "2026-12-31",
+					sata_combat_system: "2026-12-31",
+					skill_rig_level_1: "2026-12-31",
+					skill_rig_level_2: "2026-12-31",
+					vehicle_neural_interface: "2026-12-31"
+				},
+				retired: []
+			}
+		},
 		gearMoves: {
 			pharma: {
 				repeating: "repeating_pharmagear",
@@ -223,6 +329,12 @@
 		return rows.filter((row) => row.key).map((row) => ({ key: row.key, rev: row.rev, sec }));
 	});
 
+	/* The cyberware rows (Todo 62): every attribute holding a cyberware preset, with its row's revision date (the same name with _rev). */
+	const cyberRows = (a) => Object.entries(DATA.cyberRevisions || {}).flatMap(([, sec]) => {
+		const re = new RegExp(sec.pattern);
+		return Object.keys(a).filter((n) => re.test(n) && a[n]).map((n) => ({ key: a[n], rev: a[n.replace(/_preset$/, "_rev")] || "", sec }));
+	});
+
 	/* ---- the checks ----------------------------------------------------------------------------------------------- */
 	/* Each check reads the character's attributes (names lowercased) and returns the findings it makes, as short texts.
 	   group is where it is reported: rules (a missing stamp), convert (a one-time migration not yet run) or retired (a
@@ -273,6 +385,13 @@
 				const re = new RegExp(`^${sec.repeating}_[^_]+_${sec.preset}$`);
 				return Object.keys(a).filter((n) => re.test(n) && sec.keys.includes(a[n])).map((n) => a[n]);
 			}) },
+		{ id: "cyber_revisions", group: "convert", label: "Cyberware a rules update changed, not yet updated and logged (the cyberware init functions)",
+			find: (a) => cyberRows(a).filter((row) => (row.sec.latest[row.key] || "") > row.rev).map((row) => row.key) },
+		{ id: "cyber_moved", group: "convert", label: "Cyberware a rules update moved to another section, not yet moved (moveCyberRow)",
+			find: (a) => Object.values(DATA.cyberMoves || {}).flatMap((sec) => {
+				const re = new RegExp(sec.pattern);
+				return Object.keys(a).filter((n) => re.test(n) && sec.keys.includes(a[n])).map((n) => a[n]);
+			}) },
 		{ id: "strain_dose_count", group: "convert", label: "Strain Doses count not yet taken from the pips (migrateStrainDoseCount)",
 			find: (a) => ((a.strain_dose_count === undefined || a.strain_dose_count === "") && ["strain_meter_1", "strain_meter_2", "strain_meter_3"].some((k) => a[k] === "1")) ? ["count"] : [] },
 		{ id: "safehouse_streets", group: "convert", label: "Safehouse stored at Streets (reconcileSafehouseLocation)",
@@ -292,6 +411,8 @@
 			find: (a) => Object.keys(a).filter((n) => /^repeating_vehiclemodgear_[^_]+_vmod_preset$/.test(n) && (DATA.retiredVehicleMods || []).includes(a[n])).map((n) => a[n]) },
 		{ id: "retired_gear", group: "retired", label: "Gear item the rules dropped, kept on the sheet (retired: true)",
 			find: (a) => gearRows(a).filter((row) => row.sec.retired.includes(row.key)).map((row) => row.key) },
+		{ id: "retired_cyber", group: "retired", label: "Cyberware the rules dropped, kept on the sheet (retired: true)",
+			find: (a) => cyberRows(a).filter((row) => row.sec.retired.includes(row.key)).map((row) => row.key) },
 		{ id: "retired_ledger_rows", group: "retired", label: "XP Ledger row of a retired type, kept as history (RETIRED_LEDGER_CHOICES)",
 			find: (a) => Object.keys(a).filter((n) => /^repeating_ledger_[^_]+_ledger_choice$/.test(n) && (DATA.retiredLedgerChoices || []).includes(a[n])).map((n) => a[n]) },
 	];

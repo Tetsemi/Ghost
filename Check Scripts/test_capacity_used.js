@@ -10,7 +10,8 @@
  *   C1  exactly one function body sums capreq (no copy has come back)
  *   C2  each wrapper is one call to recalcModCapacityUsed with its own stem
  *   E1  executed: for optics, audio and a cyberlimb row, the written total is the sum of the ticked slots' capreq,
- *       unticked slots and unreadable capreq count 0, and only that item's total attr is written
+ *       unticked slots and unreadable capreq count 0, and only that item's total and its over-Capacity flag are written
+ *   E2  the flag (<stem>_capacity_over, Todo 62) is "1" only when the total is above the chassis Capacity (<stem>_capacity_mdr)
  *
  * Usage: node test_capacity_used.js ghost_of_arcadia.html
  */
@@ -69,12 +70,18 @@ try {
 	cases.forEach(([label, stem, call]) => {
 		STORE = seed(stem); WRITES = [];
 		call();
-		const want = { [`${stem}_capacity_used_mdr`]: "8" };
+		STORE[`${stem}_capacity_mdr`] = "6";
+		const want = { [`${stem}_capacity_used_mdr`]: "8", [`${stem}_capacity_over`]: "1" };
 		const got = WRITES.length === 1 ? WRITES[0] : null;
 		if (JSON.stringify(got) !== JSON.stringify(want)) bad("E1", `${label}: wrote ${JSON.stringify(WRITES)}, expected ${JSON.stringify([want])}`);
+		[["8", "0"], ["7", "1"]].forEach(([cap, flag]) => {
+			STORE[`${stem}_capacity_mdr`] = cap; WRITES = [];
+			call();
+			if (!WRITES[0] || WRITES[0][`${stem}_capacity_over`] !== flag) bad("E2", `${label}: Capacity ${cap} with 8 used wrote over ${JSON.stringify(WRITES[0])}, expected ${flag}`);
+		});
 	});
 } catch (e) { bad("E1", "threw: " + e.message); }
 
 console.log = realLog;
 if (fails.length) { fails.forEach((f) => console.log("FAIL - " + f)); process.exit(1); }
-console.log("PASS - capacity used: one recalcModCapacityUsed, three wrappers, ticked slots summed for optics, audio and a cyberlimb row");
+console.log("PASS - capacity used: one recalcModCapacityUsed, three wrappers, ticked slots summed for optics, audio and a cyberlimb row, and flagged over the chassis Capacity");

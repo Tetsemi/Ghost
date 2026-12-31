@@ -14,6 +14,9 @@ MUTANTS = [
 	("attribute names read with their case", R, "a[k.toLowerCase()] = attrs[k];", "a[k] = attrs[k];"),
 	("the report writes to a character", R, 'attrs[x.get("name")] = x.get("current");', 'attrs[x.get("name")] = x.get("current"); x.set("current", x.get("current"));'),
 	("a player may run the report", R, "if (!playerIsGM(msg.playerid)) return;", ""),
+	("a cyberware row's revision date not read", R, 'rev: a[n.replace(/_preset$/, "_rev")] || ""', 'rev: ""'),
+	("the cyberware move check reads no row", R, 'return Object.keys(a).filter((n) => re.test(n) && sec.keys.includes(a[n])).map((n) => a[n]);\n\t\t\t}) },\n\t\t{ id: "strain_dose_count"', 'return [];\n\t\t\t}) },\n\t\t{ id: "strain_dose_count"'),
+	("the sheet moves an implant the report does not know", H, '\t\tretired:          true,\n\t\tmoved_to:         { section: "internal", key: "voice_modulator_level_1" },', '\t\tretired:          true,\n\t\tmoved_to:         { section: "internal", key: "voice_modulator_level_1" },\n\t\trevisions:        [ { date: "2026-12-31", retired: true } ],'),
 	("the sheet gains a stamp the report does not know", H, 'updates.skill_sp_model = "1";', 'updates.skill_sp_model = "1"; updates.new_rules_stamp = "1";'),
 ]
 bad = 0

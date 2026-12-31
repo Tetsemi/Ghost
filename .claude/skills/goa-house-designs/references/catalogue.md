@@ -12,7 +12,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 ## Help text: the skill-notes bubble
 - **Markup:** `.sheet-skill-tooltip.has-notes` wrapping a `.skill-label` and a `.sheet-tooltip-bubble`, which holds a `.tooltip-label` heading and one `<span data-i18n>` per paragraph. Help on an input wraps the input; help on a heading moves the heading's `data-i18n` onto a `skill-label` span inside it.
 - **Copy from:** any skill row on the Skills tab (`archery_desc-u`); the Major Wounds boxes for help on an input; the Tracker's Rest heading for a heading.
-- **Don't:** a `title` or `data-i18n-title` attribute (`test_tooltips.js` fails on one). Check ancestors for `pointer-events: none` (the Armor Totals label).
+- **Don't:** a `title` or `data-i18n-title` attribute (`test_tooltips.js` fails on one). Check ancestors for `pointer-events: none` (the Armor Totals label). A bubble on a column near the sheet's right edge opens leftward: add its selector, with its `::before` and `::after`, to the rule list that anchors the Major Wound Recovery and Crippled bubbles right (`.sheet-mw-row .mw-crippled .sheet-tooltip-bubble`), and measure it on hover against the 840px sheet. The Major Wounds B header's bubble ran past the sheet until that (Todo 69, 2026-12-31).
 
 ## A narrow cell whose text can be long: the clipped preview and the bubble
 - **Markup:** `.sheet-skill-tooltip.has-notes` holding a `.sheet-skill-tooltip-preview` and a `.sheet-tooltip-bubble`, each with a `<span name="attr_x">` of the same attr. The worker writes a blank as one space, since Roll20 may not re-render a span set to `""`.

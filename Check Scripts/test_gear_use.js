@@ -17,7 +17,7 @@
  *                a reusable kit says nothing (Kameron's sandbox, 2026-12-31)
  *   B  BioKnit   the BioKnit patch on yourself marks one Major Wound with a bonus die: the only open wound directly, one of several by a query
  *                (labels free of | , { }), never a wound already marked; with none it spends nothing; on Other it only spends; the marked
- *                row's Recovery text leads with the bonus die
+ *                row's Recovery text leads with the bonus die; the B header's bubble opens leftward, inside the sheet
  *   G  cards     every computed row a card is sent ([[0]]) is filled by finishRoll; a reason known before the roll is a plain row
  *   U  markup    the Use buttons are action buttons with no underscore after act_, laid over the label without position; the Used Today
  *                column is gone; the Tracker reads Healing Saturation and Strain Doses and holds the +N badge
@@ -224,6 +224,10 @@ eq("B7 on Other: no wound marked, spent", [ STORE[WR("-w1") + "mw_bioknit"], STO
 	check("B9 the row holds the B box beside Healed", /<div class="flex-cell mw-bioknit"><input type="checkbox" name="attr_mw_bioknit" value="1"\/><\/div>\s*<div class="flex-cell mw-healed">/.test(f));
 	check("B10 the header has the B column", /class="flex-cell mw-bioknit"[\s\S]{0,200}data-i18n="mw_col_bioknit-u"/.test(markup.slice(0, a)));
 	check("B11 recalcMajorWounds reads the box", /recalcMajorWounds[\s\S]{0,400}mw_bioknit/.test(worker));
+	/* the B column is the sheet's last but one, so its header bubble opens leftward, in the rule that anchors the Recovery and Crippled bubbles
+	   to the right (Kameron's sandbox, 2026-12-31: it ran past the 840px sheet) */
+	const anchored = (css.replace(/\/\*[\s\S]*?\*\//g, "").match(/([^{}]*)\{\s*left: auto;\s*right: 0;[^}]*\}/g) || []).find((r) => r.includes(".sheet-mw-row .mw-crippled .sheet-tooltip-bubble,"));
+	check("B12 the B header's bubble is anchored to the right", !!anchored && anchored.includes(".sheet-mw-header .mw-bioknit .sheet-tooltip-bubble"));
 }
 
 /* ── R. resets ────────────────────────────────────────────────────────── */

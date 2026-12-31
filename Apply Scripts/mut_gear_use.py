@@ -50,6 +50,7 @@ MUTANTS = [
 	("the Recovery text has no bonus die", H, '(bioknit === "1" ? tr("mw_bioknit_prefix-u") + " " : "") + tr(sev.recovery)', 'tr(sev.recovery)', "B8"),
 	("the B box is not in the row", H, '\t\t\t\t\t\t\t<div class="flex-cell mw-bioknit"><input type="checkbox" name="attr_mw_bioknit" value="1"/></div>\n', '', "B9"),
 	("the recalc does not read the box", H, ', `repeating_majorwounds_${id}_mw_bioknit` ]).concat(', ' ]).concat(', "B11"),
+	("the B header's bubble opens rightward", C, '.ui-dialog .tab-content .charsheet .sheet-mw-header .mw-bioknit .sheet-tooltip-bubble,\n', '', "B12"),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:

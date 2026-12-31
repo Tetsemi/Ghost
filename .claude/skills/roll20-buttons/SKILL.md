@@ -17,6 +17,7 @@ Read https://wiki.roll20.net/Button before the first build, not after a failed t
 - A worker cannot intercept a `type="roll"` button. If something must act on the roll (spend a resource, read the result), use an action button with `startRoll` and `finishRoll`. No API script is needed.
 - `@{attr}` in a roll string inside a repeating row needs an `attr_` input, select or textarea in that row, declared once. A `<span name="attr_x">` display does not count: Roll20 then asks for a character attribute and the card prints "No attribute was found". Add a hidden input of the same name beside the span. Scan every repeating roll button for this in a test.
 - Do not fill a roll field with a constant `[[0]]`: the card prints "Rolled: 0". Send a flag the template hides the row on (roll20-roll-templates).
+- An inline roll that is not a dice expression (`[[all]]`, a word, an empty attr) makes Roll20 post no card at all, and nothing is logged. A value written into a roll from data must be checked as a dice expression, with a no-roll card for any other value. GoA case: CryoChill IV's `strain_restore: "all"` reached `[[@{strain_restore_mdr}]]`, so its Use button did nothing (2026-12-31).
 - What the card shows (rows, helper functions, `computed::` values) is roll20-roll-templates.
 - Roll names should reference a display attr. A select's attr holds the option key, not its label.
 

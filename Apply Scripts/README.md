@@ -44,7 +44,7 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_gear_revisions.py` | `test_gear_revisions.js` | no arguments | 19 of 19 caught, each by the check it names (added 2026-12-30, Todo 57) |
 | `mut_list_order.py` | `test_list_order.js` (the Todo 158 checks) | no arguments | 7 of 7 caught (added 2026-12-29, Todo 158) |
 | `mut_major_wound_records.py` | `test_major_wound_records.js` | no arguments | 16 of 16 caught, each by the check it names (added 2026-12-30, Todo 70) |
-| `mut_medical_gear.py` | `test_medical_gear.js` | no arguments | 20 of 20 caught, each by the check it names (added 2026-12-31, Todo 57) |
+| `mut_medical_gear.py` | `test_medical_gear.js` | no arguments | 22 of 22 caught, each by the check it names (added 2026-12-31, Todo 57) |
 | `mut_migration_report.py` | `test_migration_report.js` | no arguments | 8 of 8 caught (added 2026-12-29, Todo 140) |
 | `mut_repcontainer_css.py` | `test_repcontainer_css.js` | no arguments | 14 of 14 caught, each by the check it names (added 2026-12-30, Todo 177) |
 | `mut_sheet_version.py` | `test_sheet_version.js` | no arguments | 3 of 3 caught (added 2026-12-29, Todo 169) |

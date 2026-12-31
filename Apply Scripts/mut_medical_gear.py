@@ -28,6 +28,8 @@ MUTANTS = [
 	("the heal roll change is not named", H, '\t\t\theal_roll:     ["medtech_heal_roll-u", (v) => v || tr("medtech_no_roll-u")],\n', '', "X5"),
 	("the Doses column shows the old daily limit", H, 'strain_daily_mdr:           entry ? String(entry.dose_count || 1) : " ",', 'strain_daily_mdr:           entry ? "3" : " ",', "D2"),
 	("the header still says Daily Limit", J, '"strain_daily_limit-u": "Doses"', '"strain_daily_limit-u": "Daily Limit"', "D1"),
+	("CryoChill rolls [[all]] again", H, 'const rollsDice  = restores && entry.strain_restore !== "all";', 'const rollsDice  = restores;', "D4"),
+	("CryoChill's card does not say what it restores", H, 'const allNote    = restores && !rollsDice ? tr("strain_restore_all_note-u") + " " : "";', 'const allNote    = "";', "D5"),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:

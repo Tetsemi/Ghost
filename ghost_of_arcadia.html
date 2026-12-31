@@ -80589,20 +80589,24 @@ const gearPresetSections = {
 		revisionFields: { strain_restore: ["strain_restore-u", (v) => (v === null ? tr("strain_no_restore-u") : String(v))] },
 		fields: (entry) => {
 			const restores   = entry && entry.strain_restore !== null;
-			const rollType   = entry ? (restores ? "restore" : "none") : "none";
+			/* "all" (CryoChill IV) is not a dice expression: [[all]] made Roll20 post nothing, so it takes the no-roll card with a note saying
+			   what it restores (found 2026-12-31, present since the gear presets were added in 83e7a68) */
+			const rollsDice  = restores && entry.strain_restore !== "all";
+			const allNote    = restores && !rollsDice ? tr("strain_restore_all_note-u") + " " : "";
+			const rollType   = entry ? (rollsDice ? "restore" : "none") : "none";
 			const effectFull = entry && entry.effect_key ? tr(entry.effect_key) : " ";
 			return {
 				strain_rarity_mdr:          entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
 				strain_price_mdr:           gearPriceText(entry),
-				strain_restore_mdr:         restores ? String(entry.strain_restore) : "0",
-				strain_restore_display_mdr: entry ? (restores ? String(entry.strain_restore) : tr("strain_no_restore-u")) : " ",
+				strain_restore_mdr:         rollsDice ? String(entry.strain_restore) : "0",
+				strain_restore_display_mdr: entry ? (rollsDice ? String(entry.strain_restore) : tr(restores ? "strain_restore_all-u" : "strain_no_restore-u")) : " ",
 				/* the Doses column (attr kept from its Daily Limit days): what one use counts toward the shared limit of three doses (Todo 57) */
 				strain_daily_mdr:           entry ? String(entry.dose_count || 1) : " ",
 				strain_name_display_mdr:    entry ? tr(entry.name_key) : " ",
 				strain_has_restore_mdr:     restores ? "1" : "0",
 				strain_roll_type_mdr:       rollType,
-				strain_self_note_mdr:       entry ? tr("strain_applied_self-u") : " ",
-				strain_other_note_mdr:      entry ? tr("strain_applied_other-u") : " ",
+				strain_self_note_mdr:       entry ? allNote + tr("strain_applied_self-u") : " ",
+				strain_other_note_mdr:      entry ? allNote + tr("strain_applied_other-u") : " ",
 				strain_roll_toggle_mdr:     rollType + "-self",
 				strain_effect_preview_mdr:  effectFull,
 				strain_effect_mdr:          effectFull,

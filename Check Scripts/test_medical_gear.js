@@ -16,7 +16,8 @@
  *                moves and logs nothing
  *   L  log       a changed Medtech row is logged with its heal roll and roll (StimPax 1d6 to 1d4+2; NanoClot First Aid to none), a
  *                retired compound Retired
- *   D  doses     the Strain Compounds column reads Doses and shows each compound's dose count (CryoChill IV 2)
+ *   D  doses     the Strain Compounds column reads Doses and shows each compound's dose count (CryoChill IV 2); every compound whose
+ *                Use button rolls sends a dice expression, and CryoChill IV ("all") takes the no-roll card with a note
  *
  * Usage: node test_medical_gear.js ghost_of_arcadia.html
  */
@@ -153,6 +154,18 @@ eq("D1 the column reads Doses", TRANS["strain_daily_limit-u"], "Doses");
 STORE = { "repeating_straingear_-c1_strain_preset": "cryochill_iv", "repeating_straingear_-c2_strain_preset": "psytranz" };
 W.initGearPresets();
 eq("D2 CryoChill IV counts 2 doses, PsyTranz 1", [ STORE["repeating_straingear_-c1_strain_daily_mdr"], STORE["repeating_straingear_-c2_strain_daily_mdr"] ], [ "2", "1" ]);
+/* D4: the Use button rolls [[strain_restore_mdr]], so anything but a dice expression posts no card (CryoChill IV "all", found 2026-12-31) */
+const DICE = /^\d*d?\d+(?:[+-]\d*d?\d+)*$/;
+Object.entries(W.strainCompoundsDataMap).forEach(([k]) => {
+	STORE = { "repeating_straingear_-r1_strain_preset": k };
+	W.initGearPresets();
+	const g = (f) => STORE[`repeating_straingear_-r1_${f}`];
+	if (g("strain_roll_type_mdr") === "restore") check(`D4 ${k} rolls a dice expression`, DICE.test(g("strain_restore_mdr")), g("strain_restore_mdr"));
+});
+STORE = { "repeating_straingear_-c1_strain_preset": "cryochill_iv" };
+W.initGearPresets();
+const cg = (f) => STORE[`repeating_straingear_-c1_${f}`];
+eq("D5 CryoChill IV takes the no-roll card, reads All and says what it restores", [ cg("strain_roll_type_mdr"), cg("strain_roll_toggle_mdr"), cg("strain_restore_display_mdr"), cg("strain_self_note_mdr").startsWith(TRANS["strain_restore_all_note-u"]) ], [ "none", "none-self", TRANS["strain_restore_all-u"], true ]);
 check("D3 both header cells say Doses", (markup.match(/<span data-i18n="strain_daily_limit-u">Doses<\/span>/g) || []).length === 2);
 
 if (fails.length) { say(`FAIL — ${fails.length}:\n   ${fails.join("\n   ")}`); process.exit(1); }

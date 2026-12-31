@@ -2734,6 +2734,34 @@ select[name="attr_damage_bonus"] {
 	padding-left: 4px;
 }
 
+/* Session Luck (Todo 77): the two columns beside Custom, an action button laid over the cell like the dice buttons, and
+    dimmed and unclickable while its flag is not 0 (the house lock: a hidden flag before the control). Clear Session writes 0,
+    the roll writes 1; the worker refuses a locked click as well. */
+.ui-dialog .tab-content .charsheet .sheet-session-luck {
+	grid-column: span 2;
+	justify-content: center;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-session-luck button[type="action"] {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+	cursor: pointer;
+	z-index: 2;
+}
+
+.ui-dialog .tab-content .charsheet input.sheet-session-luck-lock:not([value="0"]) + .sheet-session-luck {
+	cursor: default;
+	opacity: var(--cs_opacity_locked);
+	pointer-events: none;
+}
+
 /* Custom roll row */
 .ui-dialog .tab-content .charsheet .sheet-dice-custom {
 	grid-column: span 2;

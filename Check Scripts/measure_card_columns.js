@@ -79,7 +79,11 @@ const SCEN=[
 	S("targeted + note + resisted by","coc-attack-1-noimpale",{name:"Pressure Vault",success:0,hard:0,extreme:0,roll1:27,damage:0,strain:5,spellstrain_left:0,spellstrain_max:22,spellnotelabel:"Contested:",spellnote:"Contested if hostile.",resistedby:"STR (offensive use only)",bonusbtn:BTN}),
 	S("minion defence","coc-miniondef",{name:"Minion",defence:30}),
 	S("bonus/penalty dice","coc-bp-dice-roll",{name:"Bonus Die",diceroll:5}),
-	S("body hit location","coc-body-hit-loc",{roll1:12})
+	S("body hit location","coc-body-hit-loc",{roll1:12}),
+	S("skill check (critical, Fortune)","coc-1",{name:"Archery",success:45,hard:22,extreme:9,roll1:1,bonusbtn:BTN}),
+	S("attack critical (Fortune)","coc-attack-1-noimpale",{name:"Unarmed Combat Roll",success:25,hard:12,extreme:5,roll1:1,damage:7,extremedamage:10,bonusbtn:BTN}),
+	S("vehicle ram critical (Fortune)","coc-vehicleattack",{name:"Cargo Van - Ram",success:20,hard:10,extreme:4,rating:20,roll1:1,ram:1,ramequalself:11,ramequaltarget:9,ramequalocc:5}),
+	S("session luck recovery","coc-dice-roll",{name:"Session Luck Recovery - Prism",diceroll:63,luckwas:40,luckgain:"+6",lucknow:46})
 ];
 
 (async()=>{

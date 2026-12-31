@@ -74,6 +74,13 @@ const gearRevisions = Object.fromEntries(Object.keys(W.gearPresetSections).sort(
 	}]];
 }));
 if (!Object.keys(gearRevisions).length) fail("no gear section has a revision");
+/* The gear items a rules update moved to another section (moved_to, Todo 57): a row still holding one has not been opened since. */
+const gearMoves = Object.fromEntries(Object.keys(W.gearPresetSections).sort().flatMap((s) => {
+	const sec = W.gearPresetSections[s];
+	const keys = Object.keys(sec.map).sort().filter((k) => sec.map[k].moved_to);
+	return keys.length ? [[s, { repeating: sec.repeating, preset: sec.preset, keys }]] : [];
+}));
+if (!Object.keys(gearMoves).length) fail("no gear item is moved");
 
 const sortedObj = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, Array.isArray(o[k]) ? [...o[k]].sort() : o[k]]));
 
@@ -90,6 +97,7 @@ const data = {
 	retiredSpellKeys: Object.keys(W.retiredSpellKeyMap).sort(),
 	retiredCareerTalents: retiredTalents(W.careerDataMap),
 	retiredAncestryTalents: retiredTalents(W.ancestryDataMap),
+	gearMoves,
 	gearRevisions,
 	weaponSetup: Object.fromEntries(Object.keys(W.weaponDataMap).sort()
 		.filter((k) => W.weaponDataMap[k].setup && W.weaponDataMap[k].setup !== "none")

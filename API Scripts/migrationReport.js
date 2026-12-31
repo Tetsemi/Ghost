@@ -100,6 +100,18 @@
 			lyranni: ["arcane_composure", "bearing_of_power", "between_the_currents", "born_adjacent", "caste_memory", "heir_to_the_veiled_houses", "held_intent", "i_will_not_be_carried", "let_it_pass_through_me", "quiet_read", "spirit_marked", "the_veil_knows_my_name", "the_weight_before_the_step", "unspoken_leverage", "veil_hardened_mind", "veil_literate", "veil_touch", "veiled_composure"],
 			veyra: ["acoustic_shadow", "compression_instinct", "dark_geometry", "dead_air", "everywhere_at_once", "fault_line", "ghost_in_the_infrastructure", "ghost_work", "gone_before_the_echo", "perfect_fit", "pressure_map", "read_the_fault", "repurposed", "resonance_network", "still_as_the_shaft", "structural_exploit", "the_invisible_repair", "the_last_working_part", "the_narrow_path", "the_system_knows_me"]
 		},
+		gearMoves: {
+			pharma: {
+				repeating: "repeating_pharmagear",
+				preset: "pharma_preset",
+				keys: ["bioknit_recovery_patch"]
+			},
+			strain: {
+				repeating: "repeating_straingear",
+				preset: "strain_preset",
+				keys: ["shockbright"]
+			}
+		},
 		gearRevisions: {
 			armor: {
 				staticPresets: ["armor1_preset_mdr", "armor2_preset_mdr"],
@@ -122,6 +134,54 @@
 					wraithguard_armor: "2026-12-30"
 				},
 				retired: ["duskweave_jacket"]
+			},
+			medtech: {
+				staticPresets: [],
+				repeating: "repeating_medtechgear",
+				preset: "medtech_preset",
+				latest: {
+					combat_medkit: "2026-12-30",
+					field_surgery_kit: "2026-12-30",
+					nanoclot_injector: "2026-12-30",
+					quickpatch: "2026-12-30",
+					sterile_field_emitter: "2026-12-30",
+					stimpax_advanced: "2026-12-30",
+					stimpax_basic: "2026-12-30"
+				},
+				retired: []
+			},
+			pharma: {
+				staticPresets: [],
+				repeating: "repeating_pharmagear",
+				preset: "pharma_preset",
+				latest: {
+					adrenamax: "2026-12-30",
+					calm: "2026-12-30",
+					clarity: "2026-12-30",
+					neurocleen: "2026-12-30",
+					pulseglass: "2026-12-30",
+					red_reign: "2026-12-30",
+					snapcharge: "2026-12-30",
+					spiraldust: "2026-12-30",
+					synthdream: "2026-12-30",
+					veilkiss: "2026-12-30",
+					veillotion_injection: "2026-12-30",
+					veillotion_patch: "2026-12-30"
+				},
+				retired: ["synthdream"]
+			},
+			strain: {
+				staticPresets: [],
+				repeating: "repeating_straingear",
+				preset: "strain_preset",
+				latest: {
+					adrenapatch: "2026-12-30",
+					cryochill_iv: "2026-12-30",
+					ghostline: "2026-12-30",
+					psytranz: "2026-12-30",
+					voxstim: "2026-12-30"
+				},
+				retired: ["voxstim"]
 			}
 		},
 		weaponSetup: {
@@ -208,6 +268,11 @@
 			find: (a) => (num(a.major_wounds_active) > 0 && !Object.keys(a).some((n) => /^repeating_majorwounds_/.test(n)) ? [`${a.major_wounds_active}`] : []) },
 		{ id: "gear_revisions", group: "convert", label: "Gear item a rules update changed, not yet updated and logged (initGearPresets)",
 			find: (a) => gearRows(a).filter((row) => (row.sec.latest[row.key] || "") > row.rev).map((row) => row.key) },
+		{ id: "gear_moved", group: "convert", label: "Gear item a rules update moved to another section, not yet moved (initGearPresets)",
+			find: (a) => Object.values(DATA.gearMoves || {}).flatMap((sec) => {
+				const re = new RegExp(`^${sec.repeating}_[^_]+_${sec.preset}$`);
+				return Object.keys(a).filter((n) => re.test(n) && sec.keys.includes(a[n])).map((n) => a[n]);
+			}) },
 		{ id: "safehouse_streets", group: "convert", label: "Safehouse stored at Streets (reconcileSafehouseLocation)",
 			find: (a) => Object.keys(a).filter((n) => /^repeating_safehouses_[^_]+_safehouse_tier$/.test(n) && a[n] === "streets") },
 		{ id: "retired_career_talents", group: "retired", label: "Career talent the 2026-11-01 rewrite replaced, still ticked",

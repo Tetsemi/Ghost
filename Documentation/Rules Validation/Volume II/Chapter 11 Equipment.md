@@ -16,7 +16,7 @@ This chapter changed more than any other catalog chapter. Many sheet presets hav
 - **New families with no DataMap:** Armor Mods (6), Kinetic Shield generators (2), OmniDeck Programs (11), OmniDeck Mods (6) and accessories (4), Professional & Technical Tools (4), Platform Mods (14).
 - **Replaced families:** Clothing is now 8 generic styles; Omni devices are Burner / Standard / Rugged / Secure / Ghost; Security & Infiltration, Communications and Surveillance are new generic lists; Survival gear is tiered environmental kit; drones and bots are generic platforms sold as **Command-Linked** or **Autonomous** variants with full machine statistics. The sheet's named presets in these families (OmniLite, BlackGrid Pocket Jammer, SkyEye Recon Drone and so on) do not appear in the book.
 - **OmniDeck statistics agree** (Stability, Programs, Mods match for all eight decks), but every deck price dropped to roughly a quarter or less (StreetPlug Mini 6,000 Cr against 15,000 Cr; Vantix Void Mirror 150,000 Cr against 500,000 Cr).
-- **Medical and drug prices** changed across the board (see the catalog tables). VoxStim and SynthDream are gone. ShockBright is now listed among Operational Pharmaceuticals rather than Strain Compounds. Pulseglass and VeilKiss are now Illegal.
+- **Medical and drug prices** changed across the board (see the catalog tables). VoxStim and SynthDream are gone. ShockBright is now listed among Operational Pharmaceuticals rather than Strain Compounds. Pulseglass and VeilKiss are now Illegal. **Built 2026-12-31 (Todo 57):** the Medtech, Strain Compound and Pharmaceutical presets follow the book; VoxStim and SynthDream are retired presets; ShockBright and the BioKnit Recovery Patch move with their owners' rows to Pharmaceuticals and Medtech (ruled by Kameron); the Lifeline VitalBand and the Combat Medkit resupply pack are new Medtech presets.
 
 ## Rules that bear on sheet code
 
@@ -30,8 +30,8 @@ This chapter changed more than any other catalog chapter. Many sheet presets hav
 | E6 | OmniDeck: Stability loss persists; at 0 the deck is destroyed; restoring costs 5,000 Cr per point. | Deck rows show Stability from the preset. | **Confirm** whether the sheet should track current Stability separately from maximum (Chapter 17 depends on it). |
 | E7 | OmniDeck Programs load into Program Slots before a run; Mods are permanent. Expanded Buffer Matrix adds 1 maximum Stability. | `program_slots` and `mod_slots` stored; nothing to put in them. | **Missing** Programs and Deck Mods catalog. |
 | E8 | Drones and bots: chassis price / ready price (with one cell), HP, P/V Soak, SR (H for Hardened), Hardpoints, STR/DEX/CON/SIZ, skills; Command-Linked uses the controller's skill, Autonomous rolls its own Initiative and skills. | `dronesDataMap` / `botsDataMap` hold cost, rarity, `armed`, `disposable`, `security_rating` and an effect key. | **Structural gap.** The sheet cannot hold a platform's stat block. |
-| E9 | Medtech items (see also Chapter 18): Basic StimPax heals **1d4+2**, Advanced **1d4+4** and gives a chosen extra benefit. | `heal_roll` `1d6` and `1d8`. | **Differs.** |
-| E10 | Field equipment lists a Combat Medkit **resupply** at 300 Cr and a Cyberware Installation Kit at 2,000 Cr. | `combat_medkit` 750 Cr; `cybernetic_install_kit` 1,000 Cr. | **Confirm** these are the same items. |
+| E9 | Medtech items (see also Chapter 18): Basic StimPax heals **1d4+2**, Advanced **1d4+4** and gives a chosen extra benefit. | `heal_roll` `1d6` and `1d8`. | **Differs.** **Built 2026-12-31 (Todo 57).** |
+| E10 | Field equipment lists a Combat Medkit **resupply** at 300 Cr and a Cyberware Installation Kit at 2,000 Cr. | `combat_medkit` 750 Cr; `cybernetic_install_kit` 1,000 Cr. | **Confirm** these are the same items. **2026-12-31 (Todo 57):** the same Combat Medkit, now 1,000 Cr; the resupply pack is its own Medtech preset (300 Cr, Permit Required). The Cyberware Installation Kit is Todo 62. |
 
 ## Terminology
 

@@ -119,7 +119,7 @@ eq("W12 at Luck 0 any roll exceeds it", STORE.luck, "4");
 reset(40, "0");
 press();
 const str = (STARTED[0] || {}).str || "";
-check("W13 the card is coc-dice-roll with a bare d100 and the Luck it was made against", /^&\{template:coc-dice-roll\}/.test(str) && /\{\{diceroll=\[\[1d100\]\]\}\}/.test(str) && /\{\{luckwas=40\}\}/.test(str) && /\{\{luckgain=\[\[1d10\]\]\}\}/.test(str) && /\{\{lucknow=\[\[0\]\]\}\}/.test(str) && /\{\{modifier=\[\[0\]\]\}\}/.test(str), str);
+check("W13 the card is coc-dice-roll with a bare d100 and the Luck it was made against, sent as a roll so the card boxes it", /^&\{template:coc-dice-roll\}/.test(str) && /\{\{diceroll=\[\[1d100\]\]\}\}/.test(str) && /\{\{luckwas=\[\[40\]\]\}\}/.test(str) && /\{\{luckgain=\[\[1d10\]\]\}\}/.test(str) && /\{\{lucknow=\[\[0\]\]\}\}/.test(str) && /\{\{modifier=\[\[0\]\]\}\}/.test(str), str);
 check("W14 no modifier, Bonus or Penalty Dice reach the roll", !/dice_modifier|bonus|penalty/i.test(str), str);
 
 /* ── T. templates ─────────────────────────────────────────────────────── */

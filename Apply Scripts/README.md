@@ -46,7 +46,7 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_repcontainer_css.py` | `test_repcontainer_css.js` | no arguments | 14 of 14 caught, each by the check it names (added 2026-12-30, Todo 177) |
 | `mut_sheet_version.py` | `test_sheet_version.js` | no arguments | 3 of 3 caught (added 2026-12-29, Todo 169) |
 | `mut_input_validity.py` | `test_input_validity.js` | `<repo>` | 8 of 8 caught |
-| `mut_session_luck.py` | `test_session_luck.js` | no arguments | 15 of 15 caught, each by the check it names (added 2026-12-30, Todo 77) |
+| `mut_session_luck.py` | `test_session_luck.js` | no arguments | 16 of 16 caught, each by the check it names (added 2026-12-30, Todo 77) |
 | `mut_second_damage.py` | `test_second_damage.js` | `<html> <translation.json>` | 12 of 12 caught |
 | `mut_spell_catalog.py` | `test_spell_catalog.js`, `test_spell_migration.js` | no arguments | 29 of 29 caught (three D11 mutants added 2026-12-29, Todo 91) |
 | `mut_spell_pick_refund.py` | `test_spell_migration.js` | `<repo>` | 14 of 14 caught |

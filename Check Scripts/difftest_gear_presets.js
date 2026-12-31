@@ -75,7 +75,8 @@ const sandbox = {
 	setAttrs: (o, a, b) => {
 		const silent = a && typeof a === "object" && a.silent;
 		const changed = Object.keys(o).filter((k) => S[k] !== String(o[k]));
-		for (const k of Object.keys(o)) { S[k] = String(o[k]); log.push([k, String(o[k])]); }
+		/* a Change Log row's time is the clock's (Todo 57: a rules update to an owned gear item is logged on open), so it is recorded as a placeholder */
+		for (const k of Object.keys(o)) { S[k] = String(o[k]); log.push([k, /_log_(time|when)$/.test(k) ? "<clock>" : String(o[k])]); }
 		const done = typeof a === "function" ? a : b;
 		queue.push(() => { if (!silent) changed.forEach((k) => fire(k, "sheetworker")); if (done) done(); });
 	},

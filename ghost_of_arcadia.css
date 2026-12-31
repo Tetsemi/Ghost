@@ -6319,15 +6319,16 @@ select[name="attr_damage_bonus"] {
 	box-sizing: border-box;
 }
 
-/* Flex Widths */
-.ui-dialog .tab-content .charsheet .armor-name { flex: 2 1 28%; }
+/* Flex Widths: fixed columns, Traits takes the rest (Todo 57: a powered suit's traits run to about 320px) */
+.ui-dialog .tab-content .charsheet .armor-name { flex: 0 0 200px; min-width: 0; }
 .ui-dialog .tab-content .charsheet .armor-rarity { flex: 0 0 24px; text-align: center; }
 .ui-dialog .tab-content .charsheet .armor-equipped { flex: 0 0 24px; }
-.ui-dialog .tab-content .charsheet .armor-physical { flex: 0.8 1 6%; }
-.ui-dialog .tab-content .charsheet .armor-arcane { flex: 0.8 1 6%; }
-.ui-dialog .tab-content .charsheet .armor-layer { flex: 1.5 1 18%; }
-.ui-dialog .tab-content .charsheet .armor-category { flex: 1.5 1 18%; }
-.ui-dialog .tab-content .charsheet .armor-traits { flex: 1.5 1 24%; }
+.ui-dialog .tab-content .charsheet .armor-physical { flex: 0 0 44px; min-width: 0; }
+.ui-dialog .tab-content .charsheet .armor-arcane { flex: 0 0 44px; min-width: 0; }
+.ui-dialog .tab-content .charsheet .armor-layer { flex: 0 0 76px; min-width: 0; }
+.ui-dialog .tab-content .charsheet .armor-price { flex: 0 0 64px; min-width: 0; text-align: center; }
+.ui-dialog .tab-content .charsheet .armor-price input { text-align: center; }
+.ui-dialog .tab-content .charsheet .armor-traits { flex: 1 1 auto; min-width: 0; }
 
 /* ========= Combat → Armor: Totals Row ========= */
 /* Sits above the header; aligns with Phys/Arc. columns */
@@ -6402,7 +6403,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-armor-totals .armor-equipped,
 .ui-dialog .tab-content .charsheet .sheet-armor-totals .armor-rarity,
 .ui-dialog .tab-content .charsheet .sheet-armor-totals .armor-layer,
-.ui-dialog .tab-content .charsheet .sheet-armor-totals .armor-category,
+.ui-dialog .tab-content .charsheet .sheet-armor-totals .armor-price,
 .ui-dialog .tab-content .charsheet .sheet-armor-totals .armor-traits {
 	background-color: var(--cs_section_bg_color);
 	color: var(--cs_txt_accent);

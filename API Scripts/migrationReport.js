@@ -100,6 +100,30 @@
 			lyranni: ["arcane_composure", "bearing_of_power", "between_the_currents", "born_adjacent", "caste_memory", "heir_to_the_veiled_houses", "held_intent", "i_will_not_be_carried", "let_it_pass_through_me", "quiet_read", "spirit_marked", "the_veil_knows_my_name", "the_weight_before_the_step", "unspoken_leverage", "veil_hardened_mind", "veil_literate", "veil_touch", "veiled_composure"],
 			veyra: ["acoustic_shadow", "compression_instinct", "dark_geometry", "dead_air", "everywhere_at_once", "fault_line", "ghost_in_the_infrastructure", "ghost_work", "gone_before_the_echo", "perfect_fit", "pressure_map", "read_the_fault", "repurposed", "resonance_network", "still_as_the_shaft", "structural_exploit", "the_invisible_repair", "the_last_working_part", "the_narrow_path", "the_system_knows_me"]
 		},
+		gearRevisions: {
+			armor: {
+				staticPresets: ["armor1_preset_mdr", "armor2_preset_mdr"],
+				repeating: "repeating_armorsmdr",
+				preset: "armor_preset_mdr",
+				latest: {
+					arcplate_warden_harness: "2026-12-30",
+					corsec_tactical_vest: "2026-12-30",
+					duskweave_jacket: "2026-12-30",
+					ironveil_bulwark_suit: "2026-12-30",
+					reflexweave_undersuit: "2026-12-30",
+					sablecorp_aggressor_frame: "2026-12-30",
+					skinlace_bodysuit: "2026-12-30",
+					streetguard_laminate: "2026-12-30",
+					subdermal_mesh_liner: "2026-12-30",
+					urban_reclaimer_coat: "2026-12-30",
+					veilguard_operative_coat: "2026-12-30",
+					verdant_enclave_sentinel_plate: "2026-12-30",
+					wardweave_longcoat: "2026-12-30",
+					wraithguard_armor: "2026-12-30"
+				},
+				retired: ["duskweave_jacket"]
+			}
+		},
 		weaponSetup: {
 			arc_disruptor_rifle: "brace",
 			arclance_anti_armor_rifle: "bipod",
@@ -131,6 +155,13 @@
 
 	const isTicked = (v) => String(v) === "1" || String(v) === "on";
 	const num = (v) => parseInt(v, 10) || 0;
+	/* Every gear row holding a preset of a section with a rules revision (Todo 57), with its stored revision date. */
+	const gearRows = (a) => Object.entries(DATA.gearRevisions || {}).flatMap(([s, sec]) => {
+		const rows = sec.staticPresets.map((attr, i) => ({ key: a[attr], rev: a[`${s}${i + 1}_rev`] || "" }));
+		const re = new RegExp(`^${sec.repeating}_([^_]+)_${sec.preset}$`);
+		Object.keys(a).forEach((n) => { const m = n.match(re); if (m) rows.push({ key: a[n], rev: a[`${sec.repeating}_${m[1]}_${s}_rev`] || "" }); });
+		return rows.filter((row) => row.key).map((row) => ({ key: row.key, rev: row.rev, sec }));
+	});
 
 	/* ---- the checks ----------------------------------------------------------------------------------------------- */
 	/* Each check reads the character's attributes (names lowercased) and returns the findings it makes, as short texts.
@@ -175,6 +206,8 @@
 			} },
 		{ id: "major_wound_records", group: "convert", label: "Active Major Wounds count not yet turned into wound rows (migrateMajorWoundRecords)",
 			find: (a) => (num(a.major_wounds_active) > 0 && !Object.keys(a).some((n) => /^repeating_majorwounds_/.test(n)) ? [`${a.major_wounds_active}`] : []) },
+		{ id: "gear_revisions", group: "convert", label: "Gear item a rules update changed, not yet updated and logged (initGearPresets)",
+			find: (a) => gearRows(a).filter((row) => (row.sec.latest[row.key] || "") > row.rev).map((row) => row.key) },
 		{ id: "safehouse_streets", group: "convert", label: "Safehouse stored at Streets (reconcileSafehouseLocation)",
 			find: (a) => Object.keys(a).filter((n) => /^repeating_safehouses_[^_]+_safehouse_tier$/.test(n) && a[n] === "streets") },
 		{ id: "retired_career_talents", group: "retired", label: "Career talent the 2026-11-01 rewrite replaced, still ticked",
@@ -190,6 +223,8 @@
 				.map((n) => String(a[n] || "").split("::").pop()).filter((k) => k && (DATA.retiredSpellKeys || []).includes(k)) },
 		{ id: "retired_vehicle_mods", group: "retired", label: "Vehicle mod the First Edition removed (RETIRED_VEHICLE_MODS)",
 			find: (a) => Object.keys(a).filter((n) => /^repeating_vehiclemodgear_[^_]+_vmod_preset$/.test(n) && (DATA.retiredVehicleMods || []).includes(a[n])).map((n) => a[n]) },
+		{ id: "retired_gear", group: "retired", label: "Gear item the rules dropped, kept on the sheet (retired: true)",
+			find: (a) => gearRows(a).filter((row) => row.sec.retired.includes(row.key)).map((row) => row.key) },
 		{ id: "retired_ledger_rows", group: "retired", label: "XP Ledger row of a retired type, kept as history (RETIRED_LEDGER_CHOICES)",
 			find: (a) => Object.keys(a).filter((n) => /^repeating_ledger_[^_]+_ledger_choice$/.test(n) && (DATA.retiredLedgerChoices || []).includes(a[n])).map((n) => a[n]) },
 	];

@@ -12,7 +12,7 @@ Nothing in this document has been changed on the sheet. It records what the book
 
 This chapter changed more than any other catalog chapter. Many sheet presets have no counterpart in the book, and the book adds whole new item families.
 
-- **Armor:** all 14 book armors exist on the sheet. Most prices changed, six Soak values changed, and the trait vocabulary is new (Modular *N*, Stealth −*N*%, Encumbering, Powered, Sealed). Duskweave Jacket is no longer in the book.
+- **Armor:** all 14 book armors exist on the sheet. Most prices changed, six Soak values changed, and the trait vocabulary is new (Modular *N*, Stealth −*N*%, Encumbering, Powered, Sealed). Duskweave Jacket is no longer in the book. **Built 2026-12-30 (Todo 57):** `armorDataMap` follows the Armor Catalog (Soak, layer, price, rarity, the book's trait names in its order, the powered suits' Unpowered Soak); Duskweave stays as a retired preset, disabled in the picker, until the author answers Q33; owners get a Change Log line for each changed or retired piece.
 - **New families with no DataMap:** Armor Mods (6), Kinetic Shield generators (2), OmniDeck Programs (11), OmniDeck Mods (6) and accessories (4), Professional & Technical Tools (4), Platform Mods (14).
 - **Replaced families:** Clothing is now 8 generic styles; Omni devices are Burner / Standard / Rugged / Secure / Ghost; Security & Infiltration, Communications and Surveillance are new generic lists; Survival gear is tiered environmental kit; drones and bots are generic platforms sold as **Command-Linked** or **Autonomous** variants with full machine statistics. The sheet's named presets in these families (OmniLite, BlackGrid Pocket Jammer, SkyEye Recon Drone and so on) do not appear in the book.
 - **OmniDeck statistics agree** (Stability, Programs, Mods match for all eight decks), but every deck price dropped to roughly a quarter or less (StreetPlug Mini 6,000 Cr against 15,000 Cr; Vantix Void Mirror 150,000 Cr against 500,000 Cr).
@@ -23,7 +23,7 @@ This chapter changed more than any other catalog chapter. Many sheet presets hav
 | # | Rule (book) | Sheet today | Status |
 |---|---|---|---|
 | E1 | A character wears **one Underlayer and one Outerlayer**, Soak adding together; **Full Body** armor excludes both. Clothing takes no layer. | `recalcArmorTotals` adds every equipped row from `armor1`, `armor2`, `repeating_armorsmdr` and `repeating_armormanual`, with no layer check. | **Differs.** Two outerlayers, or Full Body plus a liner, both stack on the sheet. The data already has `layer`. **Built 2026-12-22 (Todo 50):** `armorLayerTotals` counts only the best legal combination and the totals row says "Layers limited". |
-| E2 | Armor Traits apply only while that armor is worn and functional; Modular *N* gives *N* Armor Mod slots. | Trait list is display-only (`traits`, `trait_keys`); Modular has no count. | **Gap** once Armor Mods are added. |
+| E2 | Armor Traits apply only while that armor is worn and functional; Modular *N* gives *N* Armor Mod slots. | Trait list is display-only (`traits`, `trait_keys`); Modular has no count. | **Gap** once Armor Mods are added. **2026-12-30 (Todo 57):** the traits now carry the book's names, Modular with its count (`modular_1`, `modular_2`); they are still display only. Applying Stealth, Encumbering, Adaptive Camo and Veil-Shielded is Todo 185, the slots Todo 72. |
 | E3 | Armor Mods: Adaptive Camo Weave, Concealed Carry System, Environmental Seal, Integrated Sensor Suite, Thermal Masking Layer, Veil Grounding Mesh, with cost and rarity. | None. | **Missing.** |
 | E4 | Kinetic Shield: a Shield Pool absorbs high-velocity projectiles **before** AP and Soak; one generator at a time; suppressed by any active defensive magic; pool does not recover; replacing the P-CELL (an Action) refills it. | None. | **Missing.** Needs a pool tracker; GM-side for the exclusions. |
 | E5 | Standard P-CELL 300 Cr, Permit Required; Industrial P-CELL listed; no Heavy P-CELL. | `utilityGearDataMap.standard_pcell` 200 Cr Common; `heavy_pcell` exists. | **Differs.** |
@@ -331,7 +331,7 @@ Industrial P-CELL (`industrial_pcell`), Ghostweave Jacket (`ghostweave_jacket`),
 
 Use these as the pass conditions when the matching changes are built.
 
-- [ ] Every `armorDataMap` entry's Soak, layer, traits, cost and rarity match the Armor Catalog.
+- [x] Every `armorDataMap` entry's Soak, layer, traits, cost and rarity match the Armor Catalog (2026-12-30, Todo 57; `test_gear_revisions.js` A).
 - [ ] Equipping two Outerlayers, or Full Body with any other layer, does not stack Soak.
 - [ ] OmniDeck prices match; Stability, Programs and Mods still match.
 - [ ] StimPax heal rolls are 1d4+2 and 1d4+4.

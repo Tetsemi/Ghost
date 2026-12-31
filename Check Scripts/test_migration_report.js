@@ -82,6 +82,10 @@ const career = Object.keys(D.retiredCareerTalents || {})[0], careerTalent = care
 const race = Object.keys(D.retiredAncestryTalents || {})[0], raceTalent = race && D.retiredAncestryTalents[race][0];
 const [rcCareer, rcSkills] = Object.entries(D.retiredCareerSkills || {})[0] || [];
 const [rbBg, rbSkills] = Object.entries(D.retiredBackgroundSkills || {})[0] || [];
+/* a gear section with a revision: a row holding a changed preset with no revision date, and a row holding a retired one (Todo 57) */
+const gearKey = Object.keys(D.gearRevisions || {})[0];
+const gearSec = (D.gearRevisions || {})[gearKey] || { staticPresets: [""], latest: {}, retired: [""] };
+const gearChanged = Object.keys(gearSec.latest).find((k) => !gearSec.retired.includes(k));
 const newChar = { id: "c1", name: "Ada New", attrs: { ...stamped, sheet_build: "2026-12-29", xp_credits_sync_stamp: "1", background_xp: "0", arcanesupply_qty: "1" } };
 const oldChar = { id: "c2", name: "Bram Old", attrs: {
 	sheet_build: "2026-11-02",
@@ -100,13 +104,15 @@ const oldChar = { id: "c2", name: "Bram Old", attrs: {
 	"repeating_weaponsmdr_-ab1_weapon_ammo_type_mdr": D.retiredAmmoKeys[0],
 	"repeating_vehiclemodgear_-vm1_vmod_preset": D.retiredVehicleMods[0],
 	"repeating_ledger_-lg1_ledger_choice": D.retiredLedgerChoices[0],
+	[gearSec.staticPresets[0]]: gearChanged, [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: gearSec.retired[0],
 } };
 /* Same attrs, but converted: what an older character holds after it is opened */
 const openedChar = { id: "c3", name: "Cass Opened", attrs: { ...oldChar.attrs, [D.renamedAncestryTalents[0]]: "0", [`${D.sharedQtyTables[0]}_qty`]: "1", skill_points_talent_refund: "0",
 	background_xp: "0", xp_credits_sync_stamp: "1", [`cs_${rcCareer}_${rcSkills[0]}_mdr_checkbox`]: "0", [`bg_${rbSkills[0]}_mdr_checkbox`]: "0",
 	"repeating_weaponsmdr_-ab1_weapon_setup_rule_mdr": D.weaponSetup[heavy], "repeating_weaponsmdr_-ab2_weapon_category_mdr": "handgun",
 	"repeating_safehouses_-sh1_safehouse_tier": "low", [`${career}_${careerTalent}`]: "0", [`${race}_${raceTalent}`]: "0",
-	"repeating_weaponsmdr_-ab1_weapon_ammo_type_mdr": "standard", "repeating_vehiclemodgear_-vm1_vmod_preset": "", "repeating_ledger_-lg1_ledger_choice": "xp_gained" } };
+	"repeating_weaponsmdr_-ab1_weapon_ammo_type_mdr": "standard", "repeating_vehiclemodgear_-vm1_vmod_preset": "", "repeating_ledger_-lg1_ledger_choice": "xp_gained",
+	[`${gearKey}1_rev`]: gearSec.latest[gearChanged], [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: "" } };
 world.characters.push(newChar, oldChar, openedChar);
 
 /* F: the findings */
@@ -116,7 +122,7 @@ ok(repNew.findings.length === 0, `F1 a new character holds nothing, but the repo
 const repOld = api.analyseCharacter(oldChar.name, oldChar.attrs);
 const wantOld = [...(D.stamps || []).map((s) => `stamp:${s.attr}`), "renamed_ancestry_talents", "tranq_category", "shared_gear_qty", "talent_skill_refund", "background_xp",
 	"xp_credits_sync", "retired_career_skills", "retired_background_skills", "setup_rule", "safehouse_streets", "retired_career_talents", "retired_ancestry_talents",
-	"retired_ammo_keys", "retired_vehicle_mods", "retired_ledger_rows"].sort();
+	"retired_ammo_keys", "retired_vehicle_mods", "retired_ledger_rows", "gear_revisions", "retired_gear"].sort();
 ok(JSON.stringify(ids(repOld)) === JSON.stringify(wantOld), `F2 an older character's findings are ${ids(repOld).join(", ")}; want ${wantOld.join(", ")}`);
 ok(repOld.build === "2026-11-02" && repOld.counts.rules === (D.stamps || []).length, `F2 the older character's build and rules count are ${repOld.build} and ${repOld.counts.rules}`);
 const setupFinding = repOld.findings.find((f) => f.id === "setup_rule");

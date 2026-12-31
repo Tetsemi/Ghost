@@ -34,7 +34,7 @@ const W = new Function(js + `
 	;return { SKILL_POOL_RULES_CURRENT, skillPoolFormulaStamps, RETIRED_CAREER_SKILLS,
 		RETIRED_BACKGROUND_SKILLS, RETIRED_VEHICLE_MODS, RETIRED_LEDGER_CHOICES, retiredWeaponKeyMap, retiredAmmoKeyMap,
 		retiredSpellKeyMap, careerDataMap, ancestryDataMap, weaponDataMap, initNewCharacterSkills, migrateRetiredAncestryTalents,
-		migrateSharedGearQty };`)();
+		migrateSharedGearQty, gearPresetSections };`)();
 console.log = quiet;
 
 const fail = (m) => { console.log("FAIL gen_migration_report_data: " + m); process.exit(1); };
@@ -59,6 +59,22 @@ if (sharedQty.length < 10) fail(`only ${sharedQty.length} shared gear tables fou
 const retiredTalents = (map) => Object.fromEntries(Object.keys(map).sort()
 	.filter((k) => map[k] && map[k].retired_talents && Object.keys(map[k].retired_talents).length)
 	.map((k) => [k, Object.keys(map[k].retired_talents).sort()]));
+/* The gear sections with a rules revision (Todo 57): where their rows keep the preset, and each revised key's newest revision date;
+   the keys a revision retired. A row whose stored <section>_rev is older than its preset's date has not been opened since. */
+const gearRevisions = Object.fromEntries(Object.keys(W.gearPresetSections).sort().flatMap((s) => {
+	const sec = W.gearPresetSections[s];
+	const revised = Object.keys(sec.map).sort().filter((k) => sec.map[k].revisions && sec.map[k].revisions.length);
+	if (!revised.length) return [];
+	return [[s, {
+		staticPresets: Array.from({ length: sec.staticRows }, (_, i) => sec.staticPreset.replace("{n}", i + 1)),
+		repeating: sec.repeating,
+		preset: sec.preset,
+		latest: Object.fromEntries(revised.map((k) => [k, sec.map[k].revisions[sec.map[k].revisions.length - 1].date])),
+		retired: revised.filter((k) => sec.map[k].retired === true),
+	}]];
+}));
+if (!Object.keys(gearRevisions).length) fail("no gear section has a revision");
+
 const sortedObj = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, Array.isArray(o[k]) ? [...o[k]].sort() : o[k]]));
 
 const data = {
@@ -74,6 +90,7 @@ const data = {
 	retiredSpellKeys: Object.keys(W.retiredSpellKeyMap).sort(),
 	retiredCareerTalents: retiredTalents(W.careerDataMap),
 	retiredAncestryTalents: retiredTalents(W.ancestryDataMap),
+	gearRevisions,
 	weaponSetup: Object.fromEntries(Object.keys(W.weaponDataMap).sort()
 		.filter((k) => W.weaponDataMap[k].setup && W.weaponDataMap[k].setup !== "none")
 		.map((k) => [k, W.weaponDataMap[k].setup])),

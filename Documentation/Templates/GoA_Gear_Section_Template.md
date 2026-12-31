@@ -108,6 +108,10 @@ const SECTIONDataMap = {
 >
 > Must be exactly one of: `"common"`, `"permit"`, `"restricted"`, `"illegal"`. The `rarityAbbrevKey` map (already in the codebase) converts these to C/P/R/I via i18n.
 
+> **A RULES UPDATE TO AN EXISTING ENTRY (ruled by Kameron 2026-12-30, Todo 57)**
+>
+> `initGearPresets` re-applies every row's preset on open, so editing an entry reaches every owner. Record what the entry held before in a `revisions` list, oldest first: `revisions: [ { date: "YYYY-MM-DD", from: { cost: 1200, traits: ["flexible"] } } ]`, naming only the fields that changed, with their old values. Each owner then gets one Change Log line on the next open (Gear, Updated, each field old to new), once. An item the rules dropped is never deleted: leave it as it was, add `retired: true` and `revisions: [ { date, retired: true } ]` (one Retired line), and list it disabled in the picker after the `select_sep_retired_gear-u` separator. The Change Log names `cost` and `rarity` for every section; a section whose own fields can change names them in its `revisionFields` (5a). `Check Scripts/test_gear_revisions.js` holds this for armor; armor's entry is the example.
+
 ---
 
 ## Step 2 — Translation Keys (translation.json)
@@ -309,6 +313,7 @@ Optional parts, for a section that needs them:
 
 - `write: (attrs, entry, name)` replaces the plain `setAttrs(attrs)`, for a section that must read another attr before writing. `name(field)` turns a field name into the row's attr name. MedTech uses it: its roll value is the character's skill plus the kit's bonus, so it reads the skill first.
 - `emptyDefaults: { field: value }` is written on open to a repeating row with no preset whose field is unset. MedTech and Strain Compounds use it for the roll toggle, which a new row would otherwise never get.
+- `revisionFields: { field: [labelKey, format] }` names a field a revision can record, for the Change Log line, where it is not `cost` or `rarity` (Armor: `physical`, `veil`, `traits`). A section whose entries carry `revisions` also holds a hidden `<input type="hidden" name="attr_SECTION_rev" value=""/>` in each preset row (`SECTION1_rev`, `SECTION2_rev` on the static rows): `applyGearPreset` writes the newest revision date there (Step 1, *A rules update*).
 
 ### 5b — The fields function
 
@@ -342,7 +347,7 @@ const gearEffectFields = (key) => (entry) => ({
 | Function | Job |
 |---|---|
 | `applyGearPreset(section, prefix, presetKey, row)` | Looks up the entry, calls `fields`, and writes every field: as `prefix + field` on a repeating row (`prefix` is `repeating_SECTIONgear_<id>_`), or with the row number after the section key on a static row (`prefix` is `""` and `row` the number). Hands the write to the section's `write` hook when it has one. |
-| `initGearPresets()` | Called once from `initializeSheetOnOpen`: re-applies every stored preset in every section, static and repeating rows alike, and fills `emptyDefaults`. |
+| `initGearPresets()` | Called once from `initializeSheetOnOpen`: re-applies every stored preset in every section, static and repeating rows alike, and fills `emptyDefaults`. First it logs one Change Log line for each revision of a row's preset newer than the row's `SECTION_rev` (`gearRevisionLogRows`, Todo 57). |
 | `registerGearPresetWatchers()` | Called once at load: registers the preset select watchers for every section from the table, `change:<repeating>:<preset>` and `change:<staticPreset>` for each static row. |
 
 A new section therefore needs no init call, no watcher and no apply function: its table entry is picked up by all three.
@@ -508,7 +513,7 @@ The Gear tab's DataMaps, generated from `ghost_of_arcadia.html` on 2026-12-23. *
 | Const name | Entries | Prefix | Extra fields |
 |---|---|---|---|
 | `arcaneSuppliesDataMap` | 4 | `gear_` | `uses` |
-| `armorDataMap` | 15 | `armor_` | `category`, `category_key`, `layer`, `layer_key`, `pcell_required`, `physical`, `trait_keys`, `traits`, `veil` |
+| `armorDataMap` | 15 | `armor_` | `layer`, `layer_key`, `pcell_required`, `physical`, `retired`, `revisions`, `traits`, `unpowered`, `veil` (Volume II catalog since 2026-12-30, Todo 57; the retired Duskweave Jacket keeps its old `category`, `category_key` and `trait_keys`) |
 | `botsDataMap` | 5 | `bot_` | `armed`, `security_rating` |
 | `bypassToolsDataMap` | 4 | `gear_` | `skill_bonus_pct` |
 | `clothingDataMap` | 10 | `clothing_` | — |

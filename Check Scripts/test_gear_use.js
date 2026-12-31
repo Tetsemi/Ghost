@@ -13,6 +13,11 @@
  *                successful Medicine roll heals 1d8 plus 0, 2, 4 or 6 and fills a box, a failure heals nothing and a Fumble costs 1 HP; a
  *                kit with Uses counts them and loses one Qty at the last; other items post their effect and spend
  *   R  resets    Full Rest and Clear Scene clear the flags; a pip the player changes resets the count; the worker's pip writes are silent
+ *   Q  spent     a card that spends says what: Uses ("1 of 3 used", all used at the last) on a kit with several, Qty ("3 → 2" when it falls);
+ *                a reusable kit says nothing (Kameron's sandbox, 2026-12-31)
+ *   B  BioKnit   the BioKnit patch on yourself marks one Major Wound with a bonus die: the only open wound directly, one of several by a query
+ *                (labels free of | , { }), never a wound already marked; with none it spends nothing; on Other it only spends; the marked
+ *                row's Recovery text leads with the bonus die
  *   G  cards     every computed row a card is sent ([[0]]) is filled by finishRoll; a reason known before the roll is a plain row
  *   U  markup    the Use buttons are action buttons with no underscore after act_, laid over the label without position; the Used Today
  *                column is gone; the Tracker reads Healing Saturation and Strain Doses and holds the +N badge
@@ -35,6 +40,7 @@ const check = (name, ok, detail) => { if (!ok) fails.push(`${name}${detail ? ` �
 const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);
 
 /* ── stubs ────────────────────────────────────────────────────────────── */
+let SECTIONS = {};
 let STORE = {}, CAPTURE = null, ROLLS = [], FINISHED = [], SILENT = [], DICE = {}, PENDING = {}, UNFILLED = [];
 const HANDLERS = [];
 const on = (ev, fn) => { if (CAPTURE) CAPTURE.push({ events: String(ev).split(/\s+/), fn }); };
@@ -58,11 +64,11 @@ const finishRoll = (id, computed) => {
 	(PENDING[id] || []).forEach((k) => { if (!computed || computed[k] === undefined || String(computed[k]).trim() === "") UNFILLED.push(`${k} in ${ROLLS[+id.slice(1) - 1].slice(0, 60)}`); });
 	FINISHED.push(computed || {});
 };
-Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs: (s, cb) => cb([]), removeRepeatingRow() {}, generateRowID: () => "-new", getTranslationByKey: (k) => TRANS[k], startRoll, finishRoll });
+Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs: (s, cb) => cb(SECTIONS[s] || []), removeRepeatingRow() {}, generateRowID: () => "-new", getTranslationByKey: (k) => TRANS[k], startRoll, finishRoll });
 let W;
 try {
 	CAPTURE = HANDLERS;
-	W = new Function(worker + "\nreturn { d100SuccessLevel, strainCompoundsDataMap, medtechDataMap };")();
+	W = new Function(worker + "\nreturn { d100SuccessLevel, strainCompoundsDataMap, medtechDataMap, majorWoundRowAttrs };")();
 } catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 CAPTURE = null;
 
@@ -160,6 +166,65 @@ c = useMed("field_surgery_kit", {}, { roll1: 10, diceroll: 2 });
 eq("M19 a reusable kit spends nothing", [ STORE[MR + "medtech_qty"], STORE[MR + "medtech_used_mdr"] ], [ "2", "0" ]);
 c = useMed("combat_medkit", { medicine_mdr: "45" }, { roll1: 50 });
 check("M20 the roll reads the skill at the click (45 + 20), not the stored 60", /\{\{rating=\[\[65\]\]\}\}/.test(ROLLS[0]) && STORE[MR + "medtech_skill_val_mdr"] === "65", ROLLS[0].slice(0, 200));
+
+/* ── Q. what a Use spent ──────────────────────────────────────────────── */
+const has = (i, prop) => (ROLLS[i] || "").includes(prop);
+c = useMed("combat_medkit", {}, { roll1: 80 });
+check("Q1 a kit's first Use: 1 of 3 used, Qty 2", has(0, `{{gearuses=${TRANS["gear_uses_count-u"].replace("{n}", 1).replace("{m}", 3)}}}`) && has(0, "{{gearqty=2}}"), ROLLS[0]);
+c = useMed("combat_medkit", { [MR + "medtech_used_mdr"]: "2" }, { roll1: 80 });
+check("Q2 its last Use: all used, Qty 2 → 1", has(0, `{{gearuses=${TRANS["gear_uses_all-u"].replace("{m}", 3)}}}`) && has(0, "{{gearqty=2 → 1}}"), ROLLS[0]);
+c = useMed("trauma_patch");
+check("Q3 a single-use item: Qty only", has(0, "{{gearqty=2 → 1}}") && !has(0, "gearuses"));
+c = useMed("field_surgery_kit", {}, { roll1: 80 });
+check("Q4 a reusable kit says nothing", !has(0, "gearqty") && !has(0, "gearuses"));
+c = useMed("stimpax_basic", {}, { diceroll: 5 });
+check("Q5 a StimPax card: Qty 2 → 1", has(0, "{{gearqty=2 → 1}}"));
+c = useStrain("adrenapatch", {}, { diceroll: 6 });
+check("Q6 a Strain card: Qty 3 → 2", has(0, "{{gearqty=3 → 2}}"));
+c = useStrain("adrenapatch", { [SR + "strain_other"]: "1" }, { diceroll: 6 });
+check("Q7 on Other too", has(0, "{{gearqty=3 → 2}}"));
+check("Q8 both cards print the rows", [ "coc-dice-roll", "coc-1" ].every((t) => {
+	const a = html.indexOf(`<rolltemplate class="sheet-rolltemplate-${t}">`), body = html.slice(a, html.indexOf("</rolltemplate>", a));
+	return /\{\{#gearuses\}\}[\s\S]*\{\{gearuses\}\}[\s\S]*\{\{\/gearuses\}\}/.test(body) && /\{\{#gearqty\}\}[\s\S]*\{\{gearqty\}\}[\s\S]*\{\{\/gearqty\}\}/.test(body);
+}));
+
+/* ── B. BioKnit ───────────────────────────────────────────────────────── */
+const WR = (id) => `repeating_majorwounds_${id}_`;
+const bioknit = (wounds, extra, dice) => {
+	SECTIONS = { repeating_majorwounds: Object.keys(wounds) };
+	const w = {};
+	Object.entries(wounds).forEach(([ id, [ roll, loc, mark ] ]) => Object.assign(w, { [WR(id) + "mw_roll"]: roll, [WR(id) + "mw_location"]: loc, [WR(id) + "mw_bioknit"]: mark || "0" }));
+	const out = useMed("bioknit_recovery_patch", Object.assign(w, extra || {}), dice);
+	SECTIONS = {};
+	return out;
+};
+check("B0 the patch carries the marker", W.medtechDataMap.bioknit_recovery_patch.major_wound_bonus === true);
+c = bioknit({ "-w1": [ "40", "leg" ] });
+eq("B1 one open wound: marked without a query, spent", [ STORE[WR("-w1") + "mw_bioknit"], /\?\{/.test(ROLLS[0]), STORE[MR + "medtech_qty"], c.gearwound ], [ "1", false, "1", `${TRANS["mw_loc_leg-u"]} (${W.majorWoundRowAttrs("x_", "40", "leg").x_mw_severity_display})` ]);
+const legLabel = TRANS["mw_loc_leg-u"];
+TRANS["mw_loc_leg-u"] = "Leg, {lower|left}";   /* a label with the query's own characters */
+c = bioknit({ "-w1": [ "40", "leg" ], "-w2": [ "90", "dominant_arm" ], "-w3": [ "", "head", "1" ] }, {}, { mwchoice: 1 });
+TRANS["mw_loc_leg-u"] = legLabel;
+const q = (ROLLS[0].match(/\{\{mwchoice=\[\[\?\{([^}]*)\}\]\]\}\}/) || [])[1] || "";
+eq("B2 several: a query of the open ones, the marked one left out", q.split("|").length, 3);
+check("B3 the query's labels hold no | , { } of their own", q.split("|").slice(1).every((o) => o.split(",").length === 2), q);
+eq("B4 the chosen wound is marked", [ STORE[WR("-w1") + "mw_bioknit"], STORE[WR("-w2") + "mw_bioknit"], STORE[MR + "medtech_qty"] ], [ "0", "1", "1" ]);
+c = bioknit({ "-w1": [ "40", "leg", "1" ] });
+eq("B5 every wound already marked: nothing spent", [ STORE[MR + "medtech_qty"], ROLLS[0].includes(TRANS["gear_note_wound_all_marked-u"]) ], [ "2", true ]);
+c = bioknit({});
+eq("B6 no wound: nothing spent", [ STORE[MR + "medtech_qty"], ROLLS[0].includes(TRANS["gear_note_wound_none-u"]) ], [ "2", true ]);
+c = bioknit({ "-w1": [ "40", "leg" ] }, { [MR + "medtech_other"]: "1" });
+eq("B7 on Other: no wound marked, spent", [ STORE[WR("-w1") + "mw_bioknit"], STORE[MR + "medtech_qty"] ], [ "0", "1" ]);
+{
+	const marked = W.majorWoundRowAttrs("x_", "40", "leg", "1").x_mw_recovery_display, plain = W.majorWoundRowAttrs("x_", "40", "leg", "0").x_mw_recovery_display;
+	eq("B8 the marked row's Recovery text leads with the bonus die", marked, `${TRANS["mw_bioknit_prefix-u"]} ${plain}`);
+}
+{
+	const a = markup.indexOf('<fieldset class="repeating_majorwounds">'), f = markup.slice(a, markup.indexOf("</fieldset>", a));
+	check("B9 the row holds the B box beside Healed", /<div class="flex-cell mw-bioknit"><input type="checkbox" name="attr_mw_bioknit" value="1"\/><\/div>\s*<div class="flex-cell mw-healed">/.test(f));
+	check("B10 the header has the B column", /class="flex-cell mw-bioknit"[\s\S]{0,200}data-i18n="mw_col_bioknit-u"/.test(markup.slice(0, a)));
+	check("B11 recalcMajorWounds reads the box", /recalcMajorWounds[\s\S]{0,400}mw_bioknit/.test(worker));
+}
 
 /* ── R. resets ────────────────────────────────────────────────────────── */
 STORE = Object.assign(base(), { strain_dose_scene: "1", stimpax_scene: "1", field_treatment_scene: "1", clearing_tracker: "0" });

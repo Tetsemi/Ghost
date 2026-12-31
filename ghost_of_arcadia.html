@@ -25842,6 +25842,15 @@
 							<div class="flex-cell mw-type"><span data-i18n="mw_col_type-u">Type</span></div>
 							<div class="flex-cell mw-recovery"><span data-i18n="mw_col_recovery-u">Recovery</span></div>
 							<div class="flex-cell mw-crippled"><span data-i18n="mw_col_crippled-u">Crippled</span></div>
+							<div class="flex-cell mw-bioknit">
+								<div class="sheet-skill-tooltip has-notes">
+									<span class="skill-label" data-i18n="mw_col_bioknit-u">B</span>
+									<div class="sheet-tooltip-bubble">
+										<div class="tooltip-label" data-i18n="mw_col_bioknit_title-u">BioKnit Bonus Die</div>
+										<span data-i18n="mw_bioknit_help-u">A BioKnit Recovery Patch gives the wound one bonus die on its next recovery roll. Using the patch ticks the box; untick it once the roll is made.</span>
+									</div>
+								</div>
+							</div>
 							<div class="flex-cell mw-healed"><span data-i18n="mw_col_healed-u">Healed</span></div>
 						</div>
 					</div>
@@ -25878,6 +25887,7 @@
 									<div class="sheet-tooltip-bubble"><span name="attr_mw_crippled_effects"></span></div>
 								</div>
 							</div>
+							<div class="flex-cell mw-bioknit"><input type="checkbox" name="attr_mw_bioknit" value="1"/></div>
 							<div class="flex-cell mw-healed"><button type="action" name="act_mw-heal" class="sheet-mw-heal-btn" data-i18n="mw_heal_btn-u">✓</button></div>
 						</div>
 					</fieldset>
@@ -39445,6 +39455,25 @@
 				<td class="template_value">{{computed::gearsat}}</td>
 			</tr>
 		{{/gearsat}}
+		{{#gearwound}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_wound-u">Wound:</td>
+				<td class="template_value">{{computed::gearwound}}</td>
+			</tr>
+		{{/gearwound}}
+		<!-- Gear Use (Todo 69, 2026-12-31): what the Use spent, Uses on a kit with several and Qty, sent only when something is spent -->
+		{{#gearuses}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_uses-u">Uses:</td>
+				<td class="template_value">{{gearuses}}</td>
+			</tr>
+		{{/gearuses}}
+		{{#gearqty}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_qty-u">Qty:</td>
+				<td class="template_value">{{gearqty}}</td>
+			</tr>
+		{{/gearqty}}
 		{{#gearnote}}
 			<tr>
 				<td class="template_label" colspan="2">{{computed::gearnote}}</td>
@@ -39819,6 +39848,19 @@ Body Hit Location---------------------------------------------------------------
 				<td class="template_bonus_button">{{bonusbtn}}</td>
 			</tr>
 		{{/bonusbtn}}
+		<!-- Gear Use (Todo 69, 2026-12-31): what the Use spent, Uses on a kit with several and Qty, sent only when something is spent -->
+		{{#gearuses}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_uses-u">Uses:</td>
+				<td class="template_value">{{gearuses}}</td>
+			</tr>
+		{{/gearuses}}
+		{{#gearqty}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_qty-u">Qty:</td>
+				<td class="template_value">{{gearqty}}</td>
+			</tr>
+		{{/gearqty}}
 
 	</table>
 </rolltemplate>
@@ -66669,6 +66711,7 @@ const medtechDataMap = {
 		skill_bonus_pct:   0,
 		roll_required:     null,
 		ticks_saturation:  false,
+		major_wound_bonus: true,
 		effect_key:        "gear_bioknit_recovery_patch_effect-u",
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "medtech_equipment-u" },
 	},
@@ -82256,14 +82299,15 @@ const mwSeverity = (roll) => {
 
 /* A row's readouts from its roll and location: Severity, the recovery tracks, and the Crippled condition with its effects
    (Catastrophic or Total Destruction only, so a blank roll never cripples). */
-const majorWoundRowAttrs = (prefix, roll, location) => {
+const majorWoundRowAttrs = (prefix, roll, location, bioknit) => {
 	const sev = mwSeverity(roll);
 	const loc = majorWoundDataMap.locations[location];
 	const crippled = sev.crippled ? (loc ? tr(loc.crippled) : tr("mw_crip_choose-u")) : tr("mw_crip_none-u");
 	const effects = sev.crippled ? (loc ? tr(loc.effects) : tr("mw_crip_choose_fx-u")) : tr("mw_crip_none_fx-u");
 	return {
 		[`${prefix}mw_severity_display`]: tr(sev.label),
-		[`${prefix}mw_recovery_display`]: tr(sev.recovery),
+		/* a BioKnit patch's bonus die waits on the next recovery roll (Todo 69): the Recovery text leads with it until the B box is cleared */
+		[`${prefix}mw_recovery_display`]: (bioknit === "1" ? tr("mw_bioknit_prefix-u") + " " : "") + tr(sev.recovery),
 		[`${prefix}mw_crippled_display`]: crippled,
 		[`${prefix}mw_crippled_effects`]: effects
 	};
@@ -82275,10 +82319,10 @@ const majorWoundRowAttrs = (prefix, roll, location) => {
 const recalcMajorWounds = (done) => {
 	dbgStart("recalcMajorWounds");
 	getSectionIDs("repeating_majorwounds", (ids) => {
-		const keys = ids.flatMap((id) => [ `repeating_majorwounds_${id}_mw_roll`, `repeating_majorwounds_${id}_mw_location` ]).concat([ "major_wounds_active", "major_wounds_checkbox" ]);
+		const keys = ids.flatMap((id) => [ `repeating_majorwounds_${id}_mw_roll`, `repeating_majorwounds_${id}_mw_location`, `repeating_majorwounds_${id}_mw_bioknit` ]).concat([ "major_wounds_active", "major_wounds_checkbox" ]);
 		getAttrs(keys, (v) => {
 			const out = {};
-			ids.forEach((id) => Object.assign(out, majorWoundRowAttrs(`repeating_majorwounds_${id}_`, v[`repeating_majorwounds_${id}_mw_roll`], v[`repeating_majorwounds_${id}_mw_location`])));
+			ids.forEach((id) => Object.assign(out, majorWoundRowAttrs(`repeating_majorwounds_${id}_`, v[`repeating_majorwounds_${id}_mw_roll`], v[`repeating_majorwounds_${id}_mw_location`], v[`repeating_majorwounds_${id}_mw_bioknit`])));
 			const want = ids.length > 0 ? "1" : "0";
 			const changed = (parseInt(v.major_wounds_active, 10) || 0) !== ids.length || want !== (v.major_wounds_checkbox === "1" ? "1" : "0");
 			out.major_wounds_active = String(ids.length);
@@ -82564,6 +82608,21 @@ const gearUseConsumption = (p, prefix, v, uses) => {
 	return { [p + prefix + "_qty"]: String(Math.max(0, qty - 1)) };
 };
 
+/* The card rows for what a Use spent (Kameron, 2026-12-31: the Qty falling only at a kit's last Use was not clear): Uses on an item with
+   several, then Qty, "2 → 1" when it falls. Plain properties, since they are known before the roll. Nothing for a reusable item. */
+const gearSpendRows = (p, prefix, v, uses) => {
+	if (uses === null || uses === undefined) return "";
+	const qty = Math.max(0, toNum(v[p + prefix + "_qty"]));
+	const after = gearUseConsumption(p, prefix, v, uses)[p + prefix + "_qty"];
+	const qtyText = after !== undefined && after !== String(qty) ? `${qty} → ${after}` : String(qty);
+	let usesRow = "";
+	if (uses > 1) {
+		const used = Math.max(0, toNum(v[p + prefix + "_used_mdr"])) + 1;
+		usesRow = ` {{gearuses=${(used >= uses ? tr("gear_uses_all-u") : tr("gear_uses_count-u").replace("{n}", used)).replace("{m}", uses)}}}`;
+	}
+	return `${usesRow} {{gearqty=${qtyText}}}`;
+};
+
 /* The Strain Doses pips and badge for a dose count. */
 const strainDoseMeter = (count) => {
 	const out = { strain_dose_count: String(count), strain_dose_over: count > STRAIN_DOSE_LIMIT ? `+${count - STRAIN_DOSE_LIMIT}` : "" };
@@ -82602,9 +82661,10 @@ on("clicked:repeating_straingear:strain-use clicked:repeating_strainmanual:strai
 		const all     = listed === "all";
 		const dice    = !all && GEAR_DICE.test(listed);
 		const rolled  = dice ? `{{diceroll=[[${listed}]]}}` : "{{norolled=1}}";
+		const spent   = gearSpendRows(p, "strain", v, 1);
 		if (isOther) {
 			const note = (all ? tr("strain_restore_all_note-u") + " " : "") + tr("strain_applied_other-u");
-			startRoll(gearUseCard(name, `${rolled} {{result=${note}}}`), (r) => { finishRoll(r.rollId); setAttrs(spend); });
+			startRoll(gearUseCard(name, `${rolled}${spent} {{result=${note}}}`), (r) => { finishRoll(r.rollId); setAttrs(spend); });
 			return;
 		}
 		const count  = Math.max(0, toNum(v.strain_dose_count));
@@ -82614,7 +82674,7 @@ on("clicked:repeating_straingear:strain-use clicked:repeating_strainmanual:strai
 		const conRow = over ? "{{gearcon=[[1d100]]}} {{gearod=[[0]]}}" : "";
 		/* a card row is sent only when it will be filled: a computed row left empty shows its bare [[0]] (Kameron's sandbox, 2026-12-31) */
 		const pre    = [ all ? tr("strain_restore_all_note-u") : "", over ? tr("gear_note_overdose_due-u") : "" ].filter(Boolean).join(" ");
-		startRoll(gearUseCard(name, `${rolled} ${conRow} {{gearstrain=[[0]]}} {{geardoses=[[0]]}} {{gearhp=[[0]]}}${pre ? ` {{result=${pre}}}` : ""}`), (r) => {
+		startRoll(gearUseCard(name, `${rolled} ${conRow} {{gearstrain=[[0]]}} {{geardoses=[[0]]}} {{gearhp=[[0]]}}${spent}${pre ? ` {{result=${pre}}}` : ""}`), (r) => {
 			const strain = Math.max(0, toNum(v.strain)), max = Math.max(0, toNum(v.strain_max));
 			const amount = all ? Math.max(0, max - strain) : (dice ? r.results.diceroll.result : 0);
 			let gain = amount, damage = 0, od = "";
@@ -82660,13 +82720,44 @@ on("clicked:repeating_medtechgear:medtech-use", (eventInfo) => {
 			return;
 		}
 		const spend   = gearUseConsumption(p, "medtech", v, entry.uses);
+		const spent   = gearSpendRows(p, "medtech", v, entry.uses);
 		const appNote = tr(isOther ? "medtech_applied_other-u" : "medtech_applied_self-u");
 		const hp = toNum(v.hp), hpMax = toNum(v.pulphp_max);
 		const marked = healSatMarked(v);
+		/* ── the BioKnit Recovery Patch on yourself: one bonus die on a chosen Major Wound's next recovery roll (Volume II Ch. 11; Kameron,
+		   2026-12-31). The wound is picked from the Tracker's rows with no bonus die waiting, by a query when there are several, and marked
+		   (mw_bioknit), which the row shows in its Recovery text until its B box is cleared. With no such wound nothing is spent. ── */
+		if (entry.major_wound_bonus && !isOther) {
+			getSectionIDs("repeating_majorwounds", (ids) => {
+				const keys = ids.flatMap((id) => [ "mw_roll", "mw_location", "mw_bioknit" ].map((f) => `repeating_majorwounds_${id}_${f}`));
+				getAttrs(keys, (w) => {
+					const open = ids.filter((id) => w[`repeating_majorwounds_${id}_mw_bioknit`] !== "1").map((id) => {
+						const loc = majorWoundDataMap.locations[w[`repeating_majorwounds_${id}_mw_location`]];
+						const where = tr(loc ? loc.label : "mw_loc_unset-u");
+						return { id, label: `${where} (${tr(mwSeverity(w[`repeating_majorwounds_${id}_mw_roll`]).label)})`.replace(/[|,{}]/g, " ") };
+					});
+					if (!open.length) {
+						const why = ids.length ? "gear_note_wound_all_marked-u" : "gear_note_wound_none-u";
+						startRoll(gearUseCard(name, `{{norolled=1}} {{result=${tr(why)}}}`), (r) => finishRoll(r.rollId));
+						return;
+					}
+					const query = open.length > 1 ? ` {{mwchoice=[[?{${tr("gear_wound_query-u")}|${open.map((o, i) => `${o.label},${i}`).join("|")}}]]}}` : "";
+					startRoll(gearUseCard(name, `{{norolled=1}}${query} {{gearwound=[[0]]}}${spent} {{result=${tr("gear_note_wound_marked-u")}}}`), (r) => {
+						const at = open.length > 1 ? Math.max(0, Math.min(open.length - 1, toNum(r.results.mwchoice.result))) : 0;
+						const pick = open[at];
+						dbgValue("medtech-use", "BioKnit on wound", pick.id, pick.label);
+						finishRoll(r.rollId, { gearwound: pick.label });
+						/* loud, so the whole-section watcher rewrites the row's Recovery text */
+						setAttrs(Object.assign({}, spend, { [`repeating_majorwounds_${pick.id}_mw_bioknit`]: "1" }));
+					});
+				});
+			});
+			return;
+		}
 		/* ── a StimPax: no roll, heals its dice ── */
 		if (entry.heal_roll) {
 			if (isOther) {
-				startRoll(gearUseCard(name, `{{diceroll=[[${entry.heal_roll}]]}} {{result=${appNote}}}`), (r) => { finishRoll(r.rollId); setAttrs(spend); });
+				startRoll(gearUseCard(name, `{{diceroll=[[${entry.heal_roll}]]}}${spent} {{result=${appNote}}}`), (r) => { finishRoll(r.rollId); setAttrs(spend); });
 				return;
 			}
 			const advanced = entry.extra_benefit === true;
@@ -82676,7 +82767,7 @@ on("clicked:repeating_medtechgear:medtech-use", (eventInfo) => {
 			/* why no HP is known before the roll, so it is a plain row; the extra benefit's outcome is computed, and sent only when it comes */
 			const pre    = repeat ? tr("gear_note_stim_repeat-u") : (full ? tr("gear_note_saturated-u") : "");
 			const benefitRow = advanced && !repeat ? " {{gearnote=[[0]]}}" : "";
-			startRoll(gearUseCard(name, `{{diceroll=[[${entry.heal_roll}]]}} ${query} {{gearhp=[[0]]}} {{gearsat=[[0]]}}${benefitRow}${pre ? ` {{result=${pre}}}` : ""}`), (r) => {
+			startRoll(gearUseCard(name, `{{diceroll=[[${entry.heal_roll}]]}} ${query} {{gearhp=[[0]]}} {{gearsat=[[0]]}}${benefitRow}${spent}${pre ? ` {{result=${pre}}}` : ""}`), (r) => {
 				const gain   = repeat || full ? 0 : Math.max(0, Math.min(r.results.diceroll.result, hpMax - hp));
 				const notes  = [];
 				const updates = Object.assign({}, spend, { stimpax_scene: "1" });
@@ -82715,7 +82806,7 @@ on("clicked:repeating_medtechgear:medtech-use", (eventInfo) => {
 				const val = Math.max(0, toNum(sv[skillAttr]) + (entry.skill_bonus_pct || 0));
 				if (String(val) !== String(v[p + "medtech_skill_val_mdr"])) setAttrs({ [p + "medtech_skill_val_mdr"]: String(val) }, { silent: true });
 				const mod = toNum(v.dice_modifier_checkbox);
-				const card = `&{template:coc-1} {{name=${spellRollText(name)}}} {{modifier=[[0 + ${mod}]]}} {{success=[[{0, ${val}+${mod}}kh1]]}} {{rating=[[${val}]]}} {{hard=[[{0, floor((${val}+${mod})/2)}kh1]]}} {{extreme=[[{0, floor((${val}+${mod})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](${v.bonuspenalty_link || ""})}} {{result=${appNote}}}`;
+				const card = `&{template:coc-1} {{name=${spellRollText(name)}}} {{modifier=[[0 + ${mod}]]}} {{success=[[{0, ${val}+${mod}}kh1]]}} {{rating=[[${val}]]}} {{hard=[[{0, floor((${val}+${mod})/2)}kh1]]}} {{extreme=[[{0, floor((${val}+${mod})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](${v.bonuspenalty_link || ""})}}${spent} {{result=${appNote}}}`;
 				startRoll(card, (r) => {
 					finishRoll(r.rollId);
 					setAttrs(spend);
@@ -82749,7 +82840,7 @@ on("clicked:repeating_medtechgear:medtech-use", (eventInfo) => {
 			return;
 		}
 		/* ── no roll: the item's effect ── */
-		startRoll(gearUseCard(name, `{{norolled=1}} {{result=${spellRollText(tr(entry.effect_key))} ${appNote}}}`), (r) => { finishRoll(r.rollId); setAttrs(spend); });
+		startRoll(gearUseCard(name, `{{norolled=1}}${spent} {{result=${spellRollText(tr(entry.effect_key))} ${appNote}}}`), (r) => { finishRoll(r.rollId); setAttrs(spend); });
 	});
 });
 

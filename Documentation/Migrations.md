@@ -31,6 +31,7 @@ Names are functions, constants and attrs in `ghost_of_arcadia.html`; search for 
 | `reconcileSafehouseLocation`, its Todo 136 restore | 2026-12-25 (Todo 136) | Restores a safehouse District picked before the fix, when only the zone's select held it, so its rent modifier and note apply. | Every character opened since 2026-12-25; the function stays for the Tier change. |
 | `reconcileSafehouseLocation`, Streets to Low | 2026-12-25 (Todo 137) | A safehouse stored at Streets (no longer offered) becomes Low. | Every character opened since 2026-12-25; the function stays for the Tier change. |
 | On-open call of `reconcileLifestyleLocation` in `initLifestylePresets` | 2026-12-25 (Todo 137) | Clears a Primary Residence Zone or District the Tier does not offer, made before the Tier filter. | Every character opened since 2026-12-25; the function stays for the Tier change. |
+| `migrateMajorWoundRecords` | 2026-12-30 (Todo 70) | An Active Major Wounds count typed before the wound rows existed becomes that many blank Minor rows of `repeating_majorwounds`, once: it acts only when the count is above 0 and the character has no wound rows, so it needs no stamp. `recalcMajorWounds` runs after it on open and stays as the rows' on-open refresh. | Every character opened since 2026-12-30 (no character holds a count above 0 with no wound rows). |
 
 ## Retired-value maps (permanent by design)
 

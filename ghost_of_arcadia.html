@@ -477,7 +477,7 @@
 								</div>
 							</div>
 							<div class="sheet-skill-tooltip has-notes sheet-wounds-tip">
-								<input class="sheet-attr-input-small" type="number" min="0" name="attr_major_wounds_active"/>
+								<input class="sheet-attr-input-small sheet-readonly" type="text" name="attr_major_wounds_active" readonly/>
 								<div class="sheet-tooltip-bubble">
 									<div class="tooltip-label" data-i18n="major-wounds-u">Major Wounds</div>
 									<span data-i18n="major_wounds_active_title-u">Active Major Wounds you are carrying. Above 0 turns Majorly Wounded on; 0 turns it off. The Major Wounds button sets it to 1 or 0.</span>
@@ -25726,7 +25726,10 @@
 		<!-- -------------------------- Tracker ------------------------- -->
 		<div class="sheet-tab-content sheet-tracker">
 
-			<h4 class="sheet-tracker-stim-header" data-i18n="stim_tracker-u">Stim Tracker</h4>
+			<!-- Stim Tracker, Major Wounds and Usage Tracker collapse (Todo 70): the house collapse control, but the sections stay siblings
+			     in the tab (the Usage section must stay a sibling after attr_showracials), so each box hides its own section by name. -->
+			<input type="checkbox" class="sheet-tracker-collapse" id="stim_tracker_collapse" name="attr_stim_tracker_collapse" value="1"/>
+			<h4 class="sheet-tracker-stim-header"><span data-i18n="stim_tracker-u">Stim Tracker</span><label class="sheet-top-collapse-hit" for="stim_tracker_collapse"></label></h4>
 
 			<div class="sheet-tracker-section sheet-tracker-stim">
 
@@ -25813,9 +25816,75 @@
 				</div>
 			</div>
 			
+			<!-- Major Wounds (Todo 70, Volume II §18.7 and §18.8): one row per wound. The Severity band, the recovery tracks and the Crippled
+			     condition come from majorWoundDataMap; the row count is the Active Major Wounds at the top, and any row turns Majorly
+			     Wounded on. -->
+			<input type="checkbox" class="sheet-tracker-collapse" id="major_wounds_collapse" name="attr_major_wounds_collapse" value="1"/>
+			<h4 class="sheet-tracker-stim-header"><span data-i18n="major-wounds-u">Major Wounds</span> <span class="sheet-mw-note" data-i18n="mw_penalty_note-u">(−10% while any is active; one penalty however many)</span><label class="sheet-top-collapse-hit" for="major_wounds_collapse"></label></h4>
+			<div class="sheet-mw-body">
+				<div class="sheet-section sheet-gear-collapsible sheet-mw-section">
+					<div class="sheet-mw-header">
+						<div class="flex-row">
+							<div class="flex-cell mw-roll">
+								<div class="sheet-skill-tooltip has-notes">
+									<span class="skill-label" data-i18n="mw_col_roll-u">Roll</span>
+									<div class="sheet-tooltip-bubble">
+										<div class="tooltip-label" data-i18n="mw_col_roll-u">Roll</div>
+										<span data-i18n="mw_roll_help-u">The Severity Roll: d100, +20 if the hit's damage after protection and Temporary HP equalled your maximum HP, then any protective cyberware reduction. Leave it blank for a wound that needed no roll; it counts as Minor.</span>
+									</div>
+								</div>
+							</div>
+							<div class="flex-cell mw-severity"><span data-i18n="mw_col_severity-u">Severity</span></div>
+							<div class="flex-cell mw-location"><span data-i18n="mw_col_location-u">Location</span></div>
+							<div class="flex-cell mw-type"><span data-i18n="mw_col_type-u">Type</span></div>
+							<div class="flex-cell mw-recovery"><span data-i18n="mw_col_recovery-u">Recovery</span></div>
+							<div class="flex-cell mw-crippled"><span data-i18n="mw_col_crippled-u">Crippled</span></div>
+							<div class="flex-cell mw-healed"><span data-i18n="mw_col_healed-u">Healed</span></div>
+						</div>
+					</div>
+					<fieldset class="repeating_majorwounds">
+						<div class="flex-row sheet-mw-row">
+							<div class="flex-cell mw-roll"><input type="number" name="attr_mw_roll" min="1"/></div>
+							<div class="flex-cell mw-severity"><input type="text" class="sheet-readonly" name="attr_mw_severity_display" readonly/></div>
+							<div class="flex-cell mw-location">
+								<select name="attr_mw_location">
+									<option value="" data-i18n="mw_loc_choose-u" selected>— Location —</option>
+									<option value="abdomen" data-i18n="mw_loc_abdomen-u">Abdomen</option>
+									<option value="chest" data-i18n="mw_loc_chest-u">Chest</option>
+									<option value="dominant_arm" data-i18n="mw_loc_dominant_arm-u">Dominant Arm</option>
+									<option value="head" data-i18n="mw_loc_head-u">Head</option>
+									<option value="leg" data-i18n="mw_loc_leg-u">Leg</option>
+									<option value="non_dominant_arm" data-i18n="mw_loc_non_dominant_arm-u">Non-Dominant Arm</option>
+								</select>
+							</div>
+							<div class="flex-cell mw-type">
+								<select name="attr_mw_type">
+									<option value="physical" data-i18n="mw_type_physical-u" selected>Physical</option>
+									<option value="veil" data-i18n="mw_type_veil-u">Veil</option>
+								</select>
+							</div>
+							<div class="flex-cell mw-recovery">
+								<div class="sheet-skill-tooltip has-notes">
+									<div class="sheet-skill-tooltip-preview"><span name="attr_mw_recovery_display"></span></div>
+									<div class="sheet-tooltip-bubble"><span name="attr_mw_recovery_display"></span></div>
+								</div>
+							</div>
+							<div class="flex-cell mw-crippled">
+								<div class="sheet-skill-tooltip has-notes">
+									<div class="sheet-skill-tooltip-preview"><span name="attr_mw_crippled_display"></span></div>
+									<div class="sheet-tooltip-bubble"><span name="attr_mw_crippled_effects"></span></div>
+								</div>
+							</div>
+							<div class="flex-cell mw-healed"><button type="action" name="act_mw-heal" class="sheet-mw-heal-btn" data-i18n="mw_heal_btn-u">✓</button></div>
+						</div>
+					</fieldset>
+				</div>
+			</div>
+
 			<input type="hidden" name="attr_showracials" class="sheet-tab-controller"/>
 
-			<h4 class="sheet-tracker-talent-header" data-i18n="talent_tracker-u">Usage Tracker</h4>
+			<input type="checkbox" class="sheet-tracker-collapse" id="usage_tracker_collapse" name="attr_usage_tracker_collapse" value="1"/>
+			<h4 class="sheet-tracker-talent-header"><span data-i18n="talent_tracker-u">Usage Tracker</span><label class="sheet-top-collapse-hit" for="usage_tracker_collapse"></label></h4>
 
 			<div class="sheet-tracker-section sheet-tracker-talent">
 
@@ -41332,6 +41401,31 @@ const conditionsDataMap = {
 		duration:      "until_treated",
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-22", section: "conditions-u" }
 	}
+};
+
+/* Major Wounds (Todo 70, Volume II §18.7 Major Wound Assessment and §18.8 Major Wound Treatment). severity: the bands of the
+   Severity Roll in order, each with its highest roll (Total Destruction has no cap), the recovery tracks it allows and
+   whether it applies a Crippled condition; a wound with no Severity Roll counts as Minor. locations: the six the book names,
+   each with its Crippled condition and that condition's effects (shown on the row; the sheet does not apply them yet,
+   Todo 184). */
+const majorWoundDataMap = {
+	severity: [
+		{ key: "minor",        max: 50,       label: "mw_sev_minor-u",        recovery: "mw_rec_any-u",          crippled: false },
+		{ key: "moderate",     max: 65,       label: "mw_sev_moderate-u",     recovery: "mw_rec_any-u",          crippled: false },
+		{ key: "serious",      max: 75,       label: "mw_sev_serious-u",      recovery: "mw_rec_serious-u",      crippled: false },
+		{ key: "severe",       max: 95,       label: "mw_sev_severe-u",       recovery: "mw_rec_severe-u",       crippled: false },
+		{ key: "catastrophic", max: 99,       label: "mw_sev_catastrophic-u", recovery: "mw_rec_catastrophic-u", crippled: true },
+		{ key: "total",        max: Infinity, label: "mw_sev_total-u",        recovery: "mw_rec_total-u",        crippled: true }
+	],
+	locations: {
+		abdomen:          { label: "mw_loc_abdomen-u",          crippled: "mw_crip_abdomen-u",          effects: "mw_crip_abdomen_fx-u" },
+		chest:            { label: "mw_loc_chest-u",            crippled: "mw_crip_chest-u",            effects: "mw_crip_chest_fx-u" },
+		dominant_arm:     { label: "mw_loc_dominant_arm-u",     crippled: "mw_crip_dominant_arm-u",     effects: "mw_crip_dominant_arm_fx-u" },
+		head:             { label: "mw_loc_head-u",             crippled: "mw_crip_head-u",             effects: "mw_crip_head_fx-u" },
+		leg:              { label: "mw_loc_leg-u",              crippled: "mw_crip_leg-u",              effects: "mw_crip_leg_fx-u" },
+		non_dominant_arm: { label: "mw_loc_non_dominant_arm-u", crippled: "mw_crip_non_dominant_arm-u", effects: "mw_crip_non_dominant_arm_fx-u" }
+	},
+	source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "medical_care-u" }
 };
 
 const talentTypeMap = {
@@ -75445,6 +75539,8 @@ const initializeSheetOnOpen = (eventInfo) => {
 			recalcSkillPointsRemaining();		/* on-open refresh: the Step 7 pool rows and their warning flags (Todo 40) are written only by change events */
 			initWeaponComputedAttrs();
 			initWeaponManualAttrs();
+			migrateMajorWoundRecords(() => recalcMajorWounds());	/* one-time attr migration (an old Active Major Wounds count becomes wound rows, Todo 70),
+										   then the on-open refresh of the rows' readouts, the count and Majorly Wounded, which the migration must precede */
 			recalcDiceModifier();				/* on-open refresh: dice_modifier_checkbox and the weapons' capped hits (Todo 102) are written only by change
 										   events, so weapon1 and the manual rows, whose stored computed hits nothing rewrites on open, would
 										   keep a capped hit of 0 until a control was touched */
@@ -81988,14 +82084,89 @@ on("clicked:-20 clicked:-10 clicked:10 clicked:20", (event) => {
    Major Wounds are active and ends when all are removed; asked by Kameron 2026-12-22). Turning the button on with no count sets the count to 1;
    turning it off sets the count to 0. A count above 0 turns the button on, and 0 or a blank turns it off. The count was independent of the
    button from 2026-12-09 until this change. */
+/* Major Wounds (Todo 70, Volume II §18.7 and §18.8): each wound is a row of repeating_majorwounds on the Tracker tab. */
+
+/* The Severity band for a Severity Roll; a blank roll is a wound that needed none, which counts as Minor. */
+const mwSeverity = (roll) => {
+	const bands = majorWoundDataMap.severity;
+	const r = parseInt(roll, 10);
+	if (!Number.isFinite(r) || r < 1) return bands[0];
+	return bands.find((b) => r <= b.max) || bands[bands.length - 1];
+};
+
+/* A row's readouts from its roll and location: Severity, the recovery tracks, and the Crippled condition with its effects
+   (Catastrophic or Total Destruction only, so a blank roll never cripples). */
+const majorWoundRowAttrs = (prefix, roll, location) => {
+	const sev = mwSeverity(roll);
+	const loc = majorWoundDataMap.locations[location];
+	const crippled = sev.crippled ? (loc ? tr(loc.crippled) : tr("mw_crip_choose-u")) : tr("mw_crip_none-u");
+	const effects = sev.crippled ? (loc ? tr(loc.effects) : tr("mw_crip_choose_fx-u")) : tr("mw_crip_none_fx-u");
+	return {
+		[`${prefix}mw_severity_display`]: tr(sev.label),
+		[`${prefix}mw_recovery_display`]: tr(sev.recovery),
+		[`${prefix}mw_crippled_display`]: crippled,
+		[`${prefix}mw_crippled_effects`]: effects
+	};
+};
+
+/* Every row's readouts, the Active Major Wounds count (the number of rows) and Majorly Wounded (on while any row exists), all
+   written silently so the whole-section watcher does not hear its own writes; the dice modifier and Speed Rating follow when
+   Majorly Wounded changes. The count watcher above skips worker writes, so this sets the checkbox itself. */
+const recalcMajorWounds = (done) => {
+	dbgStart("recalcMajorWounds");
+	getSectionIDs("repeating_majorwounds", (ids) => {
+		const keys = ids.flatMap((id) => [ `repeating_majorwounds_${id}_mw_roll`, `repeating_majorwounds_${id}_mw_location` ]).concat([ "major_wounds_active", "major_wounds_checkbox" ]);
+		getAttrs(keys, (v) => {
+			const out = {};
+			ids.forEach((id) => Object.assign(out, majorWoundRowAttrs(`repeating_majorwounds_${id}_`, v[`repeating_majorwounds_${id}_mw_roll`], v[`repeating_majorwounds_${id}_mw_location`])));
+			const want = ids.length > 0 ? "1" : "0";
+			const changed = (parseInt(v.major_wounds_active, 10) || 0) !== ids.length || want !== (v.major_wounds_checkbox === "1" ? "1" : "0");
+			out.major_wounds_active = String(ids.length);
+			out.major_wounds_checkbox = want;
+			dbgValue("recalcMajorWounds", "wounds, majorly wounded, changed", ids.length, want, changed);
+			setAttrs(out, { silent: true }, () => {
+				if (changed) { recalcDiceModifier(); recalcMov(); }
+				if (typeof done === "function") done();
+			});
+		});
+	});
+};
+
+/* One-time migration (Todo 70): an Active Major Wounds count typed before the wound rows existed becomes that many blank rows
+   (Minor until a roll is entered), once, because a character with rows is never touched again. */
+const migrateMajorWoundRecords = (done) => {
+	dbgStart("migrateMajorWoundRecords");
+	getAttrs([ "major_wounds_active" ], (v) => {
+		const count = Math.max(0, parseInt(v.major_wounds_active, 10) || 0);
+		getSectionIDs("repeating_majorwounds", (ids) => {
+			if (!count || ids.length) { if (typeof done === "function") done(); return; }
+			const add = {};
+			for (let i = 0; i < Math.min(count, 20); i += 1) add[`repeating_majorwounds_${generateRowID()}_mw_type`] = "physical";
+			dbgValue("migrateMajorWoundRecords", "rows made from the old count", count);
+			setAttrs(add, { silent: true }, () => { if (typeof done === "function") done(); });
+		});
+	});
+};
+
+/* The Major Wounds button adds a blank wound row (Todo 70); Healed removes it. */
 on("clicked:major_wounds", (event) => {
 	dbgWatch("clicked:major_wounds", event);
-	getAttrs(["major_wounds_checkbox", "major_wounds_active"], (values) => {
-		const next   = values.major_wounds_checkbox === "1" ? "0" : "1";
-		const active = parseInt(values.major_wounds_active, 10) || 0;
-		const count  = next === "1" ? String(Math.max(1, active)) : "0";
-		setAttrs({ major_wounds_checkbox: next, major_wounds_active: count }, { silent: true }, () => { recalcDiceModifier(); recalcMov(); });
-	});
+	setAttrs({ [`repeating_majorwounds_${generateRowID()}_mw_type`]: "physical" }, { silent: true }, () => recalcMajorWounds());
+});
+
+on("clicked:repeating_majorwounds:mw-heal", (eventInfo) => {
+	dbgWatch("clicked:repeating_majorwounds:mw-heal", eventInfo);
+	const src = String((eventInfo && eventInfo.sourceAttribute) || "");
+	const head = "repeating_majorwounds_", tail = "_mw-heal";
+	if (!src.startsWith(head) || !src.endsWith(tail)) return;
+	removeRepeatingRow(src.slice(0, -tail.length));
+	recalcMajorWounds();
+});
+
+/* Any edit to a wound row (or a row added with +Add, at its first edit) and any removal recounts and refreshes the rows. */
+on("change:repeating_majorwounds remove:repeating_majorwounds", (eventInfo) => {
+	dbgWatch("change:repeating_majorwounds remove:repeating_majorwounds", eventInfo);
+	recalcMajorWounds();
 });
 
 on("change:major_wounds_active", (eventInfo) => {

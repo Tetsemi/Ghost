@@ -8,7 +8,7 @@
  *
  * Executes the worker and fires the real registerStatHandler, so a TDZ fault or an undefined identifier
  * fails here as it would in Roll20. Also asserts the markup: a read-only threshold input, a separate
- * editable count attr declared exactly once, both titles resolve, and the button/checkbox pair is intact.
+ * read-only count attr (a readout of the wound rows since Todo 70) declared exactly once, both titles resolve, and the button/checkbox pair is intact.
  *
  * Usage: node test_major_wounds.js ghost_of_arcadia.html [css]
  */
@@ -71,7 +71,8 @@ eq(decl("major_wounds_checkbox"), 1, "attr_major_wounds_checkbox declared once (
 const thr = stripped.match(/<input[^>]*name="attr_major_wounds"[^>]*>/)?.[0] || "";
 eq(/class="[^"]*sheet-readonly/.test(thr), true, "the threshold input is read-only styled");
 const act = stripped.match(/<input[^>]*name="attr_major_wounds_active"[^>]*>/)?.[0] || "";
-eq(/type="number"/.test(act) && !/readonly|sheet-readonly/.test(act), true, "the active-wound count is an editable number input");
+/* Since 2026-12-30 (Todo 70) the count is a readout of the wound rows on the Tracker tab; test_major_wound_records.js tests them. */
+eq(/type="text"/.test(act) && /readonly/.test(act) && /sheet-readonly/.test(act), true, "the active-wound count is a read-only readout");
 eq(/<input type="hidden" name="attr_major_wounds_checkbox" value="0"\/>\s*<button type="action" name="act_major_wounds"/.test(stripped), true, "the checkbox still sits immediately before its button (the CSS sibling selector needs it)");
 for (const k of ["major_wounds_threshold_title-u", "major_wounds_active_title-u"]) {
   eq(!!TRANS[k], true, `${k} exists in translation.json`);
@@ -81,22 +82,9 @@ for (const k of ["major_wounds_threshold_title-u", "major_wounds_active_title-u"
 }
 const sc = js.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 eq((sc.match(/update\["major_wounds"\]\s*=/g) || []).length, 1, "one writer of the threshold");
-/* Since 2026-12-22 the button and the count move together (Volume II: Majorly Wounded while one or more Major Wounds are active). */
-const click = () => (HANDLERS["clicked:major_wounds"] || []).forEach((h) => h({}));
-const edit = (v) => { STORE.major_wounds_active = v; (HANDLERS["change:major_wounds_active"] || []).forEach((h) => h({ sourceAttribute: "major_wounds_active", sourceType: "player", newValue: v })); };
-const both = () => [STORE.major_wounds_checkbox, STORE.major_wounds_active];
-eq(!!(HANDLERS["clicked:major_wounds"] || []).length && !!(HANDLERS["change:major_wounds_active"] || []).length, true, "the button and the count both have handlers");
-STORE = Object.assign(STORE, { major_wounds_checkbox: "0", major_wounds_active: "", dice_modifier_manual: "0", hp: "20", pulphp_max: "20", strain: "20", strain_max: "20" });
-click(); eq(both(), ["1", "1"], "turning the button on with a blank count sets the count to 1");
-eq(STORE.dice_modifier_checkbox, "-10", "and the dice modifier takes the −10");
-edit("2"); eq(both(), ["1", "2"], "raising the count keeps the button on");
-eq(STORE.dice_modifier_checkbox, "-10", "two Major Wounds still give only −10");
-click(); eq(both(), ["0", "0"], "turning the button off sets the count to 0");
-eq(STORE.dice_modifier_checkbox, "0", "and the −10 is gone");
-edit("3"); eq(both()[0], "1", "typing a count above 0 turns the button on");
-edit("0"); eq(both()[0], "0", "typing 0 turns it off");
-edit("2"); click(); click(); eq(both(), ["1", "1"], "off clears the count and on sets it back to 1");
+/* The Major Wounds button and the count: per-wound records since 2026-12-30 (Todo 70), in test_major_wound_records.js. */
+eq(!!(HANDLERS["clicked:major_wounds"] || []).length, true, "the Major Wounds button has a handler");
 
 console.log = _log;
 if (fails.length) { console.log("FAIL\n  " + fails.join("\n  ")); process.exit(1); }
-console.log("PASS — Major Wound threshold is ceil(max HP / 2) including bonuses; the Major Wounds button and the active-wound count move together");
+console.log("PASS — Major Wound threshold is ceil(max HP / 2) including bonuses; the active-wound count is a read-only readout");

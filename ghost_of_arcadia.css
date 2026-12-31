@@ -3829,8 +3829,8 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .sheet-amask-row textarea.sheet-amask-notes { order: 1; flex: 0 0 100%; width: 100%; max-width: 100%; height: 44px; min-height: 44px; margin: 0; resize: vertical; box-sizing: border-box; }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .sheet-amask-actions { flex: 0 0 150px; display: flex; flex-direction: column; gap: 3px; }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .sheet-amask-wearing { display: none; font-size: 12px; font-weight: 600; text-align: center; color: var(--cs_input_text); }
-.ui-dialog .tab-content .charsheet .sheet-vehicle-statpanel button.sheet-vehicle-impact-btn, .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn { display: block; margin: 0; padding: 3px 6px; font-size: 12px; line-height: 1.2; color: var(--cs_btn_inactive_text); background: var(--cs_btn_inactive_bg); border: 1px solid var(--cs_input_border); border-radius: var(--cs_border_radius_sm); box-shadow: none; text-shadow: none; }
-.ui-dialog .tab-content .charsheet .sheet-vehicle-statpanel button.sheet-vehicle-impact-btn:hover, .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn:hover { color: var(--cs_btn_roll_hover_text); background: var(--cs_btn_roll_hover_bg); }
+.ui-dialog .tab-content .charsheet .sheet-vehicle-statpanel button.sheet-vehicle-impact-btn, .ui-dialog .tab-content .charsheet .sheet-mw-row button.sheet-mw-heal-btn, .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn { display: block; margin: 0; padding: 3px 6px; font-size: 12px; line-height: 1.2; color: var(--cs_btn_inactive_text); background: var(--cs_btn_inactive_bg); border: 1px solid var(--cs_input_border); border-radius: var(--cs_border_radius_sm); box-shadow: none; text-shadow: none; }
+.ui-dialog .tab-content .charsheet .sheet-vehicle-statpanel button.sheet-vehicle-impact-btn:hover, .ui-dialog .tab-content .charsheet .sheet-mw-row button.sheet-mw-heal-btn:hover, .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn:hover { color: var(--cs_btn_roll_hover_text); background: var(--cs_btn_roll_hover_bg); }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn.sheet-amask-drop, .ui-dialog .tab-content .charsheet .sheet-amask-panel button.sheet-amask-btn.sheet-amask-replace { display: none; }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .repitem input.sheet-amask-worn-flag[value="1"] ~ .sheet-amask-row .sheet-amask-wearing { display: block; }
 .ui-dialog .tab-content .charsheet .sheet-amask-panel .repitem input.sheet-amask-worn-flag[value="1"] ~ .sheet-amask-row button.sheet-amask-btn.sheet-amask-drop { display: block; }
@@ -6454,6 +6454,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-surveillance-header,
 .ui-dialog .tab-content .charsheet .sheet-survival-header,
 .ui-dialog .tab-content .charsheet .sheet-utility-header,
+.ui-dialog .tab-content .charsheet .sheet-mw-header,
 .ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head {
 	background-color: var(--cs_btn_inactive_bg);
 	color: var(--cs_btn_inactive_text);
@@ -6484,6 +6485,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-surveillance-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-survival-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-utility-header .flex-cell,
+.ui-dialog .tab-content .charsheet .sheet-mw-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head .flex-cell {
 	background-color: var(--cs_btn_inactive_bg);
 	color: var(--cs_btn_inactive_text);
@@ -9480,6 +9482,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-recovery .sheet-skill-tooltip,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-crippled .sheet-skill-tooltip,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip {
 	display: flex;
 	align-items: stretch;
@@ -9493,6 +9497,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip-preview,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip-preview,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-recovery .sheet-skill-tooltip-preview,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-crippled .sheet-skill-tooltip-preview,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip-preview {
 	display: flex;
 	align-items: center;
@@ -9507,6 +9513,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip-preview span,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip-preview span,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip-preview span,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-recovery .sheet-skill-tooltip-preview span,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-crippled .sheet-skill-tooltip-preview span,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip-preview span {
 	display: block;
 	width: 100%;
@@ -9518,6 +9526,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-tooltip-bubble,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-tooltip-bubble,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-tooltip-bubble,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-recovery .sheet-tooltip-bubble,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-crippled .sheet-tooltip-bubble,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-tooltip-bubble {
 	left: auto;
 	right: 0;
@@ -9529,6 +9539,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::before,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip .sheet-tooltip-bubble::before,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip .sheet-tooltip-bubble::before,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-recovery .sheet-skill-tooltip .sheet-tooltip-bubble::before,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-crippled .sheet-skill-tooltip .sheet-tooltip-bubble::before,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip .sheet-tooltip-bubble::before {
 	left: auto;
 	right: 10px;
@@ -9536,6 +9548,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-range .sheet-skill-tooltip .sheet-tooltip-bubble::after,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-type .sheet-skill-tooltip .sheet-tooltip-bubble::after,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-vs .sheet-skill-tooltip .sheet-tooltip-bubble::after,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-recovery .sheet-skill-tooltip .sheet-tooltip-bubble::after,
+.ui-dialog .tab-content .charsheet .sheet-mw-row .mw-crippled .sheet-skill-tooltip .sheet-tooltip-bubble::after,
 .ui-dialog .tab-content .charsheet .sheet-spellblock-row.spell-duration .sheet-skill-tooltip .sheet-tooltip-bubble::after {
 	left: auto;
 	right: 11px;
@@ -9806,6 +9820,41 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	background-color: var(--cs_btn_inactive_bg);
 	color: var(--cs_btn_inactive_text); 
 }
+
+/* Tracker sections collapse (Todo 70): the house collapse control (.sheet-top-collapse-hit) in each heading. The sections are siblings
+    in the tab, not wrapped, so each checkbox hides its own section by name, and its heading, straight after it, turns the control to + */
+.ui-dialog .tab-content .charsheet .sheet-tracker-stim-header,
+.ui-dialog .tab-content .charsheet .sheet-tracker-talent-header {
+	position: relative;
+}
+
+.ui-dialog .tab-content .charsheet input.sheet-tracker-collapse {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet input[name="attr_stim_tracker_collapse"]:checked ~ .sheet-tracker-section.sheet-tracker-stim,
+.ui-dialog .tab-content .charsheet input[name="attr_major_wounds_collapse"]:checked ~ .sheet-mw-body,
+.ui-dialog .tab-content .charsheet input[name="attr_usage_tracker_collapse"]:checked ~ .sheet-tracker-section.sheet-tracker-talent {
+	display: none;
+}
+
+.ui-dialog .tab-content .charsheet input.sheet-tracker-collapse:checked + h4 .sheet-top-collapse-hit::after {
+	content: "+";
+}
+
+/* Major Wounds rows (Todo 70): fixed columns, Recovery takes the rest; the header is in the house header rules */
+.ui-dialog .tab-content .charsheet .sheet-mw-note { font-size: 11px; font-weight: normal; }
+.ui-dialog .tab-content .charsheet .sheet-mw-section { margin-bottom: 6px; }
+.ui-dialog .tab-content .charsheet .mw-roll     { flex: 0 0 60px;  width: 60px;  min-width: 0; justify-content: center; }
+.ui-dialog .tab-content .charsheet .mw-severity { flex: 0 0 116px; width: 116px; min-width: 0; }
+.ui-dialog .tab-content .charsheet .mw-location { flex: 0 0 148px; width: 148px; min-width: 0; }
+.ui-dialog .tab-content .charsheet .mw-type     { flex: 0 0 86px;  width: 86px;  min-width: 0; }
+.ui-dialog .tab-content .charsheet .mw-recovery { flex: 1 1 200px; min-width: 0; }
+.ui-dialog .tab-content .charsheet .mw-crippled { flex: 0 0 140px; width: 140px; min-width: 0; }
+.ui-dialog .tab-content .charsheet .mw-healed   { flex: 0 0 52px;  width: 52px;  min-width: 0; justify-content: center; }
+.ui-dialog .tab-content .charsheet .sheet-mw-row .flex-cell input[type="text"],
+.ui-dialog .tab-content .charsheet .sheet-mw-row .flex-cell input[type="number"] { text-align: center; }
+.ui-dialog .tab-content .charsheet .sheet-mw-row .flex-cell select { width: 100%; margin: 0; }
 
 /* Invisible roll button overlays the label */
 .ui-dialog .tab-content .charsheet .sheet-roll-hidden {

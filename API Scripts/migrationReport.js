@@ -173,6 +173,8 @@
 				});
 				return out;
 			} },
+		{ id: "major_wound_records", group: "convert", label: "Active Major Wounds count not yet turned into wound rows (migrateMajorWoundRecords)",
+			find: (a) => (num(a.major_wounds_active) > 0 && !Object.keys(a).some((n) => /^repeating_majorwounds_/.test(n)) ? [`${a.major_wounds_active}`] : []) },
 		{ id: "safehouse_streets", group: "convert", label: "Safehouse stored at Streets (reconcileSafehouseLocation)",
 			find: (a) => Object.keys(a).filter((n) => /^repeating_safehouses_[^_]+_safehouse_tier$/.test(n) && a[n] === "streets") },
 		{ id: "retired_career_talents", group: "retired", label: "Career talent the 2026-11-01 rewrite replaced, still ticked",

@@ -34,6 +34,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Markup:** a `.sheet-top-collapse` checkbox, a `.sheet-top-collapse-hit` label inside the section's `h4`, and the content in a `.sheet-section-body` sibling.
 - **CSS:** one shared pair of rules under `.sheet-tab-content` (D6): checked hides the body and turns the control to "+". A new section needs no CSS. `test_collapse.js` checks it.
 - **Copy from:** any Gear section heading.
+- **Sections that stay siblings:** where wrapping a section would break a sibling rule that reaches it, or re-indent thousands of lines, the box and the heading sit straight before the section, the box takes its own class (not `.sheet-top-collapse`, whose shared rule would collapse every later `.sheet-section-body` and turn every later heading's control), a rule hides the section by the box's name, and `input:checked + h4` turns the control. The Tracker tab's Stim Tracker, Major Wounds and Usage Tracker (Todo 70; the Usage section must stay a sibling after `attr_showracials`). `test_major_wound_records.js` U4 to U7.
 - **Different on purpose:** the Summary tab drawers (`.sheet-summary-toggle`, checked means open), weapon mods (a worker-written attr in the row) and the top two-column block. The ancestry `attr_ancestry_<race>_traits_open` attrs mean collapsed when ticked; the names stay.
 
 ## One skill out of an exclusive set: the skill choice row

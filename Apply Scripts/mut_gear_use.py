@@ -18,8 +18,8 @@ MUTANTS = [
 	("Qty 0 is not refused", H, '\t\tif (toNum(v[p + "strain_qty"]) <= 0) {', '\t\tif (false) {', "S13"),
 	("the pips fire their watcher", H, '\t\t\tconst updates = Object.assign({}, spend, strainDoseMeter(newCount), { strain_dose_scene: "1" });\n\t\t\tsetAttrs(updates, { silent: true }, () => {', '\t\t\tconst updates = Object.assign({}, spend, strainDoseMeter(newCount), { strain_dose_scene: "1" });\n\t\t\tsetAttrs(updates, {}, () => {', "S15"),
 	("a StimPax heals past maximum", H, 'const gain   = repeat || full ? 0 : Math.max(0, Math.min(r.results.diceroll.result, hpMax - hp));', 'const gain   = repeat || full ? 0 : r.results.diceroll.result;', "M1"),
-	("a repeat StimPax still heals", H, 'const repeat = v.stimpax_scene === "1";\n\t\t\t\tconst full   = marked >= HEAL_SAT_KEYS.length;\n\t\t\t\tconst gain', 'const repeat = false;\n\t\t\t\tconst full   = marked >= HEAL_SAT_KEYS.length;\n\t\t\t\tconst gain', "M4"),
-	("a full track still heals", H, 'const full   = marked >= HEAL_SAT_KEYS.length;\n\t\t\t\tconst gain   = repeat', 'const full   = false;\n\t\t\t\tconst gain   = repeat', "M5"),
+	("a repeat StimPax still heals", H, '\t\t\tconst repeat = v.stimpax_scene === "1";', '\t\t\tconst repeat = false;', "M4"),
+	("a full track still heals", H, '\t\t\tconst full   = marked >= HEAL_SAT_KEYS.length;\n\t\t\t/* why no HP', '\t\t\tconst full   = false;\n\t\t\t/* why no HP', "M5"),
 	("no Saturation box", H, '\t\t\t\tif (gain > 0) Object.assign(updates, healSatFill(v));\n', '', "M1"),
 	("the Advanced StimPax restores Strain above 0", H, 'if (strain === 0) { strain = 1; notes.push(tr("gear_adv_strain_done-u")); }', 'if (true) { strain = 1; notes.push(tr("gear_adv_strain_done-u")); }', "M8"),
 	("Stunned is not cleared", H, 'STATUS_SLOT_KEYS.forEach((k) => { if ((vals[k] || "").trim() === label) updates[k] = ""; });', 'STATUS_SLOT_KEYS.forEach((k) => { });', "M9"),
@@ -31,6 +31,10 @@ MUTANTS = [
 	("a player's pip leaves the count", H, '\t\tsetAttrs({ strain_dose_count: String(count), strain_dose_over: "" }, { silent: true });', '', "R2"),
 	("the Use button is positioned", C, '.ui-dialog .tab-content .charsheet .sheet-gear-use {\n\tdisplay: block;\n}', '.ui-dialog .tab-content .charsheet .sheet-gear-use {\n\tdisplay: block;\n\tposition: relative;\n}', "U4"),
 	("the badge shows while empty", C, '.ui-dialog .tab-content .charsheet .sheet-strain-dose-over:empty {\n\tdisplay: none;\n}', '', "U8"),
+	("the Strain card sends a note row it may leave empty", H, '{{gearhp=[[0]]}}${pre ? ` {{result=${pre}}}` : ""}`), (r) => {\n\t\t\tconst strain', '{{gearhp=[[0]]}} {{gearnote=[[0]]}}${pre ? ` {{result=${pre}}}` : ""}`), (r) => {\n\t\t\tconst strain', "G1"),
+	("every StimPax sends the benefit row", H, 'const benefitRow = advanced && !repeat ? " {{gearnote=[[0]]}}" : "";', 'const benefitRow = " {{gearnote=[[0]]}}";', "G1"),
+	("the roll uses the stored skill value", H, 'const val = Math.max(0, toNum(sv[skillAttr]) + (entry.skill_bonus_pct || 0));', 'const val = Math.max(0, toNum(v[p + "medtech_skill_val_mdr"]));', "M20"),
+	("any pip event resets the count", H, 'if (!eventInfo || eventInfo.sourceType !== "player") return;', 'if (eventInfo && eventInfo.sourceType === "sheetworker") return;', "R4"),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:

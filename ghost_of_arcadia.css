@@ -9953,7 +9953,8 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-health-meter {
 	display: none;
 	width: 396px;
-	gap: 0.75em; 
+	gap: 0.75em;
+	align-items: center;
 }
 
 .ui-dialog .tab-content .charsheet input[name="attr_show_strain_meter"][value="1"] ~ .sheet-tracker-stim-column .sheet-strain-meter,
@@ -10030,7 +10031,10 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-health-meter .sheet-tracker-label {
 	font-style: bold;
 	font-size: 110%;
-	width: 100px;
+	/* one width for both, wide enough for "Healing Saturation" on one line in Roll20's bold label text, so the two rows are the same height (Todo 69) */
+	width: 160px;
+	white-space: nowrap;
+	box-sizing: border-box;
 	margin: 4px 10px 4px 4px;
 	padding: 3px 6px;
 	border-radius: 4px;

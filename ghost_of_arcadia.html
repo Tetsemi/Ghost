@@ -82612,23 +82612,24 @@ on("clicked:repeating_straingear:strain-use clicked:repeating_strainmanual:strai
 		const con    = Math.max(0, toNum(v.con));
 		const conMod = toNum(v.dice_modifier_checkbox);
 		const conRow = over ? "{{gearcon=[[1d100]]}} {{gearod=[[0]]}}" : "";
-		startRoll(gearUseCard(name, `${rolled} ${conRow} {{gearstrain=[[0]]}} {{geardoses=[[0]]}} {{gearhp=[[0]]}} {{gearnote=[[0]]}}`), (r) => {
+		/* a card row is sent only when it will be filled: a computed row left empty shows its bare [[0]] (Kameron's sandbox, 2026-12-31) */
+		const pre    = [ all ? tr("strain_restore_all_note-u") : "", over ? tr("gear_note_overdose_due-u") : "" ].filter(Boolean).join(" ");
+		startRoll(gearUseCard(name, `${rolled} ${conRow} {{gearstrain=[[0]]}} {{geardoses=[[0]]}} {{gearhp=[[0]]}}${pre ? ` {{result=${pre}}}` : ""}`), (r) => {
 			const strain = Math.max(0, toNum(v.strain)), max = Math.max(0, toNum(v.strain_max));
 			const amount = all ? Math.max(0, max - strain) : (dice ? r.results.diceroll.result : 0);
 			let gain = amount, damage = 0, od = "";
 			if (over) {
 				const level = d100SuccessLevel(r.results.gearcon.result, con, conMod);
-				if (level === "fumble")       { gain = 0; damage = amount; od = tr("gear_od_fumble-u"); }
-				else if (level === "failure") { gain = amount > 0 ? Math.max(1, Math.floor(amount / 2)) : 0; damage = amount - gain; od = tr("gear_od_failure-u"); }
-				else od = tr("gear_od_success-u");
+				if (level === "fumble")       { gain = 0; damage = amount; }
+				else if (level === "failure") { gain = amount > 0 ? Math.max(1, Math.floor(amount / 2)) : 0; damage = amount - gain; }
+				od = tr(`gear_od_${level === "fumble" || level === "failure" ? level : "success"}-u`).replace("{s}", gain).replace("{d}", damage);
 			}
 			const newStrain = Math.min(max, strain + gain);
 			const hp = toNum(v.hp), hpMax = toNum(v.pulphp_max);
 			const newHp = Math.max(0, hp - damage);
 			const newCount = count + doses;
-			const notes = [ all ? tr("strain_restore_all_note-u") : "", over ? tr("gear_note_overdose_due-u") : "", damage ? tr("gear_note_od_damage-u").replace("{n}", damage) : "" ].filter(Boolean);
 			dbgValue("strain-use", "amount, gain, damage, doses", amount, gain, damage, newCount);
-			const computed = { gearstrain: `${newStrain} / ${max}`, geardoses: `${newCount}${newCount > STRAIN_DOSE_LIMIT ? " " + tr("gear_doses_over-u") : ""}`, gearhp: `${newHp} / ${hpMax}`, gearnote: notes.join(" ") || " " };
+			const computed = { gearstrain: `${newStrain} / ${max}`, geardoses: `${newCount}${newCount > STRAIN_DOSE_LIMIT ? " " + tr("gear_doses_over-u") : ""}`, gearhp: `${newHp} / ${hpMax}` };
 			if (over) computed.gearod = od;
 			finishRoll(r.rollId, computed);
 			const updates = Object.assign({}, spend, strainDoseMeter(newCount), { strain_dose_scene: "1" });
@@ -82670,17 +82671,22 @@ on("clicked:repeating_medtechgear:medtech-use", (eventInfo) => {
 			}
 			const advanced = entry.extra_benefit === true;
 			const query = advanced ? `{{advchoice=[[?{${tr("gear_adv_query-u")}|${tr("gear_adv_stunned-u")},1|${tr("gear_adv_strain-u")},2}]]}}` : "";
-			startRoll(gearUseCard(name, `{{diceroll=[[${entry.heal_roll}]]}} ${query} {{gearhp=[[0]]}} {{gearsat=[[0]]}} {{gearnote=[[0]]}}`), (r) => {
-				const repeat = v.stimpax_scene === "1";
-				const full   = marked >= HEAL_SAT_KEYS.length;
+			const repeat = v.stimpax_scene === "1";
+			const full   = marked >= HEAL_SAT_KEYS.length;
+			/* why no HP is known before the roll, so it is a plain row; the extra benefit's outcome is computed, and sent only when it comes */
+			const pre    = repeat ? tr("gear_note_stim_repeat-u") : (full ? tr("gear_note_saturated-u") : "");
+			const benefitRow = advanced && !repeat ? " {{gearnote=[[0]]}}" : "";
+			startRoll(gearUseCard(name, `{{diceroll=[[${entry.heal_roll}]]}} ${query} {{gearhp=[[0]]}} {{gearsat=[[0]]}}${benefitRow}${pre ? ` {{result=${pre}}}` : ""}`), (r) => {
 				const gain   = repeat || full ? 0 : Math.max(0, Math.min(r.results.diceroll.result, hpMax - hp));
-				const notes  = [ repeat ? tr("gear_note_stim_repeat-u") : (full ? tr("gear_note_saturated-u") : "") ];
+				const notes  = [];
 				const updates = Object.assign({}, spend, { stimpax_scene: "1" });
 				if (gain > 0) Object.assign(updates, healSatFill(v));
 				let strain = toNum(v.strain);
 				const finish = () => {
 					dbgValue("medtech-use", "heal, gain, repeat, full", r.results.diceroll.result, gain, repeat, full);
-					finishRoll(r.rollId, { gearhp: `${hp + gain} / ${hpMax}`, gearsat: `${marked + (gain > 0 ? 1 : 0)} / ${HEAL_SAT_KEYS.length}`, gearnote: notes.filter(Boolean).join(" ") || " " });
+					const computed = { gearhp: `${hp + gain} / ${hpMax}`, gearsat: `${marked + (gain > 0 ? 1 : 0)} / ${HEAL_SAT_KEYS.length}` };
+					if (benefitRow) computed.gearnote = notes.join(" ");
+					finishRoll(r.rollId, computed);
 					setAttrs(updates, { silent: true }, () => {
 						const loud = {};
 						if (gain > 0) loud.hp = String(hp + gain);
@@ -82702,36 +82708,42 @@ on("clicked:repeating_medtechgear:medtech-use", (eventInfo) => {
 		}
 		/* ── a skill roll: the coc-1 card as before; a Field Treatment kit's Medicine roll on yourself then heals by result ── */
 		if (entry.roll_required) {
-			const val = Math.max(0, toNum(v[p + "medtech_skill_val_mdr"]));
-			const mod = toNum(v.dice_modifier_checkbox);
-			const card = `&{template:coc-1} {{name=${spellRollText(name)}}} {{modifier=[[0 + ${mod}]]}} {{success=[[{0, ${val}+${mod}}kh1]]}} {{rating=[[${val}]]}} {{hard=[[{0, floor((${val}+${mod})/2)}kh1]]}} {{extreme=[[{0, floor((${val}+${mod})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](${v.bonuspenalty_link || ""})}} {{result=${appNote}}}`;
-			startRoll(card, (r) => {
-				finishRoll(r.rollId);
-				setAttrs(spend);
-				if (!entry.field_treatment || isOther) return;
-				const level = d100SuccessLevel(r.results.roll1.result, val, mod);
-				const bonus = { regular: 0, hard: 2, extreme: 4, critical: 6 }[level];
-				const repeat = v.field_treatment_scene === "1";
-				const full   = marked >= HEAL_SAT_KEYS.length;
-				const title  = `${tr("gear_field_treatment-u")} - ${name}`;
-				if (level === "fumble") {
-					startRoll(gearUseCard(title, `{{norolled=1}} {{gearhp=[[0]]}} {{gearnote=[[0]]}}`), (r2) => {
-						finishRoll(r2.rollId, { gearhp: `${Math.max(0, hp - 1)} / ${hpMax}`, gearnote: tr("gear_note_field_fumble-u") });
-						setAttrs({ hp: String(Math.max(0, hp - 1)) });
+			/* the skill is read at the click: the row's stored value was written when the preset was picked and went stale when the skill
+			   changed (Kameron's sandbox, 2026-12-31; stale since the Gear tab's first commit, 0992db5) */
+			const skillAttr = (skillDataMap[entry.roll_required] || {}).bonus;
+			getAttrs(skillAttr ? [skillAttr] : [], (sv) => {
+				const val = Math.max(0, toNum(sv[skillAttr]) + (entry.skill_bonus_pct || 0));
+				if (String(val) !== String(v[p + "medtech_skill_val_mdr"])) setAttrs({ [p + "medtech_skill_val_mdr"]: String(val) }, { silent: true });
+				const mod = toNum(v.dice_modifier_checkbox);
+				const card = `&{template:coc-1} {{name=${spellRollText(name)}}} {{modifier=[[0 + ${mod}]]}} {{success=[[{0, ${val}+${mod}}kh1]]}} {{rating=[[${val}]]}} {{hard=[[{0, floor((${val}+${mod})/2)}kh1]]}} {{extreme=[[{0, floor((${val}+${mod})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](${v.bonuspenalty_link || ""})}} {{result=${appNote}}}`;
+				startRoll(card, (r) => {
+					finishRoll(r.rollId);
+					setAttrs(spend);
+					if (!entry.field_treatment || isOther) return;
+					const level = d100SuccessLevel(r.results.roll1.result, val, mod);
+					const bonus = { regular: 0, hard: 2, extreme: 4, critical: 6 }[level];
+					const repeat = v.field_treatment_scene === "1";
+					const full   = marked >= HEAL_SAT_KEYS.length;
+					const title  = `${tr("gear_field_treatment-u")} - ${name}`;
+					if (level === "fumble") {
+						startRoll(gearUseCard(title, `{{norolled=1}} {{gearhp=[[0]]}} {{gearnote=[[0]]}}`), (r2) => {
+							finishRoll(r2.rollId, { gearhp: `${Math.max(0, hp - 1)} / ${hpMax}`, gearnote: tr("gear_note_field_fumble-u") });
+							setAttrs({ hp: String(Math.max(0, hp - 1)) });
+						});
+						return;
+					}
+					if (bonus === undefined || repeat || full) {
+						const note = bonus === undefined ? "gear_note_field_fail-u" : (repeat ? "gear_note_field_repeat-u" : "gear_note_saturated-u");
+						startRoll(gearUseCard(title, `{{norolled=1}} {{result=${tr(note)}}}`), (r2) => finishRoll(r2.rollId));
+						return;
+					}
+					startRoll(gearUseCard(title, `{{diceroll=[[1d8+${bonus}]]}} {{gearhp=[[0]]}} {{gearsat=[[0]]}} {{gearnote=[[0]]}}`), (r2) => {
+						const gain = Math.max(0, Math.min(r2.results.diceroll.result, hpMax - hp));
+						dbgValue("medtech-use", "field treatment level, heal, gain", level, r2.results.diceroll.result, gain);
+						finishRoll(r2.rollId, { gearhp: `${hp + gain} / ${hpMax}`, gearsat: `${marked + (gain > 0 ? 1 : 0)} / ${HEAL_SAT_KEYS.length}`, gearnote: tr(`gear_note_field_${level}-u`) });
+						const updates = Object.assign({ field_treatment_scene: gain > 0 ? "1" : v.field_treatment_scene || "0" }, gain > 0 ? healSatFill(v) : {});
+						setAttrs(updates, { silent: true }, () => { if (gain > 0) setAttrs({ hp: String(hp + gain) }); });
 					});
-					return;
-				}
-				if (bonus === undefined || repeat || full) {
-					const note = bonus === undefined ? "gear_note_field_fail-u" : (repeat ? "gear_note_field_repeat-u" : "gear_note_saturated-u");
-					startRoll(gearUseCard(title, `{{norolled=1}} {{result=${tr(note)}}}`), (r2) => finishRoll(r2.rollId));
-					return;
-				}
-				startRoll(gearUseCard(title, `{{diceroll=[[1d8+${bonus}]]}} {{gearhp=[[0]]}} {{gearsat=[[0]]}} {{gearnote=[[0]]}}`), (r2) => {
-					const gain = Math.max(0, Math.min(r2.results.diceroll.result, hpMax - hp));
-					dbgValue("medtech-use", "field treatment level, heal, gain", level, r2.results.diceroll.result, gain);
-					finishRoll(r2.rollId, { gearhp: `${hp + gain} / ${hpMax}`, gearsat: `${marked + (gain > 0 ? 1 : 0)} / ${HEAL_SAT_KEYS.length}`, gearnote: tr(`gear_note_field_${level}-u`) });
-					const updates = Object.assign({ field_treatment_scene: gain > 0 ? "1" : v.field_treatment_scene || "0" }, gain > 0 ? healSatFill(v) : {});
-					setAttrs(updates, { silent: true }, () => { if (gain > 0) setAttrs({ hp: String(hp + gain) }); });
 				});
 			});
 			return;
@@ -82756,7 +82768,8 @@ const migrateStrainDoseCount = () => {
 /* A Strain Doses pip the player ticks or unticks resets the count to the ticked pips (the worker writes them silently). */
 on("change:strain_meter_1 change:strain_meter_2 change:strain_meter_3", (eventInfo) => {
 	dbgWatch("change:strain_meter_1 change:strain_meter_2 change:strain_meter_3", eventInfo);
-	if (eventInfo && eventInfo.sourceType === "sheetworker") return;
+	/* only a player's click: the sandbox showed this event after the worker's silent pip writes too (2026-12-31) */
+	if (!eventInfo || eventInfo.sourceType !== "player") return;
 	getAttrs(STRAIN_DOSE_KEYS, (v) => {
 		const count = STRAIN_DOSE_KEYS.filter((k) => v[k] === "1").length;
 		setAttrs({ strain_dose_count: String(count), strain_dose_over: "" }, { silent: true });

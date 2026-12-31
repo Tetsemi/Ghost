@@ -13,6 +13,7 @@
  *                successful Medicine roll heals 1d8 plus 0, 2, 4 or 6 and fills a box, a failure heals nothing and a Fumble costs 1 HP; a
  *                kit with Uses counts them and loses one Qty at the last; other items post their effect and spend
  *   R  resets    Full Rest and Clear Scene clear the flags; a pip the player changes resets the count; the worker's pip writes are silent
+ *   G  cards     every computed row a card is sent ([[0]]) is filled by finishRoll; a reason known before the roll is a plain row
  *   U  markup    the Use buttons are action buttons with no underscore after act_, laid over the label without position; the Used Today
  *                column is gone; the Tracker reads Healing Saturation and Strain Doses and holds the +N badge
  *
@@ -34,7 +35,7 @@ const check = (name, ok, detail) => { if (!ok) fails.push(`${name}${detail ? ` �
 const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);
 
 /* ── stubs ────────────────────────────────────────────────────────────── */
-let STORE = {}, CAPTURE = null, ROLLS = [], FINISHED = [], SILENT = [], DICE = {};
+let STORE = {}, CAPTURE = null, ROLLS = [], FINISHED = [], SILENT = [], DICE = {}, PENDING = {}, UNFILLED = [];
 const HANDLERS = [];
 const on = (ev, fn) => { if (CAPTURE) CAPTURE.push({ events: String(ev).split(/\s+/), fn }); };
 const fire = (token, info) => HANDLERS.filter((h) => h.events.includes(token)).forEach((h) => h.fn(Object.assign({ sourceAttribute: token.replace(/^[a-z]+:/, "") }, info || {})));
@@ -49,9 +50,14 @@ const startRoll = (str, cb) => {
 	ROLLS.push(str);
 	const results = {};
 	for (const m of str.matchAll(/\{\{([a-z0-9]+)=\[\[([^\]]*)\]\]\}\}/g)) results[m[1]] = { result: m[1] in DICE ? DICE[m[1]] : (/^\d+$/.test(m[2].trim()) ? +m[2] : 0) };
+	/* a computed row is sent as [[0]] and must be filled by finishRoll, or the card shows a bare 0 (Kameron's sandbox, 2026-12-31) */
+	PENDING[`r${ROLLS.length}`] = [ ...str.matchAll(/\{\{([a-z0-9]+)=\[\[0\]\]\}\}/g) ].map((m) => m[1]).filter((k) => /^gear/.test(k));
 	cb({ rollId: `r${ROLLS.length}`, results });
 };
-const finishRoll = (id, computed) => FINISHED.push(computed || {});
+const finishRoll = (id, computed) => {
+	(PENDING[id] || []).forEach((k) => { if (!computed || computed[k] === undefined || String(computed[k]).trim() === "") UNFILLED.push(`${k} in ${ROLLS[+id.slice(1) - 1].slice(0, 60)}`); });
+	FINISHED.push(computed || {});
+};
 Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs: (s, cb) => cb([]), removeRepeatingRow() {}, generateRowID: () => "-new", getTranslationByKey: (k) => TRANS[k], startRoll, finishRoll });
 let W;
 try {
@@ -67,7 +73,7 @@ eq("D2 under 50, 96 and up fumble", [ L(95, 40, 0), L(96, 40, 0) ], [ "failure",
 eq("D3 the modifier moves the value, not the fumble range", [ L(55, 60, -10), L(50, 60, -10), L(96, 60, -20) ], [ "failure", "regular", "failure" ]);
 
 /* ── S. Strain compounds ──────────────────────────────────────────────── */
-const base = () => ({ name: "Ghost", hp: "10", pulphp_max: "14", strain: "4", strain_max: "20", con: "60", dice_modifier_checkbox: "0", strain_dose_count: "0", strain_dose_scene: "0" });
+const base = () => ({ name: "Ghost", medicine_mdr: "40", first_aid_mdr: "40", hp: "10", pulphp_max: "14", strain: "4", strain_max: "20", con: "60", dice_modifier_checkbox: "0", strain_dose_count: "0", strain_dose_scene: "0" });
 const SR = "repeating_straingear_-s1_";
 const useStrain = (preset, extra, dice) => {
 	STORE = Object.assign(base(), { [SR + "strain_preset"]: preset, [SR + "strain_qty"]: "3", [SR + "strain_other"]: "0" }, extra || {});
@@ -81,12 +87,13 @@ check("S2 no Overdose roll within the limit", !/gearcon/.test(ROLLS[0]) && c.gea
 c = useStrain("adrenapatch", { strain_dose_scene: "1" }, { diceroll: 8, gearcon: 10 });
 check("S3 a second this Scene rolls CON", /\{\{gearcon=\[\[1d100\]\]\}\}/.test(ROLLS[0]));
 eq("S4 Success: full Strain", [ STORE.strain, STORE.hp, c.gearod ], [ "12", "10", TRANS["gear_od_success-u"] ]);
+check("S4b the card says why it rolled CON", ROLLS[0].includes(`{{result=${TRANS["gear_note_overdose_due-u"]}}}`));
 c = useStrain("adrenapatch", { strain_dose_scene: "1" }, { diceroll: 8, gearcon: 80 });
-eq("S5 Failure: half the Strain, the rest as HP damage", [ STORE.strain, STORE.hp, c.gearod ], [ "8", "6", TRANS["gear_od_failure-u"] ]);
+eq("S5 Failure: half the Strain, the rest as HP damage", [ STORE.strain, STORE.hp, c.gearod ], [ "8", "6", TRANS["gear_od_failure-u"].replace("{s}", 4).replace("{d}", 4) ]);
 c = useStrain("adrenapatch", { strain_dose_scene: "1" }, { diceroll: 5, gearcon: 70 });
 eq("S6 Failure rounds the Strain down (5: 2 Strain, 3 damage)", [ STORE.strain, STORE.hp ], [ "6", "7" ]);
 c = useStrain("adrenapatch", { strain_dose_scene: "1" }, { diceroll: 8, gearcon: 100 });
-eq("S7 Fumble: no Strain, all of it as HP damage", [ STORE.strain, STORE.hp, c.gearod ], [ "4", "2", TRANS["gear_od_fumble-u"] ]);
+eq("S7 Fumble: no Strain, all of it as HP damage", [ STORE.strain, STORE.hp, c.gearod ], [ "4", "2", TRANS["gear_od_fumble-u"].replace("{d}", 8) ]);
 c = useStrain("adrenapatch", { strain_dose_scene: "1", con: "40" }, { diceroll: 4, gearcon: 97 });
 eq("S8 under 50 CON a 97 is a Fumble", [ STORE.strain, STORE.hp ], [ "4", "6" ]);
 c = useStrain("psytranz", { strain_dose_count: "3" }, { diceroll: 12, gearcon: 5 });
@@ -122,9 +129,9 @@ check("M2 it rolls 1d4+2", /\[\[1d4\+2\]\]/.test(ROLLS[0]));
 c = useMed("stimpax_basic", { hp: "3" }, { diceroll: 6 });
 eq("M3 not past maximum", STORE.hp, "9");
 c = useMed("stimpax_basic", { stimpax_scene: "1" }, { diceroll: 6 });
-eq("M4 a second this Scene: no HP, no box", [ STORE.hp, STORE.health_meter_1 || "", c.gearnote ], [ "10", "", TRANS["gear_note_stim_repeat-u"] ]);
+eq("M4 a second this Scene: no HP, no box", [ STORE.hp, STORE.health_meter_1 || "", ROLLS[0].includes(`{{result=${TRANS["gear_note_stim_repeat-u"]}}}`) ], [ "10", "", true ]);
 c = useMed("stimpax_basic", { health_meter_1: "1", health_meter_2: "1", health_meter_3: "1" }, { diceroll: 6 });
-eq("M5 a full track: no HP", [ STORE.hp, c.gearnote ], [ "10", TRANS["gear_note_saturated-u"] ]);
+eq("M5 a full track: no HP", [ STORE.hp, ROLLS[0].includes(`{{result=${TRANS["gear_note_saturated-u"]}}}`) ], [ "10", true ]);
 c = useMed("stimpax_advanced", { strain: "0" }, { diceroll: 3, advchoice: 2 });
 check("M6 the Advanced StimPax asks", /\?\{[^|]+\|[^,]+,1\|[^,]+,2\}/.test(ROLLS[0]));
 eq("M7 Restore 1 Strain at 0", [ STORE.strain, STORE.hp ], [ "1", "13" ]);
@@ -151,17 +158,21 @@ c = useMed("stimpax_basic", { [MR + "medtech_other"]: "1" }, { diceroll: 5 });
 eq("M18 Other: card and spend only", [ STORE.hp, STORE.health_meter_1 || "", STORE[MR + "medtech_qty"] ], [ "10", "", "1" ]);
 c = useMed("field_surgery_kit", {}, { roll1: 10, diceroll: 2 });
 eq("M19 a reusable kit spends nothing", [ STORE[MR + "medtech_qty"], STORE[MR + "medtech_used_mdr"] ], [ "2", "0" ]);
+c = useMed("combat_medkit", { medicine_mdr: "45" }, { roll1: 50 });
+check("M20 the roll reads the skill at the click (45 + 20), not the stored 60", /\{\{rating=\[\[65\]\]\}\}/.test(ROLLS[0]) && STORE[MR + "medtech_skill_val_mdr"] === "65", ROLLS[0].slice(0, 200));
 
 /* ── R. resets ────────────────────────────────────────────────────────── */
 STORE = Object.assign(base(), { strain_dose_scene: "1", stimpax_scene: "1", field_treatment_scene: "1", clearing_tracker: "0" });
 fire("clicked:clear_scene_uses");
 eq("R1 Clear Scene clears the three flags", [ STORE.strain_dose_scene, STORE.stimpax_scene, STORE.field_treatment_scene ], [ "0", "0", "0" ]);
 STORE = Object.assign(base(), { strain_dose_count: "5", strain_dose_over: "+2", strain_meter_1: "1", strain_meter_2: "1", strain_meter_3: "0" });
-fire("change:strain_meter_3", { sourceAttribute: "strain_meter_3" });
+fire("change:strain_meter_3", { sourceAttribute: "strain_meter_3", sourceType: "player" });
 eq("R2 a pip the player changes resets the count", [ STORE.strain_dose_count, STORE.strain_dose_over ], [ "2", "" ]);
 STORE.strain_dose_count = "5";
 fire("change:strain_meter_3", { sourceAttribute: "strain_meter_3", sourceType: "sheetworker" });
 eq("R3 a worker's pip write does not", STORE.strain_dose_count, "5");
+fire("change:strain_meter_3", { sourceAttribute: "strain_meter_3" });
+eq("R4 nor an event that does not say it was the player", STORE.strain_dose_count, "5");
 
 /* ── U. markup ────────────────────────────────────────────────────────── */
 const fs_ = (name) => { const a = markup.indexOf(`<fieldset class="${name}">`); return a < 0 ? "" : markup.slice(a, markup.indexOf("</fieldset>", a)); };
@@ -178,6 +189,9 @@ check("U5 the button is laid over the label with a negative top margin", gearUse
 eq("U6 the Tracker labels", [ TRANS["health_meter-u"], TRANS["strain_meter-u"] ], [ "Healing Saturation", "Strain Doses" ]);
 check("U7 the +N badge and the count sit with the Strain Doses pips", /name="attr_strain_meter_3"[\s\S]{0,400}name="attr_strain_dose_count"[\s\S]{0,200}<span class="sheet-strain-dose-over" name="attr_strain_dose_over"><\/span>/.test(markup));
 check("U8 the badge hides while empty", rules.some(([sel, d]) => /\.sheet-strain-dose-over:empty/.test(sel) && /display:\s*none/.test(d)));
+
+/* ── G. cards ─────────────────────────────────────────────────────────── */
+check("G1 every computed row a card was sent is filled", UNFILLED.length === 0, UNFILLED.join("; "));
 
 if (fails.length) { say(`FAIL — ${fails.length}:\n   ${fails.join("\n   ")}`); process.exit(1); }
 say("PASS — the Medtech and Strain compound Use buttons apply HP, Strain, Healing Saturation and doses as the book and Kameron's rulings say");

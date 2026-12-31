@@ -363,16 +363,12 @@ check("W4 the handler passes the use count, restore value and the attr holding i
 check("W6 a silent career cleanup zeroes counted talents' counts", /usage_tracker\s*===\s*"counter"\s*\)\s*\{[\s\S]{0,300}?_uses`\]\s*=\s*"0"/.test(code.slice(code.indexOf("const cleanupInactiveCareers"))));
 check("W5 propagated group writes are silent", /setAttrs\(\s*updates\s*,\s*\{\s*silent:\s*true\s*\}/.test(code));
 
-/* Full Rest: still resets the strain compound dose counters; the Long Rest tracker is gone (removed 2026-12-14) */
+/* Full Rest: refills Strain and resets the shared Strain Doses (Todo 69, 2026-12-31; the per-row counters are gone); the Long Rest tracker is gone (removed 2026-12-14) */
 {
   seed({});
-  const sections = globalThis.getSectionIDs;
-  globalThis.getSectionIDs = (sec, cb) => cb(sec === "repeating_straingear" ? ["-a", "-b"] : []);
-  const dose = (id) => `repeating_straingear_${id}_strain_used_mdr`;
-  STORE.strain = "3"; STORE.strain_max = "20"; STORE[dose("-a")] = "2"; STORE[dose("-b")] = "1";
+  STORE.strain = "3"; STORE.strain_max = "20"; STORE.strain_dose_count = "2"; STORE.strain_meter_1 = "1"; STORE.strain_meter_2 = "1";
   HANDLERS.filter((h) => h.events.includes("clicked:strain_full_rest")).forEach((h) => h.fn({}));
-  globalThis.getSectionIDs = sections;
-  eq("R1 Full Rest refills Strain and zeroes each dose counter", [String(STORE.strain), STORE[dose("-a")], STORE[dose("-b")]].join(), "20,0,0");
+  eq("R1 Full Rest refills Strain and resets the dose count", [String(STORE.strain), STORE.strain_dose_count, STORE.strain_meter_1, STORE.strain_meter_2].join(), "20,0,0,0");
   check("R2 no Long Rest tracker is left in the sheet or its strings", !/long_rest|Long Rest Tracker/i.test(html) && !("long_rest_limited-u" in TRANS));
 }
 if (fails.length) { say(`FAIL — ${fails.length} check(s):`); fails.forEach((f) => say("  " + f)); process.exit(1); }

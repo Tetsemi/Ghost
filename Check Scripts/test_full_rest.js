@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /*
- * Ghost of Arcadia — Full Rest resets every strain compound dose counter (2026-12-18).
+ * Ghost of Arcadia — Full Rest refills Strain, clears Healing Saturation and resets the Strain compound dose limit.
  *
- * `clicked:strain_full_rest` refilled Strain and zeroed `strain_used_mdr`, but only on `repeating_straingear` (preset) rows. Rows in
- * `repeating_strainmanual` kept their Used count after a Full Rest, so a manually added compound stayed at its daily limit. The handler now resets both sections.
+ * 2026-12-18: the handler zeroed each Strain compound row's Used Today count, preset and manual rows alike. Since Todo 69 (2026-12-31) the
+ * book's one shared limit replaces those counts (Volume II §18.3 and §18.6, Volume I §9.8): Full Rest clears the three Healing Saturation
+ * pips, the Strain Doses count, pips and badge, and the per-Scene flags, and writes no row attr at all (the old strain_used_mdr stays as it was).
  *
- * The harness EXECUTES the whole worker, captures the real handler registered by on("clicked:strain_full_rest"), and drives it against a store holding
- * preset rows, manual rows and a row in an unrelated section whose attr has the same suffix.
+ * The harness EXECUTES the whole worker, captures the real handler registered by on("clicked:strain_full_rest"), and drives it.
  *
  * Usage: node test_full_rest.js ghost_of_arcadia.html [css] [translation.json]
  */
@@ -41,24 +41,22 @@ eq(handlers.length, 1, "exactly one clicked:strain_full_rest handler");
 
 STORE = {
 	strain_max: "12", strain: "3", name: "Test",
-	"repeating_straingear_-g1_strain_used_mdr": "2", "repeating_straingear_-g2_strain_used_mdr": "1",
-	"repeating_strainmanual_-m1_strain_used_mdr": "3", "repeating_strainmanual_-m2_strain_used_mdr": "1", "repeating_strainmanual_-m3_strain_used_mdr": "0",
-	"repeating_medtechmanual_-t1_strain_used_mdr": "5",
+	health_meter_1: "1", health_meter_2: "1", health_meter_3: "1", strain_meter_1: "1", strain_meter_2: "1", strain_meter_3: "1",
+	strain_dose_count: "5", strain_dose_over: "+2", strain_dose_scene: "1", stimpax_scene: "1", field_treatment_scene: "1",
+	"repeating_strainmanual_-m1_strain_used_mdr": "3",
 };
 if (handlers[0]) handlers[0]();
-
-["-g1", "-g2"].forEach((id) => eq(STORE[`repeating_straingear_${id}_strain_used_mdr`], "0", `preset row ${id} reset`));
-["-m1", "-m2", "-m3"].forEach((id) => eq(STORE[`repeating_strainmanual_${id}_strain_used_mdr`], "0", `manual row ${id} reset`));
-eq(STORE["repeating_medtechmanual_-t1_strain_used_mdr"], "5", "unrelated section left alone");
+eq(["health_meter_1", "health_meter_2", "health_meter_3"].map((k) => STORE[k]), ["0", "0", "0"], "Healing Saturation cleared");
+eq(["strain_meter_1", "strain_meter_2", "strain_meter_3", "strain_dose_count", "strain_dose_over"].map((k) => STORE[k]), ["0", "0", "0", "0", ""], "Strain Doses reset");
+eq(["strain_dose_scene", "stimpax_scene", "field_treatment_scene"].map((k) => STORE[k]), ["0", "0", "0"], "the per-Scene flags cleared");
+eq(STORE["repeating_strainmanual_-m1_strain_used_mdr"], "3", "no row attr written");
 eq(STORE.strain, 12, "Strain refilled to maximum");
 eq(ROLLS.length, 1, "one Full Rest roll posted");
-
-/* Empty sections must not throw or write stray attrs. */
-SECTIONS.repeating_straingear = []; SECTIONS.repeating_strainmanual = [];
-STORE = { strain_max: "4", name: "Test" };
-try { handlers[0] && handlers[0](); } catch (e) { bad("empty sections threw: " + e.message); }
-eq(Object.keys(STORE).filter((k) => k.includes("repeating")), [], "no repeating attrs written with no rows");
+check_none: {
+	const rep = Object.keys(STORE).filter((k) => k.includes("repeating") && k !== "repeating_strainmanual_-m1_strain_used_mdr");
+	eq(rep, [], "no repeating attrs written");
+}
 
 console.log = REAL_LOG;
 if (fails.length) { REAL_LOG("FAIL (" + fails.length + ")\n  " + fails.join("\n  ")); process.exit(1); }
-REAL_LOG("PASS test_full_rest: preset rows, manual rows, unrelated section, empty sections");
+REAL_LOG("PASS test_full_rest: Strain refilled, Healing Saturation cleared, Strain Doses and the per-Scene flags reset");

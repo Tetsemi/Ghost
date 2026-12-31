@@ -81,6 +81,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Markup:** a `.sheet-val-roll-static` cell holding the read-only value input and a transparent `type="roll"` button over it.
 - **Copy from:** any skill row's value cell (`attr_archery_mdr` with `roll_archery_mdr_check`). Skill rows run T checkbox, label with bubble, base (`_base_mdr`, read-only), points (`_sp_mdr`), value-roll.
 - **Don't:** an action button in this overlay; it is not recognised (roll20-buttons).
+- **An action button over a value:** the value, then the button with `display: block`, the value's height and a negative top margin of that height, `opacity: 0`, and no `position` on the cell or anything around it. Copy from the spell cast buttons (`act_spell-cast-uncontested`) or the gear Use cells (`.sheet-gear-use`, `act_medtech-use`, Todo 69), whose label is the read-only Use input.
 - **In a repeating row:** the overlay rule (`width: 100%`, `height: 100%`, `position: absolute`) reaches the button through the section's `.repcontainer[data-groupname="repeating_x"]` or a class both sections share, never `.repeating_x`; otherwise the button keeps the global 24px `new-roll` size and covers only part of the cell. The Med-Tech, strain compound and pharmaceutical Use buttons covered 60% of their box until 2026-12-30 (Todo 177; `test_repcontainer_css.js` U1).
 
 ## Locking a value at creation

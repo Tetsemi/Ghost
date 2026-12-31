@@ -25737,7 +25737,7 @@
 				<input type="hidden" name="attr_show_health_meter" value="1"/>
 				<div class="sheet-tracker-column sheet-tracker-stim-column">
 					<div class="sheet-tracker-item sheet-tracker-session sheet-health-meter">
-						<label class="sheet-tracker-label"><span data-i18n="health_meter-u">Health Meter</span></label>
+						<label class="sheet-tracker-label"><span data-i18n="health_meter-u">Healing Saturation</span></label>
 						<div class="sheet-health-pip">
 							<input type="checkbox" name="attr_health_meter_1" class="sheet-tracker-checkbox" value="1"/>
 							<span class="sheet-health-pip-label">1</span>
@@ -25756,7 +25756,7 @@
 				<input type="hidden" name="attr_show_strain_meter" value="1"/>
 				<div class="sheet-tracker-column sheet-tracker-stim-column">
 					<div class="sheet-tracker-item sheet-tracker-session sheet-strain-meter">
-						<label class="sheet-tracker-label"><span data-i18n="strain_meter-u">Strain Meter</span></label>
+						<label class="sheet-tracker-label"><span data-i18n="strain_meter-u">Strain Doses</span></label>
 						<div class="sheet-strain-pip">
 							<input type="checkbox" name="attr_strain_meter_1" class="sheet-tracker-checkbox" value="1"/>
 							<span class="sheet-strain-pip-label">1</span>
@@ -25769,6 +25769,9 @@
 							<input type="checkbox" name="attr_strain_meter_3" class="sheet-tracker-checkbox" value="1"/>
 							<span class="sheet-strain-pip-label">3</span>
 						</div>
+						<!-- doses past the three the pips show (Todo 69); the count is the worker's, the pips the player can correct -->
+						<input type="hidden" name="attr_strain_dose_count" value="0"/>
+						<span class="sheet-strain-dose-over" name="attr_strain_dose_over"></span>
 					</div>
 				</div>
 
@@ -35108,29 +35111,10 @@
 									<div class="flex-cell medtech-roll"><span name="attr_medtech_roll_req_mdr"></span></div>
 									<div class="flex-cell medtech-bonus"><span name="attr_medtech_bonus_mdr"></span></div>
 									<div class="flex-cell medtech-other"><input type="checkbox" name="attr_medtech_other" value="1"/></div>
-									<div class="flex-cell-wrapper sheet-val-roll-static medtech-use">
+									<div class="flex-cell-wrapper sheet-gear-use medtech-use">
 										<input type="text" name="attr_medtech_use_label_mdr" class="sheet-readonly" value="Use" readonly/>
-										<div class="weapon-roll">
-											<input type="hidden" name="attr_medtech_roll_toggle_mdr" class="sheet-medtech-roll-toggle" value="none-self"/>
-											<button type="roll" class="new-roll sheet-medtech-roll-skill-self" name="roll_medtech_skill_self"
-												value="&{template:coc-1} {{name=@{medtech_name_display_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{medtech_skill_val_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{medtech_skill_val_mdr}]]}} {{hard=[[{0, floor((@{medtech_skill_val_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{medtech_skill_val_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{result=@{medtech_self_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-medtech-roll-skill-other" name="roll_medtech_skill_other"
-												value="&{template:coc-1} {{name=@{medtech_name_display_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox}]]}} {{success=[[{0, @{medtech_skill_val_mdr}+@{dice_modifier_checkbox}}kh1]]}} {{rating=[[@{medtech_skill_val_mdr}]]}} {{hard=[[{0, floor((@{medtech_skill_val_mdr}+@{dice_modifier_checkbox})/2)}kh1]]}} {{extreme=[[{0, floor((@{medtech_skill_val_mdr}+@{dice_modifier_checkbox})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{result=@{medtech_other_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-medtech-roll-heal-self" name="roll_medtech_heal_self"
-												value="&{template:coc-dice-roll} {{name=@{medtech_name_display_mdr}}} {{modifier=[[0]]}} {{diceroll=[[@{medtech_heal_roll_mdr}]]}} {{result=@{medtech_self_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-medtech-roll-heal-other" name="roll_medtech_heal_other"
-												value="&{template:coc-dice-roll} {{name=@{medtech_name_display_mdr}}} {{modifier=[[0]]}} {{diceroll=[[@{medtech_heal_roll_mdr}]]}} {{result=@{medtech_other_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-medtech-roll-none-self" name="roll_medtech_none_self"
-												value="&{template:coc-dice-roll} {{name=@{medtech_name_display_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=@{medtech_effect_mdr} @{medtech_self_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-medtech-roll-none-other" name="roll_medtech_none_other"
-												value="&{template:coc-dice-roll} {{name=@{medtech_name_display_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=@{medtech_effect_mdr} @{medtech_other_note_mdr}}}">
-											</button>
-										</div>
+										<!-- Todo 69: an action button, so Use can apply what it gives; laid over the label with a negative top margin, not position (roll20-buttons) -->
+										<button type="action" name="act_medtech-use" class="sheet-gear-use-btn"></button>
 									</div>
 									<div class="flex-cell medtech-effect">
 										<div class="sheet-skill-tooltip has-notes">
@@ -35237,7 +35221,6 @@
 								<div class="flex-cell strain-price"><span data-i18n="gear_price-u">Price</span></div>
 								<div class="flex-cell strain-restore"><span data-i18n="strain_restore-u">Restore</span></div>
 								<div class="flex-cell strain-daily"><span data-i18n="strain_daily_limit-u">Doses</span></div>
-								<div class="flex-cell strain-used"><span data-i18n="strain_used_today-u">Used Today</span></div>
 								<div class="flex-cell strain-other"><span data-i18n="strain_other-u">Other</span></div>
 								<div class="flex-cell strain-use"><span data-i18n="strain_use-u">Use</span></div>
 								<div class="flex-cell strain-effect"><span data-i18n="strain_effect-u">Effect</span></div>
@@ -35271,25 +35254,11 @@
 									<div class="flex-cell strain-price"><span name="attr_strain_price_mdr"></span></div>
 									<div class="flex-cell strain-restore"><span name="attr_strain_restore_display_mdr"></span></div>
 									<div class="flex-cell strain-daily"><span name="attr_strain_daily_mdr"></span></div>
-									<div class="flex-cell strain-used"><input type="number" name="attr_strain_used_mdr" value="0" min="0"/></div>
 									<div class="flex-cell strain-other"><input type="checkbox" name="attr_strain_other" value="1"/></div>
-									<div class="flex-cell-wrapper sheet-val-roll-static strain-use">
+									<div class="flex-cell-wrapper sheet-gear-use strain-use">
 										<input type="text" name="attr_strain_use_label_mdr" class="sheet-readonly" value="Use" readonly/>
-										<div class="weapon-roll">
-											<input type="hidden" name="attr_strain_roll_toggle_mdr" class="sheet-strain-roll-toggle" value="restore-self"/>
-											<button type="roll" class="new-roll sheet-strain-roll-restore-self" name="roll_strain_restore_self"
-												value="&{template:coc-dice-roll} {{name=@{strain_name_display_mdr}}} {{modifier=[[0]]}} {{diceroll=[[@{strain_restore_mdr}]]}} {{result=@{strain_self_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-strain-roll-restore-other" name="roll_strain_restore_other"
-												value="&{template:coc-dice-roll} {{name=@{strain_name_display_mdr}}} {{modifier=[[0]]}} {{diceroll=[[@{strain_restore_mdr}]]}} {{result=@{strain_other_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-strain-roll-none-self" name="roll_strain_none_self"
-												value="&{template:coc-dice-roll} {{name=@{strain_name_display_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=@{strain_self_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-strain-roll-none-other" name="roll_strain_none_other"
-												value="&{template:coc-dice-roll} {{name=@{strain_name_display_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=@{strain_other_note_mdr}}}">
-											</button>
-										</div>
+										<!-- Todo 69: an action button, so Use can apply what it gives; laid over the label with a negative top margin, not position (roll20-buttons) -->
+										<button type="action" name="act_strain-use" class="sheet-gear-use-btn"></button>
 									</div>
 									<div class="flex-cell strain-effect">
 										<div class="sheet-skill-tooltip has-notes">
@@ -35311,7 +35280,6 @@
 								<div class="flex-cell strain-price"><span data-i18n="gear_price-u">Price</span></div>
 								<div class="flex-cell strain-restore"><span data-i18n="strain_restore-u">Restore</span></div>
 								<div class="flex-cell strain-daily"><span data-i18n="strain_daily_limit-u">Doses</span></div>
-								<div class="flex-cell strain-used"><span data-i18n="strain_used_today-u">Used Today</span></div>
 								<div class="flex-cell strain-other"><span data-i18n="strain_other-u">Other</span></div>
 								<div class="flex-cell strain-use"><span data-i18n="strain_use-u">Use</span></div>
 								<div class="flex-cell strain-effect"><span data-i18n="strain_effect-u">Effect</span></div>
@@ -35338,25 +35306,11 @@
 									<div class="flex-cell strain-price"><input type="number" name="attr_strain_price_mdr" placeholder="0" min="0"/></div>
 									<div class="flex-cell strain-restore"><input type="text" name="attr_strain_restore_mdr" placeholder="—" data-i18n-placeholder="strain_no_restore-u"/></div>
 									<div class="flex-cell strain-daily"><input type="number" name="attr_strain_daily_mdr" value="1" min="0"/></div>
-									<div class="flex-cell strain-used"><input type="number" name="attr_strain_used_mdr" value="0" min="0"/></div>
 									<div class="flex-cell strain-other"><input type="checkbox" name="attr_strain_other" value="1"/></div>
-									<div class="flex-cell-wrapper sheet-val-roll-static strain-use">
+									<div class="flex-cell-wrapper sheet-gear-use strain-use">
 										<input type="text" name="attr_strain_use_label_mdr" class="sheet-readonly" value="Use" readonly/>
-										<div class="weapon-roll">
-											<input type="hidden" name="attr_strain_roll_toggle_mdr" class="sheet-strain-roll-toggle" value="restore-self"/>
-											<button type="roll" class="new-roll sheet-strain-roll-restore-self" name="roll_strain_restore_self"
-												value="&{template:coc-dice-roll} {{name=@{strain_name_mdr}}} {{modifier=[[0]]}} {{diceroll=[[@{strain_restore_mdr}]]}} {{result=@{strain_self_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-strain-roll-restore-other" name="roll_strain_restore_other"
-												value="&{template:coc-dice-roll} {{name=@{strain_name_mdr}}} {{modifier=[[0]]}} {{diceroll=[[@{strain_restore_mdr}]]}} {{result=@{strain_other_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-strain-roll-none-self" name="roll_strain_none_self"
-												value="&{template:coc-dice-roll} {{name=@{strain_name_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=@{strain_self_note_mdr}}}">
-											</button>
-											<button type="roll" class="new-roll sheet-strain-roll-none-other" name="roll_strain_none_other"
-												value="&{template:coc-dice-roll} {{name=@{strain_name_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=@{strain_other_note_mdr}}}">
-											</button>
-										</div>
+										<!-- Todo 69: an action button, so Use can apply what it gives; laid over the label with a negative top margin, not position (roll20-buttons) -->
+										<button type="action" name="act_strain-use" class="sheet-gear-use-btn"></button>
 									</div>
 									<div class="flex-cell strain-effect"><input type="text" name="attr_strain_effect_mdr" placeholder="Effect" data-i18n-placeholder="strain_effect-u"/></div>
 								</div>
@@ -39453,6 +39407,49 @@
 				<td class="template_label" colspan="2">{{strainnote}}</td>
 			</tr>
 		{{/strainnote}}
+		<!-- Gear Use (Todo 69): the Overdose CON roll and its result, then Strain, doses, HP and Healing Saturation after the Use, and a note, all
+		     computed by the worker -->
+		{{#gearcon}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_con-u">CON:</td>
+				<td class="template_value">{{gearcon}}</td>
+			</tr>
+		{{/gearcon}}
+		{{#gearod}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_overdose-u">Overdose:</td>
+				<td class="template_value">{{computed::gearod}}</td>
+			</tr>
+		{{/gearod}}
+		{{#gearstrain}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_strain-u">Strain:</td>
+				<td class="template_value">{{computed::gearstrain}}</td>
+			</tr>
+		{{/gearstrain}}
+		{{#geardoses}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_doses-u">Doses:</td>
+				<td class="template_value">{{computed::geardoses}}</td>
+			</tr>
+		{{/geardoses}}
+		{{#gearhp}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_hp-u">HP:</td>
+				<td class="template_value">{{computed::gearhp}}</td>
+			</tr>
+		{{/gearhp}}
+		{{#gearsat}}
+			<tr>
+				<td class="template_label" data-i18n="gear_card_saturation-u">Saturation:</td>
+				<td class="template_value">{{computed::gearsat}}</td>
+			</tr>
+		{{/gearsat}}
+		{{#gearnote}}
+			<tr>
+				<td class="template_label" colspan="2">{{computed::gearnote}}</td>
+			</tr>
+		{{/gearnote}}
 		{{#result}}
 			<tr>
 				<td class="template_label" colspan="2">{{result}}</td>
@@ -66651,13 +66648,16 @@ const arcaneSuppliesDataMap = {
 
 /* ══════════════════════════════════════════════════════════════════
    MEDTECH EQUIPMENT DATA MAP
-   Source: Gear & Loadout, section: medtech_equipment
+   Source: Volume II Field Reference, Chapter 11 (Todo 57)
    Fields:
      uses           — number of uses (null = durable/unlimited)
      skill_bonus_pct— flat % bonus to relevant skill
      roll_required  — skill roll required to use
      effect_key     — i18n key for mechanical effect summary
      ticks_saturation — true if counts against Healing Saturation
+     heal_roll      — the HP a Use on yourself restores (the StimPax, §18.4)
+     extra_benefit  — Use asks for the Advanced StimPax's benefit: remove Stunned, or 1 Strain at 0 Strain
+     field_treatment — the kit's Medicine roll is Field Treatment: on yourself it heals 1d8 plus 0, 2, 4 or 6 by result (§18.2)
    ══════════════════════════════════════════════════════════════════ */
 const medtechDataMap = {
 	/* Volume II Chapter 11, Medical Equipment (Todo 57, 2026-12-30); `revisions` as in armorDataMap. */
@@ -66680,6 +66680,7 @@ const medtechDataMap = {
 		skill_bonus_pct:   20,
 		roll_required:     "medicine",
 		ticks_saturation:  false,
+		field_treatment:   true,
 		effect_key:        "gear_combat_medkit_effect-u",
 		revisions:         [ { date: "2026-12-30", from: { cost: 750 } } ],
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "medtech_equipment-u" },
@@ -66703,6 +66704,7 @@ const medtechDataMap = {
 		skill_bonus_pct:   0,
 		roll_required:     "medicine",
 		ticks_saturation:  false,
+		field_treatment:   true,
 		effect_key:        "gear_field_surgery_kit_effect-u",
 		revisions:         [ { date: "2026-12-30", from: { cost: 500 } } ],
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "medtech_equipment-u" },
@@ -66762,6 +66764,7 @@ const medtechDataMap = {
 		skill_bonus_pct:   0,
 		roll_required:     null,
 		ticks_saturation:  true,
+		extra_benefit:     true,
 		heal_roll:         "1d4+4",
 		heals_strain:      false,
 		effect_key:        "gear_stimpax_advanced_effect-u",
@@ -75596,6 +75599,7 @@ const initializeSheetOnOpen = (eventInfo) => {
 			recalcSkillPointsRemaining();		/* on-open refresh: the Step 7 pool rows and their warning flags (Todo 40) are written only by change events */
 			initWeaponComputedAttrs();
 			initWeaponManualAttrs();
+			migrateStrainDoseCount();			/* one-time attr migration: the Strain Doses count (Todo 69) starts from the pips a player ticked by hand before it existed */
 			migrateMajorWoundRecords(() => recalcMajorWounds());	/* one-time attr migration (an old Active Major Wounds count becomes wound rows, Todo 70),
 										   then the on-open refresh of the rows' readouts, the count and Majorly Wounded, which the migration must precede */
 			recalcDiceModifier();				/* on-open refresh: dice_modifier_checkbox and the weapons' capped hits (Todo 102) are written only by change
@@ -82487,12 +82491,11 @@ on("clicked:strain_full_rest", (eventInfo) => {
 			finishRoll(rollData.rollId);
 		});
 
-		// Reset strain compound daily dose counters on preset and manual rows
-		["repeating_straingear", "repeating_strainmanual"].forEach(section => {
-			getSectionIDs(section, (ids) => {
-				setAttrs(Object.fromEntries(ids.map(id => [`${section}_${id}_strain_used_mdr`, "0"])));
-			});
-		});
+		/* Healing Saturation clears and the Strain compound dose limit resets (Volume I §9.8, Volume II §18.3 and §18.6; Todo 69). The
+		   per-item Used Today count this reset before is gone: the Tracker's Strain Doses replaces it. */
+		const rest = Object.assign(strainDoseMeter(0), { strain_dose_scene: "0", stimpax_scene: "0", field_treatment_scene: "0" });
+		HEAL_SAT_KEYS.forEach((k) => { rest[k] = "0"; });
+		setAttrs(rest, { silent: true });
 	});
 });
 
@@ -82523,6 +82526,240 @@ on("change:repeating_straingear:strain_other change:repeating_strainmanual:strai
 		const isOther  = v[p + "strain_other"] === "1";
 		const rollType = v[p + "strain_roll_type_mdr"] || "restore";
 		setAttrs({ [p + "strain_roll_toggle_mdr"]: rollType + (isOther ? "-other" : "-self") });
+	});
+});
+
+/* ══ Gear Use: Healing Saturation and Strain doses (Todo 69, ruled by Kameron 2026-12-31; Volume II §18.2, §18.3, §18.4, §18.6) ══
+   The Medtech and Strain Compound Use buttons are action buttons so they can apply what they give. Every Use spends the item, on yourself or
+   with Other ticked (gearUseConsumption). Used on yourself: a Strain compound restores its Strain, counts its doses toward the shared limit
+   (three between Full Rests, one administration per Scene) and, over either limit, rolls the Overdose CON check and applies its result; a
+   StimPax restores its HP and fills a Healing Saturation box; a Field Treatment kit's successful Medicine roll heals by result and fills a box.
+   A full Saturation track, or a second StimPax or Field Treatment this Scene, restores no HP. Used on another character, the card is as it was
+   and only this sheet's Qty and Used change. The Tracker's pips are the stored state; the player can still correct them by hand. */
+const HEAL_SAT_KEYS     = ["health_meter_1", "health_meter_2", "health_meter_3"];
+const STRAIN_DOSE_KEYS  = ["strain_meter_1", "strain_meter_2", "strain_meter_3"];
+const STRAIN_DOSE_LIMIT = 3;
+const GEAR_DICE         = /^\d*d?\d+(?:[+-]\d*d?\d+)*$/;
+
+/* The level of a d100 roll against a rating and its modifier, as the coc-1 card reads it: 01 Critical; at or under a fifth, Extreme; a half,
+   Hard; the value, Regular; a failure is a Fumble on 100, or 96 and up when the unmodified rating is under 50 (Todo 44). */
+const d100SuccessLevel = (roll, rating, modifier) => {
+	const value = Math.max(0, rating + (modifier || 0));
+	if (roll === 1) return "critical";
+	if (roll <= Math.floor(value / 5)) return "extreme";
+	if (roll <= Math.floor(value / 2)) return "hard";
+	if (roll <= value) return "regular";
+	return (rating >= 50 ? roll === 100 : roll >= 96) ? "fumble" : "failure";
+};
+
+/* What one Use spends: a row with Uses counts one up and, at its last, loses one Qty and starts again; a single-use item loses one Qty; a
+   reusable one (no Uses) spends nothing. */
+const gearUseConsumption = (p, prefix, v, uses) => {
+	const qty = Math.max(0, toNum(v[p + prefix + "_qty"]));
+	if (uses === null || uses === undefined) return {};
+	if (uses > 1) {
+		const used = Math.max(0, toNum(v[p + prefix + "_used_mdr"])) + 1;
+		return used >= uses ? { [p + prefix + "_qty"]: String(Math.max(0, qty - 1)), [p + prefix + "_used_mdr"]: "0" } : { [p + prefix + "_used_mdr"]: String(used) };
+	}
+	return { [p + prefix + "_qty"]: String(Math.max(0, qty - 1)) };
+};
+
+/* The Strain Doses pips and badge for a dose count. */
+const strainDoseMeter = (count) => {
+	const out = { strain_dose_count: String(count), strain_dose_over: count > STRAIN_DOSE_LIMIT ? `+${count - STRAIN_DOSE_LIMIT}` : "" };
+	STRAIN_DOSE_KEYS.forEach((k, i) => { out[k] = count > i ? "1" : "0"; });
+	return out;
+};
+
+/* One more Healing Saturation box, in the first empty pip. */
+const healSatMarked = (v) => HEAL_SAT_KEYS.filter((k) => v[k] === "1").length;
+const healSatFill   = (v) => { const k = HEAL_SAT_KEYS.find((x) => v[x] !== "1"); return k ? { [k]: "1" } : {}; };
+
+const gearRowMatch = (eventInfo, re) => (String((eventInfo && eventInfo.sourceAttribute) || "").match(re) || []);
+const gearUseCard  = (name, extra) => `&{template:coc-dice-roll} {{name=${spellRollText(name)}}} {{modifier=[[0]]}} ${extra}`;
+const gearSelfKeys = () => ["name", "hp", "pulphp_max", "strain", "strain_max", "con", "dice_modifier_checkbox", "strain_dose_count", "strain_dose_scene",
+	"stimpax_scene", "field_treatment_scene", ...HEAL_SAT_KEYS];
+
+on("clicked:repeating_straingear:strain-use clicked:repeating_strainmanual:strain-use", (eventInfo) => {
+	dbgWatch("clicked:repeating_straingear:strain-use …", eventInfo);
+	const [, section, id] = gearRowMatch(eventInfo, /^(repeating_strain(?:gear|manual))_([^_]+)_/);
+	if (!id) return;
+	const p      = `${section}_${id}_`;
+	const manual = section === "repeating_strainmanual";
+	const rowKeys = ["strain_preset", "strain_name_mdr", "strain_restore_mdr", "strain_daily_mdr", "strain_other", "strain_qty"].map((f) => p + f);
+	getAttrs(rowKeys.concat(gearSelfKeys()), (v) => {
+		const entry   = manual ? null : strainCompoundsDataMap[v[p + "strain_preset"]];
+		if (!manual && !entry) { dbgTrace("strain-use", "no preset"); return; }
+		const name    = manual ? (v[p + "strain_name_mdr"] || tr("strain_item_name-u")) : tr(entry.name_key);
+		const listed  = manual ? String(v[p + "strain_restore_mdr"] || "").replace(/\s+/g, "") : (entry.strain_restore === null ? "" : String(entry.strain_restore));
+		const doses   = manual ? Math.max(1, toNum(v[p + "strain_daily_mdr"]) || 1) : (entry.dose_count || 1);
+		const isOther = v[p + "strain_other"] === "1";
+		if (toNum(v[p + "strain_qty"]) <= 0) {
+			startRoll(gearUseCard(name, `{{norolled=1}} {{result=${tr("gear_note_none_left-u")}}}`), (r) => finishRoll(r.rollId));
+			return;
+		}
+		const spend   = { [p + "strain_qty"]: String(Math.max(0, toNum(v[p + "strain_qty"]) - 1)) };
+		const all     = listed === "all";
+		const dice    = !all && GEAR_DICE.test(listed);
+		const rolled  = dice ? `{{diceroll=[[${listed}]]}}` : "{{norolled=1}}";
+		if (isOther) {
+			const note = (all ? tr("strain_restore_all_note-u") + " " : "") + tr("strain_applied_other-u");
+			startRoll(gearUseCard(name, `${rolled} {{result=${note}}}`), (r) => { finishRoll(r.rollId); setAttrs(spend); });
+			return;
+		}
+		const count  = Math.max(0, toNum(v.strain_dose_count));
+		const over   = count + doses > STRAIN_DOSE_LIMIT || v.strain_dose_scene === "1";
+		const con    = Math.max(0, toNum(v.con));
+		const conMod = toNum(v.dice_modifier_checkbox);
+		const conRow = over ? "{{gearcon=[[1d100]]}} {{gearod=[[0]]}}" : "";
+		startRoll(gearUseCard(name, `${rolled} ${conRow} {{gearstrain=[[0]]}} {{geardoses=[[0]]}} {{gearhp=[[0]]}} {{gearnote=[[0]]}}`), (r) => {
+			const strain = Math.max(0, toNum(v.strain)), max = Math.max(0, toNum(v.strain_max));
+			const amount = all ? Math.max(0, max - strain) : (dice ? r.results.diceroll.result : 0);
+			let gain = amount, damage = 0, od = "";
+			if (over) {
+				const level = d100SuccessLevel(r.results.gearcon.result, con, conMod);
+				if (level === "fumble")       { gain = 0; damage = amount; od = tr("gear_od_fumble-u"); }
+				else if (level === "failure") { gain = amount > 0 ? Math.max(1, Math.floor(amount / 2)) : 0; damage = amount - gain; od = tr("gear_od_failure-u"); }
+				else od = tr("gear_od_success-u");
+			}
+			const newStrain = Math.min(max, strain + gain);
+			const hp = toNum(v.hp), hpMax = toNum(v.pulphp_max);
+			const newHp = Math.max(0, hp - damage);
+			const newCount = count + doses;
+			const notes = [ all ? tr("strain_restore_all_note-u") : "", over ? tr("gear_note_overdose_due-u") : "", damage ? tr("gear_note_od_damage-u").replace("{n}", damage) : "" ].filter(Boolean);
+			dbgValue("strain-use", "amount, gain, damage, doses", amount, gain, damage, newCount);
+			const computed = { gearstrain: `${newStrain} / ${max}`, geardoses: `${newCount}${newCount > STRAIN_DOSE_LIMIT ? " " + tr("gear_doses_over-u") : ""}`, gearhp: `${newHp} / ${hpMax}`, gearnote: notes.join(" ") || " " };
+			if (over) computed.gearod = od;
+			finishRoll(r.rollId, computed);
+			const updates = Object.assign({}, spend, strainDoseMeter(newCount), { strain_dose_scene: "1" });
+			setAttrs(updates, { silent: true }, () => {
+				/* Strain and HP drive the status slots and the HP and Strain watchers: write them again, unsilenced */
+				const loud = {};
+				if (newStrain !== strain) loud.strain = String(newStrain);
+				if (newHp !== hp) loud.hp = String(newHp);
+				if (Object.keys(loud).length) setAttrs(loud);
+			});
+		});
+	});
+});
+
+on("clicked:repeating_medtechgear:medtech-use", (eventInfo) => {
+	dbgWatch("clicked:repeating_medtechgear:medtech-use", eventInfo);
+	const [, id] = gearRowMatch(eventInfo, /^repeating_medtechgear_([^_]+)_/);
+	if (!id) return;
+	const p = `repeating_medtechgear_${id}_`;
+	const rowKeys = ["medtech_preset", "medtech_other", "medtech_qty", "medtech_used_mdr", "medtech_skill_val_mdr"].map((f) => p + f);
+	getAttrs(rowKeys.concat(gearSelfKeys(), ["bonuspenalty_link"]), (v) => {
+		const entry = medtechDataMap[v[p + "medtech_preset"]];
+		if (!entry) { dbgTrace("medtech-use", "no preset"); return; }
+		const name    = tr(entry.name_key);
+		const isOther = v[p + "medtech_other"] === "1";
+		if (toNum(v[p + "medtech_qty"]) <= 0) {
+			startRoll(gearUseCard(name, `{{norolled=1}} {{result=${tr("gear_note_none_left-u")}}}`), (r) => finishRoll(r.rollId));
+			return;
+		}
+		const spend   = gearUseConsumption(p, "medtech", v, entry.uses);
+		const appNote = tr(isOther ? "medtech_applied_other-u" : "medtech_applied_self-u");
+		const hp = toNum(v.hp), hpMax = toNum(v.pulphp_max);
+		const marked = healSatMarked(v);
+		/* ── a StimPax: no roll, heals its dice ── */
+		if (entry.heal_roll) {
+			if (isOther) {
+				startRoll(gearUseCard(name, `{{diceroll=[[${entry.heal_roll}]]}} {{result=${appNote}}}`), (r) => { finishRoll(r.rollId); setAttrs(spend); });
+				return;
+			}
+			const advanced = entry.extra_benefit === true;
+			const query = advanced ? `{{advchoice=[[?{${tr("gear_adv_query-u")}|${tr("gear_adv_stunned-u")},1|${tr("gear_adv_strain-u")},2}]]}}` : "";
+			startRoll(gearUseCard(name, `{{diceroll=[[${entry.heal_roll}]]}} ${query} {{gearhp=[[0]]}} {{gearsat=[[0]]}} {{gearnote=[[0]]}}`), (r) => {
+				const repeat = v.stimpax_scene === "1";
+				const full   = marked >= HEAL_SAT_KEYS.length;
+				const gain   = repeat || full ? 0 : Math.max(0, Math.min(r.results.diceroll.result, hpMax - hp));
+				const notes  = [ repeat ? tr("gear_note_stim_repeat-u") : (full ? tr("gear_note_saturated-u") : "") ];
+				const updates = Object.assign({}, spend, { stimpax_scene: "1" });
+				if (gain > 0) Object.assign(updates, healSatFill(v));
+				let strain = toNum(v.strain);
+				const finish = () => {
+					dbgValue("medtech-use", "heal, gain, repeat, full", r.results.diceroll.result, gain, repeat, full);
+					finishRoll(r.rollId, { gearhp: `${hp + gain} / ${hpMax}`, gearsat: `${marked + (gain > 0 ? 1 : 0)} / ${HEAL_SAT_KEYS.length}`, gearnote: notes.filter(Boolean).join(" ") || " " });
+					setAttrs(updates, { silent: true }, () => {
+						const loud = {};
+						if (gain > 0) loud.hp = String(hp + gain);
+						if (strain !== toNum(v.strain)) loud.strain = String(strain);
+						if (Object.keys(loud).length) setAttrs(loud);
+					});
+				};
+				if (advanced && !repeat && r.results.advchoice.result === 1) {
+					clearStatusCondition("stunned", (found) => { notes.push(tr(found ? "gear_adv_stunned_done-u" : "gear_adv_stunned_none-u")); finish(); });
+					return;
+				}
+				if (advanced && !repeat) {
+					if (strain === 0) { strain = 1; notes.push(tr("gear_adv_strain_done-u")); }
+					else notes.push(tr("gear_adv_strain_none-u"));
+				}
+				finish();
+			});
+			return;
+		}
+		/* ── a skill roll: the coc-1 card as before; a Field Treatment kit's Medicine roll on yourself then heals by result ── */
+		if (entry.roll_required) {
+			const val = Math.max(0, toNum(v[p + "medtech_skill_val_mdr"]));
+			const mod = toNum(v.dice_modifier_checkbox);
+			const card = `&{template:coc-1} {{name=${spellRollText(name)}}} {{modifier=[[0 + ${mod}]]}} {{success=[[{0, ${val}+${mod}}kh1]]}} {{rating=[[${val}]]}} {{hard=[[{0, floor((${val}+${mod})/2)}kh1]]}} {{extreme=[[{0, floor((${val}+${mod})/5)}kh1]]}} {{roll1=[[1d100]]}} {{bonusbtn=[Bonus/Penalty](${v.bonuspenalty_link || ""})}} {{result=${appNote}}}`;
+			startRoll(card, (r) => {
+				finishRoll(r.rollId);
+				setAttrs(spend);
+				if (!entry.field_treatment || isOther) return;
+				const level = d100SuccessLevel(r.results.roll1.result, val, mod);
+				const bonus = { regular: 0, hard: 2, extreme: 4, critical: 6 }[level];
+				const repeat = v.field_treatment_scene === "1";
+				const full   = marked >= HEAL_SAT_KEYS.length;
+				const title  = `${tr("gear_field_treatment-u")} - ${name}`;
+				if (level === "fumble") {
+					startRoll(gearUseCard(title, `{{norolled=1}} {{gearhp=[[0]]}} {{gearnote=[[0]]}}`), (r2) => {
+						finishRoll(r2.rollId, { gearhp: `${Math.max(0, hp - 1)} / ${hpMax}`, gearnote: tr("gear_note_field_fumble-u") });
+						setAttrs({ hp: String(Math.max(0, hp - 1)) });
+					});
+					return;
+				}
+				if (bonus === undefined || repeat || full) {
+					const note = bonus === undefined ? "gear_note_field_fail-u" : (repeat ? "gear_note_field_repeat-u" : "gear_note_saturated-u");
+					startRoll(gearUseCard(title, `{{norolled=1}} {{result=${tr(note)}}}`), (r2) => finishRoll(r2.rollId));
+					return;
+				}
+				startRoll(gearUseCard(title, `{{diceroll=[[1d8+${bonus}]]}} {{gearhp=[[0]]}} {{gearsat=[[0]]}} {{gearnote=[[0]]}}`), (r2) => {
+					const gain = Math.max(0, Math.min(r2.results.diceroll.result, hpMax - hp));
+					dbgValue("medtech-use", "field treatment level, heal, gain", level, r2.results.diceroll.result, gain);
+					finishRoll(r2.rollId, { gearhp: `${hp + gain} / ${hpMax}`, gearsat: `${marked + (gain > 0 ? 1 : 0)} / ${HEAL_SAT_KEYS.length}`, gearnote: tr(`gear_note_field_${level}-u`) });
+					const updates = Object.assign({ field_treatment_scene: gain > 0 ? "1" : v.field_treatment_scene || "0" }, gain > 0 ? healSatFill(v) : {});
+					setAttrs(updates, { silent: true }, () => { if (gain > 0) setAttrs({ hp: String(hp + gain) }); });
+				});
+			});
+			return;
+		}
+		/* ── no roll: the item's effect ── */
+		startRoll(gearUseCard(name, `{{norolled=1}} {{result=${spellRollText(tr(entry.effect_key))} ${appNote}}}`), (r) => { finishRoll(r.rollId); setAttrs(spend); });
+	});
+});
+
+/* One-time attr migration (Todo 69, 2026-12-31): before the Use buttons counted doses, the Strain Doses pips (then the Strain Saturation
+   Tracker) were ticked by hand. A character with no stored count takes the ticked pips as its count, so the next dose adds to them. */
+const migrateStrainDoseCount = () => {
+	dbgStart("migrateStrainDoseCount");
+	getAttrs(["strain_dose_count", ...STRAIN_DOSE_KEYS], (v) => {
+		if (v.strain_dose_count !== undefined && v.strain_dose_count !== "") return;
+		const count = STRAIN_DOSE_KEYS.filter((k) => v[k] === "1").length;
+		dbgValue("migrateStrainDoseCount", "count from the pips", count);
+		setAttrs({ strain_dose_count: String(count) }, { silent: true });
+	});
+};
+
+/* A Strain Doses pip the player ticks or unticks resets the count to the ticked pips (the worker writes them silently). */
+on("change:strain_meter_1 change:strain_meter_2 change:strain_meter_3", (eventInfo) => {
+	dbgWatch("change:strain_meter_1 change:strain_meter_2 change:strain_meter_3", eventInfo);
+	if (eventInfo && eventInfo.sourceType === "sheetworker") return;
+	getAttrs(STRAIN_DOSE_KEYS, (v) => {
+		const count = STRAIN_DOSE_KEYS.filter((k) => v[k] === "1").length;
+		setAttrs({ strain_dose_count: String(count), strain_dose_over: "" }, { silent: true });
 	});
 });
 
@@ -82698,6 +82935,8 @@ on("clicked:clear_scene_uses", (eventInfo) => {
 		usageCeilingRaisers().forEach((r) => { updates[`${r.base}_armed`] = "0"; });
 		freeUseArmers().forEach((a) => { updates[a.armed] = "0"; });
 		sceneCapCounters().forEach((c) => { updates[`${c.box}_scene_uses`] = "0"; });
+		/* the one-per-Scene limits of a Strain compound administration, a StimPax and a Field Treatment (Todo 69) */
+		Object.assign(updates, { strain_dose_scene: "0", stimpax_scene: "0", field_treatment_scene: "0" });
 
 		// Get all repeating_scene row IDs
 		getSectionIDs("repeating_scene", ids => {
@@ -82733,6 +82972,8 @@ on("clicked:clear_session_uses", (eventInfo) => {
 		const updates = Object.fromEntries(sessionUses.map(name => [name, "0"]));
 		firstUseTraits().forEach((f) => { updates[f.marker] = "0"; });
 		sceneCapCounters().forEach((c) => { updates[`${c.box}_scene_uses`] = "0"; });
+		/* the one-per-Scene limits of a Strain compound administration, a StimPax and a Field Treatment (Todo 69) */
+		Object.assign(updates, { strain_dose_scene: "0", stimpax_scene: "0", field_treatment_scene: "0" });
 		// A new session unlocks one Session Luck roll (Todo 77)
 		updates.session_luck_lock = "0";
 
@@ -82965,7 +83206,20 @@ on(trackerChangeEvent, (eventInfo) => {
 /* The character's eight status slots, filled in this order (two columns of four; four until Todo 103, 2026-12-24). */
 const STATUS_SLOT_KEYS = ["status1", "status2", "status3", "status4", "status5", "status6", "status7", "status8"];
 
-/* The only writer of the character's status slots: Bloodied from HP, Exhausted and Tired from Strain. Spends change
+/* The one other writer of the status slots (Todo 69): a Use that removes a condition the player wrote in a slot, the Advanced StimPax's
+   Remove Stunned. It clears every slot holding the condition's label and tells done whether any did. */
+const clearStatusCondition = (conditionKey, done) => {
+	const label = getConditionLabel(conditionKey);
+	getAttrs(STATUS_SLOT_KEYS, (vals) => {
+		const updates = {};
+		STATUS_SLOT_KEYS.forEach((k) => { if ((vals[k] || "").trim() === label) updates[k] = ""; });
+		const found = Object.keys(updates).length > 0;
+		if (!found) { done(false); return; }
+		setAttrs(updates, { silent: true }, () => done(true));
+	});
+};
+
+/* The writer of the character's status slots from Strain and HP: Bloodied from HP, Exhausted and Tired from Strain. Spends change
    only Strain and HP and leave the statuses to this. Both attrs can change together, so every run works from the
    whole current state; only the attr that changed reports a full status list. */
 on("change:strain change:hp change:pulphp_max", (eventInfo) => {

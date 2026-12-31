@@ -17,7 +17,7 @@ MUTANTS = [
 	("the Inventory header loses its Session colours", C, ",\n" + P + ".sheet-inventory-item-appl-header .item-appl-uses-session, " + P + ".sheet-inventory-item-appl-header .item-appl-used-session {", " {", "H4"),
 	("the Entertainment Price keeps its 10px in the header", C, P + ".sheet-vweapon-header .flex-cell,\n" + P + ".sheet-entertainment-header .flex-cell {", P + ".sheet-vweapon-header .flex-cell {", "H5"),
 	("a new gear section's header is left plain", H, '<div class="sheet-clothing-header">', '<div class="sheet-newgear-header">', "H2 .sheet-newgear-header"),
-	("the Med-Tech Use button goes back through the fieldset", C, P + '.repcontainer[data-groupname="repeating_medtechgear"]' + USE, P + ".repeating_medtechgear" + USE, "U1 the medtechgear"),
+	("the Med-Tech manual Use button goes back through the fieldset", C, P + '.repcontainer[data-groupname="repeating_medtechmanual"]' + USE, P + ".repeating_medtechmanual" + USE, "U1 the medtechmanual"),
 	("the pharmaceutical Use button goes back through the fieldset", C, P + '.repcontainer[data-groupname="repeating_pharmagear"]' + USE, P + ".repeating_pharmagear" + USE, "U1 the pharmagear"),
 	("the Safehouse cells go back through the fieldset", C, P + '.repcontainer[data-groupname="repeating_safehouses"] .flex-cell,', P + ".repeating_safehouses .flex-cell,", "L1 the safehouses"),
 	("the Feature readouts go back through the fieldset", C, P + '.repcontainer[data-groupname="repeating_lifestylefeatures"] .flex-cell span,', P + ".repeating_lifestylefeatures .flex-cell span,", "L2 the lifestylefeatures"),

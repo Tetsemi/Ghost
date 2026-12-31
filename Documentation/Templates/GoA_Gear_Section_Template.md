@@ -522,7 +522,7 @@ The Gear tab's DataMaps, generated from `ghost_of_arcadia.html` on 2026-12-23. *
 | `disguiseGearDataMap` | 4 | `gear_` | `skill`, `skill_bonus_die`, `skill_bonus_pct` |
 | `dronesDataMap` | 7 | `drone_` | `armed`, `disposable` |
 | `entertainmentDataMap` | 19 | `ent_` | `category`, `cost_max`, `cost_min`, `illegal_risk`, `lang_rating`, `requires_skill_rig`, `skill_bonus_pct`, `uses` |
-| `medtechDataMap` | 11 | `gear_` | `heal_roll`, `heals_strain`, `revisions`, `roll_required`, `skill_bonus_pct`, `ticks_saturation`, `uses` (Volume II since 2026-12-31, Todo 57) |
+| `medtechDataMap` | 11 | `gear_` | `extra_benefit`, `field_treatment`, `heal_roll`, `heals_strain`, `revisions`, `roll_required`, `skill_bonus_pct`, `ticks_saturation`, `uses` (Volume II since 2026-12-31, Todo 57) |
 | `omnidecksDataMap` | 8 | `gear_` | `mod_slots`, `program_slots`, `stability` |
 | `omniDevicesDataMap` | 5 | `gear_omni_` | `arcane_compat`, `privacy_mode`, `profiles`, `veil_reg` |
 | `pharmaceuticalsDataMap` | 14 | `pharma_` | `moved_to`, `retired`, `revisions` (Volume II since 2026-12-31; ShockBright's name key is `gear_shockbright-u`, shared with its retired Strain Compound entry) |

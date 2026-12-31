@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Negative tests for test_gear_use.js (Todo 69, the gear Use buttons): each one-edit mutant, to the sheet or translation.json, must be caught by the
+check named beside it.
+Usage (repository root): python3 -I "Apply Scripts/mut_gear_use.py" """
+import os, shutil, subprocess, sys, tempfile
+
+H, J, C = "ghost_of_arcadia.html", "translation.json", "ghost_of_arcadia.css"
+T = os.path.abspath("Check Scripts/test_gear_use.js")
+MUTANTS = [
+	# (name, file, old, new, check that must fail)
+	("a Fumble range from the modified value", H, '\treturn (rating >= 50 ? roll === 100 : roll >= 96) ? "fumble" : "failure";', '\treturn (value >= 50 ? roll === 100 : roll >= 96) ? "fumble" : "failure";', "D3"),
+	("the Scene limit is ignored", H, 'const over   = count + doses > STRAIN_DOSE_LIMIT || v.strain_dose_scene === "1";', 'const over   = count + doses > STRAIN_DOSE_LIMIT;', "S3"),
+	("the dose limit is four", H, 'const STRAIN_DOSE_LIMIT = 3;', 'const STRAIN_DOSE_LIMIT = 4;', "S9"),
+	("a Failure rounds up", H, 'gain = amount > 0 ? Math.max(1, Math.floor(amount / 2)) : 0;', 'gain = amount > 0 ? Math.max(1, Math.ceil(amount / 2)) : 0;', "S6"),
+	("a Fumble still restores", H, 'if (level === "fumble")       { gain = 0; damage = amount;', 'if (level === "fumble")       { gain = amount; damage = 0;', "S7"),
+	("CryoChill counts one dose", H, 'const doses   = manual ? Math.max(1, toNum(v[p + "strain_daily_mdr"]) || 1) : (entry.dose_count || 1);', 'const doses   = manual ? Math.max(1, toNum(v[p + "strain_daily_mdr"]) || 1) : 1;', "S10"),
+	("Other counts a dose", H, '\t\tif (isOther) {\n\t\t\tconst note = (all ?', '\t\tif (false) {\n\t\t\tconst note = (all ?', "S12"),
+	("Qty 0 is not refused", H, '\t\tif (toNum(v[p + "strain_qty"]) <= 0) {', '\t\tif (false) {', "S13"),
+	("the pips fire their watcher", H, '\t\t\tconst updates = Object.assign({}, spend, strainDoseMeter(newCount), { strain_dose_scene: "1" });\n\t\t\tsetAttrs(updates, { silent: true }, () => {', '\t\t\tconst updates = Object.assign({}, spend, strainDoseMeter(newCount), { strain_dose_scene: "1" });\n\t\t\tsetAttrs(updates, {}, () => {', "S15"),
+	("a StimPax heals past maximum", H, 'const gain   = repeat || full ? 0 : Math.max(0, Math.min(r.results.diceroll.result, hpMax - hp));', 'const gain   = repeat || full ? 0 : r.results.diceroll.result;', "M1"),
+	("a repeat StimPax still heals", H, 'const repeat = v.stimpax_scene === "1";\n\t\t\t\tconst full   = marked >= HEAL_SAT_KEYS.length;\n\t\t\t\tconst gain', 'const repeat = false;\n\t\t\t\tconst full   = marked >= HEAL_SAT_KEYS.length;\n\t\t\t\tconst gain', "M4"),
+	("a full track still heals", H, 'const full   = marked >= HEAL_SAT_KEYS.length;\n\t\t\t\tconst gain   = repeat', 'const full   = false;\n\t\t\t\tconst gain   = repeat', "M5"),
+	("no Saturation box", H, '\t\t\t\tif (gain > 0) Object.assign(updates, healSatFill(v));\n', '', "M1"),
+	("the Advanced StimPax restores Strain above 0", H, 'if (strain === 0) { strain = 1; notes.push(tr("gear_adv_strain_done-u")); }', 'if (true) { strain = 1; notes.push(tr("gear_adv_strain_done-u")); }', "M8"),
+	("Stunned is not cleared", H, 'STATUS_SLOT_KEYS.forEach((k) => { if ((vals[k] || "").trim() === label) updates[k] = ""; });', 'STATUS_SLOT_KEYS.forEach((k) => { });', "M9"),
+	("Field Treatment ignores the level", H, 'const bonus = { regular: 0, hard: 2, extreme: 4, critical: 6 }[level];', 'const bonus = { regular: 0, hard: 0, extreme: 0, critical: 0, failure: 0 }[level];', "M10"),
+	("a Field Treatment Fumble costs nothing", H, 'setAttrs({ hp: String(Math.max(0, hp - 1)) });', 'setAttrs({});', "M14"),
+	("a First Aid kit heals as Field Treatment", H, '\t\teffect_key:        "gear_quickpatch_effect-u",', '\t\tfield_treatment:   true,\n\t\teffect_key:        "gear_quickpatch_effect-u",', "M16"),
+	("the last Use keeps the Qty", H, 'return used >= uses ? { [p + prefix + "_qty"]: String(Math.max(0, qty - 1)), [p + prefix + "_used_mdr"]: "0" } : { [p + prefix + "_used_mdr"]: String(used) };', 'return { [p + prefix + "_used_mdr"]: String(used) };', "M12"),
+	("Clear Scene keeps the flags", H, '\t\tObject.assign(updates, { strain_dose_scene: "0", stimpax_scene: "0", field_treatment_scene: "0" });\n', '', "R1"),
+	("a player's pip leaves the count", H, '\t\tsetAttrs({ strain_dose_count: String(count), strain_dose_over: "" }, { silent: true });', '', "R2"),
+	("the Use button is positioned", C, '.ui-dialog .tab-content .charsheet .sheet-gear-use {\n\tdisplay: block;\n}', '.ui-dialog .tab-content .charsheet .sheet-gear-use {\n\tdisplay: block;\n\tposition: relative;\n}', "U4"),
+	("the badge shows while empty", C, '.ui-dialog .tab-content .charsheet .sheet-strain-dose-over:empty {\n\tdisplay: none;\n}', '', "U8"),
+]
+bad = 0
+for name, f, old, new, want in MUTANTS:
+	d = tempfile.mkdtemp()
+	for x in (H, J, C): shutil.copy(x, d)
+	p = os.path.join(d, f)
+	s = open(p, encoding="utf-8", newline="").read().replace("\r\n", "\n")
+	# Clear Scene and Clear Session share the flag reset: that mutant edits the first, Clear Scene's
+	if s.count(old) < 1 or (s.count(old) > 1 and want not in ("R1",)):
+		print("MUTANT DID NOT APPLY:", name, s.count(old)); bad += 1; shutil.rmtree(d); continue
+	open(p, "w", encoding="utf-8", newline="").write(s.replace(old, new, 1))
+	r = subprocess.run(["node", T, os.path.join(d, H)], capture_output=True, text=True)
+	caught = r.returncode != 0 and want in r.stdout
+	print("caught " if caught else "MISSED ", name, ("— " + want) if caught else ("— wanted " + want + "; got: " + r.stdout.strip()[:200]))
+	bad += 0 if caught else 1
+	shutil.rmtree(d)
+print("%d mutants, %d not caught" % (len(MUTANTS), bad))
+sys.exit(1 if bad else 0)

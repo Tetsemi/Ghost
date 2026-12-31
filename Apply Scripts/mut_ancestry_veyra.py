@@ -14,7 +14,7 @@ MUTANTS = [
 	("cap not checked on a first tick", H, "if (sceneUsed >= sceneCap) {", "if (false) {"),
 	("cap not checked on a step", H, "if (sceneUsed + (next - prev) > cap) {", "if (false) {"),
 	("cap not checked on a spent use", H, 'cap > 0 && sceneUsed >= cap ? "tracker_scene_cap-u" : ""', '""'),
-	("Clear Scene keeps the Scene count", H, 'sceneCapCounters().forEach((c) => { updates[`${c.box}_scene_uses`] = "0"; });\n\n\t\t// Get all repeating_scene', "// Get all repeating_scene"),
+	("Clear Scene keeps the Scene count", H, 'sceneCapCounters().forEach((c) => { updates[`${c.box}_scene_uses`] = "0"; });\n\t\t/* the one-per-Scene limits of a Strain compound administration, a StimPax and a Field Treatment (Todo 69) */\n\t\tObject.assign(updates, { strain_dose_scene: "0", stimpax_scene: "0", field_treatment_scene: "0" });\n\n\t\t// Get all repeating_scene', "// Get all repeating_scene"),
 	("Function Before Form raises nothing", H, 'raises_usage_max: { talent: "an_overlooked_possibility", max: 2, owned: true }', 'raises_usage_max: { talent: "an_overlooked_possibility", max: 1, owned: true }'),
 	("Overlooked Possibility not a counter", H, '\t\t\t\tusage_tracker: "counter",\n\t\t\t\tusage_max: 1,\n\t\t\t\tscene_cap: 1,', "\t\t\t\tscene_cap: 1,"),
 	("Shape of Silence spends nothing", H, 'spends_use: "resonant_survey",', ""),

@@ -273,6 +273,8 @@
 				const re = new RegExp(`^${sec.repeating}_[^_]+_${sec.preset}$`);
 				return Object.keys(a).filter((n) => re.test(n) && sec.keys.includes(a[n])).map((n) => a[n]);
 			}) },
+		{ id: "strain_dose_count", group: "convert", label: "Strain Doses count not yet taken from the pips (migrateStrainDoseCount)",
+			find: (a) => ((a.strain_dose_count === undefined || a.strain_dose_count === "") && ["strain_meter_1", "strain_meter_2", "strain_meter_3"].some((k) => a[k] === "1")) ? ["count"] : [] },
 		{ id: "safehouse_streets", group: "convert", label: "Safehouse stored at Streets (reconcileSafehouseLocation)",
 			find: (a) => Object.keys(a).filter((n) => /^repeating_safehouses_[^_]+_safehouse_tier$/.test(n) && a[n] === "streets") },
 		{ id: "retired_career_talents", group: "retired", label: "Career talent the 2026-11-01 rewrite replaced, still ticked",

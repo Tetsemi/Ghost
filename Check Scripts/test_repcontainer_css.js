@@ -64,7 +64,8 @@ check("H5 the Entertainment header cells are reset to the header size", ruleWith
 
 /* U. Use buttons. */
 const useSel = (s) => `${P}.repcontainer[data-groupname="repeating_${s}"] .sheet-val-roll-static button[type="roll"].new-roll`;
-[ "medtechgear", "medtechmanual", "straingear", "strainmanual", "pharmagear" ].forEach((s) => {
+/* The Med-Tech gear and both Strain Compound sections took an action button over a label in Todo 69 (2026-12-31); test_gear_use.js holds that layout. */
+[ "medtechmanual", "pharmagear" ].forEach((s) => {
 	const r = ruleWith(useSel(s));
 	check(`U1 the ${s} Use button is a full-size overlay through its .repcontainer`, r.some((x) => [ "width: 100%", "height: 100%", "position: absolute", "top: 0", "left: 0" ].every((d) => x.decl.has(d))));
 });

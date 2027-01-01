@@ -82536,11 +82536,12 @@ const applyVehicleWeaponPreset = (prefix, key) => {
 	const listDisplay = (group, arr) => arr && arr.length ? arr.map((k) => keyLabel(group, k)).join(", ") : " ";
 	const modesDisplay = (arr) => arr && arr.length ? arr.map(m => m.toUpperCase()).join("/") : " ";
 	/* The Traits / Effect bubble: what the row cannot fit (Kameron, 2027-01-01), until item 63 brings Volume II's mounted weapons with their
-	   effect text. The targets have their own bubble on the Target cell, where the ellipsis shows (Kameron, 2027-01-01) */
+	   effect text. The targets have their own bubble on the Target cell, where the ellipsis shows (Kameron, 2027-01-01). The legacy
+	   mod_slots is not shown: no mod fits a vehicle weapon, and Volume II gives mounted weapons Hardpoints instead (Kameron, 2027-01-01;
+	   item 63) */
 	const effectFull = data ? tr("vweapon_details-u")
 		.replace("{traits}", traitsDisplayStr(data.traits) || "—")
-		.replace("{fits}", listDisplay("fits", data.vehicle_class))
-		.replace("{slots}", String(data.mod_slots || 0)) : " ";
+		.replace("{fits}", listDisplay("fits", data.vehicle_class)) : " ";
 	setAttrs({
 		[prefix + "vweapon_damage_mdr"]:          data ? data.damage                                                           : " ",
 		[prefix + "vweapon_damage_display_mdr"]:  data ? (data.damage + (data.damage_type === "veil" ? " [V]" : ""))           : " ",

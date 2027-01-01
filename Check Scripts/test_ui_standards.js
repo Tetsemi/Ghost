@@ -8,7 +8,8 @@
  *      weapons   values shown as labels (the traits through traitLabelMap, every target, mount, shots note and fitting vehicle through a
  *                translation key), and its Traits / Effect bubble holding the weapon's details, never its name. Runs the apply function.
  *                A cell that can cut its text with an ellipsis opens its own bubble with the full text: the Target cell holds the targets,
- *                and no CSS rule cuts that bubble to one line (Kameron, 2027-01-01).
+ *                and no CSS rule cuts that bubble to one line (Kameron, 2027-01-01). The bubble shows no mod slots: no mod fits a vehicle
+ *                weapon, and Volume II gives mounted weapons Hardpoints instead (Kameron, 2027-01-01, item 63).
  *
  * Static: it reads the CSS text. measure_tooltip_bubbles.js and the checkbox render of Todo 195 check the drawn sizes in Chrome, outside
  * the gate.
@@ -70,7 +71,8 @@ for (const c of [ "mode", "mount", "shots", "target", "traits", "damage", "skill
 			const shown = [ store.vweapon_mount_display_mdr, store.vweapon_target_display_mdr, store.vweapon_traits_display_mdr, store.vweapon_shots_display_mdr ].join(" ");
 			check(`V5 ${k}: no data key shown`, !/_|undefined|-u\b/.test(shown) && !/\b[a-z]{3,}\b/.test(shown.replace(/\band\b|\bvehicle\b/g, "")), shown);
 			const eff = store.vweapon_effect_mdr || "";
-			check(`V6 ${k}: the bubble holds the details, not the name`, eff !== TR[d.name_key] && eff.includes("Traits:") && eff.includes("Mod slots:") && !/[{}]/.test(eff), eff);
+			check(`V6 ${k}: the bubble holds the details, not the name`, eff !== TR[d.name_key] && eff.includes("Traits:") && eff.includes("Fits:") && !/[{}]/.test(eff), eff);
+			check(`V9 ${k}: the bubble shows no mod slots, which no mod can use (item 63)`, !/Mod slots/i.test(eff), eff);
 			const tf = store.vweapon_target_full_mdr || "";
 			const full = (d.target_class || []).map((x) => TR[`vweapon_target_${x}-u`]).join(", ");
 			check(`V7 ${k}: the Target bubble holds the full targets`, tf.includes(full) && !/[{}]/.test(tf), tf);

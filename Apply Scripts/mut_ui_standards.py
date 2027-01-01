@@ -22,6 +22,7 @@ MUTANTS = [
 	("the targets back in the Traits bubble only", H, '[prefix + "vweapon_target_full_mdr"]:     data ? tr("vweapon_targets_full-u")', '[prefix + "vweapon_target_full_mdr"]:     data ? tr("vweapon_mount_any-u")', "V7"),
 	("the Target cell a plain span again", H, '											<div class="sheet-tooltip-bubble"><span name="attr_vweapon_target_full_mdr"></span></div>\n', '', "V8"),
 	("the Target span rule reaches the bubble", C, '.vweapon-target .sheet-skill-tooltip-preview span[name] { display: block;', '.vweapon-target span[name] { display: block;', "V8"),
+	("mod slots back in the bubble", J, '"Traits: {traits}. Fits: {fits}."', '"Traits: {traits}. Fits: {fits}. Mod slots: 1."', "V9"),
 	("the E column rule dropped", C, '.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-toggle       { flex: 0 0 24px; text-align: center; }\n', '', "C3"),
 ]
 bad = 0

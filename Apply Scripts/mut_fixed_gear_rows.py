@@ -18,7 +18,7 @@ MUTANTS = [
 	("a pending revision is not logged", H, '					if (logRows.length) logChange(logRows, { always: true });\n					if (section === "armor") recalcArmorTotals();', '					if (section === "armor") recalcArmorTotals();', "X16"),
 	("no guard for a missing setSectionOrder", H, 'if (typeof setSectionOrder === "function") setSectionOrder(', 'setSectionOrder(', "X21"),
 	("a static row count back in the table", H, '	bots:          { map: botsDataMap, ', '	bots:          { staticRows: 2, map: botsDataMap, ', "W1"),
-	("the armor totals read a fixed row again", H, '	getAttrs(["showracials"], (vals) => {', '	getAttrs(["showracials", "armor1_physical_mdr"], (vals) => {', "W4"),
+	("the armor totals read a fixed row again", H, '	getAttrs(["showracials", "ct_soak_physical_total", "ct_soak_physical_from"], (vals) => {', '	getAttrs(["showracials", "ct_soak_physical_total", "ct_soak_physical_from", "armor1_physical_mdr"], (vals) => {', "W4"),
 	("a fixed row back in the markup", H, '<fieldset class="repeating_clothinggear">', '<select name="attr_clothing1_preset"></select>\n\t\t\t\t\t\t<fieldset class="repeating_clothinggear">', "M1"),
 	("the Armor fixed-row CSS back", C, '.ui-dialog .tab-content .charsheet .sheet-armor-header .flex-row,\n', '.ui-dialog .tab-content .charsheet .sheet-armor-header .flex-row,\n.ui-dialog .tab-content .charsheet .sheet-armor-default .flex-row,\n', "M4"),
 ]

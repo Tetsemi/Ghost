@@ -115,7 +115,7 @@ eq("M3 a character that has rows is not given more", ids().length, 1);
 base();
 W.migrateMajorWoundRecords(() => W.recalcMajorWounds());
 eq("M4 no count, no rows", state(), [ "0", "0", 0 ]);
-check("M5 the migration runs before the on-open recount", /migrateMajorWoundRecords\(\(\) => recalcMajorWounds\(\)\);/.test(worker) && worker.indexOf("migrateMajorWoundRecords(() => recalcMajorWounds());") < worker.indexOf("\t\t\trecalcDiceModifier();"));
+check("M5 the migrations run before the on-open recount", /migrateMajorWoundRecords\(\(\) => migrateMajorWoundProtection\(\(\) => recalcMajorWounds\(\)\)\);/.test(worker) && worker.indexOf("migrateMajorWoundRecords(() => migrateMajorWoundProtection(() => recalcMajorWounds()));") < worker.indexOf("\t\t\trecalcDiceModifier();"));
 
 /* ── U. markup ────────────────────────────────────────────────────────── */
 const trk = markup.indexOf('<div class="sheet-tab-content sheet-tracker">');

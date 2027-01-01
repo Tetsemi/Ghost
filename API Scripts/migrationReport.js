@@ -441,6 +441,8 @@
 			} },
 		{ id: "major_wound_records", group: "convert", label: "Active Major Wounds count not yet turned into wound rows (migrateMajorWoundRecords)",
 			find: (a) => (num(a.major_wounds_active) > 0 && !Object.keys(a).some((n) => /^repeating_majorwounds_/.test(n)) ? [`${a.major_wounds_active}`] : []) },
+		{ id: "major_wound_protection", group: "convert", label: "Major Wound rows from before the P box (migrateMajorWoundProtection)",
+			find: (a) => (a.mw_protected_migrated === "1" ? [] : Object.keys(a).filter((n) => /^repeating_majorwounds_[^_]+_mw_type$/.test(n)).map((n) => n.split("_")[2])) },
 		{ id: "gear_revisions", group: "convert", label: "Gear item a rules update changed, not yet updated and logged (initGearPresets)",
 			find: (a) => gearRows(a).filter((row) => (row.sec.latest[row.key] || "") > row.rev).map((row) => row.key) },
 		{ id: "gear_moved", group: "convert", label: "Gear item a rules update moved to another section, not yet moved (initGearPresets)",

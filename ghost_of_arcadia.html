@@ -23030,9 +23030,10 @@
 										<span class="skill-label" data-i18n="armor_totals-u">Armor Totals</span>
 										<div class="sheet-tooltip-bubble">
 											<div class="tooltip-label" data-i18n="armor_totals-u">Armor Totals</div>
-											<span data-i18n="armor_total_physical_title-u">Total Physical (equipped only)</span>
+											<span data-i18n="armor_total_physical_title-u">Total Physical: equipped armor, Dermal Plating and natural Soak</span>
 											<span data-i18n="armor_total_arcane_title-u">Total Veil (equipped only)</span>
 											<span data-i18n="armor_layer_limited_title-u">One Underlayer and one Outerlayer, or one Full Body: only the best legal combination counts.</span>
+											<span name="attr_armor_total_physical_parts"></span>
 										</div>
 									</div>
 								</div>
@@ -25867,7 +25868,16 @@
 									<span class="skill-label" data-i18n="mw_col_roll-u">Roll</span>
 									<div class="sheet-tooltip-bubble">
 										<div class="tooltip-label" data-i18n="mw_col_roll-u">Roll</div>
-										<span data-i18n="mw_roll_help-u">The Severity Roll: d100, +20 if the hit's damage after protection and Temporary HP equalled your maximum HP, then any protective cyberware reduction. Leave it blank for a wound that needed no roll; it counts as Minor.</span>
+										<span data-i18n="mw_roll_help-u">The Severity Roll: d100, +20 if the hit's damage after protection and Temporary HP equalled your maximum HP. The P box takes off Protective Cyberware's 10. Leave it blank for a wound that needed no roll; it counts as Minor.</span>
+									</div>
+								</div>
+							</div>
+							<div class="flex-cell mw-protected">
+								<div class="sheet-skill-tooltip has-notes">
+									<span class="skill-label" data-i18n="mw_col_protected-u">P</span>
+									<div class="sheet-tooltip-bubble">
+										<div class="tooltip-label" data-i18n="mw_col_protected_title-u">Protective Cyberware</div>
+										<span data-i18n="mw_protected_help-u">Bone Lacing or Dermal Plating takes 10 off a Physical wound's Severity Roll, once, and nothing off a Veil wound's. Ticked on a new wound while you have either installed; untick it for a location the implant does not protect.</span>
 									</div>
 								</div>
 							</div>
@@ -25891,6 +25901,7 @@
 					<fieldset class="repeating_majorwounds">
 						<div class="flex-row sheet-mw-row">
 							<div class="flex-cell mw-roll"><input type="number" name="attr_mw_roll" min="1"/></div>
+							<div class="flex-cell mw-protected"><input type="hidden" name="attr_mw_protected_set" value=""/><input type="checkbox" name="attr_mw_protected" value="1"/></div>
 							<div class="flex-cell mw-severity"><input type="text" class="sheet-readonly" name="attr_mw_severity_display" readonly/></div>
 							<div class="flex-cell mw-location">
 								<select name="attr_mw_location">
@@ -69289,6 +69300,9 @@ const cyberAudioModDataMap = {
 };
 
 /* ── Internal Body Cyberware ────────────────────────────────────────── */
+/* protective: Protective Cyberware (Volume II Chapter 12): a Physical Major Wound at a protected location takes 10 off its Severity Roll,
+   once, the single best reduction, never against Veil damage (Todo 188; the wound row's P box). soak_physical: Physical Soak the
+   implant adds to the Armor Totals; a higher level replaces a lower, so the best one counts (Dermal Plating, Todo 188). */
 const internalCyberDataMap = {
 	anti_scan_shielding: {
 		name_key:         "cw_int_anti_scan_shielding-u",
@@ -69352,6 +69366,7 @@ const internalCyberDataMap = {
 		stat_bonus_key:   "cw_int_bone_lacing_arcanotech_bonus-u",
 		effect_short_key: "cw_int_bone_lacing_arcanotech_short-u",
 		effect_key:       "cw_int_bone_lacing_arcanotech_rules-u",
+		protective:       true,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
 	},
 	bone_lacing_duracore: {
@@ -69367,6 +69382,7 @@ const internalCyberDataMap = {
 		effect_short_key: "cw_int_bone_lacing_duracore_short-u",
 		effect_key:       "cw_int_bone_lacing_duracore_rules-u",
 		revisions:        [ { date: "2026-12-31", from: { cost: "15,000 Cr" } } ],
+		protective:       true,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
 	},
 	bone_lacing_titanium: {
@@ -69382,6 +69398,7 @@ const internalCyberDataMap = {
 		effect_short_key: "cw_int_bone_lacing_titanium_short-u",
 		effect_key:       "cw_int_bone_lacing_titanium_rules-u",
 		revisions:        [ { date: "2026-12-31", from: { cost: "35,000 Cr" } } ],
+		protective:       true,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
 	},
 	cybernetic_heart: {
@@ -69431,6 +69448,8 @@ const internalCyberDataMap = {
 		effect_short_key: "cw_int_dermal_plating_level_1_short-u",
 		effect_key:       "cw_int_dermal_plating_level_1_rules-u",
 		revisions:        [ { date: "2026-12-31", from: { cost: "15,000 Cr", hp_bonus: 5 } } ],
+		protective:       true,
+		soak_physical:    1,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
 	},
 	dermal_plating_level_2: {
@@ -69444,6 +69463,8 @@ const internalCyberDataMap = {
 		effect_short_key: "cw_int_dermal_plating_level_2_short-u",
 		effect_key:       "cw_int_dermal_plating_level_2_rules-u",
 		revisions:        [ { date: "2026-12-31", from: { cost: "40,000 Cr", hp_bonus: 10 } } ],
+		protective:       true,
+		soak_physical:    2,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
 	},
 	filtration_lung: {
@@ -74560,9 +74581,12 @@ const recalcArmorTotals = () => {
 	const piece = (layer, p, v) => ({ layer, p: parseInt(p, 10) || 0, v: parseInt(v, 10) || 0 });
 
 	/* every armor row is an added row (Todo 190): the fixed armor1_ and armor2_ rows moved into repeating_armorsmdr */
-	getAttrs(["showracials"], (vals) => {
+	getAttrs(["showracials", "ct_soak_physical_total", "ct_soak_physical_from"], (vals) => {
 		const racialBasePhysical =
 			String(vals.showracials || "").toLowerCase() === "khadra" ? 1 : 0;
+		/* Dermal Plating's Physical Soak joins the total, as Khadra's does (Kameron, 2027-01-01, Todo 188); the bubble names the parts,
+		   since some attacks count worn Soak only (Flechette, the Torchwall) */
+		const implantPhysical = parseInt(vals.ct_soak_physical_total, 10) || 0;
 		const pieces = [];
 		const readSection = (section, next) => {
 			getSectionIDs(section, (ids) => {
@@ -74579,8 +74603,12 @@ const recalcArmorTotals = () => {
 		};
 		readSection("repeating_armorsmdr", () => readSection("repeating_armormanual", () => {
 			const t = armorLayerTotals(pieces);
+			const parts = [ tr("armor_part_worn-u").replace("{n}", t.p) ];
+			if (implantPhysical) parts.push(`${String(vals.ct_soak_physical_from || "").trim()} +${implantPhysical}`);
+			if (racialBasePhysical) parts.push(`${tr("khadra-u")} +${racialBasePhysical}`);
 			setAttrs({
-				armor_total_physical: racialBasePhysical + t.p,
+				armor_total_physical: racialBasePhysical + implantPhysical + t.p,
+				armor_total_physical_parts: tr("armor_physical_parts-u").replace("{parts}", parts.join(", ")),
 				armor_total_arcane:   t.v,
 				armor_layer_note:     t.limited ? tr("armor_layer_limited-u") : " "
 			});
@@ -75689,8 +75717,9 @@ const initializeSheetOnOpen = (eventInfo) => {
 			initWeaponComputedAttrs();
 			initWeaponManualAttrs();
 			migrateStrainDoseCount();			/* one-time attr migration: the Strain Doses count (Todo 69) starts from the pips a player ticked by hand before it existed */
-			migrateMajorWoundRecords(() => recalcMajorWounds());	/* one-time attr migration (an old Active Major Wounds count becomes wound rows, Todo 70),
-										   then the on-open refresh of the rows' readouts, the count and Majorly Wounded, which the migration must precede */
+			migrateMajorWoundRecords(() => migrateMajorWoundProtection(() => recalcMajorWounds()));	/* one-time attr migrations (an old Active Major
+										   Wounds count becomes wound rows, Todo 70; the rows before the P box stay unticked, Todo 188), then the
+										   on-open refresh of the rows' readouts, the count and Majorly Wounded, which the migrations must precede */
 			recalcDiceModifier();				/* on-open refresh: dice_modifier_checkbox and the weapons' capped hits (Todo 102) are written only by change
 										   events, so weapon1 and the manual rows, whose stored computed hits nothing rewrites on open, would
 										   keep a capped hit of 0 until a control was touched */
@@ -77615,6 +77644,8 @@ const recalcCyberwareBonuses = () => {
 	let armSlots       = 0;  // arm slots filled by full cyberarms (max 2; "both" = 2)
 	let armStrSum      = 0;  // sum of effective limb_str across filled slots
 	let enhancedSlots  = 0;  // arm slots with a Strength Enhancer installed
+	let soakBest       = null; // the installed implant with the most Physical Soak: higher levels replace lower, so only it counts (Todo 188)
+	let protective     = false; // any Protective Cyberware installed (Todo 188)
 	let pending        = 2;
 
 	const accumulateUnarmed = (raw) => {
@@ -77659,12 +77690,16 @@ const recalcCyberwareBonuses = () => {
 			ct_hp_bonus_total:      hpTotal,
 			ct_unarmed_bonus_total: unarmedFlat,
 			ct_unarmed_bonus_expr:  combined,
+			ct_soak_physical_total: soakBest ? soakBest.soak_physical : 0,
+			ct_soak_physical_from:  soakBest ? tr(soakBest.name_key) : " ",
+			ct_protective:          protective ? "1" : "0",
 		});
 		STAT_LIMIT_KEYS.forEach(stat => {
 			update[`ct_${stat}_bonus_total`] = mods[stat];
 			update[`${stat}_augmented_css`]  = (augmented[stat] !== undefined ? augmented[stat] : mods[stat] !== 0) ? "1" : "0";
 		});
 		setAttrs(update, () => {
+			recalcArmorTotals();	/* the Armor Totals add the implant's Physical Soak (Todo 188) */
 			getAttrs(STAT_LIMIT_KEYS.map(stat => `${stat}_base`), (v) => {
 				const totals = {};
 				STAT_LIMIT_KEYS.forEach(stat => {
@@ -77692,9 +77727,13 @@ const recalcCyberwareBonuses = () => {
 				`repeating_internal_${id}_int_hp_bonus`,
 				`repeating_internal_${id}_int_str_bonus`,
 				`repeating_internal_${id}_int_unarmed_bonus`,
+				`repeating_internal_${id}_int_preset`,
 			]));
 			getAttrs(keys, (rows) => {
 				ids.forEach(id => {
+					const entry = internalCyberDataMap[rows[`repeating_internal_${id}_int_preset`]];
+					if (entry && entry.protective) protective = true;
+					if (entry && entry.soak_physical && (!soakBest || entry.soak_physical > soakBest.soak_physical)) soakBest = entry;
 					hpTotal        += parseInt(rows[`repeating_internal_${id}_int_hp_bonus`],  10) || 0;
 					internalStrSum += parseInt(rows[`repeating_internal_${id}_int_str_bonus`], 10) || 0;
 					accumulateUnarmed(rows[`repeating_internal_${id}_int_unarmed_bonus`]);
@@ -82493,6 +82532,14 @@ const mwSeverity = (roll) => {
 	return bands.find((b) => r <= b.max) || bands[bands.length - 1];
 };
 
+/* The Severity Roll a row counts: the entered roll, less Protective Cyberware's 10 when its P box is ticked on a Physical wound
+   (Volume II Chapter 12, Todo 188; never below Minor, and a blank roll stays blank). */
+const mwEffectiveRoll = (roll, type, protectedBox) => {
+	const r = parseInt(roll, 10);
+	if (!Number.isFinite(r)) return roll;
+	return protectedBox === "1" && type !== "veil" ? r - 10 : r;
+};
+
 /* A row's readouts from its roll and location: Severity, the recovery tracks, and the Crippled condition with its effects
    (Catastrophic or Total Destruction only, so a blank roll never cripples). */
 const majorWoundRowAttrs = (prefix, roll, location, bioknit) => {
@@ -82515,10 +82562,22 @@ const majorWoundRowAttrs = (prefix, roll, location, bioknit) => {
 const recalcMajorWounds = (done) => {
 	dbgStart("recalcMajorWounds");
 	getSectionIDs("repeating_majorwounds", (ids) => {
-		const keys = ids.flatMap((id) => [ `repeating_majorwounds_${id}_mw_roll`, `repeating_majorwounds_${id}_mw_location`, `repeating_majorwounds_${id}_mw_bioknit` ]).concat([ "major_wounds_active", "major_wounds_checkbox" ]);
+		const keys = ids.flatMap((id) => [ "mw_roll", "mw_location", "mw_bioknit", "mw_type", "mw_protected", "mw_protected_set" ].map((f) => `repeating_majorwounds_${id}_${f}`))
+			.concat([ "major_wounds_active", "major_wounds_checkbox", "ct_protective" ]);
 		getAttrs(keys, (v) => {
 			const out = {};
-			ids.forEach((id) => Object.assign(out, majorWoundRowAttrs(`repeating_majorwounds_${id}_`, v[`repeating_majorwounds_${id}_mw_roll`], v[`repeating_majorwounds_${id}_mw_location`], v[`repeating_majorwounds_${id}_mw_bioknit`])));
+			ids.forEach((id) => {
+				const p = `repeating_majorwounds_${id}_`;
+				let box = v[`${p}mw_protected`];
+				/* a row added with +Add (which fires nothing) has its P box decided when its roll is first entered: ticked while Protective
+				   Cyberware is installed, on a Physical wound; after that the player's tick stands (Todo 188) */
+				if (v[`${p}mw_protected_set`] !== "1" && String(v[`${p}mw_roll`] || "").trim() !== "") {
+					box = v.ct_protective === "1" && v[`${p}mw_type`] !== "veil" ? "1" : "0";
+					out[`${p}mw_protected`] = box;
+					out[`${p}mw_protected_set`] = "1";
+				}
+				Object.assign(out, majorWoundRowAttrs(p, mwEffectiveRoll(v[`${p}mw_roll`], v[`${p}mw_type`], box), v[`${p}mw_location`], v[`${p}mw_bioknit`]));
+			});
 			const want = ids.length > 0 ? "1" : "0";
 			const changed = (parseInt(v.major_wounds_active, 10) || 0) !== ids.length || want !== (v.major_wounds_checkbox === "1" ? "1" : "0");
 			out.major_wounds_active = String(ids.length);
@@ -82548,10 +82607,30 @@ const migrateMajorWoundRecords = (done) => {
 	});
 };
 
+/* One-time migration (Todo 188, ruled by Kameron 2027-01-01): a wound recorded before the P box existed keeps its Severity, so its box
+   stays unticked and is marked decided (its roll may already have had the reduction taken off by hand); mw_protected_migrated stamps the
+   character so a row added later is decided on its own. */
+const migrateMajorWoundProtection = (done) => {
+	dbgStart("migrateMajorWoundProtection");
+	getAttrs([ "mw_protected_migrated" ], (s) => {
+		if (s.mw_protected_migrated === "1") { if (typeof done === "function") done(); return; }
+		getSectionIDs("repeating_majorwounds", (ids) => {
+			const out = { mw_protected_migrated: "1" };
+			ids.forEach((id) => { out[`repeating_majorwounds_${id}_mw_protected`] = "0"; out[`repeating_majorwounds_${id}_mw_protected_set`] = "1"; });
+			dbgValue("migrateMajorWoundProtection", "rows kept unprotected", ids.length);
+			setAttrs(out, { silent: true }, () => { if (typeof done === "function") done(); });
+		});
+	});
+};
+
 /* The Major Wounds button adds a blank wound row (Todo 70); Healed removes it. */
 on("clicked:major_wounds", (event) => {
 	dbgWatch("clicked:major_wounds", event);
-	setAttrs({ [`repeating_majorwounds_${generateRowID()}_mw_type`]: "physical" }, { silent: true }, () => recalcMajorWounds());
+	/* a new wound's P box starts ticked while Protective Cyberware is installed (Todo 188) */
+	getAttrs([ "ct_protective" ], (v) => {
+		const p = `repeating_majorwounds_${generateRowID()}_`;
+		setAttrs({ [`${p}mw_type`]: "physical", [`${p}mw_protected`]: v.ct_protective === "1" ? "1" : "0", [`${p}mw_protected_set`]: "1" }, { silent: true }, () => recalcMajorWounds());
+	});
 });
 
 on("clicked:repeating_majorwounds:mw-heal", (eventInfo) => {
@@ -82566,6 +82645,12 @@ on("clicked:repeating_majorwounds:mw-heal", (eventInfo) => {
 /* Any edit to a wound row (or a row added with +Add, at its first edit) and any removal recounts and refreshes the rows. */
 on("change:repeating_majorwounds remove:repeating_majorwounds", (eventInfo) => {
 	dbgWatch("change:repeating_majorwounds remove:repeating_majorwounds", eventInfo);
+	/* the player's own P tick stands: it is never decided again when the roll is entered (Todo 188) */
+	const src = String((eventInfo && eventInfo.sourceAttribute) || "");
+	if (eventInfo && eventInfo.sourceType === "player" && /_mw_protected$/.test(src)) {
+		setAttrs({ [src.replace(/_mw_protected$/, "_mw_protected_set")]: "1" }, { silent: true }, () => recalcMajorWounds());
+		return;
+	}
 	recalcMajorWounds();
 });
 
@@ -82926,12 +83011,12 @@ on("clicked:repeating_medtechgear:medtech-use", (eventInfo) => {
 		   (mw_bioknit), which the row shows in its Recovery text until its B box is cleared. With no such wound nothing is spent. ── */
 		if (entry.major_wound_bonus && !isOther) {
 			getSectionIDs("repeating_majorwounds", (ids) => {
-				const keys = ids.flatMap((id) => [ "mw_roll", "mw_location", "mw_bioknit" ].map((f) => `repeating_majorwounds_${id}_${f}`));
+				const keys = ids.flatMap((id) => [ "mw_roll", "mw_location", "mw_bioknit", "mw_type", "mw_protected" ].map((f) => `repeating_majorwounds_${id}_${f}`));
 				getAttrs(keys, (w) => {
 					const open = ids.filter((id) => w[`repeating_majorwounds_${id}_mw_bioknit`] !== "1").map((id) => {
 						const loc = majorWoundDataMap.locations[w[`repeating_majorwounds_${id}_mw_location`]];
 						const where = tr(loc ? loc.label : "mw_loc_unset-u");
-						return { id, label: `${where} (${tr(mwSeverity(w[`repeating_majorwounds_${id}_mw_roll`]).label)})`.replace(/[|,{}]/g, " ") };
+						return { id, label: `${where} (${tr(mwSeverity(mwEffectiveRoll(w[`repeating_majorwounds_${id}_mw_roll`], w[`repeating_majorwounds_${id}_mw_type`], w[`repeating_majorwounds_${id}_mw_protected`])).label)})`.replace(/[|,{}]/g, " ") };
 					});
 					if (!open.length) {
 						const why = ids.length ? "gear_note_wound_all_marked-u" : "gear_note_wound_none-u";

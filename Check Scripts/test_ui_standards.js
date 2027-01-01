@@ -10,6 +10,10 @@
  *                A cell that can cut its text with an ellipsis opens its own bubble with the full text: the Target cell holds the targets,
  *                and no CSS rule cuts that bubble to one line (Kameron, 2027-01-01). The bubble shows no mod slots: no mod fits a vehicle
  *                weapon, and Volume II gives mounted weapons Hardpoints instead (Kameron, 2027-01-01, item 63).
+ *   E  effect    a Gear Effect cell shows a short summary and its bubble the full text (Kameron, 2027-01-01, Todo 193): every entry of the
+ *      cells     15 Gear sections with an Effect cell has an effect_short_key that resolves, differs from its full text and is shorter; the
+ *                preset fields write the summary to the cell's attr and the full text to the bubble's; every preview span names the summary
+ *                attr and every bubble the full one. measure_effect_summaries.js checks in Chrome that each summary fits its cell.
  *
  * Static: it reads the CSS text. measure_tooltip_bubbles.js and the checkbox render of Todo 195 check the drawn sizes in Chrome, outside
  * the gate.
@@ -40,6 +44,40 @@ check("C4 no other Cybertech checkbox size", !/\.sheet-cybertech input\.ct-mod-c
 /* ── B. bubbles ── */
 const vw = rule(".vweapon-traits .sheet-tooltip-bubble {");
 check("B1 the vehicle weapon bubble opens from the right edge", vw && /left: auto;/.test(vw.body) && /right: 0;/.test(vw.body));
+
+/* ── E. Gear Effect cells: a summary in the cell, the full text in the bubble ── */
+{
+	const SECTIONS = [ "arcanesupply", "bots", "bypass", "clothing", "comms", "disguise", "drones", "entertainment", "medtech", "omnidevice", "pharma", "strain", "surveillance", "survival", "utility" ];
+	const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+	Object.assign(globalThis, { on() {}, getAttrs: (k, cb) => cb({}), setAttrs: () => {}, getSectionIDs: (s, cb) => cb([]), getTranslationByKey: (k) => TR[k] });
+	const log = console.log; console.log = () => {};
+	let G = null;
+	try { G = new Function(worker + "\nreturn { gearPresetSections };")().gearPresetSections; } finally { console.log = log; }
+	const attrOf = (s, kind) => (s === "medtech" || s === "strain" || s === "pharma")
+		? (kind === "preview" ? `${s}_effect_preview_mdr` : (s === "pharma" ? "pharma_effect_full_mdr" : `${s}_effect_mdr`))
+		: (kind === "preview" ? `${s}_effect_preview` : `${s}_effect`);
+	for (const s of SECTIONS) {
+		const g = G && G[s];
+		check(`E1 ${s} is a Gear preset section`, !!g);
+		if (!g) continue;
+		for (const [k, e] of Object.entries(g.map)) {
+			const full = TR[e.effect_key], short = TR[e.effect_short_key];
+			check(`E1 ${s} ${k}: a summary (effect_short_key) in translation.json`, !!short, e.effect_short_key);
+			if (!short) continue;
+			check(`E1 ${s} ${k}: the summary is not the full text and is shorter`, short !== full && short.length < full.length, short);
+			const f = g.fields(e);
+			check(`E2 ${s} ${k}: the cell gets the summary`, f[attrOf(s, "preview")] === short, f[attrOf(s, "preview")]);
+			check(`E2 ${s} ${k}: the bubble gets the full text`, f[attrOf(s, "full")] === full, f[attrOf(s, "full")]);
+		}
+		const empty = g.fields(null);
+		check(`E2 ${s}: a cleared row blanks the cell`, empty[attrOf(s, "preview")] === " ");
+		const cells = [ ...html.matchAll(new RegExp(`<div class="${s}-effect-preview"><span name="attr_([a-z0-9_]+)"></span></div>`, "g")) ].map((m) => m[1]);
+		check(`E3 ${s}: every Effect preview shows the summary`, cells.length > 0 && cells.every((a) => /_effect_preview(_mdr)?$/.test(a)), cells.join(", "));
+		const bubbles = [ ...html.matchAll(new RegExp(`<div class="${s}-effect-preview">[\\s\\S]*?<div class="sheet-tooltip-bubble">([\\s\\S]*?)</div>\\s*</div>`, "g")) ]
+			.map((m) => (m[1].match(/<span name="attr_([a-z0-9_]+)">/) || [])[1]);
+		check(`E4 ${s}: every Effect bubble shows the full text`, bubbles.length === cells.length && bubbles.every((a) => a && !/_preview/.test(a) && a.replace(/[0-9]/, "") === attrOf(s, "full")), bubbles.join(", "));
+	}
+}
 
 /* ── V. the vehicle weapon row ── */
 {
@@ -82,4 +120,4 @@ for (const c of [ "mode", "mount", "shots", "target", "traits", "damage", "skill
 }
 
 if (fails.length) { console.log(`FAIL - ${fails.length}:`); fails.forEach((f) => console.log(`   ${f}`)); process.exit(1); }
-console.log("PASS — UI standards: the Cybertech checkboxes at the 13px box in their 24px column, the vehicle weapon bubble on the sheet, the vehicle weapon row at the sheet's text size with labels and details");
+console.log("PASS — UI standards: the Cybertech checkboxes at the 13px box in their 24px column, the vehicle weapon bubble on the sheet, the vehicle weapon row at the sheet's text size with labels and details, every Gear Effect cell a summary with the full text in its bubble");

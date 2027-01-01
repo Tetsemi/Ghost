@@ -90,7 +90,8 @@ If the section references a skill, store the **skillDataMap key** (e.g. `"drive_
      name_key   — i18n key for display name
      cost       — credit cost (number)
      rarity     — "common" | "permit" | "restricted" | "illegal"
-     effect_key — i18n key for effect description
+     effect_key — i18n key for effect description (the full text, shown in the Effect bubble)
+     effect_short_key — i18n key for a one-sentence summary, shown in the Effect cell (Todo 193)
    ══════════════════════════════════════════════════════ */
 const SECTIONDataMap = {
 	item_key: {
@@ -98,6 +99,7 @@ const SECTIONDataMap = {
 		cost:       0,
 		rarity:     "common",
 		effect_key: "SECTION_item_key_effect-u",
+		effect_short_key: "SECTION_item_key_short-u",
 		source: { doc: "field_reference-u", version: "3.YYMMDD",
 		          date: "YYYY-MM-DD", section: "SECTION_source-u" },
 	},
@@ -199,7 +201,7 @@ Add the new section inside the `sheet-gear` tab div, after the closing `</div>` 
 ```html
 <div class="flex-cell SECTION-effect">
     <div class="sheet-skill-tooltip has-notes">
-        <div class="sheet-skill-tooltip-preview"><span name="attr_SECTION_effect"></span></div>
+        <div class="sheet-skill-tooltip-preview"><span name="attr_SECTION_effect_preview"></span></div>
         <div class="sheet-tooltip-bubble"><span name="attr_SECTION_effect"></span></div>
     </div>
 </div>
@@ -207,7 +209,7 @@ Add the new section inside the `sheet-gear` tab div, after the closing `</div>` 
 
 **Critical:** `sheet-tooltip-bubble` — not `sheet-skill-tooltip-bubble`. The wrong class has no CSS hover rule and the bubble never appears.
 
-The preview and the bubble show the same attr, `attr_SECTION_effect`, which holds the **full effect text** from `tr(entry.effect_key)` (the `effect` field, Step 5). CSS handles visual clipping of the preview. Never truncate in JS.
+The cell shows `attr_SECTION_effect_preview`, the entry's **one-sentence summary** from `effect_short_key`, and the bubble `attr_SECTION_effect`, the **full effect text** from `effect_key` (Kameron, 2027-01-01, Todo 193: never the same text in both). `gearEffectPreview(entry)` writes the summary, falling back to the full text for an entry with none. Write a summary that fits the cell (`Check Scripts/measure_effect_summaries.js` measures them) and says what the item does; the row's other columns already show uses, bonus and cost. CSS handles visual clipping. Never truncate in JS.
 
 ### Val+Roll cell HTML
 
@@ -324,6 +326,7 @@ One function returns every attr the preset owns, as attr name (as on a repeating
 /* The fields most sections need: the effect text, the rarity letter and the price (already in the sheet). */
 const gearEffectFields = (key) => (entry) => ({
 	[key + "_effect"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",
+	[key + "_effect_preview"]: gearEffectPreview(entry),
 	[key + "_rarity"]: entry ? tr(rarityAbbrevKey[entry.rarity] || "") : " ",
 	[key + "_price"]:  gearPriceText(entry),
 });
@@ -461,10 +464,11 @@ registerSECTIONManualWatchers();
 
 - [ ] `translation.json` — all name keys added and alphabetised
 - [ ] `translation.json` — all effect keys added and alphabetised
+- [ ] `translation.json` — a summary (`<item>_short-u`) for every item, shorter than its effect text, fitting the cell (`measure_effect_summaries.js`)
 - [ ] `translation.json` — section label, preset, placeholder, equipped, effect header keys added
 - [ ] `translation.json` — any display strings used in apply function (condition labels, speed, category, fallbacks) added
 - [ ] `translation.json` — do NOT add `rarity-u` or `rarity_abbrev_*-u` (already in codebase)
-- [ ] HTML data map — all entries have `name_key`, `effect_key`, `cost`, `rarity`, `source`
+- [ ] HTML data map — all entries have `name_key`, `effect_key`, `effect_short_key`, `cost`, `rarity`, `source`
 - [ ] HTML data map — `rarity` value is exactly `"common"`, `"permit"`, `"restricted"`, or `"illegal"`
 - [ ] HTML data map — `skill` field holds skillDataMap key, not sheet attr name
 - [ ] HTML data map — entries alphabetised within the map

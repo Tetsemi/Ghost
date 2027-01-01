@@ -23,6 +23,12 @@ MUTANTS = [
 	("the Target cell a plain span again", H, '											<div class="sheet-tooltip-bubble"><span name="attr_vweapon_target_full_mdr"></span></div>\n', '', "V8"),
 	("the Target span rule reaches the bubble", C, '.vweapon-target .sheet-skill-tooltip-preview span[name] { display: block;', '.vweapon-target span[name] { display: block;', "V8"),
 	("mod slots back in the bubble", J, '"Traits: {traits}. Fits: {fits}."', '"Traits: {traits}. Fits: {fits}. Mod slots: 1."', "V9"),
+	("a Gear cell back to the full text", H, '<div class="clothing-effect-preview"><span name="attr_clothing_effect_preview"></span></div>', '<div class="clothing-effect-preview"><span name="attr_clothing_effect"></span></div>', "E3"),
+	("a Gear bubble shows the summary", H, '<div class="sheet-tooltip-bubble"><span name="attr_medtech_effect_mdr"></span></div>', '<div class="sheet-tooltip-bubble"><span name="attr_medtech_effect_preview_mdr"></span></div>', "E4"),
+	("the shared fields write the full text to the cell", H, '	[key + "_effect_preview"]: gearEffectPreview(entry),', '	[key + "_effect_preview"]: entry && entry.effect_key ? tr(entry.effect_key) : " ",', "E2"),
+	("MedTech's cell back to the full text", H, '				medtech_effect_preview_mdr: gearEffectPreview(entry),', '				medtech_effect_preview_mdr: effectFull,', "E2"),
+	("an entry without a summary", H, '		effect_short_key:  "gear_quickpatch_short-u",\n', '', "E1"),
+	("a summary equal to its full text", J, '"gear_nanoclot_injector_short-u": "Ends Bleeding at once."', '"gear_nanoclot_injector_short-u": "Ends Bleeding at once, no roll. No HP, no Healing Saturation; does not end Poisoned, Burning or other ongoing damage. Single use."', "E1"),
 	("the E column rule dropped", C, '.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-toggle       { flex: 0 0 24px; text-align: center; }\n', '', "C3"),
 ]
 bad = 0

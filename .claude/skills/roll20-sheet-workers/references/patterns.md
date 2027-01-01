@@ -30,6 +30,8 @@ getSectionIDs("repeating_section", (ids) => {
 
 `getSectionIDs` returns creation order. For anything that depends on what the player sees (running totals, numbering), read `_reporder_repeating_section`, use its order, and append the IDs it does not list.
 
+To set the order rows show in, call `setSectionOrder("section", ids)`: the section name without `repeating_`, the ids lowercased, and the whole order (the rows to move, then `_reporder`'s ids, then the rest of `getSectionIDs`). The Sheet Worker Scripts wiki page documents reading `_reporder` only, and forum reports from earlier years describe `setSectionOrder` glitching, but GoA's sandbox test of 2027-01-01 (Todo 190, `migrateFixedGearRows`) showed it working: two rows created in a migration showed first, above the existing rows, in the order given. Call it from a worker callback, where the character is active, and guard it with `typeof setSectionOrder === "function"` in case Roll20 drops it. The wiki's only other way is to rebuild every row in the order wanted, copying each row's fields to a new row.
+
 ## Presets: one map owns the attrs
 
 A preset select calls an apply function that reads the DataMap entry and writes the row. Every path that resets the row (deselect, a filter change, a migration) must clear exactly the attrs the apply path writes. Subsets kept by hand drift: an apply path writing 50 attrs with a clear covering 15 leaves rows half filled and still rolling the discarded item.

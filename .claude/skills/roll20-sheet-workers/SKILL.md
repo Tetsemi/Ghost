@@ -28,6 +28,7 @@ description: "Use when writing or debugging Roll20 character sheet workers, incl
 
 ## Repeating sections
 - `getSectionIDs` is creation order. For running totals use `_reporder_repeating_<section>` and append unlisted IDs.
+- To change the order rows show in, call `setSectionOrder("<section>", ids)` (no `repeating_` prefix, ids lowercased, the whole order). It is not on the wiki; confirmed in the sandbox 2027-01-01. Guard it with `typeof setSectionOrder === "function"`.
 - Attribute names are lowercase.
 - A new section that parallels an old one needs every watcher and aggregate for the old one audited.
 - Parameterise parallel functions by section; do not copy them.

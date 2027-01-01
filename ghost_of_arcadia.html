@@ -35948,7 +35948,7 @@
 											<span class="skill-label" data-i18n="ent_chip_label-u">Chip</span>
 											<div class="sheet-tooltip-bubble">
 												<div class="tooltip-label" data-i18n="ent_chip_title-u">Neural Imprint</div>
-												<span data-i18n="ent_chip_help-u">Use spends one of the chip's 3 uses and keeps it active for the Scene. A SkillChip or Combat Sim Chip adds its bonus to the Skill picked here, never above 60%; a Lang-Chip's card gives its Language rating. The Skill Rig runs one active chip at Level 1 and two at Level 2. Clear Scene, Clear Session and Full Rest end every chip.</span>
+												<span data-i18n="ent_chip_help-u">Use spends one of the chip's 3 uses and keeps it active for the Scene. A SkillChip or Combat Sim Chip adds its bonus to the Skill picked here, never above 60%; a Lang-Chip's card gives its Language rating. A chip needs a Skill Rig of its Level, which works only with a Neural Link and a Chip Socket. The Skill Rig runs one active chip at Level 1 and two at Level 2, and the Chip Socket holds as many as its Level. Clear Scene, Clear Session and Full Rest end every chip.</span>
 											</div>
 										</div>
 									</div>
@@ -36078,7 +36078,7 @@
 											<span class="skill-label" data-i18n="ent_chip_label-u">Chip</span>
 											<div class="sheet-tooltip-bubble">
 												<div class="tooltip-label" data-i18n="ent_chip_title-u">Neural Imprint</div>
-												<span data-i18n="ent_chip_help-u">Use spends one of the chip's 3 uses and keeps it active for the Scene. A SkillChip or Combat Sim Chip adds its bonus to the Skill picked here, never above 60%; a Lang-Chip's card gives its Language rating. The Skill Rig runs one active chip at Level 1 and two at Level 2. Clear Scene, Clear Session and Full Rest end every chip.</span>
+												<span data-i18n="ent_chip_help-u">Use spends one of the chip's 3 uses and keeps it active for the Scene. A SkillChip or Combat Sim Chip adds its bonus to the Skill picked here, never above 60%; a Lang-Chip's card gives its Language rating. A chip needs a Skill Rig of its Level, which works only with a Neural Link and a Chip Socket. The Skill Rig runs one active chip at Level 1 and two at Level 2, and the Chip Socket holds as many as its Level. Clear Scene, Clear Session and Full Rest end every chip.</span>
 											</div>
 										</div>
 									</div>
@@ -36211,7 +36211,7 @@
 											<span class="skill-label" data-i18n="ent_chip_label-u">Chip</span>
 											<div class="sheet-tooltip-bubble">
 												<div class="tooltip-label" data-i18n="ent_chip_title-u">Neural Imprint</div>
-												<span data-i18n="ent_chip_help-u">Use spends one of the chip's 3 uses and keeps it active for the Scene. A SkillChip or Combat Sim Chip adds its bonus to the Skill picked here, never above 60%; a Lang-Chip's card gives its Language rating. The Skill Rig runs one active chip at Level 1 and two at Level 2. Clear Scene, Clear Session and Full Rest end every chip.</span>
+												<span data-i18n="ent_chip_help-u">Use spends one of the chip's 3 uses and keeps it active for the Scene. A SkillChip or Combat Sim Chip adds its bonus to the Skill picked here, never above 60%; a Lang-Chip's card gives its Language rating. A chip needs a Skill Rig of its Level, which works only with a Neural Link and a Chip Socket. The Skill Rig runs one active chip at Level 1 and two at Level 2, and the Chip Socket holds as many as its Level. Clear Scene, Clear Session and Full Rest end every chip.</span>
 											</div>
 										</div>
 									</div>
@@ -75388,6 +75388,8 @@ const recalcCtVitalityTotal = () => {
 	let neuralwareSlots = 0;	/* legacy manual rows (repeating_ct), which may include the Neural Link */
 	let presetSlots     = 0;	/* repeating_neuralware preset rows */
 	let skillRigLevel   = 0;
+	let chipSocketLevel = 0;
+	let hasNeuralLink   = false;
 	let hasNeuralware   = false;
 	let pending         = 4; // four getSectionIDs calls; static attrs read inline
 
@@ -75410,7 +75412,11 @@ const recalcCtVitalityTotal = () => {
 				ct_neuralware_slots_used: slots,
 				ct_neuralware_slots_max:  5,
 				ct_neuralware_slots_over: slots > 5 ? "1" : "0",	/* warning only: a Volume II move can put a character over (Todo 62) */
-				skill_rig_level:          String(skillRigLevel),
+				/* the Skill Rig works only with a Neural Link and a Chip Socket installed (its prerequisites; Kameron, 2026-12-31, Todo 67):
+				   skill_rig_installed is the Rig fitted, skill_rig_level the Rig that works, chip_socket_level the chips the Socket holds */
+				skill_rig_installed:      String(skillRigLevel),
+				skill_rig_level:          String(hasNeuralLink && chipSocketLevel > 0 ? skillRigLevel : 0),
+				chip_socket_level:        String(hasNeuralLink ? chipSocketLevel : 0),
 				ct_vitality_total:        total,
 				ct_vitality_over:         total > natPow ? "1" : "0",	/* warning only: the sheet blocks nothing (Kameron, 2026-12-24) */
 				vitality:                 Math.max(0, ipow - total),
@@ -75464,8 +75470,12 @@ const recalcCtVitalityTotal = () => {
 				   undercounted every character with preset Neuralware by one) */
 				presetSlots += s;
 				/* the installed Skill Rig, for the Neural Imprint chips (Todo 67) */
-				const rig = (rows[`repeating_neuralware_${id}_neu_preset`] || "").match(/^skill_rig_level_(\d)$/);
+				const neuPreset = rows[`repeating_neuralware_${id}_neu_preset`] || "";
+				const rig    = neuPreset.match(/^skill_rig_level_(\d)$/);
+				const socket = neuPreset.match(/^chip_socket_level_(\d)$/);
 				if (rig) skillRigLevel = Math.max(skillRigLevel, toNum(rig[1]));
+				if (socket) chipSocketLevel = Math.max(chipSocketLevel, toNum(socket[1]));
+				if (neuPreset === "neural_link") hasNeuralLink = true;
 			});
 			done();
 		});
@@ -83829,32 +83839,37 @@ const endChips = () => {
 	});
 };
 const chipUse = (clicked) => {
-	readChipRows(["name", "skill_rig_level"], (rows, v) => {
-		/* the click's row id is lowercased; the attrs were read under getSectionIDs' ids, so take the row's own id */
+	readChipRows(["name", "skill_rig_level", "skill_rig_installed", "chip_socket_level"], (rows, v) => {
+		/* match the row id without regard to case (Roll20's change events lowercase it); the attrs were read under getSectionIDs' ids */
 		const row = clicked.n ? clicked : rows.find((r) => r.id && r.id.toLowerCase() === String(clicked.id).toLowerCase());
 		if (!row) { dbgTrace("chipUse", `no row ${clicked.id}`); return; }
 		const entry = entertainmentDataMap[v[chipAttr(row, "preset")]];
 		if (!entry || !entry.chip) { dbgTrace("chipUse", `${chipAttr(row, "preset")} is not a chip`); return; }
 		const name = tr(entry.name_key);
-		const refuse = (key, n) => startRoll(gearUseCard(name, `{{norolled=1}} {{result=${tr(key).replace("{n}", n)}}}`), (r) => finishRoll(r.rollId));
+		const refuse = (key, n) => (dbgValue("chipUse", "refused", chipAttr(row, "preset"), key), startRoll(gearUseCard(name, `{{norolled=1}} {{result=${tr(key).replace("{n}", n)}}}`), (r) => finishRoll(r.rollId)));
 		if (v[chipAttr(row, "chip_on")] === "1") return refuse("ent_chip_already_on-u");
 		const prefix = row.n ? `entertainment${row.n}` : "entertainment";
 		const p = row.n ? "" : `repeating_entertainmentgear_${row.id}_`;
 		if (toNum(v[p + prefix + "_qty"]) <= 0) return refuse("gear_note_none_left-u");
 		const skill = entry.chip === "lang" ? "" : chipRowSkill(row, v, entry.chip);
 		if (entry.chip !== "lang" && !skill) return refuse("ent_chip_pick_skill-u");
+		/* a chip needs a working Skill Rig of its Level (Kameron, 2026-12-31): a fitted Rig without a Neural Link and a Chip Socket does not
+		   work. The active chips are limited by the Rig (1, or 2 at Level 2) and by the Chip Socket's Level (1 to 3), whichever is lower. */
 		const rig = toNum(v.skill_rig_level);
-		const limit = rig >= 2 ? 2 : 1;
+		const need = entry.skill_rig_level || 0;
+		if (rig < need) return refuse(toNum(v.skill_rig_installed) >= need ? "ent_chip_rig_prereq-u" : "ent_chip_rig_note-u", need);
+		const socket = toNum(v.chip_socket_level);
+		const rigLimit = rig >= 2 ? 2 : 1;
+		const limit = Math.min(rigLimit, socket);
 		const active = rows.filter((r) => v[chipAttr(r, "chip_on")] === "1" && (entertainmentDataMap[v[chipAttr(r, "preset")]] || {}).chip).length;
-		if (active >= limit) return refuse("ent_chip_limit-u", limit);
+		if (active >= limit) return refuse(socket < rigLimit ? "ent_chip_socket_limit-u" : "ent_chip_limit-u", limit);
 		const spend = gearUseConsumption(p, prefix, v, entry.uses);
 		const spent = gearSpendRows(p, prefix, v, entry.uses);
 		const note = entry.chip === "lang"
 			? tr("ent_chip_lang_note-u").replace("{n}", entry.lang_rating)
 			: tr("ent_chip_skill_note-u").replace("{b}", entry.skill_bonus_pct).replace("{s}", tr(skillDataMap[skill].label)).replace("{c}", CHIP_SKILL_CAP);
-		const rigNote = rig < (entry.skill_rig_level || 0) ? ` ${tr("ent_chip_rig_note-u").replace("{n}", entry.skill_rig_level)}` : "";
 		dbgValue("chipUse", "activated", chipAttr(row, "chip_on"), skill || "language", `active ${active + 1} of ${limit}`);
-		startRoll(gearUseCard(name, `{{norolled=1}}${spent} {{result=${note}${rigNote}}}`), (r) => {
+		startRoll(gearUseCard(name, `{{norolled=1}}${spent} {{result=${note}}}`), (r) => {
 			finishRoll(r.rollId);
 			setAttrs(Object.assign({}, spend, { [chipAttr(row, "chip_on")]: "1" }), { silent: true }, () => recalcChipBonuses());
 		});
@@ -83863,7 +83878,7 @@ const chipUse = (clicked) => {
 on("clicked:ent1-use clicked:ent2-use clicked:repeating_entertainmentgear:ent-use", (eventInfo) => {
 	dbgWatch("clicked:ent1-use …", eventInfo);
 	/* a static action button's click carries no sourceAttribute in Roll20, only its triggerName ("clicked:ent1-use"); a repeating row's
-	   carries the row in sourceAttribute, lowercased */
+	   carries the row in sourceAttribute (with the id's case kept, sandbox 2026-12-31, though change events lowercase it) */
 	const src = String((eventInfo && eventInfo.sourceAttribute) || "");
 	const trigger = String((eventInfo && eventInfo.triggerName) || "");
 	const m = src.match(/^repeating_entertainmentgear_([^_]+)_/i);

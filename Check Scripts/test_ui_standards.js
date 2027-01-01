@@ -3,6 +3,7 @@
  *
  *   C  checkbox  the Cybertech checkboxes (the mod rows' E boxes, the Tech/Cyber Show Mod boxes) are the sheet's 13px box, with margins that
  *                keep their 24px column, and the rule sets them after, and more specifically than, the 24px column rules
+ *   B  bubble    a bubble in a row's last cell opens from the cell's right edge (the vehicle weapon Traits cell, Todo 194)
  *
  * Static: it reads the CSS text. measure_tooltip_bubbles.js and the checkbox render of Todo 195 check the drawn sizes in Chrome, outside
  * the gate.
@@ -28,5 +29,9 @@ if (box) {
 }
 check("C4 no other Cybertech checkbox size", !/\.sheet-cybertech input\.ct-mod-checkbox \{\s*height: 14px;/.test(css));
 
+/* ── B. bubbles ── */
+const vw = rule(".vweapon-traits .sheet-tooltip-bubble {");
+check("B1 the vehicle weapon bubble opens from the right edge", vw && /left: auto;/.test(vw.body) && /right: 0;/.test(vw.body));
+
 if (fails.length) { console.log(`FAIL - ${fails.length}:`); fails.forEach((f) => console.log(`   ${f}`)); process.exit(1); }
-console.log("PASS — UI standards: the Cybertech checkboxes at the 13px box in their 24px column");
+console.log("PASS — UI standards: the Cybertech checkboxes at the 13px box in their 24px column, the vehicle weapon bubble on the sheet");

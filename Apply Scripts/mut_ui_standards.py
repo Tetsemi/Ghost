@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Negative tests for test_ui_standards.js (Todo 195 and after: UI elements at the sheet's standard sizes and placements): each one-edit
+"""Negative tests for test_ui_standards.js (Todos 195 and 194 and after: UI elements at the sheet's standard sizes and placements): each one-edit
 mutant to the CSS must be caught by the check named beside it.
 Usage (repository root): python3 -I "Apply Scripts/mut_ui_standards.py" """
 import os, shutil, subprocess, sys, tempfile
@@ -11,6 +11,7 @@ MUTANTS = [
 	("the E boxes back at their column size", C, '.ui-dialog .tab-content .charsheet .sheet-cybertech input.cw-mod-toggle,\n.ui-dialog .tab-content .charsheet .sheet-cybertech input.ct-mod-checkbox {', '.ui-dialog .tab-content .charsheet .sheet-cybertech input.ct-mod-checkbox {', "C1"),
 	("a 14px box", C, '\tflex: 0 0 13px;\n\theight: 13px;', '\tflex: 0 0 13px;\n\theight: 14px;', "C2"),
 	("no margins, so the column shrinks", C, '\tmargin: 0 5.5px;\n\twidth: 13px;', '\twidth: 13px;', "C2"),
+	("the vehicle weapon bubble opens left again", C, '.ui-dialog .tab-content .charsheet .vweapon-traits .sheet-tooltip-bubble { left: auto; right: 0; }', '.ui-dialog .tab-content .charsheet .vweapon-traits .sheet-tooltip-bubble { left: 0; }', "B1"),
 	("the E column rule dropped", C, '.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-toggle       { flex: 0 0 24px; text-align: center; }\n', '', "C3"),
 ]
 bad = 0

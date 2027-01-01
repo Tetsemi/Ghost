@@ -145,7 +145,7 @@ When a row needs to display a numeric value that is also clickable to roll, use 
 
 The CSS for `sheet-val-roll-static` already makes the button `position: absolute; opacity: 0` covering the full cell — the value is visible, the button is invisible but intercepts all clicks. The column cell needs `position: relative`. No separate button column is needed.
 
-**Gear tab Price column (Todo 17, 2026-12-18).** Every Gear tab section is Item, Rarity, Equipped, Qty, Price, Effect, totalling 813px; Price is 64px and came out of Effect (535px to 471px), or out of Item in MedTech and Strain Compounds (185px to 121px). Preset and static rows show `gearPriceText(entry)` in a read-only span (`attr_<sec>_price`, `attr_<sec>1_price`; `_price_mdr` in MedTech, Strain and Pharma, which suffix their preset attrs); manual rows have a typed number `attr_<sec>_price_mdr`. Display only: nothing reads it, and the Money Ledger is deliberately not connected (Todo 33, on hold).
+**Gear tab Price column (Todo 17, 2026-12-18).** Every Gear tab section is Item, Rarity, Equipped, Qty, Price, Effect, totalling 813px; Price is 64px and came out of Effect (535px to 471px), or out of Item in MedTech and Strain Compounds (185px to 121px). Preset rows show `gearPriceText(entry)` in a read-only span (`attr_<sec>_price`; `_price_mdr` in MedTech, Strain and Pharma, which suffix their preset attrs); manual rows have a typed number `attr_<sec>_price_mdr`. Display only: nothing reads it, and the Money Ledger is deliberately not connected (Todo 33, on hold).
 
 ### Tooltip Pattern
 
@@ -198,10 +198,10 @@ Read rows with `getSectionIDs` and one `getAttrs` over all row keys. Where row o
 
 ### Preset Apply Pattern
 
-When a `<select>` preset is chosen, an apply function reads from the relevant DataMap and calls `setAttrs()` to populate related fields. The Gear tab's 17 preset sections share one: `applyGearPreset(section, prefix, presetKey, row)` reads the section's entry in `gearPresetSections`, whose `fields(entry)` returns every owned attr (blanks for no entry), and writes them for a repeating row (`prefix`) or a static row (`row`, its number put after the section key). `initGearPresets` re-applies them on open and `registerGearPresetWatchers` registers the selects' watchers (Todo 108, 2026-12-28; template Step 5). The vehicle, weapon, cyberware and lifestyle presets keep their own `applyXxxPreset(prefix, key)`.
+When a `<select>` preset is chosen, an apply function reads from the relevant DataMap and calls `setAttrs()` to populate related fields. The Gear tab's 17 preset sections share one: `applyGearPreset(section, prefix, presetKey)` reads the section's entry in `gearPresetSections`, whose `fields(entry)` returns every owned attr (blanks for no entry), and writes them for the repeating row (`prefix`). Every Gear and Armor row is an added row: the two fixed rows twelve sections and Armor had moved into added rows on 2027-01-01 (Todo 190, `migrateFixedGearRows`). `initGearPresets` re-applies them on open and `registerGearPresetWatchers` registers the selects' watchers (Todo 108, 2026-12-28; template Step 5). The vehicle, weapon, cyberware and lifestyle presets keep their own `applyXxxPreset(prefix, key)`.
 
 ```javascript
-clothing: { map: clothingDataMap, staticRows: 2, staticPreset: "clothing{n}_preset", repeating: "repeating_clothinggear", preset: "clothing_preset", fields: gearEffectFields("clothing") },
+clothing: { map: clothingDataMap, repeating: "repeating_clothinggear", preset: "clothing_preset", fields: gearEffectFields("clothing") },
 ```
 
 ### Free Skill Slots

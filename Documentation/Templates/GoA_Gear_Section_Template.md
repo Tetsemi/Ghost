@@ -40,13 +40,12 @@ Replace `SECTION` throughout with your section's short identifier (e.g. `disguis
 | Section CSS classes | `sheet-SECTION-header/default` | `sheet-clothing-header` |
 | Repeating fieldset | `repeating_SECTIONgear` | `repeating_clothinggear` |
 | Manual fieldset | `repeating_SECTIONmanual` | `repeating_armormanual` |
-| Static preset attrs | `attr_SECTION1_preset` | `attr_clothing1_preset` |
 | Repeating preset attr | `attr_SECTION_preset` | `attr_clothing_preset` |
 | Collapse checkbox id | `gear_SECTION_collapse` | `gear_clothing_collapse` |
 | i18n key prefix | `SECTION_` | `clothing_` |
 | CSS column classes | `.SECTION-name`, `.SECTION-rarity` etc. | `.clothing-name` |
 | Gear table entry | `gearPresetSections.SECTION` (Step 5) | `gearPresetSections.clothing` |
-| Attr stem | `SECTION_<field>` on repeating rows, `SECTION<n>_<field>` on static rows | `clothing_effect`, `clothing1_effect` |
+| Attr stem | `SECTION_<field>` on the repeating rows. No fixed rows: every row is an added row (Todo 190, ruled by Kameron 2026-12-31) | `clothing_effect` |
 
 ---
 
@@ -62,7 +61,7 @@ Use fixed pixel widths for all columns — do **NOT** use flex percentages. The 
 | Rarity | 24px | Single letter abbreviation — C/P/R/I. `text-align: center` |
 | Equipped checkbox | 24px | Always 24px, matches armor section |
 | Quantity | 40px | `flex: 0 0 40px`, `text-align: center`. A number input. |
-| Price | 64px | `flex: 0 0 64px`, `text-align: center`. Read-only on preset and static rows (`gearPriceText(entry)`), a typed number input on manual rows. Display only: not connected to the Money Ledger (Todo 33). |
+| Price | 64px | `flex: 0 0 64px`, `text-align: center`. Read-only on preset rows (`gearPriceText(entry)`), a typed number input on manual rows. Display only: not connected to the Money Ledger (Todo 33). |
 | Effect / description | 471px | Truncated with ellipsis + hover tooltip. `position: relative` |
 | Short numeric | 60–80px | If replacing Effect — cost, rating, charges, etc. |
 | Short text | 100–160px | If replacing Effect — category, skill ref, etc. |
@@ -293,7 +292,7 @@ A gear section's presets are applied by shared functions that read one table, `g
 
 > **STATUS (2026-12-28)**
 >
-> Built (Todo 108): the table and the shared functions drive all 17 Gear tab preset sections. `Check Scripts/difftest_gear_presets.js` in the gate picks every preset of every section, and an empty one, on each static row and a repeating row, and runs the open path, against `Check Scripts/gear_preset_baseline.json`. A new section is added to its `SECTIONS` list as well as to the table, and the baseline is saved again on purpose (`--save`), which the commit body states. The cyberware presets (Cyberoptics, Cyberaudio and the rest) are not in the table.
+> Built (Todo 108): the table and the shared functions drive all 17 Gear tab preset sections. `Check Scripts/difftest_gear_presets.js` in the gate picks every preset of every section, and an empty one, on a repeating row, and runs the open path, against `Check Scripts/gear_preset_baseline.json`. A new section is added to its `SECTIONS` list as well as to the table, and the baseline is saved again on purpose (`--save`), which the commit body states. The cyberware presets (Cyberoptics, Cyberaudio and the rest) are not in the table.
 
 ### 5a — The table entry
 
@@ -302,8 +301,6 @@ A gear section's presets are applied by shared functions that read one table, `g
 const gearPresetSections = {
 	SECTION: {
 		map:          SECTIONDataMap,             // the section's DataMap
-		staticRows:   2,                          // SECTION1 and SECTION2; 0 for a section without static rows
-		staticPreset: "SECTION{n}_preset",        // the static rows' preset attr, {n} the row number (omit when staticRows is 0)
 		repeating:    "repeating_SECTIONgear",    // the preset fieldset
 		preset:       "SECTION_preset",           // the preset select's field in that fieldset
 		fields:       gearEffectFields("SECTION"), // what the preset writes (5b)
@@ -350,9 +347,9 @@ const gearEffectFields = (key) => (entry) => ({
 
 | Function | Job |
 |---|---|
-| `applyGearPreset(section, prefix, presetKey, row)` | Looks up the entry, calls `fields`, and writes every field: as `prefix + field` on a repeating row (`prefix` is `repeating_SECTIONgear_<id>_`), or with the row number after the section key on a static row (`prefix` is `""` and `row` the number). Hands the write to the section's `write` hook when it has one. |
-| `initGearPresets()` | Called once from `initializeSheetOnOpen`: re-applies every stored preset in every section, static and repeating rows alike, and fills `emptyDefaults`. First it logs one Change Log line for each revision of a row's preset newer than the row's `SECTION_rev` (`gearRevisionLogRows`, Todo 57). |
-| `registerGearPresetWatchers()` | Called once at load: registers the preset select watchers for every section from the table, `change:<repeating>:<preset>` and `change:<staticPreset>` for each static row. |
+| `applyGearPreset(section, prefix, presetKey)` | Looks up the entry, calls `fields`, and writes every field as `prefix + field` (`prefix` is `repeating_SECTIONgear_<id>_`). Hands the write to the section's `write` hook when it has one. |
+| `initGearPresets()` | Called once from `initializeSheetOnOpen`: re-applies every stored preset in every section's rows, and fills `emptyDefaults`. First it logs one Change Log line for each revision of a row's preset newer than the row's `SECTION_rev` (`gearRevisionLogRows`, Todo 57). |
+| `registerGearPresetWatchers()` | Called once at load: registers the preset select watchers for every section from the table, `change:<repeating>:<preset>`. |
 
 A new section therefore needs no init call, no watcher and no apply function: its table entry is picked up by all three.
 
@@ -473,7 +470,7 @@ registerSECTIONManualWatchers();
 - [ ] HTML data map — `skill` field holds skillDataMap key, not sheet attr name
 - [ ] HTML data map — entries alphabetised within the map
 - [ ] HTML section — collapse checkbox `id` and `for=` match
-- [ ] HTML section — both static rows present (`SECTION1` and `SECTION2`)
+- [ ] HTML section — added rows only, no fixed rows above them (Todo 190)
 - [ ] HTML section — repeating fieldset class is `repeating_SECTIONgear`
 - [ ] HTML section — rarity cell between name and equipped in every row and header
 - [ ] HTML effect cells — wrapper div carries the class, not the named span
@@ -488,7 +485,7 @@ registerSECTIONManualWatchers();
 - [ ] CSS — no row or fieldset rule for the section (`test_gear_rows.js`)
 - [ ] CSS — tooltip scoped rules added for preview width
 - [ ] CSS — val+roll columns have `position: relative`
-- [ ] JS — one `gearPresetSections` entry (`map`, `staticRows`, `staticPreset`, `repeating`, `preset`, `fields`), alphabetical by key, and the section added to `difftest_gear_presets.js` with its baseline saved again
+- [ ] JS — one `gearPresetSections` entry (`map`, `repeating`, `preset`, `fields`), alphabetical by key, and the section added to `difftest_gear_presets.js` with its baseline saved again
 - [ ] JS — no `applySECTIONPreset`, `applySECTIONPresetStatic`, `initSECTIONPresets` or preset select watchers
 - [ ] JS — `fields` returns every owned attr, with `" "` or `"0"` for a `null` entry; no early return
 - [ ] JS — rarity through `rarityAbbrevKey` and price through `gearPriceText` (both in `gearEffectFields`); the manual row has a typed `attr_SECTION_price_mdr` number input

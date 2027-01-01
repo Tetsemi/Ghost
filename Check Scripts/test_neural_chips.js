@@ -7,7 +7,7 @@
  *                rarity and uses changes carry their revisions
  *   T  term      a chip's term stops the Skill at 60% and adds nothing to a Skill at or above it; the summary parses
  *   S  skills    calculateAndUpdateSkillValues adds the term to the Skill's value and sets its marker, and nothing without a chip
- *   U  use       (a static click by its triggerName; a repeating click's row id matched without regard to case) a Use spends one use,
+ *   U  use       (a repeating click's row id matched without regard to case; every chip row an added row, Todo 190) a Use spends one use,
  *                switches the chip on and posts the bonus card; a second Use of an active chip, a chip with no Skill picked, a chip with
  *                none left, a Skill Rig below the chip's Level or without its Neural Link and Chip Socket, and a chip past the Skill Rig's
  *                limit (1, or 2 at Level 2) or the Chip Socket's Level post why and spend nothing; a Lang-Chip's card names its rating;
@@ -15,7 +15,7 @@
  *   E  ends      Clear Scene, Clear Session and Full Rest switch every chip off; a new item picked on the row ends its chip
  *   R  rig       recalcCtVitalityTotal writes the fitted Skill Rig, the one that works (it needs a Neural Link and a Chip Socket) and the
  *                Socket's Level
- *   M  markup    each chip row holds its flags, the Use button (no underscore after act_) and the skill pick pair; the Skills tab holds a
+ *   M  markup    the chip row holds its flags, no fixed chip row or static branch is left, the Use button (no underscore after act_) and the skill pick pair; the Skills tab holds a
  *                marker before every skill value; the on-open init calls recalcChipBonuses
  *
  * Usage: node test_neural_chips.js ghost_of_arcadia.html
@@ -86,71 +86,72 @@ eq("S5 the points spent do not change", STORE.biology_sp_mdr, undefined);
 function toN(x) { return parseInt(x, 10) || 0; }
 
 /* ── U. use ── */
-/* a repeating click keeps the row id's case in Roll20 (sandbox 2026-12-31) and change events lowercase it, so the test sends it lowercased
-   to hold the case-insensitive match; a static action button's
-   click carries no sourceAttribute, only its triggerName */
+/* a repeating click keeps the row id's case in Roll20 (sandbox 2026-12-31) and change events lowercase it, so the test sends R's id
+   lowercased to hold the case-insensitive match. Every chip row is an added row since Todo 190 (2027-01-01): the first row, R1, was the
+   fixed first row before. */
 const R = "repeating_entertainmentgear_-Rx1Ab_entertainment_";
+const R1 = "repeating_entertainmentgear_-sx2cd_entertainment_";
 const reset = (extra) => {
-	SECTIONS = { repeating_entertainmentgear: [ "-Rx1Ab" ] };
+	SECTIONS = { repeating_entertainmentgear: [ "-sx2cd", "-Rx1Ab" ] };
 	ROLLS = [];
 	STORE = Object.assign({
-		entertainment1_preset: "skillchip_tier2", entertainment1_qty: "1", entertainment1_chip_cat: "science", entertainment1_chip_skill_science: "biology",
-		entertainment2_preset: "", [R + "preset"]: "combat_sim_chip", [R + "qty"]: "1", [R + "chip_skill_combat"]: "firearms_handgun",
+		[R1 + "preset"]: "skillchip_tier2", [R1 + "qty"]: "1", [R1 + "chip_cat"]: "science", [R1 + "chip_skill_science"]: "biology",
+		[R + "preset"]: "combat_sim_chip", [R + "qty"]: "1", [R + "chip_skill_combat"]: "firearms_handgun",
 		skill_rig_level: "2", skill_rig_installed: "2", chip_socket_level: "3", name: "Ghost",
 	}, extra || {});
 };
-const use1 = () => fire("clicked:ent1-use", { sourceAttribute: "", triggerName: "clicked:ent1-use" });
+const use1 = () => fire("clicked:repeating_entertainmentgear:ent-use", { sourceAttribute: "repeating_entertainmentgear_-sx2cd_ent-use", triggerName: "clicked:repeating_entertainmentgear:ent-use" });
 const useR = () => fire("clicked:repeating_entertainmentgear:ent-use", { sourceAttribute: "repeating_entertainmentgear_-rx1ab_ent-use", triggerName: "clicked:repeating_entertainmentgear:ent-use" });
 reset();
 use1();
-eq("U1 a Use switches the chip on and spends one use", [ STORE.entertainment1_chip_on, STORE.entertainment1_used_mdr, STORE.entertainment1_qty ], [ "1", "1", "1" ]);
+eq("U1 a Use switches the chip on and spends one use", [ STORE[R1 + "chip_on"], STORE[R1 + "used_mdr"], STORE[R1 + "qty"] ], [ "1", "1", "1" ]);
 eq("U2 the summary", STORE.chip_skill_bonuses, "biology:20");
 check("U3 the card names the bonus", /\+20% to Science \(Biology\)|\+20% to .*Biology/.test(ROLLS[0] || ""), (ROLLS[0] || "").slice(0, 300));
-eq("U4 the row's label", STORE.entertainment1_use_label, TRANS["ent_chip_active-u"]);
+eq("U4 the row's label", STORE[R1 + "use_label"], TRANS["ent_chip_active-u"]);
 use1();
-check("U5 a second Use is refused", /Already active/.test(ROLLS[1] || "") && STORE.entertainment1_used_mdr === "1");
+check("U5 a second Use is refused", /Already active/.test(ROLLS[1] || "") && STORE[R1 + "used_mdr"] === "1");
 useR();
 eq("U6 two chips at Level 2", [ STORE[R + "chip_on"], STORE.chip_skill_bonuses ], [ "1", "biology:20|firearms_handgun:20" ]);
-reset({ skill_rig_level: "1", skill_rig_installed: "1", entertainment1_preset: "skillchip_tier1", [R + "preset"]: "lang_chip_comprehension" });
+reset({ skill_rig_level: "1", skill_rig_installed: "1", [R1 + "preset"]: "skillchip_tier1", [R + "preset"]: "lang_chip_comprehension" });
 use1(); useR();
-check("U7 one chip at Level 1: the second is refused", STORE.entertainment1_chip_on === "1" && STORE[R + "chip_on"] !== "1" && /runs 1 active/.test(ROLLS[1] || ""), ROLLS[1]);
-reset({ entertainment1_chip_skill_science: "" });
+check("U7 one chip at Level 1: the second is refused", STORE[R1 + "chip_on"] === "1" && STORE[R + "chip_on"] !== "1" && /runs 1 active/.test(ROLLS[1] || ""), ROLLS[1]);
+reset({ [R1 + "chip_skill_science"]: "" });
 use1();
-check("U8 no Skill picked: refused", STORE.entertainment1_chip_on !== "1" && /Pick the Skill/.test(ROLLS[0] || ""));
-reset({ entertainment1_qty: "0" });
+check("U8 no Skill picked: refused", STORE[R1 + "chip_on"] !== "1" && /Pick the Skill/.test(ROLLS[0] || ""));
+reset({ [R1 + "qty"]: "0" });
 use1();
-check("U9 none left: refused", STORE.entertainment1_chip_on !== "1" && (STORE.entertainment1_used_mdr || "") === "");
+check("U9 none left: refused", STORE[R1 + "chip_on"] !== "1" && (STORE[R1 + "used_mdr"] || "") === "");
 reset({ skill_rig_level: "1", skill_rig_installed: "1" });
 use1();
-check("U10 a Skill Rig below the chip's Level refuses", STORE.entertainment1_chip_on !== "1" && (STORE.entertainment1_used_mdr || "") === "" && /needs Skill Rig Level 2/.test(ROLLS[0] || ""), ROLLS[0]);
+check("U10 a Skill Rig below the chip's Level refuses", STORE[R1 + "chip_on"] !== "1" && (STORE[R1 + "used_mdr"] || "") === "" && /needs Skill Rig Level 2/.test(ROLLS[0] || ""), ROLLS[0]);
 reset({ skill_rig_level: "0", skill_rig_installed: "2" });
 use1();
-check("U14 a Skill Rig without its Neural Link or Chip Socket refuses", STORE.entertainment1_chip_on !== "1" && /Neural Link and a Chip Socket/.test(ROLLS[0] || ""), ROLLS[0]);
+check("U14 a Skill Rig without its Neural Link or Chip Socket refuses", STORE[R1 + "chip_on"] !== "1" && /Neural Link and a Chip Socket/.test(ROLLS[0] || ""), ROLLS[0]);
 reset({ chip_socket_level: "1" });
 use1(); useR();
-check("U15 the Chip Socket's Level limits the active chips", STORE.entertainment1_chip_on === "1" && STORE[R + "chip_on"] !== "1" && /Chip Socket holds 1/.test(ROLLS[1] || ""), ROLLS[1]);
-reset({ entertainment1_preset: "lang_chip_fluency" });
+check("U15 the Chip Socket's Level limits the active chips", STORE[R1 + "chip_on"] === "1" && STORE[R + "chip_on"] !== "1" && /Chip Socket holds 1/.test(ROLLS[1] || ""), ROLLS[1]);
+reset({ [R1 + "preset"]: "lang_chip_fluency" });
 use1();
-check("U11 a Lang-Chip names its rating and raises no Skill", STORE.entertainment1_chip_on === "1" && /50%/.test(ROLLS[0] || "") && STORE.chip_skill_bonuses === undefined);
-reset({ entertainment1_preset: "skillchip_tier1", [R + "preset"]: "skillchip_tier2", [R + "chip_cat"]: "science", [R + "chip_skill_science"]: "biology" });
+check("U11 a Lang-Chip names its rating and raises no Skill", STORE[R1 + "chip_on"] === "1" && /50%/.test(ROLLS[0] || "") && STORE.chip_skill_bonuses === undefined);
+reset({ [R1 + "preset"]: "skillchip_tier1", [R + "preset"]: "skillchip_tier2", [R + "chip_cat"]: "science", [R + "chip_skill_science"]: "biology" });
 use1(); useR();
 eq("U12 the best chip per Skill", STORE.chip_skill_bonuses, "biology:20");
-reset({ entertainment1_used_mdr: "2" });
+reset({ [R1 + "used_mdr"]: "2" });
 use1();
-eq("U13 the last use takes the Qty", [ STORE.entertainment1_qty, STORE.entertainment1_used_mdr, STORE.entertainment1_chip_on ], [ "0", "0", "1" ]);
+eq("U13 the last use takes the Qty", [ STORE[R1 + "qty"], STORE[R1 + "used_mdr"], STORE[R1 + "chip_on"] ], [ "0", "0", "1" ]);
 
 /* ── E. ends ── */
 for (const ev of [ "clicked:clear_scene_uses", "clicked:clear_session_uses", "clicked:strain_full_rest" ]) {
 	reset(); use1(); useR();
 	fire(ev);
-	eq(`E1 ${ev} ends every chip`, [ STORE.entertainment1_chip_on, STORE[R + "chip_on"], STORE.chip_skill_bonuses ], [ "0", "0", "" ]);
+	eq(`E1 ${ev} ends every chip`, [ STORE[R1 + "chip_on"], STORE[R + "chip_on"], STORE.chip_skill_bonuses ], [ "0", "0", "" ]);
 }
 reset(); use1();
-fire("change:entertainment1_preset", { sourceAttribute: "entertainment1_preset", sourceType: "player" });
-eq("E2 a new item ends its chip", [ STORE.entertainment1_chip_on, STORE.entertainment1_used_mdr, STORE.chip_skill_bonuses ], [ "0", "0", "" ]);
+fire("change:repeating_entertainmentgear:entertainment_preset", { sourceAttribute: R1 + "preset", sourceType: "player" });
+eq("E2 a new item ends its chip", [ STORE[R1 + "chip_on"], STORE[R1 + "used_mdr"], STORE.chip_skill_bonuses ], [ "0", "0", "" ]);
 reset(); use1();
-fire("change:entertainment1_preset", { sourceAttribute: "entertainment1_preset", sourceType: "sheetworker" });
-eq("E3 the on-open re-apply keeps it", STORE.entertainment1_chip_on, "1");
+fire("change:repeating_entertainmentgear:entertainment_preset", { sourceAttribute: R1 + "preset", sourceType: "sheetworker" });
+eq("E3 the on-open re-apply keeps it", STORE[R1 + "chip_on"], "1");
 
 /* ── R. rig ── */
 eq("R1 the Skill Rig presets", Object.keys(W.neuralwareDataMap).filter((k) => /^skill_rig_level_\d$/.test(k)), [ "skill_rig_level_1", "skill_rig_level_2" ]);
@@ -169,13 +170,15 @@ for (const [ rows, want ] of [
 }
 
 /* ── M. markup ── */
-for (const [ name, act ] of [ [ "entertainment1_", "ent1-use" ], [ "entertainment2_", "ent2-use" ], [ "entertainment_", "ent-use" ] ]) {
+for (const [ name, act ] of [ [ "entertainment_", "ent-use" ] ]) {
 	for (const f of [ "chip", "rig_need", "chip_on", "used_mdr", "use_label", "chip_cat", "chip_skill_combat", "chip_skill_knowledge", "chip_skill_science", "chip_skill_techcyber" ])
 		check(`M1 ${name}${f}`, markup.includes(`name="attr_${name}${f}"`));
 	check(`M2 act_${act}`, markup.includes(`name="act_${act}"`));
 }
 check("M3 no underscore after act_ on a chip button", !/name="act_ent[^"]*_/.test(markup));
-check("M4 skill_rig_level sits before the rows", markup.indexOf('name="attr_skill_rig_level"') > -1 && markup.indexOf('name="attr_skill_rig_level"') < markup.indexOf('name="attr_entertainment1_chip"'));
+check("M4 skill_rig_level sits before the rows", markup.indexOf('name="attr_skill_rig_level"') > -1 && markup.indexOf('name="attr_skill_rig_level"') < markup.indexOf('name="attr_entertainment_chip"'));
+check("M9 no fixed chip row or its Use button is left (Todo 190)", !/name="(attr_entertainment[12]_|act_ent[12]-use)/.test(markup));
+check("M10 no static branch in the chip code", !/entertainment\$\{row\.n\}|row\.n\b|clicked:ent[12]-use/.test(worker));
 const markers = (markup.match(/class="sheet-chip-flag" name="attr_([a-z0-9_]+)_chip"/g) || []).length;
 check("M5 a marker before every skill value", markers >= 103, `${markers} markers`);
 check("M6 the marker rule", /input\.sheet-chip-flag\[value="1"\] \+ input\.sheet-skill-input/.test(css));

@@ -34,7 +34,7 @@ const W = new Function(js + `
 	;return { SKILL_POOL_RULES_CURRENT, skillPoolFormulaStamps, RETIRED_CAREER_SKILLS,
 		RETIRED_BACKGROUND_SKILLS, RETIRED_VEHICLE_MODS, RETIRED_LEDGER_CHOICES, retiredWeaponKeyMap, retiredAmmoKeyMap,
 		retiredSpellKeyMap, careerDataMap, ancestryDataMap, weaponDataMap, initNewCharacterSkills, migrateRetiredAncestryTalents,
-		migrateSharedGearQty, gearPresetSections, cosmeticwareDataMap, neuralwareDataMap, cyberOpticsDataMap, cyberOpticsModDataMap,
+		FIXED_GEAR_SECTIONS, FIXED_GEAR_TYPED, fixedGearFields, gearPresetSections, cosmeticwareDataMap, neuralwareDataMap, cyberOpticsDataMap, cyberOpticsModDataMap,
 		cyberAudioDataMap, cyberAudioModDataMap, internalCyberDataMap, cyberlimbDataMap, cyberlimbModDataMap };`)();
 console.log = quiet;
 
@@ -52,10 +52,13 @@ if (stamps.length < 6) fail(`only ${stamps.length} stamps found in initNewCharac
 const renamed = [...W.migrateRetiredAncestryTalents.toString().matchAll(/race:\s*"([a-z]+)",\s*oldKey:\s*"([a-z0-9_]+)"/g)].map((m) => `${m[1]}_${m[2]}`).sort();
 if (!renamed.length) fail("no renamed ancestry talents found in migrateRetiredAncestryTalents");
 
-/* The static gear tables whose shared <x>_qty migrateSharedGearQty splits. */
-const tablesSrc = (W.migrateSharedGearQty.toString().match(/const tables = \[([\s\S]*?)\]/) || [])[1] || "";
-const sharedQty = [...tablesSrc.matchAll(/"([a-z]+)"/g)].map((m) => m[1]).sort();
-if (sharedQty.length < 10) fail(`only ${sharedQty.length} shared gear tables found in migrateSharedGearQty`);
+/* The sections whose fixed rows migrateFixedGearRows moves into added rows (Todo 190): a fixed row still holding its preset (or, for
+   Armor, a typed field) has not been opened since. */
+const fixedGearRows = Object.fromEntries([...W.FIXED_GEAR_SECTIONS].sort().map((s) => {
+	const f = W.fixedGearFields(s);
+	return [s, { preset: f[0], typed: [...(W.FIXED_GEAR_TYPED[s] || [])] }];
+}));
+if (Object.keys(fixedGearRows).length < 13) fail(`only ${Object.keys(fixedGearRows).length} sections found in FIXED_GEAR_SECTIONS`);
 
 const retiredTalents = (map) => Object.fromEntries(Object.keys(map).sort()
 	.filter((k) => map[k] && map[k].retired_talents && Object.keys(map[k].retired_talents).length)
@@ -67,7 +70,6 @@ const gearRevisions = Object.fromEntries(Object.keys(W.gearPresetSections).sort(
 	const revised = Object.keys(sec.map).sort().filter((k) => sec.map[k].revisions && sec.map[k].revisions.length);
 	if (!revised.length) return [];
 	return [[s, {
-		staticPresets: Array.from({ length: sec.staticRows }, (_, i) => sec.staticPreset.replace("{n}", i + 1)),
 		repeating: sec.repeating,
 		preset: sec.preset,
 		latest: Object.fromEntries(revised.map((k) => [k, sec.map[k].revisions[sec.map[k].revisions.length - 1].date])),
@@ -122,7 +124,7 @@ const sortedObj = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k,
 const data = {
 	stamps,
 	renamedAncestryTalents: renamed,
-	sharedQtyTables: sharedQty,
+	fixedGearRows,
 	retiredCareerSkills: sortedObj(W.RETIRED_CAREER_SKILLS),
 	retiredBackgroundSkills: sortedObj(W.RETIRED_BACKGROUND_SKILLS),
 	retiredVehicleMods: Object.keys(W.RETIRED_VEHICLE_MODS).sort(),

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Armor layers (Todo 50, ruled 2026-12-22; Volume II, Armor): one Underlayer and one Outerlayer, adding both pieces' Soak, or one Full Body piece.
  * Executes the worker: armorLayerTotals counts the better legal combination (Physical, then Veil) and reports a piece left out; recalcArmorTotals
- * reads the two static slots and both repeating sections, adds the Khadra +1, and writes the note. A piece with no readable layer counts in full.
+ * reads both repeating sections (the two fixed slots moved into repeating_armorsmdr, Todo 190), adds the Khadra +1, and writes the note. A piece with no readable layer counts in full.
  * Usage: node test_armor_layers.js ghost_of_arcadia.html */
 const fs = require("fs");
 const path = require("path");
@@ -40,8 +40,10 @@ eq(m.armorLayerTotals([]), { p: 0, v: 0, limited: false }, "nothing equipped");
 
 S = {
 	showracials: "khadra",
-	armor1_equipped_checkbox: "on", armor1_physical_mdr: "2", armor1_arcane_mdr: "1", armor1_layer_mdr: U,
-	armor2_equipped_checkbox: "on", armor2_physical_mdr: "4", armor2_arcane_mdr: "1", armor2_layer_mdr: O,
+	"repeating_armorsmdr_-u_armor_equipped_checkbox": "on", "repeating_armorsmdr_-u_armor_physical_mdr": "2", "repeating_armorsmdr_-u_armor_arcane_mdr": "1", "repeating_armorsmdr_-u_armor_layer_mdr": U,
+	"repeating_armorsmdr_-o_armor_equipped_checkbox": "on", "repeating_armorsmdr_-o_armor_physical_mdr": "4", "repeating_armorsmdr_-o_armor_arcane_mdr": "1", "repeating_armorsmdr_-o_armor_layer_mdr": O,
+	/* a fixed slot's old attrs no longer count */
+	armor1_equipped_checkbox: "on", armor1_physical_mdr: "20", armor1_arcane_mdr: "20", armor1_layer_mdr: "",
 	"repeating_armorsmdr_-a_armor_equipped_checkbox": "on", "repeating_armorsmdr_-a_armor_physical_mdr": "5", "repeating_armorsmdr_-a_armor_arcane_mdr": "0", "repeating_armorsmdr_-a_armor_layer_mdr": O,
 	"repeating_armormanual_-b_armor_equipped_checkbox": "0", "repeating_armormanual_-b_armor_physical_mdr": "9", "repeating_armormanual_-b_armor_arcane_mdr": "4", "repeating_armormanual_-b_armor_layer_mdr": F,
 };

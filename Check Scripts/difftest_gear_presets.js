@@ -24,24 +24,26 @@ const html = fs.readFileSync(htmlPath, "utf8").replace(/\r/g, "");
 const TR = JSON.parse(fs.readFileSync(path.join(path.dirname(htmlPath), "translation.json"), "utf8"));
 const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
 
-/* The 17 sections: the static preset attr pattern, the repeating section and its preset field, and the DataMap. */
+/* The 17 sections: the static row count and preset attr pattern, the repeating section and its preset field, and the DataMap. Every
+   section's static count is 0 since Todo 190 (2027-01-01) moved the fixed rows into added rows; the baseline's static cases went with
+   them, and the repeating-row cases stayed identical. */
 const SECTIONS = [
-	["armor", "armorDataMap", 2, "armor{n}_preset_mdr", "repeating_armorsmdr", "armor_preset_mdr"],
-	["clothing", "clothingDataMap", 2, "clothing{n}_preset", "repeating_clothinggear", "clothing_preset"],
-	["disguise", "disguiseGearDataMap", 2, "disguise{n}_preset", "repeating_disguisegear", "disguise_preset"],
-	["bypass", "bypassToolsDataMap", 2, "bypass{n}_preset", "repeating_bypassgear", "bypass_preset"],
-	["comms", "commsDataMap", 2, "comms{n}_preset", "repeating_commsgear", "comms_preset"],
-	["omnidevice", "omniDevicesDataMap", 2, "omnidevice{n}_preset", "repeating_omnidevicegear", "omnidevice_preset"],
-	["surveillance", "surveillanceDataMap", 2, "surveillance{n}_preset", "repeating_surveillancegear", "surveillance_preset"],
-	["arcanesupply", "arcaneSuppliesDataMap", 2, "arcanesupply{n}_preset", "repeating_arcanesupplygear", "arcanesupply_preset"],
+	["armor", "armorDataMap", 0, null, "repeating_armorsmdr", "armor_preset_mdr"],
+	["clothing", "clothingDataMap", 0, null, "repeating_clothinggear", "clothing_preset"],
+	["disguise", "disguiseGearDataMap", 0, null, "repeating_disguisegear", "disguise_preset"],
+	["bypass", "bypassToolsDataMap", 0, null, "repeating_bypassgear", "bypass_preset"],
+	["comms", "commsDataMap", 0, null, "repeating_commsgear", "comms_preset"],
+	["omnidevice", "omniDevicesDataMap", 0, null, "repeating_omnidevicegear", "omnidevice_preset"],
+	["surveillance", "surveillanceDataMap", 0, null, "repeating_surveillancegear", "surveillance_preset"],
+	["arcanesupply", "arcaneSuppliesDataMap", 0, null, "repeating_arcanesupplygear", "arcanesupply_preset"],
 	["medtech", "medtechDataMap", 0, null, "repeating_medtechgear", "medtech_preset"],
 	["strain", "strainCompoundsDataMap", 0, null, "repeating_straingear", "strain_preset"],
 	["pharma", "pharmaceuticalsDataMap", 0, null, "repeating_pharmagear", "pharma_preset"],
-	["utility", "utilityGearDataMap", 2, "utility{n}_preset", "repeating_utilitygear", "utility_preset"],
-	["survival", "survivalGearDataMap", 2, "survival{n}_preset", "repeating_survivalgear", "survival_preset"],
-	["entertainment", "entertainmentDataMap", 2, "entertainment{n}_preset", "repeating_entertainmentgear", "entertainment_preset"],
-	["bots", "botsDataMap", 2, "bots{n}_preset", "repeating_botsgear", "bots_preset"],
-	["drones", "dronesDataMap", 2, "drones{n}_preset", "repeating_dronesgear", "drones_preset"],
+	["utility", "utilityGearDataMap", 0, null, "repeating_utilitygear", "utility_preset"],
+	["survival", "survivalGearDataMap", 0, null, "repeating_survivalgear", "survival_preset"],
+	["entertainment", "entertainmentDataMap", 0, null, "repeating_entertainmentgear", "entertainment_preset"],
+	["bots", "botsDataMap", 0, null, "repeating_botsgear", "bots_preset"],
+	["drones", "dronesDataMap", 0, null, "repeating_dronesgear", "drones_preset"],
 	["omnideck", "omnidecksDataMap", 0, null, "repeating_omnidecksmdr", "omnideck_preset"],
 ];
 const ROW = "-gp1";

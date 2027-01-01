@@ -56,7 +56,60 @@
 			}
 		],
 		renamedAncestryTalents: ["draevi_endure_the_long_walk", "draevi_stonewise_bearing", "feran_silent_hand_off"],
-		sharedQtyTables: ["arcanesupply", "bots", "bypass", "clothing", "comms", "disguise", "drones", "entertainment", "omnidevice", "surveillance", "survival", "utility"],
+		fixedGearRows: {
+			arcanesupply: {
+				preset: "preset",
+				typed: []
+			},
+			armor: {
+				preset: "preset_mdr",
+				typed: ["physical_mdr", "arcane_mdr", "layer_mdr", "traits_mdr"]
+			},
+			bots: {
+				preset: "preset",
+				typed: []
+			},
+			bypass: {
+				preset: "preset",
+				typed: []
+			},
+			clothing: {
+				preset: "preset",
+				typed: []
+			},
+			comms: {
+				preset: "preset",
+				typed: []
+			},
+			disguise: {
+				preset: "preset",
+				typed: []
+			},
+			drones: {
+				preset: "preset",
+				typed: []
+			},
+			entertainment: {
+				preset: "preset",
+				typed: []
+			},
+			omnidevice: {
+				preset: "preset",
+				typed: []
+			},
+			surveillance: {
+				preset: "preset",
+				typed: []
+			},
+			survival: {
+				preset: "preset",
+				typed: []
+			},
+			utility: {
+				preset: "preset",
+				typed: []
+			}
+		},
 		retiredCareerSkills: {
 			combat_medic: ["anthropology", "archaeology"],
 			pathfinder: ["listen"]
@@ -220,7 +273,6 @@
 		},
 		gearRevisions: {
 			armor: {
-				staticPresets: ["armor1_preset_mdr", "armor2_preset_mdr"],
 				repeating: "repeating_armorsmdr",
 				preset: "armor_preset_mdr",
 				latest: {
@@ -242,7 +294,6 @@
 				retired: ["duskweave_jacket"]
 			},
 			entertainment: {
-				staticPresets: ["entertainment1_preset", "entertainment2_preset"],
 				repeating: "repeating_entertainmentgear",
 				preset: "entertainment_preset",
 				latest: {
@@ -255,7 +306,6 @@
 				retired: []
 			},
 			medtech: {
-				staticPresets: [],
 				repeating: "repeating_medtechgear",
 				preset: "medtech_preset",
 				latest: {
@@ -270,7 +320,6 @@
 				retired: []
 			},
 			pharma: {
-				staticPresets: [],
 				repeating: "repeating_pharmagear",
 				preset: "pharma_preset",
 				latest: {
@@ -290,7 +339,6 @@
 				retired: ["synthdream"]
 			},
 			strain: {
-				staticPresets: [],
 				repeating: "repeating_straingear",
 				preset: "strain_preset",
 				latest: {
@@ -336,7 +384,7 @@
 	const num = (v) => parseInt(v, 10) || 0;
 	/* Every gear row holding a preset of a section with a rules revision (Todo 57), with its stored revision date. */
 	const gearRows = (a) => Object.entries(DATA.gearRevisions || {}).flatMap(([s, sec]) => {
-		const rows = sec.staticPresets.map((attr, i) => ({ key: a[attr], rev: a[`${s}${i + 1}_rev`] || "" }));
+		const rows = [];
 		const re = new RegExp(`^${sec.repeating}_([^_]+)_${sec.preset}$`);
 		Object.keys(a).forEach((n) => { const m = n.match(re); if (m) rows.push({ key: a[n], rev: a[`${sec.repeating}_${m[1]}_${s}_rev`] || "" }); });
 		return rows.filter((row) => row.key).map((row) => ({ key: row.key, rev: row.rev, sec }));
@@ -361,8 +409,10 @@
 			find: (a) => (DATA.renamedAncestryTalents || []).filter((n) => isTicked(a[n])) },
 		{ id: "tranq_category", group: "convert", label: "Weapon stored with the retired tranq category",
 			find: (a) => Object.keys(a).filter((n) => /(weapon_category_mdr|weapon1_mdr_category)$/.test(n) && a[n] === "tranq") },
-		{ id: "shared_gear_qty", group: "convert", label: "Shared gear quantity not yet split (migrateSharedGearQty)",
-			find: (a) => (DATA.sharedQtyTables || []).filter((t) => a[`${t}_qty`] != null && !["", "1"].includes(String(a[`${t}_qty`]))).map((t) => `${t}_qty ${a[`${t}_qty`]}`) },
+		{ id: "fixed_gear_rows", group: "convert", label: "Gear or armor fixed row not yet moved to an added row (migrateFixedGearRows)",
+			find: (a) => Object.entries(DATA.fixedGearRows || {}).flatMap(([s, sec]) => [1, 2]
+				.filter((n) => [sec.preset, ...sec.typed].some((f) => a[`${s}${n}_${f}`] != null && String(a[`${s}${n}_${f}`]) !== ""))
+				.map((n) => `${s}${n} ${a[`${s}${n}_${sec.preset}`] || "typed"}`)) },
 		{ id: "talent_skill_refund", group: "convert", label: "Retired talent skill refund not yet zeroed (migrateTalentSkillRefund)",
 			find: (a) => (num(a.skill_points_talent_refund) ? [`${a.skill_points_talent_refund}`] : []) },
 		{ id: "background_xp", group: "convert", label: "Background XP Start not yet moved to the XP Ledger (migrateBackgroundXp)",

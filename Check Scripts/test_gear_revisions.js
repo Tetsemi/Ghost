@@ -13,10 +13,10 @@
  *                separators, retired items disabled after the retired separator; the three selects are identical
  *   L  log       on open, a row holding a changed preset and no stored revision date gets one Updated line naming each field old to
  *                new, a retired preset one Retired line, an unchanged preset none; the next open logs nothing; a fresh pick stores the
- *                newest date and logs nothing; static and repeating rows alike; a later revision is logged from the earlier one's
+ *                newest date and logs nothing (every row an added row since Todo 190); a later revision is logged from the earlier one's
  *                value, not the current one
  *   T  traits    the Traits column reads the book's names, and a powered suit's Powered trait carries its Unpowered Soak
- *   M  markup    the Category column is gone, Price stands in its place in the header, totals, static, repeating and manual rows;
+ *   M  markup    the Category column is gone, Price stands in its place in the header, totals, repeating and manual rows;
  *                each preset row holds its hidden revision date; the second Soak column reads Veil
  *
  * Usage: node test_gear_revisions.js ghost_of_arcadia.html
@@ -102,7 +102,7 @@ Object.entries(AM).forEach(([k, e]) => {
 
 /* ── P. the picker ────────────────────────────────────────────────────── */
 const selects = [ ...markup.matchAll(/<select name="attr_(armor\d?_preset_mdr)"[^>]*>([\s\S]*?)<\/select>/g) ];
-eq("P1 three armor preset selects", selects.map((m) => m[1]), [ "armor1_preset_mdr", "armor2_preset_mdr", "armor_preset_mdr" ]);
+eq("P1 one armor preset select, the added row's (the fixed rows moved into added rows, Todo 190)", selects.map((m) => m[1]), [ "armor_preset_mdr" ]);
 const optsOf = (body) => [ ...body.matchAll(/<option value="([^"]*)"( disabled)?(?: data-i18n="([^"]+)")?>([^<]*)<\/option>/g) ].map((m) => ({ v: m[1], dis: !!m[2], key: m[3], text: m[4] }));
 const first = selects.length ? optsOf(selects[0][2]) : [];
 selects.forEach((m) => eq(`P2 ${m[1]} lists the same options`, optsOf(m[2]), first));
@@ -125,7 +125,7 @@ const logRows = () => Object.keys(STORE).filter((k) => /^repeating_changelog_[^_
 });
 const R = "repeating_armorsmdr";
 const nm = (k) => TRANS[(AM[k] || {}).name_key];
-STORE = { armor1_preset_mdr: "reflexweave_undersuit", armor2_preset_mdr: "ghostweave_jacket", [`${R}_-a_armor_preset_mdr`]: "duskweave_jacket", [`${R}_-b_armor_preset_mdr`]: "sablecorp_aggressor_frame" };
+STORE = { [`${R}_-r_armor_preset_mdr`]: "reflexweave_undersuit", [`${R}_-g_armor_preset_mdr`]: "ghostweave_jacket", [`${R}_-a_armor_preset_mdr`]: "duskweave_jacket", [`${R}_-b_armor_preset_mdr`]: "sablecorp_aggressor_frame" };
 W.initGearPresets();
 const reflexDetail = `${TRANS["armor_physical_soak-u"]} 2 → 1; ${TRANS["gear_price-u"]} 1,200 → 1,000; ${TRANS["armor_traits-u"]} ${TRANS["armor_trait_flexible-u"]} → ${TRANS["armor_trait_concealed-u"]}`;
 const sableTraits = (list) => list.map((t) => TRANS[`armor_trait_${t}-u`]).join(", ");
@@ -135,17 +135,17 @@ const want = [
 	[ TRANS["changelog_area_gear-u"], TRANS["changelog_change_retired-u"], nm("duskweave_jacket"), TRANS["changelog_detail_gear_retired-u"] ],
 	[ TRANS["changelog_area_gear-u"], TRANS["changelog_change_updated-u"], nm("sablecorp_aggressor_frame"), sableDetail ],
 ];
-eq("L1 first open: a changed static row, a retired row and a changed repeating row are logged; the unchanged Ghostweave is not", logRows().sort(), want.slice().sort());
-eq("L2 each logged row now holds the newest revision date", [ STORE.armor1_rev, STORE[`${R}_-a_armor_rev`], STORE[`${R}_-b_armor_rev`], STORE.armor2_rev ], [ "2026-12-30", "2026-12-30", "2026-12-30", undefined ]);
-eq("L3 the re-apply wrote the book's values", [ STORE.armor1_physical_mdr, STORE.armor1_price, STORE[`${R}_-b_armor_physical_mdr`], STORE[`${R}_-b_armor_arcane_mdr`] ], [ "1", "1,000", "10", "2" ]);
+eq("L1 first open: a changed row, a retired row and a changed repeating row are logged; the unchanged Ghostweave is not", logRows().sort(), want.slice().sort());
+eq("L2 each logged row now holds the newest revision date", [ STORE[`${R}_-r_armor_rev`], STORE[`${R}_-a_armor_rev`], STORE[`${R}_-b_armor_rev`], STORE[`${R}_-g_armor_rev`] ], [ "2026-12-30", "2026-12-30", "2026-12-30", undefined ]);
+eq("L3 the re-apply wrote the book's values", [ STORE[`${R}_-r_armor_physical_mdr`], STORE[`${R}_-r_armor_price`], STORE[`${R}_-b_armor_physical_mdr`], STORE[`${R}_-b_armor_arcane_mdr`] ], [ "1", "1,000", "10", "2" ]);
 const afterFirst = logRows().length;
 W.initGearPresets();
 eq("L4 the next open logs nothing", logRows().length, afterFirst);
 STORE[`${R}_-c_armor_preset_mdr`] = "wardweave_longcoat";
 fire(`change:${R}:armor_preset_mdr`, { sourceAttribute: `${R}_-c_armor_preset_mdr` });
-STORE.armor2_preset_mdr = "corsec_tactical_vest";
-fire("change:armor2_preset_mdr", { sourceAttribute: "armor2_preset_mdr" });
-eq("L5 a fresh pick stores the newest date", [ STORE[`${R}_-c_armor_rev`], STORE.armor2_rev ], [ "2026-12-30", "2026-12-30" ]);
+STORE[`${R}_-g_armor_preset_mdr`] = "corsec_tactical_vest";
+fire(`change:${R}:armor_preset_mdr`, { sourceAttribute: `${R}_-g_armor_preset_mdr` });
+eq("L5 a fresh pick stores the newest date", [ STORE[`${R}_-c_armor_rev`], STORE[`${R}_-g_armor_rev`] ], [ "2026-12-30", "2026-12-30" ]);
 W.initGearPresets();
 eq("L6 and is not logged on the next open", logRows().length, afterFirst);
 /* a later revision is told from the earlier one's value */
@@ -154,7 +154,7 @@ const lines = (rev) => W.gearRevisionLogRows("armor", fake, rev).map((r) => r.de
 eq("L7 two pending revisions: 900 → 1,000, then 1,000 → 1,500", lines(""), [ `${TRANS["gear_price-u"]} 900 → 1,000`, `${TRANS["gear_price-u"]} 1,000 → 1,500` ]);
 eq("L8 a row already told about the first gets only the second", lines("2026-12-30"), [ `${TRANS["gear_price-u"]} 1,000 → 1,500` ]);
 eq("L9 a row told about both gets nothing", lines("2027-02-01"), []);
-check("L10 initGearPresets logs with always (a rules update, not a player choice)", /logChange\(logRows, \{ always: true \}\)[\s\S]*logChange\(logRows, \{ always: true \}\)/.test(worker.slice(worker.indexOf("const initGearPresets"), worker.indexOf("const registerGearPresetWatchers"))));
+check("L10 initGearPresets logs with always (a rules update, not a player choice)", /logChange\(logRows, \{ always: true \}\)/.test(worker.slice(worker.indexOf("const initGearPresets"), worker.indexOf("const registerGearPresetWatchers"))));
 
 /* ── T. the Traits column ─────────────────────────────────────────────── */
 eq("T1 Veil-Shielded and Modular read as the book writes them", W.armorTraitText(AM.veilguard_operative_coat), `${TRANS["armor_trait_modular_1-u"]}, ${TRANS["armor_trait_veil_shielded-u"]}`);
@@ -164,11 +164,11 @@ eq("T3 a powered suit carries its Unpowered Soak", W.armorTraitText(AM.verdant_e
 /* ── M. markup ────────────────────────────────────────────────────────── */
 const armorBlock = markup.slice(markup.indexOf('<div class="sheet-armor-totals">'), markup.indexOf("</fieldset>", markup.indexOf('<fieldset class="repeating_armormanual">')));
 check("M1 no Category column is left", !/armor-category|armor_category/.test(armorBlock));
-eq("M2 a Price cell in the totals, header, two static, repeating and manual rows", (armorBlock.match(/class="flex-cell armor-price"/g) || []).length, 6);
+eq("M2 a Price cell in the totals, header, repeating and manual rows", (armorBlock.match(/class="flex-cell armor-price"/g) || []).length, 4);
 check("M3 the header reads Price", armorBlock.includes('<div class="flex-cell armor-price"><span data-i18n="gear_price-u">Price</span></div>'));
-[ "armor1_price", "armor2_price", "armor_price" ].forEach((a) => check(`M4 ${a} is shown`, armorBlock.includes(`<span name="attr_${a}"></span>`)));
+[ "armor_price" ].forEach((a) => check(`M4 ${a} is shown`, armorBlock.includes(`<span name="attr_${a}"></span>`)));
 check("M5 a manual row types its own price", /<fieldset class="repeating_armormanual">[\s\S]*name="attr_armor_price_mdr"/.test(armorBlock));
-[ "armor1_rev", "armor2_rev", "armor_rev" ].forEach((a) => check(`M6 ${a} is held in its row`, armorBlock.includes(`<input type="hidden" name="attr_${a}" value=""/>`)));
+[ "armor_rev" ].forEach((a) => check(`M6 ${a} is held in its row`, armorBlock.includes(`<input type="hidden" name="attr_${a}" value=""/>`)));
 const repRow = armorBlock.slice(armorBlock.indexOf('<fieldset class="repeating_armorsmdr">'), armorBlock.indexOf("</fieldset>", armorBlock.indexOf('<fieldset class="repeating_armorsmdr">')));
 check("M7 the repeating row's revision date is inside its fieldset", repRow.includes('name="attr_armor_rev"'));
 eq("M8 the second Soak column reads Veil", [ TRANS["armor_arcane-u"], TRANS["armor_arcane_abbrev-u"], (armorBlock.match(/data-i18n="armor_arcane-u">([^<]*)</) || [])[1] ], [ "Veil", "V", "Veil" ]);

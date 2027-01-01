@@ -15,12 +15,12 @@ const say = console.log.bind(console); console.log = () => {};
 const fails = [];
 const eq = (g, w, what) => { if (JSON.stringify(g) !== JSON.stringify(w)) fails.push(`${what}: got ${JSON.stringify(g)} want ${JSON.stringify(w)}`); };
 
-/* section -> [DataMap, has static rows, attr suffix on preset rows] */
+/* section -> [DataMap, has static rows, attr suffix on preset rows]; no section has static rows since Todo 190 (2027-01-01) */
 const SECTIONS = {
-	arcanesupply: ["arcaneSuppliesDataMap", true, ""], bots: ["botsDataMap", true, ""], bypass: ["bypassToolsDataMap", true, ""], clothing: ["clothingDataMap", true, ""],
-	comms: ["commsDataMap", true, ""], disguise: ["disguiseGearDataMap", true, ""], drones: ["dronesDataMap", true, ""], entertainment: ["entertainmentDataMap", true, ""],
-	medtech: ["medtechDataMap", false, "_mdr"], omnidevice: ["omniDevicesDataMap", true, ""], pharma: ["pharmaceuticalsDataMap", false, "_mdr"],
-	strain: ["strainCompoundsDataMap", false, "_mdr"], surveillance: ["surveillanceDataMap", true, ""], survival: ["survivalGearDataMap", true, ""], utility: ["utilityGearDataMap", true, ""],
+	arcanesupply: ["arcaneSuppliesDataMap", false, ""], bots: ["botsDataMap", false, ""], bypass: ["bypassToolsDataMap", false, ""], clothing: ["clothingDataMap", false, ""],
+	comms: ["commsDataMap", false, ""], disguise: ["disguiseGearDataMap", false, ""], drones: ["dronesDataMap", false, ""], entertainment: ["entertainmentDataMap", false, ""],
+	medtech: ["medtechDataMap", false, "_mdr"], omnidevice: ["omniDevicesDataMap", false, ""], pharma: ["pharmaceuticalsDataMap", false, "_mdr"],
+	strain: ["strainCompoundsDataMap", false, "_mdr"], surveillance: ["surveillanceDataMap", false, ""], survival: ["survivalGearDataMap", false, ""], utility: ["utilityGearDataMap", false, ""],
 };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
@@ -70,20 +70,13 @@ try { m = new Function(worker + `\nreturn { gearPriceText, applyGearPreset, maps
 catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const want = (e) => typeof e.cost === "number" ? fmt(e.cost) : fmt(e.cost_min) + "-" + fmt(e.cost_max);
-for (const [sec, [map, hasStatic, suffix]] of Object.entries(SECTIONS)) {
+for (const [sec, [map, , suffix]] of Object.entries(SECTIONS)) {
 	const entries = Object.entries(m.maps[map]);
 	for (const [key, e] of entries) {
 		written = []; m.applyGearPreset(sec, "repeating_x_r_", key);
 		const o = Object.assign({}, ...written);
 		const got = o[`repeating_x_r_${sec}_price${suffix}`];
 		if (got !== want(e)) fails.push(`${sec}/${key}: preset price ${JSON.stringify(got)} want ${JSON.stringify(want(e))}`);
-	}
-	if (hasStatic) {
-		const [key, e] = entries[0];
-		written = []; m.applyGearPreset(sec, "", key, 2);
-		eq(Object.assign({}, ...written)[`${sec}2_price`], want(e), `${sec}: static row price`);
-		written = []; m.applyGearPreset(sec, "", "", 1);
-		eq(Object.assign({}, ...written)[`${sec}1_price`], " ", `${sec}: cleared static row price`);
 	}
 	written = []; m.applyGearPreset(sec, "repeating_x_r_", "");
 	eq(Object.assign({}, ...written)[`repeating_x_r_${sec}_price${suffix}`], " ", `${sec}: cleared preset row price`);

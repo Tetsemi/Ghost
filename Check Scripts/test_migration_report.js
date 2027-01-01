@@ -84,7 +84,9 @@ const [rcCareer, rcSkills] = Object.entries(D.retiredCareerSkills || {})[0] || [
 const [rbBg, rbSkills] = Object.entries(D.retiredBackgroundSkills || {})[0] || [];
 /* a gear section with a revision: a row holding a changed preset with no revision date, and a row holding a retired one (Todo 57) */
 const gearKey = Object.keys(D.gearRevisions || {})[0];
-const gearSec = (D.gearRevisions || {})[gearKey] || { staticPresets: [""], latest: {}, retired: [""] };
+const gearSec = (D.gearRevisions || {})[gearKey] || { repeating: "", preset: "", latest: {}, retired: [""] };
+/* a fixed gear row not yet moved to an added row (Todo 190) */
+const [fixKey, fixSec] = Object.entries(D.fixedGearRows || {})[0] || [ "", { preset: "", typed: [] } ];
 const gearChanged = Object.keys(gearSec.latest).find((k) => !gearSec.retired.includes(k));
 /* a row holding an item a rules update moved to another section (Todo 57) */
 const moveSec = Object.values(D.gearMoves || {})[0] || { repeating: "", preset: "", keys: [""] };
@@ -99,7 +101,7 @@ const oldChar = { id: "c2", name: "Bram Old", attrs: {
 	sheet_build: "2026-11-02",
 	skill_pool_rules: "1",	/* the legacy formula; every other stamp is absent */
 	[D.renamedAncestryTalents[0]]: "1",
-	[`${D.sharedQtyTables[0]}_qty`]: "3",
+	[`${fixKey}1_${fixSec.preset}`]: "an_item",
 	skill_points_talent_refund: "15",
 	background_xp: "30",
 	[`cs_${rcCareer}_${rcSkills[0]}_mdr_checkbox`]: "1",
@@ -112,18 +114,18 @@ const oldChar = { id: "c2", name: "Bram Old", attrs: {
 	"repeating_weaponsmdr_-ab1_weapon_ammo_type_mdr": D.retiredAmmoKeys[0],
 	"repeating_vehiclemodgear_-vm1_vmod_preset": D.retiredVehicleMods[0],
 	"repeating_ledger_-lg1_ledger_choice": D.retiredLedgerChoices[0],
-	[gearSec.staticPresets[0]]: gearChanged, [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: gearSec.retired[0],
+	[`${gearSec.repeating}_-gr0_${gearSec.preset}`]: gearChanged, [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: gearSec.retired[0],
 	[`${moveSec.repeating}_-gm1_${moveSec.preset}`]: moveSec.keys[0],
 	strain_meter_1: "1",
 	"repeating_neuralware_-cn1_neu_preset": cyChanged, cyberoptics_mod1_preset: cyOptRetired, "repeating_internal_-ci1_int_preset": cyMoved,
 } };
 /* Same attrs, but converted: what an older character holds after it is opened */
-const openedChar = { id: "c3", name: "Cass Opened", attrs: { ...oldChar.attrs, [D.renamedAncestryTalents[0]]: "0", [`${D.sharedQtyTables[0]}_qty`]: "1", skill_points_talent_refund: "0",
+const openedChar = { id: "c3", name: "Cass Opened", attrs: { ...oldChar.attrs, [D.renamedAncestryTalents[0]]: "0", [`${fixKey}1_${fixSec.preset}`]: "", skill_points_talent_refund: "0",
 	background_xp: "0", xp_credits_sync_stamp: "1", [`cs_${rcCareer}_${rcSkills[0]}_mdr_checkbox`]: "0", [`bg_${rbSkills[0]}_mdr_checkbox`]: "0",
 	"repeating_weaponsmdr_-ab1_weapon_setup_rule_mdr": D.weaponSetup[heavy], "repeating_weaponsmdr_-ab2_weapon_category_mdr": "handgun",
 	"repeating_safehouses_-sh1_safehouse_tier": "low", [`${career}_${careerTalent}`]: "0", [`${race}_${raceTalent}`]: "0",
 	"repeating_weaponsmdr_-ab1_weapon_ammo_type_mdr": "standard", "repeating_vehiclemodgear_-vm1_vmod_preset": "", "repeating_ledger_-lg1_ledger_choice": "xp_gained",
-	[`${gearKey}1_rev`]: gearSec.latest[gearChanged], [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: "",
+	[`${gearSec.repeating}_-gr0_${gearKey}_rev`]: gearSec.latest[gearChanged], [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: "",
 	[`${moveSec.repeating}_-gm1_${moveSec.preset}`]: "", strain_dose_count: "1",
 	"repeating_neuralware_-cn1_neu_rev": cyRev.latest[cyChanged], cyberoptics_mod1_preset: "", "repeating_internal_-ci1_int_preset": "" } };
 world.characters.push(newChar, oldChar, openedChar);
@@ -133,7 +135,7 @@ const ids = (rep) => rep.findings.map((f) => f.id).sort();
 const repNew = api.analyseCharacter(newChar.name, newChar.attrs);
 ok(repNew.findings.length === 0, `F1 a new character holds nothing, but the report finds: ${ids(repNew).join(", ")}`);
 const repOld = api.analyseCharacter(oldChar.name, oldChar.attrs);
-const wantOld = [...(D.stamps || []).map((s) => `stamp:${s.attr}`), "renamed_ancestry_talents", "tranq_category", "shared_gear_qty", "talent_skill_refund", "background_xp",
+const wantOld = [...(D.stamps || []).map((s) => `stamp:${s.attr}`), "renamed_ancestry_talents", "tranq_category", "fixed_gear_rows", "talent_skill_refund", "background_xp",
 	"xp_credits_sync", "retired_career_skills", "retired_background_skills", "setup_rule", "safehouse_streets", "retired_career_talents", "retired_ancestry_talents",
 	"retired_ammo_keys", "retired_vehicle_mods", "retired_ledger_rows", "gear_revisions", "retired_gear", "gear_moved", "strain_dose_count", "cyber_revisions", "retired_cyber", "cyber_moved"].sort();
 ok(JSON.stringify(ids(repOld)) === JSON.stringify(wantOld), `F2 an older character's findings are ${ids(repOld).join(", ")}; want ${wantOld.join(", ")}`);
@@ -172,7 +174,7 @@ ok(/3 characters checked/.test(out), "O1 the summary says 3 characters were chec
 ok(/newest build any of them was opened at is 2026-12-29/.test(out), "O1 the summary names the newest build a character was opened at");
 ok(D.sheetBuild === undefined, "D3 the data block carries no sheet build, which would tie the report to every sheet delivery");
 ok(/Bram Old\s*2026-11-02/.test(out) || /Bram Old[\s\S]{0,40}2026-11-02/.test(out), "O1 the summary shows Bram Old's build");
-ok(/Shared gear quantity not yet split \(migrateSharedGearQty\): 1\b/.test(out), "O2 the shared gear item counts 1 character");
+ok(/Gear or armor fixed row not yet moved to an added row \(migrateFixedGearRows\): 1\b/.test(out), "O2 the fixed gear row item counts 1 character");
 ok(/Spell under a renamed key \(retiredSpellKeyMap\): none/.test(out), "O2 an item no character holds reads none");
 ok(new RegExp(`skill_sp_model[^:]*: 2\\b`).test(out), "O2 two characters lack skill_sp_model");
 ok(!/Bram Old, last opened/.test(out), "O3 the summary alone prints no character's full list");

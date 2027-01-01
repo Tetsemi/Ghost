@@ -12292,29 +12292,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	width: 100%;
 }
 
-/* Mod detail rows — hidden by default, shown when checkbox checked */
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-detail-row {
-	background-color: var(--cs_ui_element_bg);
-	border-left: solid 3px var(--cs_input_border);
-	display: none;
-	flex-direction: column;
-	gap: 0;
-	padding-left: 6px;
-	width: 100%;
-}
-
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-detail-row .flex-row {
-	align-items: center;
-	display: flex;
-	flex-direction: row;
-	flex-wrap: nowrap;
-	gap: 0;
-	height: var(--cs_row_height);
-	margin: 0;
-	padding: 0;
-	width: 100%;
-}
-
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-manual-row {
 	border-top: solid 1px var(--cs_dc_color);
 }
@@ -12324,28 +12301,14 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	color: var(--cs_input_text);
 }
 
-/* Show mod detail when its checkbox is checked.
-   Checkbox is inside .cw-mod-row; detail is a following sibling div.
-   Using general sibling combinator scoped to the section. */
-
-/* Optics mods */
-.ui-dialog .tab-content .charsheet .sheet-cw-optics input[name="attr_cyberoptics_show_mod1"]:checked ~ .cw-opt-mod1-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-optics input[name="attr_cyberoptics_show_mod2"]:checked ~ .cw-opt-mod2-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-optics input[name="attr_cyberoptics_show_mod3"]:checked ~ .cw-opt-mod3-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-optics input[name="attr_cyberoptics_show_mod4"]:checked ~ .cw-opt-mod4-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-optics input[name="attr_cyberoptics_show_mod5"]:checked ~ .cw-opt-mod5-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-optics input[name="attr_cyberoptics_show_mod6"]:checked ~ .cw-opt-mod6-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-optics input[name="attr_cyberoptics_show_mod7"]:checked ~ .cw-opt-mod7-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-optics input[name="attr_cyberoptics_show_mod8"]:checked ~ .cw-opt-mod8-detail {
-	display: flex;
-}
-
 /* Effect cell in cyberlimb/optics/audio mod rows — fills remaining space, tooltip preview + bubble */
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-effect-cell { flex: 1 1 0; min-width: 0; overflow: visible; position: relative; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-effect-cell .sheet-skill-tooltip { display: flex; min-width: 0; width: 100%; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-effect-cell .sheet-skill-tooltip-preview { flex: 1 1 0; font-size: 85%; min-width: 0; overflow: hidden; padding: 0 4px; text-overflow: ellipsis; white-space: nowrap; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-effect-cell .sheet-skill-tooltip-preview span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-effect-cell .sheet-tooltip-bubble { white-space: normal; }
+/* An optics mod's Requirements, on their own line under its rules in the bubble (Todo 192); a mod with none writes one space, which takes no line */
+.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-effect-cell .sheet-tooltip-bubble .sheet-cw-mod-req { display: block; font-style: italic; }
 
 /* ── Column widths ──────────────────────────────────────────────────── */
 /* Main item columns — used in preset, header, detail, and manual rows */
@@ -12409,13 +12372,10 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-capacity-req     { flex: 0 0 56px; text-align: center; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-rarity       { flex: 0 0 110px; text-align: center; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-cost         { flex: 0 0 80px; text-align: center; }
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-requirements-label { background-color: var(--cs_ui_element_bg); color: var(--cs_txt_primary); flex: 0 0 80px; font-size: 90%; padding: 0 4px; text-align: right; }
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-requirements { flex: 1 1 0; min-width: 0; text-align: left; padding: 0 4px; }
 
 /* ── Display span identity (readonly) ───────────────────────────────── */
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-preset-row span[name],
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-detail-row span[name],
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-detail-row span[name] {
+.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-detail-row span[name] {
 	display: block;
 	overflow: hidden;
 	padding: 0 4px;

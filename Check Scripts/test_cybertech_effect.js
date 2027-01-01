@@ -4,11 +4,13 @@
  * Executes the whole worker under stub Roll20 globals.
  *
  *   D  data      every Cosmeticware entry has a summary (effect_short_key, translated); every cyberware entry has a summary or a Stat Bonus
+ *   R  require   applyOpticsModPreset writes "Requirements: …" for a mod with Requirements (the three live ones) and one space for the rest
  *   W  worker    each of the nine apply functions writes its Effect preview as the entry's Stat Bonus, or its summary when it has none,
  *                and the full rules beside it; none writes a stat_bonus_mdr attr
  *   M  markup    each item row (Cosmeticware, Neuralware, Cyber Optics, Cyber Audio, Internal, Cyberlimbs) has one Effect label and cell
  *                holding the preview and the rules bubble, and no Effect row or Stat Bonus cell is left; the mod rows keep their
- *                Effect cell and their detail lines only Requirements (optics) or no detail at all (audio, limbs); no CSS rule names
+ *                Effect cell and have no detail lines, an optics mod's Requirements being a line in its Effect bubble (Todo 192);
+ *                no CSS rule names
  *                the removed classes; a detail row's bubble span is let out of the row's one-line clipping rule
  *
  * Usage: node test_cybertech_effect.js ghost_of_arcadia.html
@@ -68,6 +70,14 @@ for (const [ fn, map, run, pre ] of runs) {
 	}
 }
 
+/* ── R. requirements (Todo 192) ── */
+for (const [ k, e ] of Object.entries(W.cyberOpticsModDataMap)) {
+	STORE = {};
+	W.applyOpticsModPreset(5, k);
+	eq(`R1 optics mod ${k} Requirements`, STORE.cyberoptics_mod5_requirements_mdr, e.requirements_key ? `Requirements: ${TRANS[e.requirements_key]}` : " ");
+}
+check("R2 three live mods have Requirements", Object.entries(W.cyberOpticsModDataMap).filter(([ , e ]) => e.requirements_key && !e.retired).length === 3);
+
 /* ── M. markup ── */
 const effectCell = (pre) => new RegExp(`<div class="flex-cell cw-effect-label"><span data-i18n="cw_effect-u">Effect</span></div>\\s*<div class="flex-cell cw-effect-cell">\\s*<div class="sheet-skill-tooltip has-notes">\\s*<div class="sheet-skill-tooltip-preview"><span name="attr_${pre}_effect_preview_mdr"></span></div>\\s*<div class="sheet-tooltip-bubble"><span name="attr_${pre}_effect_mdr"></span></div>`, "g");
 for (const pre of [ "cos", "neu", "cyberoptics", "cyberaudio", "int", "limb" ])
@@ -75,18 +85,20 @@ for (const pre of [ "cos", "neu", "cyberoptics", "cyberaudio", "int", "limb" ])
 check("M2 no Effect row is left", !/cw-effect-row/.test(markup));
 check("M3 no Stat Bonus cell is left", !/stat_bonus_mdr|cw-stat-bonus|cw-mod-stat-bonus|cw_stat_bonus-u|cw_mod_stat_bonus-u/.test(markup));
 const details = markup.match(/<div class="cw-mod-detail-row cw-[a-z]+-mod\d-detail">[\s\S]*?(?=<div class="cw-mod-row|<!--|<\/fieldset>|<div class="sheet-cw-)/g) || [];
-eq("M4 only the eight optics mods keep a detail", details.map((d) => d.match(/cw-([a-z]+)-mod\d-detail/)[1]).join(), "opt,opt,opt,opt,opt,opt,opt,opt");
-check("M5 the optics mod details hold only Requirements", details.every((d) => /cw-mod-requirements/.test(d) && !/cw-effect-cell|stat_bonus/.test(d)));
+eq("M4 no mod has a detail line", details.length, 0);
+for (let n = 1; n <= 8; n++)
+	check(`M5 optics mod ${n}'s Requirements are in its Effect bubble`, new RegExp(`<div class="sheet-tooltip-bubble"><span name="attr_cyberoptics_mod${n}_effect_mdr"></span><span class="sheet-cw-mod-req" name="attr_cyberoptics_mod${n}_requirements_mdr"></span></div>`).test(markup));
 for (const g of [ "cyberoptics", "cyberaudio", "limb" ])
 	for (let n = 1; n <= 8; n++) check(`M6 ${g} mod ${n} keeps its Effect cell`, markup.includes(`name="attr_${g}_mod${n}_effect_preview_mdr"`));
-check("M7 no CSS for the removed classes", !/cw-effect-row|cw-stat-bonus|cw-mod-stat-bonus|cw-aud-mod\d-detail|cw-limb-mod\d-detail/.test(css));
+check("M7 no CSS for the removed classes", !/cw-effect-row|cw-stat-bonus|cw-mod-stat-bonus|cw-mod-detail-row|cw-mod-requirements|cw-(opt|aud|limb)-mod\d-detail/.test(css));
+check("M12 the Requirements line shows on its own line", /\.cw-mod-effect-cell \.sheet-tooltip-bubble \.sheet-cw-mod-req \{ display: block;/.test(css));
 check("M8 the Effect label rule", /\.sheet-cybertech \.cw-effect-label \{/.test(css));
 /* the detail rows clip every span[name] to one line; a bubble's span must be let out again, or the bubble shows one cut line (Kameron's
    sandbox, 2027-01-01). measure_tooltip_bubbles.js checks every bubble of the sheet in Chrome; this holds the override in the gate. */
 const over = css.match(/\.sheet-cybertech \.cw-detail-row \.sheet-tooltip-bubble span\[name\] \{([^}]*)\}/);
 check("M10 a detail row's bubble text wraps", over && /white-space: normal/.test(over[1]) && /overflow: visible/.test(over[1]) && /text-overflow: clip/.test(over[1]));
 check("M11 the override comes after the clipping rule", over && css.indexOf(over[0]) > css.indexOf(".sheet-cybertech .cw-mod-detail-row span[name] {"));
-for (const k of [ "cw_stat_bonus-u", "cw_mod_stat_bonus-u" ]) check(`M9 ${k} is gone from translation.json`, !(k in TRANS));
+for (const k of [ "cw_stat_bonus-u", "cw_mod_stat_bonus-u", "cw_mod_requirements-u" ]) check(`M9 ${k} is gone from translation.json`, !(k in TRANS));
 
 if (fails.length) { say(`FAIL - ${fails.length}:`); fails.slice(0, 40).forEach((f) => say(`   ${f}`)); process.exit(1); }
 say("PASS — Cybertech Effect cells: summaries, the Stat Bonus-or-summary preview in all nine apply functions, one Effect cell per row, the mod rows");

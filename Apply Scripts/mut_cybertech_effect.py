@@ -19,6 +19,8 @@ MUTANTS = [
 	("a limb mod keeps an empty detail", H, '<!-- Mods 2-8 follow the same pattern -->', '<div class="cw-mod-detail-row cw-limb-mod1-detail"><div class="flex-row"></div></div>\n\t\t\t\t\t\t\t<!-- Mods 2-8 follow the same pattern -->', "M4"),
 	("the removed rule kept", C, '.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-effect-label {', '.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-stat-bonus-label {', "M7"),
 	("the bubble text cut to one line again", C, '.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-detail-row .sheet-tooltip-bubble span[name] {\n\tdisplay: inline;\n\toverflow: visible;\n\tpadding: 0;\n\ttext-overflow: clip;\n\twhite-space: normal;', '.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-detail-row .sheet-tooltip-bubble span[name] {\n\tdisplay: inline;\n\toverflow: visible;\n\tpadding: 0;\n\ttext-overflow: clip;\n\twhite-space: nowrap;', "M10"),
+	("Requirements without their label", H, 'tr("cw_mod_requirements_line-u").replace("{text}", tr(data.requirements_key))', 'tr(data.requirements_key)', "R1"),
+	("a mod bubble without its Requirements", H, '<span class="sheet-cw-mod-req" name="attr_cyberoptics_mod4_requirements_mdr"></span>', '', "M5"),
 	("the Stat Bonus key kept", J, '"cw_effect-u":', '"cw_mod_stat_bonus-u": "Stat Bonus",\n\t"cw_effect-u":', "M9"),
 ]
 bad = 0

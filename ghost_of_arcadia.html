@@ -33450,7 +33450,18 @@
 							<div class="cw-detail-row">
 								<div class="flex-row">
 									<div class="flex-cell cw-prerequisites-label"><span data-i18n="cw_prerequisites-u">Prerequisites</span></div>
-									<div class="flex-cell cw-prerequisites"><span name="attr_neu_prerequisites_mdr"></span></div>
+									<!-- "1" while a prerequisite is not installed (recalcCyberPrereqs, Todo 189): the cell turns red and names what is missing -->
+									<input type="hidden" class="sheet-overflow-mirror" name="attr_neu_prereq_missing" value="0"/>
+									<div class="flex-cell cw-prerequisites sheet-overflow-sensitive-cell">
+										<span class="sheet-prereq-full" name="attr_neu_prerequisites_mdr"></span>
+										<div class="sheet-skill-tooltip has-notes sheet-prereq-missing">
+											<span class="sheet-prereq-missing-text" name="attr_neu_prereq_missing_mdr"></span>
+											<div class="sheet-tooltip-bubble">
+												<div class="tooltip-label" data-i18n="cw_prerequisites-u">Prerequisites</div>
+												<span name="attr_neu_prerequisites_mdr"></span>
+											</div>
+										</div>
+									</div>
 									<div class="flex-cell cw-stat-bonus-label"><span data-i18n="cw_stat_bonus-u">Stat Bonus</span></div>
 									<div class="flex-cell cw-stat-bonus"><span name="attr_neu_stat_bonus_mdr"></span></div>
 								</div>
@@ -33881,7 +33892,18 @@
 							<div class="cw-detail-row">
 								<div class="flex-row">
 									<div class="flex-cell cw-prerequisites-label"><span data-i18n="cw_prerequisites-u">Prerequisites</span></div>
-									<div class="flex-cell cw-prerequisites"><span name="attr_int_prerequisites_mdr"></span></div>
+									<!-- "1" while a prerequisite is not installed (recalcCyberPrereqs, Todo 189): the cell turns red and names what is missing -->
+									<input type="hidden" class="sheet-overflow-mirror" name="attr_int_prereq_missing" value="0"/>
+									<div class="flex-cell cw-prerequisites sheet-overflow-sensitive-cell">
+										<span class="sheet-prereq-full" name="attr_int_prerequisites_mdr"></span>
+										<div class="sheet-skill-tooltip has-notes sheet-prereq-missing">
+											<span class="sheet-prereq-missing-text" name="attr_int_prereq_missing_mdr"></span>
+											<div class="sheet-tooltip-bubble">
+												<div class="tooltip-label" data-i18n="cw_prerequisites-u">Prerequisites</div>
+												<span name="attr_int_prerequisites_mdr"></span>
+											</div>
+										</div>
+									</div>
 									<div class="flex-cell cw-stat-bonus-label"><span data-i18n="cw_stat_bonus-u">Stat Bonus</span></div>
 									<div class="flex-cell cw-stat-bonus"><span name="attr_int_stat_bonus_mdr"></span></div>
 								</div>
@@ -40765,8 +40787,8 @@ const dbgPerf = (text) => { if (debug_on_perf) console.log(`[perf] ${text}`); };
    delivery's date and SHEET_VERSION is "3." and the same date as YY.MM.DD. DataMap source stamps are not touched by it; they
    stay with the rules document each entry follows. The migration report reads sheet_build to tell whether a character has
    been opened since a migration shipped. test_sheet_version.js holds the rule. */
-const SHEET_VERSION = "3.26.12.31";
-const SHEET_BUILD   = "2026-12-31";
+const SHEET_VERSION = "3.27.01.01";
+const SHEET_BUILD   = "2027-01-01";
 const SHEET_SCHEMA  = 2;            // bump when you do a breaking data migration
 const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 
@@ -69412,6 +69434,7 @@ const neuralwareDataMap = {
 		cost:             "1,000 Cr",
 		rarity:           "common",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   null,
 		effect_short_key: "cw_neu_chip_socket_level_1_short-u",
 		effect_key:       "cw_neu_chip_socket_level_1_rules-u",
@@ -69424,6 +69447,7 @@ const neuralwareDataMap = {
 		cost:             "2,000 Cr",
 		rarity:           "common",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   null,
 		effect_short_key: "cw_neu_chip_socket_level_2_short-u",
 		effect_key:       "cw_neu_chip_socket_level_2_rules-u",
@@ -69436,6 +69460,7 @@ const neuralwareDataMap = {
 		cost:             "3,500 Cr",
 		rarity:           "common",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   null,
 		effect_short_key: "cw_neu_chip_socket_level_3_short-u",
 		effect_key:       "cw_neu_chip_socket_level_3_rules-u",
@@ -69449,6 +69474,7 @@ const neuralwareDataMap = {
 		cost:             "25,000 Cr",
 		rarity:           "restricted",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_cortex_buffer_bonus-u",
 		effect_short_key: "cw_neu_cortex_buffer_short-u",
 		effect_key:       "cw_neu_cortex_buffer_rules-u",
@@ -69462,6 +69488,7 @@ const neuralwareDataMap = {
 		cost:             "50,000 Cr",
 		rarity:           "restricted",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_cortexnode_mk1_bonus-u",
 		effect_short_key: "cw_neu_cortexnode_mk1_short-u",
 		effect_key:       "cw_neu_cortexnode_mk1_rules-u",
@@ -69476,6 +69503,7 @@ const neuralwareDataMap = {
 		cost:             "110,000 Cr",
 		rarity:           "restricted",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_cortexnode_mk2_bonus-u",
 		effect_short_key: "cw_neu_cortexnode_mk2_short-u",
 		effect_key:       "cw_neu_cortexnode_mk2_rules-u",
@@ -69490,6 +69518,7 @@ const neuralwareDataMap = {
 		cost:             "180,000 Cr",
 		rarity:           "illegal",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_cortexnode_mk3_bonus-u",
 		effect_short_key: "cw_neu_cortexnode_mk3_short-u",
 		effect_key:       "cw_neu_cortexnode_mk3_rules-u",
@@ -69504,6 +69533,7 @@ const neuralwareDataMap = {
 		cost:             "1,500 Cr",
 		rarity:           "common",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   null,
 		effect_short_key: "cw_neu_dreamfeed_interface_port_short-u",
 		effect_key:       "cw_neu_dreamfeed_interface_port_rules-u",
@@ -69516,6 +69546,7 @@ const neuralwareDataMap = {
 		cost:             "3,000 Cr",
 		rarity:           "common",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   null,
 		effect_short_key: "cw_neu_dreamfeed_recorder_short-u",
 		effect_key:       "cw_neu_dreamfeed_recorder_rules-u",
@@ -69529,6 +69560,7 @@ const neuralwareDataMap = {
 		cost:             "1,500 Cr",
 		rarity:           "common",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   null,
 		effect_short_key: "cw_neu_integrated_commlink_suite_short-u",
 		effect_key:       "cw_neu_integrated_commlink_suite_rules-u",
@@ -69542,6 +69574,7 @@ const neuralwareDataMap = {
 		cost:             "30,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_int_kinetic_reflex_suite_level_1_bonus-u",
 		effect_short_key: "cw_int_kinetic_reflex_suite_level_1_short-u",
 		effect_key:       "cw_int_kinetic_reflex_suite_level_1_rules-u",
@@ -69555,6 +69588,7 @@ const neuralwareDataMap = {
 		cost:             "75,000 Cr",
 		rarity:           "restricted",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_int_kinetic_reflex_suite_level_2_bonus-u",
 		effect_short_key: "cw_int_kinetic_reflex_suite_level_2_short-u",
 		effect_key:       "cw_int_kinetic_reflex_suite_level_2_rules-u",
@@ -69568,6 +69602,7 @@ const neuralwareDataMap = {
 		cost:             "12,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_mnemonic_enhancer_bonus-u",
 		effect_short_key: "cw_neu_mnemonic_enhancer_short-u",
 		effect_key:       "cw_neu_mnemonic_enhancer_rules-u",
@@ -69580,6 +69615,7 @@ const neuralwareDataMap = {
 		cost:             "18,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_neural_firewall_bonus-u",
 		effect_short_key: "cw_neu_neural_firewall_short-u",
 		effect_key:       "cw_neu_neural_firewall_rules-u",
@@ -69605,6 +69641,7 @@ const neuralwareDataMap = {
 		cost:             "15,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_paincut_bonus-u",
 		effect_short_key: "cw_neu_paincut_short-u",
 		effect_key:       "cw_neu_paincut_rules-u",
@@ -69618,6 +69655,7 @@ const neuralwareDataMap = {
 		cost:             "20,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_reactive_threat_system_level_1_bonus-u",
 		effect_short_key: "cw_neu_reactive_threat_system_level_1_short-u",
 		effect_key:       "cw_neu_reactive_threat_system_level_1_rules-u",
@@ -69631,6 +69669,7 @@ const neuralwareDataMap = {
 		cost:             "50,000 Cr",
 		rarity:           "restricted",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_reactive_threat_system_level_2_bonus-u",
 		effect_short_key: "cw_neu_reactive_threat_system_level_2_short-u",
 		effect_key:       "cw_neu_reactive_threat_system_level_2_rules-u",
@@ -69644,6 +69683,7 @@ const neuralwareDataMap = {
 		cost:             "15,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_sata_combat_system_bonus-u",
 		effect_short_key: "cw_neu_sata_combat_system_short-u",
 		effect_key:       "cw_neu_sata_combat_system_rules-u",
@@ -69657,6 +69697,7 @@ const neuralwareDataMap = {
 		cost:             "7,500 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link_chip_socket-u",
+		prerequisites:    [ "neural_link", "chip_socket" ],
 		stat_bonus_key:   null,
 		effect_short_key: "cw_neu_skill_rig_level_1_short-u",
 		effect_key:       "cw_neu_skill_rig_level_1_rules-u",
@@ -69670,6 +69711,7 @@ const neuralwareDataMap = {
 		cost:             "20,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link_chip_socket-u",
+		prerequisites:    [ "neural_link", "chip_socket" ],
 		stat_bonus_key:   null,
 		effect_short_key: "cw_neu_skill_rig_level_2_short-u",
 		effect_key:       "cw_neu_skill_rig_level_2_rules-u",
@@ -69683,6 +69725,7 @@ const neuralwareDataMap = {
 		cost:             "20,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_vehicle_neural_interface_bonus-u",
 		effect_short_key: "cw_neu_vehicle_neural_interface_short-u",
 		effect_key:       "cw_neu_vehicle_neural_interface_rules-u",
@@ -69696,6 +69739,7 @@ const neuralwareDataMap = {
 		cost:             "2,000 Cr",
 		rarity:           "common",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_voice_modulator_level_1_bonus-u",
 		effect_short_key: "cw_neu_voice_modulator_level_1_short-u",
 		effect_key:       "cw_neu_voice_modulator_level_1_rules-u",
@@ -69710,6 +69754,7 @@ const neuralwareDataMap = {
 		cost:             "6,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_neu_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		stat_bonus_key:   "cw_neu_voice_modulator_level_2_bonus-u",
 		effect_short_key: "cw_neu_voice_modulator_level_2_short-u",
 		effect_key:       "cw_neu_voice_modulator_level_2_rules-u",
@@ -70185,6 +70230,7 @@ const internalCyberDataMap = {
 		cost:             "18,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_int_prereq_neural_link_bio_monitor_injector-u",
+		prerequisites:    [ "neural_link", "bio_monitor", "auto_injector_rig" ],
 		hp_bonus:         0,
 		stat_bonus_key:   null,
 		effect_short_key: "cw_int_blood_infuser_short-u",
@@ -70316,6 +70362,7 @@ const internalCyberDataMap = {
 		cost:             "30,000 Cr",
 		rarity:           "permit",
 		prerequisites_key: "cw_int_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		hp_bonus:         0,
 		stat_bonus_key:   "cw_int_kinetic_reflex_suite_level_1_bonus-u",
 		effect_short_key: "cw_int_kinetic_reflex_suite_level_1_short-u",
@@ -70330,6 +70377,7 @@ const internalCyberDataMap = {
 		cost:             "100,000 Cr",
 		rarity:           "restricted",
 		prerequisites_key: "cw_int_prereq_neural_link-u",
+		prerequisites:    [ "neural_link" ],
 		hp_bonus:         0,
 		stat_bonus_key:   "cw_int_kinetic_reflex_suite_level_2_bonus-u",
 		effect_short_key: "cw_int_kinetic_reflex_suite_level_2_short-u",
@@ -70528,6 +70576,38 @@ const internalCyberDataMap = {
 		effect_short_key: "cw_neu_voice_modulator_level_2_short-u",
 		effect_key:       "cw_neu_voice_modulator_level_2_rules-u",
 		revisions:        [ { date: "2026-12-31", from: { cost: "6,000 Cr" } } ],
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
+	},
+};
+
+/* ── Cyberware prerequisites (Todo 189; Volume II Chapter 12, ruled by Kameron 2026-12-31 and 2027-01-01) ──────────────
+   What a Neuralware or Internal entry's prerequisites field names: the section and the preset keys that count as installed
+   (a row with the item picked from its list; a typed manual row does not count), and the label the Prerequisites cell shows
+   when it is missing. The installation-only prerequisites (Dermal Plating Level 2, the Bone Lacings) have no field and stay
+   text, since a higher level replaces the lower one it requires. */
+const cyberPrereqDataMap = {
+	auto_injector_rig: {
+		section: "internal",
+		keys:    [ "auto_injector_rig" ],
+		label:   "cw_int_auto_injector_rig-u",
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
+	},
+	bio_monitor: {
+		section: "internal",
+		keys:    [ "bio_monitor" ],
+		label:   "cw_int_bio_monitor-u",
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
+	},
+	chip_socket: {
+		section: "neuralware",
+		keys:    [ "chip_socket_level_1", "chip_socket_level_2", "chip_socket_level_3" ],
+		label:   "cw_prereq_chip_socket-u",
+		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
+	},
+	neural_link: {
+		section: "neuralware",
+		keys:    [ "neural_link" ],
+		label:   "cw_neu_neural_link-u",
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
 	},
 };
@@ -76457,6 +76537,8 @@ const initializeSheetOnOpen = (eventInfo) => {
 			initCyberOpticsPresets();
 			initCyberlimbPresets();
 			initInternalPresets();
+			recalcCyberPrereqs();				/* on-open refresh (Todo 189): the rows' missing-prerequisite flags are written only when a Neuralware or Internal
+										   item is picked or removed, so a stored character needs them built */
 			recalcCyberwareBonuses();			/* on-open refresh: seeds every unset natural score, and the modifiers and the Natural box flags are stored and otherwise written only by cyberware events */
 			initNeuralwarePresets();
 			recalcChipBonuses();				/* on-open refresh (Todo 67): each chip row's Use label and chip_skill_bonuses, which the Skills tab reads, are written only
@@ -78517,6 +78599,62 @@ const recalcCyberwareBonuses = () => {
 /* Aliases so existing watcher registrations keep working */
 const recalcInternalBonuses = recalcCyberwareBonuses;
 const recalcInternalHpBonus = recalcCyberwareBonuses;
+
+/* ── Cyberware prerequisites (Todo 189) ──────────────────────────────────────────────────────────────────────────────────
+   Each Neuralware and Internal row whose item names prerequisites (its DataMap entry's prerequisites) gets <prefix>prereq_missing
+   ("1" while one is not installed), which turns its Prerequisites cell to the red overflow warning, and <prefix>prereq_missing_mdr,
+   "Missing: …", shown in place of the full text, which stays in the cell's help bubble. Installed means a row of the named
+   section with one of the prerequisite's preset keys picked (cyberPrereqDataMap). Volume II Chapter 12: a missing prerequisite
+   stops the implant's dependent functions; the only one the sheet applies itself is the Skill Rig's (recalcCtVitalityTotal). */
+const CYBER_PREREQ_SECTIONS = [
+	{ section: "neuralware", prefix: "neu_", map: () => neuralwareDataMap },
+	{ section: "internal",   prefix: "int_", map: () => internalCyberDataMap },
+];
+
+const recalcCyberPrereqs = () => {
+	dbgStart("recalcCyberPrereqs");
+	const ids = {};
+	let pending = CYBER_PREREQ_SECTIONS.length;
+	CYBER_PREREQ_SECTIONS.forEach(({ section }) => {
+		getSectionIDs(`repeating_${section}`, (list) => {
+			ids[section] = list;
+			if (--pending > 0) return;
+			const rowAttr = (sec, id) => {
+				const s = CYBER_PREREQ_SECTIONS.find((x) => x.section === sec);
+				return `repeating_${sec}_${id}_${s.prefix}preset`;
+			};
+			const keys = [];
+			CYBER_PREREQ_SECTIONS.forEach((s) => ids[s.section].forEach((id) => keys.push(rowAttr(s.section, id))));
+			getAttrs(keys, (v) => {
+				const installed = {};
+				CYBER_PREREQ_SECTIONS.forEach((s) => {
+					installed[s.section] = new Set(ids[s.section].map((id) => v[rowAttr(s.section, id)] || "").filter(Boolean));
+				});
+				const has = (req) => {
+					const r = cyberPrereqDataMap[req];
+					return !!r && r.keys.some((k) => installed[r.section].has(k));
+				};
+				const update = {};
+				CYBER_PREREQ_SECTIONS.forEach((s) => {
+					const map = s.map();
+					ids[s.section].forEach((id) => {
+						const p = `repeating_${s.section}_${id}_${s.prefix}`;
+						const entry = map[v[rowAttr(s.section, id)] || ""];
+						const missing = ((entry && entry.prerequisites) || []).filter((req) => !has(req));
+						update[p + "prereq_missing"] = missing.length ? "1" : "0";
+						update[p + "prereq_missing_mdr"] = missing.length
+							? tr("cw_prereq_missing-u").replace("{list}", missing.map((req) => tr(cyberPrereqDataMap[req].label)).join(", "))
+							: " ";
+						if (missing.length) dbgValue("recalcCyberPrereqs", p + "preset missing", missing.join(", "));
+					});
+				});
+				setAttrs(update, { silent: true });
+			});
+		});
+	});
+};
+
+on("change:repeating_neuralware:neu_preset remove:repeating_neuralware change:repeating_internal:int_preset remove:repeating_internal", recalcCyberPrereqs);
 
 const initInternalPresets = () => {
 	dbgStart("initInternalPresets");

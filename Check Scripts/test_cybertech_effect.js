@@ -9,7 +9,7 @@
  *   M  markup    each item row (Cosmeticware, Neuralware, Cyber Optics, Cyber Audio, Internal, Cyberlimbs) has one Effect label and cell
  *                holding the preview and the rules bubble, and no Effect row or Stat Bonus cell is left; the mod rows keep their
  *                Effect cell and their detail lines only Requirements (optics) or no detail at all (audio, limbs); no CSS rule names
- *                the removed classes
+ *                the removed classes; a detail row's bubble span is let out of the row's one-line clipping rule
  *
  * Usage: node test_cybertech_effect.js ghost_of_arcadia.html
  */
@@ -81,6 +81,11 @@ for (const g of [ "cyberoptics", "cyberaudio", "limb" ])
 	for (let n = 1; n <= 8; n++) check(`M6 ${g} mod ${n} keeps its Effect cell`, markup.includes(`name="attr_${g}_mod${n}_effect_preview_mdr"`));
 check("M7 no CSS for the removed classes", !/cw-effect-row|cw-stat-bonus|cw-mod-stat-bonus|cw-aud-mod\d-detail|cw-limb-mod\d-detail/.test(css));
 check("M8 the Effect label rule", /\.sheet-cybertech \.cw-effect-label \{/.test(css));
+/* the detail rows clip every span[name] to one line; a bubble's span must be let out again, or the bubble shows one cut line (Kameron's
+   sandbox, 2027-01-01). measure_tooltip_bubbles.js checks every bubble of the sheet in Chrome; this holds the override in the gate. */
+const over = css.match(/\.sheet-cybertech \.cw-detail-row \.sheet-tooltip-bubble span\[name\] \{([^}]*)\}/);
+check("M10 a detail row's bubble text wraps", over && /white-space: normal/.test(over[1]) && /overflow: visible/.test(over[1]) && /text-overflow: clip/.test(over[1]));
+check("M11 the override comes after the clipping rule", over && css.indexOf(over[0]) > css.indexOf(".sheet-cybertech .cw-mod-detail-row span[name] {"));
 for (const k of [ "cw_stat_bonus-u", "cw_mod_stat_bonus-u" ]) check(`M9 ${k} is gone from translation.json`, !(k in TRANS));
 
 if (fails.length) { say(`FAIL - ${fails.length}:`); fails.slice(0, 40).forEach((f) => say(`   ${f}`)); process.exit(1); }

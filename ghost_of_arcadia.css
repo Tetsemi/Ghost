@@ -12423,6 +12423,19 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	white-space: nowrap;
 	width: 100%;
 }
+/* A help bubble in a detail row shows its whole text (Todo 191 sandbox, Kameron 2027-01-01): the clipping rule above matched the bubble's
+   span too, so the Effect and Prerequisites bubbles showed one cut line. The bubble is sized like the other gear effect bubbles, and on
+   Neuralware and Internal, where the cell starts mid-row, it is anchored to the cell's right edge to stay on the sheet. */
+.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-detail-row .sheet-tooltip-bubble span[name] {
+	display: inline;
+	overflow: visible;
+	padding: 0;
+	text-overflow: clip;
+	white-space: normal;
+	width: auto;
+}
+.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-detail-row .cw-effect-cell .sheet-tooltip-bubble { max-width: 380px; min-width: 280px; white-space: normal; }
+.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-prerequisites ~ .cw-effect-label ~ .cw-effect-cell .sheet-tooltip-bubble { left: auto; right: 0; }
 
 /* ------------------------ Cybertech - End ----------------------------------------------------- */
 

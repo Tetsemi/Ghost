@@ -2080,6 +2080,47 @@
 }
 /* -------------------------------------------------- */
 
+/* ---- Neural Imprint chips on the Entertainment rows (Todo 67) ----
+   A chip row (SkillChip, Combat Sim Chip, Lang-Chip) shows a second line under its item: the Chip help, the Use button (the item 69 Use
+   cell), the Skill pick (the house skill pick pair; a Combat Sim Chip offers only its Combat select, a Lang-Chip a note) and the Needs Skill
+   Rig warning, which compares the row's need with the installed level (skill_rig_level, before the rows). */
+.ui-dialog .tab-content .charsheet .sheet-ent-row { width: 100%; }
+.ui-dialog .tab-content .charsheet .sheet-ent-chip-row { display: none; }
+.ui-dialog .tab-content .charsheet input.sheet-ent-chip[value="skill"] ~ .sheet-ent-chip-row,
+.ui-dialog .tab-content .charsheet input.sheet-ent-chip[value="combat"] ~ .sheet-ent-chip-row,
+.ui-dialog .tab-content .charsheet input.sheet-ent-chip[value="lang"] ~ .sheet-ent-chip-row { display: flex; }
+.ui-dialog .tab-content .charsheet .sheet-ent-chip-row .ent-chip-label { flex: 0 0 60px; width: 60px; min-width: 0; justify-content: center; }
+.ui-dialog .tab-content .charsheet .sheet-ent-chip-row .ent-chip-use   { flex: 0 0 130px; width: 130px; min-width: 0; }
+.ui-dialog .tab-content .charsheet .sheet-ent-chip-row .ent-chip-skill { flex: 0 0 460px; width: 460px; min-width: 0; padding: 0 4px; justify-content: flex-start; }
+.ui-dialog .tab-content .charsheet .sheet-ent-chip-row .ent-chip-warn  { flex: 1 1 auto; min-width: 0; justify-content: center; }
+/* the house skill pick width (.sheet-skill-pick select), which the row's .flex-cell select rule would otherwise shrink */
+.ui-dialog .tab-content .charsheet .sheet-ent-chip-row .sheet-ent-chip-pick select { width: 220px; flex: 0 0 220px; }
+.ui-dialog .tab-content .charsheet .sheet-ent-chip-row .sheet-ent-lang-note { display: none; font-size: 85%; color: var(--cs_input_text); }
+.ui-dialog .tab-content .charsheet input.sheet-ent-chip[value="lang"] ~ .sheet-ent-chip-row .sheet-ent-chip-pick { display: none; }
+.ui-dialog .tab-content .charsheet input.sheet-ent-chip[value="lang"] ~ .sheet-ent-chip-row .sheet-ent-lang-note { display: inline; }
+.ui-dialog .tab-content .charsheet input.sheet-ent-chip[value="combat"] ~ .sheet-ent-chip-row .sheet-ent-chip-pick select.sheet-pick-category,
+.ui-dialog .tab-content .charsheet input.sheet-ent-chip[value="combat"] ~ .sheet-ent-chip-row .sheet-ent-chip-pick input.sheet-pick-cat ~ select.sheet-pick-skill { display: none; }
+.ui-dialog .tab-content .charsheet input.sheet-ent-chip[value="combat"] ~ .sheet-ent-chip-row .sheet-ent-chip-pick input.sheet-pick-cat ~ select.sheet-pick-combat { display: inline-block; }
+.ui-dialog .tab-content .charsheet input.sheet-ent-chip[value="skill"] ~ .sheet-ent-chip-row .sheet-ent-chip-pick input.sheet-pick-cat ~ select.sheet-pick-combat { display: none; }
+.ui-dialog .tab-content .charsheet .sheet-rig-warn {
+	background: var(--cs_btn_alert_bg);
+	border-radius: var(--cs_border_radius_sm);
+	color: var(--cs_btn_alert_text);
+	display: none;
+	font-size: 85%;
+	padding: 0 4px;
+	white-space: nowrap;
+}
+.ui-dialog .tab-content .charsheet input.sheet-rig-level[value="0"] ~ * input.sheet-rig-need[value="1"] ~ .sheet-ent-chip-row .sheet-rig-warn-1,
+.ui-dialog .tab-content .charsheet input.sheet-rig-level[value="0"] ~ * input.sheet-rig-need[value="2"] ~ .sheet-ent-chip-row .sheet-rig-warn-2,
+.ui-dialog .tab-content .charsheet input.sheet-rig-level[value="1"] ~ * input.sheet-rig-need[value="2"] ~ .sheet-ent-chip-row .sheet-rig-warn-2 { display: inline; }
+/* A Skill an active chip raises (Todo 67): its value box takes a ring, as a Personal-only T box does */
+.ui-dialog .tab-content .charsheet input.sheet-chip-flag[value="1"] + input.sheet-skill-input {
+	outline: 2px solid var(--cs_anc_mark_ring, var(--cs_txt_primary));
+	outline-offset: -2px;
+}
+/* -------------------------------------------------- */
+
 /* ---- Bots & Autonomous Units section flex-cell column sizing ---- */
 .ui-dialog .tab-content .charsheet .bots-name     { width: 190px; }
 .ui-dialog .tab-content .charsheet .bots-rarity   { width: 24px; text-align: center; }

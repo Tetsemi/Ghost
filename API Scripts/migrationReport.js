@@ -241,6 +241,19 @@
 				},
 				retired: ["duskweave_jacket"]
 			},
+			entertainment: {
+				staticPresets: ["entertainment1_preset", "entertainment2_preset"],
+				repeating: "repeating_entertainmentgear",
+				preset: "entertainment_preset",
+				latest: {
+					black_echo_chip: "2026-12-31",
+					combat_sim_chip: "2026-12-31",
+					lang_chip_comprehension: "2026-12-31",
+					lang_chip_fluency: "2026-12-31",
+					luxury_dreamfeed: "2026-12-31"
+				},
+				retired: []
+			},
 			medtech: {
 				staticPresets: [],
 				repeating: "repeating_medtechgear",

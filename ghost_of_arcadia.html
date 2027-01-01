@@ -83828,10 +83828,13 @@ const endChips = () => {
 		setAttrs(off, { silent: true }, () => recalcChipBonuses());
 	});
 };
-const chipUse = (row) => {
+const chipUse = (clicked) => {
 	readChipRows(["name", "skill_rig_level"], (rows, v) => {
+		/* the click's row id is lowercased; the attrs were read under getSectionIDs' ids, so take the row's own id */
+		const row = clicked.n ? clicked : rows.find((r) => r.id && r.id.toLowerCase() === String(clicked.id).toLowerCase());
+		if (!row) { dbgTrace("chipUse", `no row ${clicked.id}`); return; }
 		const entry = entertainmentDataMap[v[chipAttr(row, "preset")]];
-		if (!entry || !entry.chip) return;
+		if (!entry || !entry.chip) { dbgTrace("chipUse", `${chipAttr(row, "preset")} is not a chip`); return; }
 		const name = tr(entry.name_key);
 		const refuse = (key, n) => startRoll(gearUseCard(name, `{{norolled=1}} {{result=${tr(key).replace("{n}", n)}}}`), (r) => finishRoll(r.rollId));
 		if (v[chipAttr(row, "chip_on")] === "1") return refuse("ent_chip_already_on-u");
@@ -83859,11 +83862,15 @@ const chipUse = (row) => {
 };
 on("clicked:ent1-use clicked:ent2-use clicked:repeating_entertainmentgear:ent-use", (eventInfo) => {
 	dbgWatch("clicked:ent1-use …", eventInfo);
+	/* a static action button's click carries no sourceAttribute in Roll20, only its triggerName ("clicked:ent1-use"); a repeating row's
+	   carries the row in sourceAttribute, lowercased */
 	const src = String((eventInfo && eventInfo.sourceAttribute) || "");
-	const m = src.match(/^repeating_entertainmentgear_([^_]+)_/);
-	const n = (src.match(/^ent([12])-use$/) || [])[1];
+	const trigger = String((eventInfo && eventInfo.triggerName) || "");
+	const m = src.match(/^repeating_entertainmentgear_([^_]+)_/i);
+	const n = (trigger.match(/^clicked:ent([12])-use$/) || src.match(/^ent([12])-use$/) || [])[1];
 	if (m) chipUse({ id: m[1] });
 	else if (n) chipUse({ n: toNum(n) });
+	else dbgTrace("ent-use", `no row in ${src || trigger || "the event"}`);
 });
 /* a new item on the row ends its chip; a Skill pick changed while the chip is on moves its bonus. On open initGearPresets re-applies the
    presets without a player source, so an active chip stays on across a reload. */

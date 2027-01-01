@@ -31,6 +31,8 @@ MUTANTS = [
 	("the marker rule is gone", C, '.ui-dialog .tab-content .charsheet input.sheet-chip-flag[value="1"] + input.sheet-skill-input {', '.ui-dialog .tab-content .charsheet input.sheet-chip-flag[value="1"] ~ input.sheet-skill-zz {', "M6"),
 	("no on-open refresh", H, '\t\t\trecalcChipBonuses();\t\t\t\t/* on-open refresh (Todo 67)', '\t\t\t/* on-open refresh (Todo 67)', "M7"),
 	("the Level 1 rig passes a Level 2 chip", C, ',\n.ui-dialog .tab-content .charsheet input.sheet-rig-level[value="0"] ~ * input.sheet-rig-need[value="2"] ~ .sheet-ent-chip-row .sheet-rig-warn-2', '', "M8"),
+	("a static click read from sourceAttribute only", H, "const n = (trigger.match(/^clicked:ent([12])-use$/) || src.match(/^ent([12])-use$/) || [])[1];", "const n = (src.match(/^ent([12])-use$/) || [])[1];", "U1"),
+	("the click's lowercased id used as read", H, "const row = clicked.n ? clicked : rows.find((r) => r.id && r.id.toLowerCase() === String(clicked.id).toLowerCase());", "const row = clicked;", "U6"),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:

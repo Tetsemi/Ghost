@@ -7,7 +7,7 @@
  *                rarity and uses changes carry their revisions
  *   T  term      a chip's term stops the Skill at 60% and adds nothing to a Skill at or above it; the summary parses
  *   S  skills    calculateAndUpdateSkillValues adds the term to the Skill's value and sets its marker, and nothing without a chip
- *   U  use       a Use spends one use, switches the chip on and posts the bonus card; a second Use of an active chip, a chip with no Skill
+ *   U  use       (a static click by its triggerName, a repeating click by its lowercased row id) a Use spends one use, switches the chip on and posts the bonus card; a second Use of an active chip, a chip with no Skill
  *                picked, a chip with none left, and a chip past the Skill Rig's limit (1, or 2 at Level 2) post why and spend nothing; a
  *                missing Skill Rig only adds a line; a Lang-Chip's card names its rating; the best chip per Skill counts, not the sum
  *   E  ends      Clear Scene, Clear Session and Full Rest switch every chip off; a new item picked on the row ends its chip
@@ -83,9 +83,11 @@ eq("S5 the points spent do not change", STORE.biology_sp_mdr, undefined);
 function toN(x) { return parseInt(x, 10) || 0; }
 
 /* ── U. use ── */
-const R = "repeating_entertainmentgear_-r1_entertainment_";
+/* Roll20 gives a repeating row id mixed case from getSectionIDs and lowercased in a click's sourceAttribute; a static action button's
+   click carries no sourceAttribute, only its triggerName */
+const R = "repeating_entertainmentgear_-Rx1Ab_entertainment_";
 const reset = (extra) => {
-	SECTIONS = { repeating_entertainmentgear: [ "-r1" ] };
+	SECTIONS = { repeating_entertainmentgear: [ "-Rx1Ab" ] };
 	ROLLS = [];
 	STORE = Object.assign({
 		entertainment1_preset: "skillchip_tier2", entertainment1_qty: "1", entertainment1_chip_cat: "science", entertainment1_chip_skill_science: "biology",
@@ -93,8 +95,8 @@ const reset = (extra) => {
 		skill_rig_level: "2", name: "Ghost",
 	}, extra || {});
 };
-const use1 = () => fire("clicked:ent1-use", { sourceAttribute: "ent1-use" });
-const useR = () => fire("clicked:repeating_entertainmentgear:ent-use", { sourceAttribute: "repeating_entertainmentgear_-r1_ent-use" });
+const use1 = () => fire("clicked:ent1-use", { sourceAttribute: "", triggerName: "clicked:ent1-use" });
+const useR = () => fire("clicked:repeating_entertainmentgear:ent-use", { sourceAttribute: "repeating_entertainmentgear_-rx1ab_ent-use", triggerName: "clicked:repeating_entertainmentgear:ent-use" });
 reset();
 use1();
 eq("U1 a Use switches the chip on and spends one use", [ STORE.entertainment1_chip_on, STORE.entertainment1_used_mdr, STORE.entertainment1_qty ], [ "1", "1", "1" ]);

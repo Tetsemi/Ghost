@@ -19,6 +19,9 @@ MUTANTS = [
 	("the traits as raw keys again", H, 'data ? (traitsDisplayStr(data.traits) || " ")', 'data ? data.traits.join(", ")', "V5"),
 	("a trait without a label", H, '	automated: "Automated",\n', '', "V3"),
 	("a mount label missing", J, '	"vweapon_mount_turret-u": "Turret",', '', "V4"),
+	("the targets back in the Traits bubble only", H, '[prefix + "vweapon_target_full_mdr"]:     data ? tr("vweapon_targets_full-u")', '[prefix + "vweapon_target_full_mdr"]:     data ? tr("vweapon_mount_any-u")', "V7"),
+	("the Target cell a plain span again", H, '											<div class="sheet-tooltip-bubble"><span name="attr_vweapon_target_full_mdr"></span></div>\n', '', "V8"),
+	("the Target span rule reaches the bubble", C, '.vweapon-target .sheet-skill-tooltip-preview span[name] { display: block;', '.vweapon-target span[name] { display: block;', "V8"),
 	("the E column rule dropped", C, '.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-toggle       { flex: 0 0 24px; text-align: center; }\n', '', "C3"),
 ]
 bad = 0

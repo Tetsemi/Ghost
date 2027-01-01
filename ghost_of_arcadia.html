@@ -38795,7 +38795,12 @@
 									<div class="flex-cell vweapon-mode"><span name="attr_vweapon_mode_display_mdr"></span></div>
 									<div class="flex-cell vweapon-mount"><span name="attr_vweapon_mount_display_mdr"></span></div>
 									<div class="flex-cell vweapon-shots"><span name="attr_vweapon_shots_display_mdr"></span></div>
-									<div class="flex-cell vweapon-target"><span name="attr_vweapon_target_display_mdr"></span></div>
+									<div class="flex-cell vweapon-target">
+										<div class="sheet-skill-tooltip has-notes">
+											<div class="sheet-skill-tooltip-preview"><span name="attr_vweapon_target_display_mdr"></span></div>
+											<div class="sheet-tooltip-bubble"><span name="attr_vweapon_target_full_mdr"></span></div>
+										</div>
+									</div>
 									<div class="flex-cell vweapon-traits">
 										<div class="sheet-skill-tooltip has-notes">
 											<div class="sheet-skill-tooltip-preview"><span name="attr_vweapon_traits_display_mdr"></span></div>
@@ -82531,10 +82536,9 @@ const applyVehicleWeaponPreset = (prefix, key) => {
 	const listDisplay = (group, arr) => arr && arr.length ? arr.map((k) => keyLabel(group, k)).join(", ") : " ";
 	const modesDisplay = (arr) => arr && arr.length ? arr.map(m => m.toUpperCase()).join("/") : " ";
 	/* The Traits / Effect bubble: what the row cannot fit (Kameron, 2027-01-01), until item 63 brings Volume II's mounted weapons with their
-	   effect text */
+	   effect text. The targets have their own bubble on the Target cell, where the ellipsis shows (Kameron, 2027-01-01) */
 	const effectFull = data ? tr("vweapon_details-u")
 		.replace("{traits}", traitsDisplayStr(data.traits) || "—")
-		.replace("{targets}", listDisplay("target", data.target_class))
 		.replace("{fits}", listDisplay("fits", data.vehicle_class))
 		.replace("{slots}", String(data.mod_slots || 0)) : " ";
 	setAttrs({
@@ -82548,6 +82552,7 @@ const applyVehicleWeaponPreset = (prefix, key) => {
 		[prefix + "vweapon_shots_display_mdr"]:   data ? shotsDisplay(data)                                                    : " ",
 		[prefix + "vweapon_target_mdr"]:          data ? (data.target_class || []).join(",")                                   : " ",
 		[prefix + "vweapon_target_display_mdr"]:  data ? listDisplay("target", data.target_class)                              : " ",
+		[prefix + "vweapon_target_full_mdr"]:     data ? tr("vweapon_targets_full-u").replace("{targets}", listDisplay("target", data.target_class)) : " ",
 		[prefix + "vweapon_traits_mdr"]:          data ? (data.traits || []).join(",")                                         : " ",
 		[prefix + "vweapon_traits_display_mdr"]:  data ? (traitsDisplayStr(data.traits) || " ")                                : " ",
 		[prefix + "vweapon_effect_mdr"]:          effectFull,

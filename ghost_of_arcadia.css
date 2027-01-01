@@ -14425,18 +14425,26 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .vweapon-mode    { width: 45px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vweapon-mount   { width: 80px; text-align: center; }
 .ui-dialog .tab-content .charsheet .vweapon-shots   { width: 70px; text-align: center; }
-.ui-dialog .tab-content .charsheet .vweapon-target  { width: 90px; text-align: center; }
+.ui-dialog .tab-content .charsheet .vweapon-target  { width: 90px; text-align: center; position: relative; }
 .ui-dialog .tab-content .charsheet .vweapon-traits  { width: 199px; position: relative; }
 /* The Traits cell is the row's last, so its Effect bubble opens from the cell's right edge and stays on the sheet (Todo 194), as the gear
    effect bubbles do (.medtech-effect) */
 .ui-dialog .tab-content .charsheet .vweapon-traits .sheet-tooltip-bubble { left: auto; right: 0; }
 /* The row's text at the sheet's standard size, as the vehicle rows above it (Todo 194 sandbox, Kameron 2027-01-01; the cells were x-small),
    each cut with an ellipsis where a long label does not fit; the bubble gives the full Targets and Traits. Mount, Shots and Target
-   took 45px from Traits so "Side Mount" and "Personnel" fit at that size. */
+   took 45px from Traits so "Side Mount" and "Personnel" fit at that size. The Target rule reaches only its preview, so its bubble is not
+   cut to one line (the item 191 fault); the bubble gives the full list where the ellipsis cuts it (Kameron, 2027-01-01). */
 .ui-dialog .tab-content .charsheet .vweapon-mode span[name],
 .ui-dialog .tab-content .charsheet .vweapon-mount span[name],
 .ui-dialog .tab-content .charsheet .vweapon-shots span[name],
-.ui-dialog .tab-content .charsheet .vweapon-target span[name] { display: block; min-width: 0; overflow: hidden; padding: 0 2px; text-overflow: ellipsis; white-space: nowrap; }
+.ui-dialog .tab-content .charsheet .vweapon-target .sheet-skill-tooltip-preview span[name] { display: block; min-width: 0; overflow: hidden; padding: 0 2px; text-overflow: ellipsis; white-space: nowrap; }
+/* The Target and Traits tooltips fill their cell, so the preview cuts at the cell's edge with an ellipsis and the whole cell opens the
+   bubble, as the vehicle mod Effect cell (.vmod-effect) */
+.ui-dialog .tab-content .charsheet .vweapon-target .sheet-skill-tooltip,
+.ui-dialog .tab-content .charsheet .vweapon-traits .sheet-skill-tooltip { display: flex; min-width: 0; width: 100%; }
+.ui-dialog .tab-content .charsheet .vweapon-target .sheet-skill-tooltip-preview,
+.ui-dialog .tab-content .charsheet .vweapon-traits .sheet-skill-tooltip-preview { flex: 1 1 0; min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.ui-dialog .tab-content .charsheet .vweapon-traits .sheet-skill-tooltip-preview span[name] { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-dialog .tab-content .charsheet .vmod-effect .sheet-skill-tooltip { display: flex; width: 100%; min-width: 0; align-items: stretch; }
 .ui-dialog .tab-content .charsheet .vmod-effect .sheet-skill-tooltip-preview { font-size: x-small; flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ui-dialog .tab-content .charsheet .vmod-effect .sheet-skill-tooltip-preview span { display: block; width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

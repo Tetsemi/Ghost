@@ -12033,9 +12033,16 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 
 .ui-dialog .tab-content .charsheet .sheet-cybertech .ct-mod-checkbox-label { flex: 0 1 100px; color: var(--cs_txt_primary); border: none; font-size: 100%; }
 
+/* The Cybertech checkboxes at the sheet's standard 13px box (Todo 195, Kameron 2027-01-01): the mod rows' E boxes and the Tech/Cyber
+   Show Mod boxes are flex cells, so they took their 24px column as their size (24 by 24, and 24 by 14 here). The box is 13px and the
+   margins keep the 24px column, so the cells beside it stay in line. */
+.ui-dialog .tab-content .charsheet .sheet-cybertech input.cw-mod-toggle,
 .ui-dialog .tab-content .charsheet .sheet-cybertech input.ct-mod-checkbox {
-	height: 14px;
-	width: 14px;
+	align-self: center;
+	flex: 0 0 13px;
+	height: 13px;
+	margin: 0 5.5px;
+	width: 13px;
 }
 
 .ui-dialog .tab-content .charsheet .sheet-cybertech .ct-mod-wrapper1,

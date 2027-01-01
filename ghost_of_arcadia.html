@@ -71509,15 +71509,17 @@ const lifestyleTierDataMap = {
 
 /* ── Weapon trait display labels ────────────────────────────────────── */
 const traitLabelMap = {
-	ap_1: "AP (1)", ap_2: "AP (2)", ap_3: "AP (3)", ap_4: "AP (4)", ap_5: "AP (5)",
+	anti_air: "Anti-Air",
+	ap_1: "AP (1)", ap_2: "AP (2)", ap_3: "AP (3)", ap_4: "AP (4)", ap_5: "AP (5)", ap_6: "AP (6)",
 	ap_2_heavy_targets: "AP (2) Heavy",
-	biometric: "Biometric", bipod_required: "Bipod Required",
-	brace_recommended: "Brace Recommended", brutal: "Brutal",
+	automated: "Automated",
+	biometric: "Biometric", bipod_required: "Bipod Required", blast_90_arc: "Blast (90° Arc)", blast_short: "Blast (Short)",
+	brace_recommended: "Brace Recommended", brutal: "Brutal", burning: "Burning",
 	burst_capable: "Burst-Capable", cheap: "Cheap",
-	concealable: "Concealable", concealed: "Concealed", cq: "CQ",
+	concealable: "Concealable", concealed: "Concealed", countermeasure: "Countermeasure", cq: "CQ",
 	cyberware: "Cyberware", double_barrel: "Double-Barrel", drum_fed: "Drum-Fed",
 	electric: "Electric", fast_draw: "Fast Draw", flechette: "Flechette",
-	full_auto: "Full Auto", half_damage_heavy_armor: "Half Dmg (Heavy)",
+	full_auto: "Full Auto", guided: "Guided", half_damage_heavy_armor: "Half Dmg (Heavy)",
 	heavy: "Heavy", improvised: "Improvised", knockback: "Knockback",
 	loud: "Loud", micro_frame: "Micro-Frame", minimum_floor: "Minimum Floor",
 	multi_throw: "Multi-Throw", precision_burst: "Precision Burst", reach: "Reach",
@@ -82517,28 +82519,37 @@ const applyVehiclePreset = (prefix, key, preserveHp = false) => {
 const applyVehicleWeaponPreset = (prefix, key) => {
 	const data = key ? vehicleWeaponsDataMap[key] : null;
 																												
+	/* Labels, not data keys (Todo 194 sandbox, Kameron 2027-01-01): the traits through the Combat weapons' traitLabelMap, the targets,
+	   mount, shots note and fitting vehicles through translation keys, so the row reads "Side Mount", not "side mount" */
+	const keyLabel = (group, k) => tr(`vweapon_${group}_${k}-u`);
 	const shotsDisplay = (d) => {
 		if (!d) return " ";
-		if (d.shots === null) return "Unlimited";
-		const note = d.shots_note ? " (" + d.shots_note + ")" : "";
+		if (d.shots === null) return tr("vweapon_shots_unlimited-u");
+		const note = d.shots_note ? " (" + keyLabel("shots_note", d.shots_note) + ")" : "";
 		return d.shots + note;
 	};
-	const listDisplay = (arr) => arr && arr.length ? arr.map(t => t.replace(/_/g, " ")).join(", ") : " ";
+	const listDisplay = (group, arr) => arr && arr.length ? arr.map((k) => keyLabel(group, k)).join(", ") : " ";
 	const modesDisplay = (arr) => arr && arr.length ? arr.map(m => m.toUpperCase()).join("/") : " ";
-	const effectFull = data ? tr(data.name_key) : " ";
+	/* The Traits / Effect bubble: what the row cannot fit (Kameron, 2027-01-01), until item 63 brings Volume II's mounted weapons with their
+	   effect text */
+	const effectFull = data ? tr("vweapon_details-u")
+		.replace("{traits}", traitsDisplayStr(data.traits) || "—")
+		.replace("{targets}", listDisplay("target", data.target_class))
+		.replace("{fits}", listDisplay("fits", data.vehicle_class))
+		.replace("{slots}", String(data.mod_slots || 0)) : " ";
 	setAttrs({
 		[prefix + "vweapon_damage_mdr"]:          data ? data.damage                                                           : " ",
 		[prefix + "vweapon_damage_display_mdr"]:  data ? (data.damage + (data.damage_type === "veil" ? " [V]" : ""))           : " ",
 		[prefix + "vweapon_mode_mdr"]:            data ? (data.mode || []).join("/")                                           : " ",
 		[prefix + "vweapon_mode_display_mdr"]:    data ? modesDisplay(data.mode)                                               : " ",
 		[prefix + "vweapon_mount_mdr"]:           data ? data.mount                                                            : " ",
-		[prefix + "vweapon_mount_display_mdr"]:   data ? data.mount.replace(/_/g, " ")                                        : " ",
+		[prefix + "vweapon_mount_display_mdr"]:   data ? keyLabel("mount", data.mount)                                          : " ",
 		[prefix + "vweapon_shots_mdr"]:           data ? (data.shots !== null ? String(data.shots) : "∞")                     : " ",
 		[prefix + "vweapon_shots_display_mdr"]:   data ? shotsDisplay(data)                                                    : " ",
 		[prefix + "vweapon_target_mdr"]:          data ? (data.target_class || []).join(",")                                   : " ",
-		[prefix + "vweapon_target_display_mdr"]:  data ? listDisplay(data.target_class)                                        : " ",
+		[prefix + "vweapon_target_display_mdr"]:  data ? listDisplay("target", data.target_class)                              : " ",
 		[prefix + "vweapon_traits_mdr"]:          data ? (data.traits || []).join(",")                                         : " ",
-		[prefix + "vweapon_traits_display_mdr"]:  data ? listDisplay(data.traits)                                              : " ",
+		[prefix + "vweapon_traits_display_mdr"]:  data ? (traitsDisplayStr(data.traits) || " ")                                : " ",
 		[prefix + "vweapon_effect_mdr"]:          effectFull,
 		[prefix + "vweapon_cost_mdr"]:            data ? data.cost                                                             : 0,
 		[prefix + "vweapon_rarity_mdr"]:          data ? tr(rarityAbbrevKey[data.rarity] || " ")                              : " ",

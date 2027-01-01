@@ -496,9 +496,10 @@ def main():
     # player sees. A renamed trait falls through `traitLabelMap[t] || t` and
     # renders the raw key in the traits list — silent, and exactly the failure a
     # vocabulary rework invites.
+    # The vehicle-mounted weapons show their traits through the same map (Todo 194, 2027-01-01), so their traits count as used.
     wseg = datamap_segment(raw, "weaponDataMap", "const ammoDataMap")
     used = set()
-    for m in re.finditer(r'traits:\s*\[([^\]]*)\]', wseg):
+    for m in re.finditer(r'traits:\s*\[([^\]]*)\]', wseg + datamap_segment(raw, "vehicleWeaponsDataMap", "const vehicleModsDataMap")):
         used |= set(re.findall(r'"([^"]+)"', m.group(1)))
     lbl_m = re.search(r'const traitLabelMap\s*=\s*\{', js)
     if not lbl_m:
@@ -507,7 +508,7 @@ def main():
         lbl_seg = brace_match(js, lbl_m.end() - 1)
         labelled = set(re.findall(r'(\w+):\s*"', lbl_seg))
         for t in sorted(used - labelled):
-            fail("T7", f"trait '{t}' is used by a weapon but has no traitLabelMap entry "
+            fail("T7", f"trait '{t}' is used by a weapon or vehicle weapon but has no traitLabelMap entry "
                        f"(the traits list would render the raw key)")
         for t in sorted(labelled - used):
             fail("T7", f"traitLabelMap declares '{t}' but no weapon carries it")

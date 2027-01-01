@@ -4,6 +4,9 @@
  *   C  checkbox  the Cybertech checkboxes (the mod rows' E boxes, the Tech/Cyber Show Mod boxes) are the sheet's 13px box, with margins that
  *                keep their 24px column, and the rule sets them after, and more specifically than, the 24px column rules
  *   B  bubble    a bubble in a row's last cell opens from the cell's right edge (the vehicle weapon Traits cell, Todo 194)
+ *   V  vehicle   the Vehicle-Mounted Weapons row (Todo 194 sandbox, Kameron 2027-01-01): its cells at the sheet's text size (no x-small), its
+ *      weapons   values shown as labels (the traits through traitLabelMap, every target, mount, shots note and fitting vehicle through a
+ *                translation key), and its Traits / Effect bubble holding the weapon's details, never its name. Runs the apply function.
  *
  * Static: it reads the CSS text. measure_tooltip_bubbles.js and the checkbox render of Todo 195 check the drawn sizes in Chrome, outside
  * the gate.
@@ -14,6 +17,8 @@ const fs = require("fs");
 const nodePath = require("path");
 const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
 const css = fs.readFileSync(nodePath.join(nodePath.dirname(htmlPath), "ghost_of_arcadia.css"), "utf8").replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+const html = fs.readFileSync(htmlPath, "utf8");
+const TR = JSON.parse(fs.readFileSync(nodePath.join(nodePath.dirname(htmlPath), "translation.json"), "utf8"));
 const fails = [];
 const check = (name, ok, detail) => { if (!ok) fails.push(`${name}${detail ? ` — ${detail}` : ""}`); };
 const rule = (sel) => { const i = css.indexOf(sel); if (i < 0) return null; const a = css.indexOf("{", i), b = css.indexOf("}", a); return { at: i, body: css.slice(a + 1, b) }; };
@@ -33,5 +38,34 @@ check("C4 no other Cybertech checkbox size", !/\.sheet-cybertech input\.ct-mod-c
 const vw = rule(".vweapon-traits .sheet-tooltip-bubble {");
 check("B1 the vehicle weapon bubble opens from the right edge", vw && /left: auto;/.test(vw.body) && /right: 0;/.test(vw.body));
 
+/* ── V. the vehicle weapon row ── */
+for (const c of [ "mode", "mount", "shots", "target", "traits", "damage", "skill" ]) {
+	const r = rule(`.charsheet .vweapon-${c} `) || rule(`.charsheet .vweapon-${c}{`);
+	check(`V1 the ${c} cell at the sheet's text size`, r && !/font-size/.test(r.body), r ? r.body.trim() : "no rule");
+}
+{
+	const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+	let store = {};
+	Object.assign(globalThis, { on() {}, getAttrs: (k, cb) => cb({}), setAttrs: (o) => Object.assign(store, o), getSectionIDs: (s, cb) => cb([]), getTranslationByKey: (k) => TR[k] });
+	const log = console.log; console.log = () => {};
+	let W = null;
+	try { W = new Function(worker + "\nreturn { applyVehicleWeaponPreset, vehicleWeaponsDataMap, traitLabelMap };")(); } finally { console.log = log; }
+	check("V2 the worker runs", !!W);
+	if (W) {
+		for (const [k, d] of Object.entries(W.vehicleWeaponsDataMap)) {
+			for (const t of d.traits || []) check(`V3 ${k}: trait ${t} has a label`, !!W.traitLabelMap[t]);
+			const need = [ ...(d.target_class || []).map((x) => `vweapon_target_${x}-u`), `vweapon_mount_${d.mount}-u`, ...(d.vehicle_class || []).map((x) => `vweapon_fits_${x}-u`) ];
+			if (d.shots_note) need.push(`vweapon_shots_note_${d.shots_note}-u`);
+			for (const n of need) check(`V4 ${k}: ${n} in translation.json`, TR[n] !== undefined);
+			store = {};
+			W.applyVehicleWeaponPreset("", k);
+			const shown = [ store.vweapon_mount_display_mdr, store.vweapon_target_display_mdr, store.vweapon_traits_display_mdr, store.vweapon_shots_display_mdr ].join(" ");
+			check(`V5 ${k}: no data key shown`, !/_|undefined|-u\b/.test(shown) && !/\b[a-z]{3,}\b/.test(shown.replace(/\band\b|\bvehicle\b/g, "")), shown);
+			const eff = store.vweapon_effect_mdr || "";
+			check(`V6 ${k}: the bubble holds the details, not the name`, eff !== TR[d.name_key] && eff.includes("Traits:") && eff.includes("Mod slots:") && !/[{}]/.test(eff), eff);
+		}
+	}
+}
+
 if (fails.length) { console.log(`FAIL - ${fails.length}:`); fails.forEach((f) => console.log(`   ${f}`)); process.exit(1); }
-console.log("PASS — UI standards: the Cybertech checkboxes at the 13px box in their 24px column, the vehicle weapon bubble on the sheet");
+console.log("PASS — UI standards: the Cybertech checkboxes at the 13px box in their 24px column, the vehicle weapon bubble on the sheet, the vehicle weapon row at the sheet's text size with labels and details");

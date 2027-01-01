@@ -12,6 +12,13 @@ MUTANTS = [
 	("a 14px box", C, '\tflex: 0 0 13px;\n\theight: 13px;', '\tflex: 0 0 13px;\n\theight: 14px;', "C2"),
 	("no margins, so the column shrinks", C, '\tmargin: 0 5.5px;\n\twidth: 13px;', '\twidth: 13px;', "C2"),
 	("the vehicle weapon bubble opens left again", C, '.ui-dialog .tab-content .charsheet .vweapon-traits .sheet-tooltip-bubble { left: auto; right: 0; }', '.ui-dialog .tab-content .charsheet .vweapon-traits .sheet-tooltip-bubble { left: 0; }', "B1"),
+	("the Mount cell x-small again", C, '.vweapon-mount   { width: 80px; text-align: center; }', '.vweapon-mount   { width: 80px; text-align: center; font-size: x-small; }', "V1"),
+	("the Traits cell x-small again", C, '.vweapon-traits  { width: 199px; position: relative; }', '.vweapon-traits  { width: 199px; position: relative; font-size: x-small; }', "V1"),
+	("the bubble shows the weapon's name again", H, '	const effectFull = data ? tr("vweapon_details-u")', '	const effectFull = data ? tr(data.name_key) : " "; const unusedDetails = data ? tr("vweapon_details-u")', "V6"),
+	("the mount as a raw key again", H, 'data ? keyLabel("mount", data.mount)  ', 'data ? data.mount.replace(/_/g, " ")', "V5"),
+	("the traits as raw keys again", H, 'data ? (traitsDisplayStr(data.traits) || " ")', 'data ? data.traits.join(", ")', "V5"),
+	("a trait without a label", H, '	automated: "Automated",\n', '', "V3"),
+	("a mount label missing", J, '	"vweapon_mount_turret-u": "Turret",', '', "V4"),
 	("the E column rule dropped", C, '.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-toggle       { flex: 0 0 24px; text-align: center; }\n', '', "C3"),
 ]
 bad = 0

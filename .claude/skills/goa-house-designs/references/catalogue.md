@@ -18,6 +18,7 @@ Search `ghost_of_arcadia.html` and `ghost_of_arcadia.css` for the names given. F
 - **Markup:** `.sheet-skill-tooltip.has-notes` holding a `.sheet-skill-tooltip-preview` and a `.sheet-tooltip-bubble`, each with a `<span name="attr_x">` of the same attr. The worker writes a blank as one space, since Roll20 may not re-render a span set to `""`.
 - **CSS:** the wrapper does not clip, the preview and its span clip with an ellipsis, and the bubble is anchored to whichever edge keeps it on the sheet. Add a cell's selector to the existing rule list rather than copying the rules.
 - **Copy from:** the spell preset row's Range, Type, Contested and Duration cells (`.spell-range` and its list, Todo 91; Duration anchors left); the gear effect cells (`.clothing-effect`).
+- **The cell and the bubble say different things:** the cell a short text (a summary, or the Stat Bonus), the bubble the full rules. Never the same text in both, and never the cell's text again on another line of the row (Kameron, 2027-01-01, Todo 191: the cyberware rows' Effect row repeated their Stat Bonus cell). The cyberware rows' Effect cell (`cwEffectPreview`) is the copy to follow; item 193 lists the gear sections that still repeat it.
 - **Don't:** a readonly input, which clips without an ellipsis and has no way to show the rest.
 
 ## Text the worker writes for the player to read: the Note box

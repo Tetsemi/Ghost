@@ -12202,21 +12202,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	width: 100%;
 }
 
-/* Effect row — tooltip wrapper */
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-effect-row {
-	width: 100%;
-}
-
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-effect-row .flex-row {
-	align-items: stretch;
-	display: flex;
-	flex-direction: row;
-	gap: 0;
-	min-height: var(--cs_row_height);
-	padding: 0;
-	width: 100%;
-}
-
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-effect-cell {
 	min-height: var(--cs_row_height);
 	overflow: visible;
@@ -12355,30 +12340,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 	display: flex;
 }
 
-/* Audio mods */
-.ui-dialog .tab-content .charsheet .sheet-cw-audio input[name="attr_cyberaudio_show_mod1"]:checked ~ .cw-aud-mod1-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-audio input[name="attr_cyberaudio_show_mod2"]:checked ~ .cw-aud-mod2-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-audio input[name="attr_cyberaudio_show_mod3"]:checked ~ .cw-aud-mod3-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-audio input[name="attr_cyberaudio_show_mod4"]:checked ~ .cw-aud-mod4-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-audio input[name="attr_cyberaudio_show_mod5"]:checked ~ .cw-aud-mod5-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-audio input[name="attr_cyberaudio_show_mod6"]:checked ~ .cw-aud-mod6-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-audio input[name="attr_cyberaudio_show_mod7"]:checked ~ .cw-aud-mod7-detail,
-.ui-dialog .tab-content .charsheet .sheet-cw-audio input[name="attr_cyberaudio_show_mod8"]:checked ~ .cw-aud-mod8-detail {
-	display: flex;
-}
-
-/* Cyberlimb mods — inside repeating_cyberlimbs repitem, checkbox and detail are siblings */
-.ui-dialog .tab-content .charsheet .sheet-cybertech .repcontainer[data-groupname="repeating_cyberlimbs"] input[name="attr_limb_show_mod1"]:checked ~ .cw-limb-mod1-detail,
-.ui-dialog .tab-content .charsheet .sheet-cybertech .repcontainer[data-groupname="repeating_cyberlimbs"] input[name="attr_limb_show_mod2"]:checked ~ .cw-limb-mod2-detail,
-.ui-dialog .tab-content .charsheet .sheet-cybertech .repcontainer[data-groupname="repeating_cyberlimbs"] input[name="attr_limb_show_mod3"]:checked ~ .cw-limb-mod3-detail,
-.ui-dialog .tab-content .charsheet .sheet-cybertech .repcontainer[data-groupname="repeating_cyberlimbs"] input[name="attr_limb_show_mod4"]:checked ~ .cw-limb-mod4-detail,
-.ui-dialog .tab-content .charsheet .sheet-cybertech .repcontainer[data-groupname="repeating_cyberlimbs"] input[name="attr_limb_show_mod5"]:checked ~ .cw-limb-mod5-detail,
-.ui-dialog .tab-content .charsheet .sheet-cybertech .repcontainer[data-groupname="repeating_cyberlimbs"] input[name="attr_limb_show_mod6"]:checked ~ .cw-limb-mod6-detail,
-.ui-dialog .tab-content .charsheet .sheet-cybertech .repcontainer[data-groupname="repeating_cyberlimbs"] input[name="attr_limb_show_mod7"]:checked ~ .cw-limb-mod7-detail,
-.ui-dialog .tab-content .charsheet .sheet-cybertech .repcontainer[data-groupname="repeating_cyberlimbs"] input[name="attr_limb_show_mod8"]:checked ~ .cw-limb-mod8-detail {
-	display: flex;
-}
-
 /* Effect cell in cyberlimb/optics/audio mod rows — fills remaining space, tooltip preview + bubble */
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-effect-cell { flex: 1 1 0; min-width: 0; overflow: visible; position: relative; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-effect-cell .sheet-skill-tooltip { display: flex; min-width: 0; width: 100%; }
@@ -12407,8 +12368,9 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-cybertech input.sheet-overflow-mirror[value="1"] ~ .cw-prerequisites .sheet-prereq-missing { display: flex; min-width: 0; width: 100%; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-prerequisites .sheet-prereq-missing-text { cursor: help; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-prerequisites .sheet-tooltip-bubble { max-width: 380px; min-width: 280px; white-space: normal; }
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-stat-bonus-label { background-color: var(--cs_ui_element_bg); color: var(--cs_txt_primary); flex: 0 0 80px; font-size: 90%; padding: 0 4px; text-align: right; }
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-stat-bonus       { flex: 1 1 0; min-width: 0; text-align: left; padding: 0 4px; }
+/* The Effect label and cell of an item row (Todo 191): the Stat Bonus or summary, with the rules in the bubble */
+.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-effect-label { background-color: var(--cs_ui_element_bg); color: var(--cs_txt_primary); flex: 0 0 80px; font-size: 90%; padding: 0 4px; text-align: right; }
+.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-detail-row .cw-effect-cell .sheet-skill-tooltip-preview { padding: 0 4px; text-align: left; }
 
 /* A fixed column keeps its width. Without min-width: 0 a flex item cannot shrink below its content, so a header label wider than its column
    ("Neuralware Slots", bold "Capacity") made the header cell wider than the cells under it and pushed every column after it right. */
@@ -12447,8 +12409,6 @@ input[name="attr_weapon1_mdr_cap_display"][value="e15"] ~ .weapon-cap-cell .cap-
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-capacity-req     { flex: 0 0 56px; text-align: center; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-rarity       { flex: 0 0 110px; text-align: center; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-cost         { flex: 0 0 80px; text-align: center; }
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-stat-bonus-label { background-color: var(--cs_ui_element_bg); color: var(--cs_txt_primary); flex: 0 0 80px; font-size: 90%; padding: 0 4px; text-align: right; }
-.ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-stat-bonus   { flex: 1 1 0; min-width: 0; text-align: left; padding: 0 4px; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-requirements-label { background-color: var(--cs_ui_element_bg); color: var(--cs_txt_primary); flex: 0 0 80px; font-size: 90%; padding: 0 4px; text-align: right; }
 .ui-dialog .tab-content .charsheet .sheet-cybertech .cw-mod-requirements { flex: 1 1 0; min-width: 0; text-align: left; padding: 0 4px; }
 

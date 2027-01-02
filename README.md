@@ -48,7 +48,7 @@ The sheet is organised into the following tabs:
 | **Careers** | Career selection and career talent trees. |
 | **Perks & Flaws** | Flaws above Perks on one tab, with roll support. |
 | **Backstory** | Free-text biographical fields. |
-| **Tracker** | Condition and resource tracker with strain deduction: the Stim Tracker (Healing Saturation and Strain Doses, filled by the Med-Tech and Strain Compound Use buttons), Death Save and Rest, one row per Major Wound with its Severity, recovery tracks and any Crippled condition (Volume II §18.7 and §18.8), and the Usage Tracker; each section collapses. |
+| **Tracker** | Condition and resource tracker with strain deduction: the Stim Tracker (Healing Saturation and Strain Doses, filled by the Med-Tech and Strain Compound Use buttons), Death Save and Rest, one row per Major Wound with its Severity, recovery tracks and any Crippled condition (Volume II §18.7 and §18.8), whose penalty dice show as a Crippled row on the card of every roll it affects, and the Usage Tracker; each section collapses. |
 | **Ledger** | Credits and financial tracking, the XP Point Tracker (opening with the 30 Foundational XP on a new character), the Character Creation Lock (which waits on a new character until every Step 7 skill point pool and the Foundational XP are spent), the Skill Point Tracker with the Career and Background, Personal and XP pools, and the Mundane bonus trained Skill. |
 | **NPCs** | Separate NPC/Minion sheet section with condition penalty cap and impale roll support. |
 | **Choice Summary** | Auto-generated summary of Perks, Flaws, ancestry traits and talents and career talents, grouped by Type (the default, with a rules drawer per group) or, with Group by Type unticked, by Source. |

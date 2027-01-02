@@ -468,24 +468,21 @@ def main():
         # The table is shared by both consumers, so an entry need only be read
         # by one of them — union the reads before comparing.
         all_reads = set()
-        for fname in ("buildTagsStr", "computeWeaponDice"):
-            sig = re.search(r'function %s\(([^)]*)\)' % fname, js)
+        # Each consumer takes the one bag `t` and may destructure it, read t.x, or both.
+        for fname in ("buildTagsStr", "computeWeaponDice", "computeWeaponHit", "weaponRangeMod", "weaponChokeBonus"):
+            sig = re.search(r'(?:function %s\(t\)|const %s = \(t\) =>) \{' % (fname, fname), js)
             if not sig:
                 fail("T4", f"{fname} not found")
                 continue
-            params = [x.strip() for x in sig.group(1).split(",")]
-            body = js[sig.end():sig.end() + 8000]
-            if len(params) == 1:
-                destr = re.search(r'const \{([^}]*)\}\s*=\s*%s\s*;' % re.escape(params[0]), body)
-                reads = ({x.strip() for x in destr.group(1).split(",")} if destr
-                         else set(re.findall(r'\b%s\.([A-Za-z]\w*)' % re.escape(params[0]), body)))
-            else:
-                reads = set(params)
+            body = js[sig.end():js.index("\n}", sig.end())]
+            destr = re.search(r'const \{([^}]*)\}\s*=\s*t\s*;', body)
+            reads = {x.strip() for x in destr.group(1).split(",")} if destr else set()
+            reads |= set(re.findall(r'\bt\.([A-Za-z]\w*)', body))
             for k in sorted(reads - keys):
                 fail("T4", f"{fname} reads '{k}' but weaponTagInputs has no such entry")
             all_reads |= reads
         for k in sorted(keys - all_reads):
-            fail("T5", f"weaponTagInputs declares '{k}' but neither consumer reads it")
+            fail("T5", f"weaponTagInputs declares '{k}' but no consumer reads it")
         # T6: every attr a tag input needs must resolve to a real core name
         for m in re.finditer(r'attrs:\s*\[([^\]]*)\]', tbl.group(1)):
             for core in re.findall(r'"([a-z0-9_]+)"', m.group(1)):

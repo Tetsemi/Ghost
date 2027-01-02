@@ -77,7 +77,6 @@ const PROTECTED = [
   ["initializeRaceState retained (live)",           /function\s+initializeRaceState\b/g, 1],
   ["detonatorDataMap retained (Todo 8)",            /const\s+detonatorDataMap\b/g, 1],
   ["computeModButtons retained",                    /function\s+computeModButtons\b/g, 1],
-  ["longRanges/closeRanges retained",               /const\s+closeRanges\b/g, 1],
   ["computeWeaponHit reflex literal retained",      /reflexBonus\s*=\s*\(optics === "reflex"/g, 1],
   ["buildTagsStr reflexActive retained",            /const\s+reflexActive\b/g, 1],
   ["ammoEffects retained (replaces AP helper)",     /const\s+ammoEffects\b/g, 1],

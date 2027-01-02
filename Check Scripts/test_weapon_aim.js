@@ -28,9 +28,9 @@ const click = (ev, src) => { const hs = H[ev] || []; if (!hs.length) fails.push(
 eq(m.weaponToggleFamilies.aim.kind, "exclusive", "the aim buttons are exclusive");
 eq([["", "ss"], ["quick", "fa"], ["focused", "sa"], ["focused", "bf"], ["focused", "fa"], ["both", "ss"], ["both", "fa"], ["junk", "ss"]].map(([a, mo]) => m.effectiveAim(a, mo)),
 	["", "quick", "focused", "", "", "focused", "", ""], "effectiveAim: one aim at a time, no Focused in BF or FA");
-eq(m.computeWeaponHit("", "", "medium", "quick").bonus, 10, "Quick Aim gives +10%");
-eq(m.computeWeaponHit("", "", "medium", "focused").bonus, 10, "Focused Aim gives +10%");
-eq(m.computeWeaponHit("", "", "medium", m.effectiveAim("both", "ss")).bonus, 10, "an old stored both no longer gives +20%");
+eq(m.computeWeaponHit({ range: "medium", aim: "quick" }).bonus, 10, "Quick Aim gives +10%");
+eq(m.computeWeaponHit({ range: "medium", aim: "focused" }).bonus, 10, "Focused Aim gives +10%");
+eq(m.computeWeaponHit({ range: "medium", aim: m.effectiveAim("both", "ss") }).bonus, 10, "an old stored both no longer gives +20%");
 
 const scopes = [
 	{ name: "weapon1", aim: "weapon1_mdr_aim", mode: "weapon1_mdr_mode", avail: "weapon1_mdr_modes_available", ev: (f, b) => `clicked:weapon1-${f}-${b}`, src: "" },

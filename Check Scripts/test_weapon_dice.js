@@ -65,9 +65,10 @@ dice("D4 focused", w({ aim: "focused" }), 1, 0);
 dice("D4 quick", w({ aim: "quick" }), 0, 0);
 dice("D4 both", w({ aim: "both" }), 1, 0);
 
-for (const [band, b, p] of [["engaged", 0, 3], ["short", 0, 1], ["medium", 0, 0], ["long", 1, 0], ["extreme", 1, 0]])
+/* since Volume II (2027-01-02) a scope changes the distance modifier, never the dice: test_weapon_mods.js */
+for (const [band, b, p] of [["engaged", 0, 2], ["short", 0, 0], ["medium", 0, 0], ["long", 0, 0], ["extreme", 0, 0]])
 	dice(`D5 mag at ${band}`, w({ optics: "magnification", range_band: band }), b, p);
-dice("D5 Scoped trait", w({ trait_scoped: "1", range_band: "long" }), 1, 0);
+dice("D5 Scoped trait", w({ trait_scoped: "1", range_band: "long" }), 0, 0);
 dice("D5 reflex", w({ optics: "reflex", range_band: "long" }), 0, 0);
 
 dice("D6 prone engaged", w({ category: "melee", target_prone: "1", range_band: "engaged" }), 1, 0);
@@ -76,8 +77,8 @@ dice("D6 partial", w({ target_cover: "partial" }), 0, 1);
 dice("D6 full", w({ target_cover: "full" }), 0, 0, true);
 
 dice("D7 fa + over range + partial + prone", w({ mode: "fa", max_range: "S", range_band: "medium", target_cover: "partial", target_prone: "1" }), 0, 5);
-dice("D7 focused + mag long + fa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "fa" }), 1, 2);	// Focused Aim cannot be used in FA (Todo 47)
-dice("D7 focused + mag long + sa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "sa" }), 2, 0);
+dice("D7 focused + mag long + fa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "fa" }), 0, 2);	// Focused Aim cannot be used in FA (Todo 47)
+dice("D7 focused + mag long + sa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "sa" }), 1, 0);
 dice("D7 focused in bf", w({ aim: "focused", mode: "bf" }), 0, 1);
 
 /* the three parts the roll buttons build the dice from (Todo 56) */

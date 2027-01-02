@@ -57,7 +57,8 @@ const sandbox = new Function(
   extract("weaponDataMap") + "\n" +
   extract("weaponModDataMap") + "\n" +
   extract("weaponModBtnAttr") + "\n" +
-  extract("weaponModFits") + "\n" +
+  extract("weaponFeedDataMap") + "\n" + extractFn("parseCapRating") + "\n" + extract("weaponFeed =") + "\n" + extract("weaponPartFits") + "\n" +
+  "const weaponModFits = (entry, modKey) => weaponPartFits(entry, weaponModDataMap[modKey]);\n" +
   extractFn("computeModButtons") + "\n" +
   "return { weaponDataMap, weaponModDataMap, weaponModBtnAttr, computeModButtons };"
 )();
@@ -70,6 +71,7 @@ const BTN_OF = {
   thermal_scope:               "btn_optics_thermal_mdr",
   silencer:                    "btn_barrel_silencer_mdr",
   compensator:                 "btn_barrel_compensator_mdr",
+  coreline_m32:                "btn_barrel_m32_mdr",
   suppressor:                  "btn_barrel_suppressor_mdr",
   precision_choke:             "btn_barrel_prec_choke_mdr",
   slug_barrel:                 "btn_barrel_slug_mdr",
@@ -101,6 +103,11 @@ function fromMap(entry, modKey) {
     const modes = (entry.mode || []).map((m) => String(m).toLowerCase());
     if (!modes.some((m) => reqMode.includes(m))) return "0";
   }
+  /* Volume II limits (2027-01-02, Todo 56) */
+  if ((entry.mode || []).length < (mod.requires_mode_count || 0)) return "0";
+  if (mod.requires_max_range && entry.range[entry.range.length - 1] !== mod.requires_max_range) return "0";
+  const feed = entry.cap.pcell ? "pcell" : { cap: "mag", drum: "drum", belt: "belt", tracked: "rounds" }[entry.cap.rating.split("_")[0]];
+  if (mod.requires_feed && !mod.requires_feed.includes(feed)) return "0";
   return "1";
 }
 

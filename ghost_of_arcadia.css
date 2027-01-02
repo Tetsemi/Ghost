@@ -7152,7 +7152,7 @@ select[name="attr_damage_bonus"] {
 
 
 
-/* ── Barrel / Muzzle 3+2 button grid ────────────────────────────────── */
+/* ── Barrel / Muzzle 3+3 button grid ────────────────────────────────── */
 .ui-dialog .tab-content .charsheet .sheet-weapon-barrel-grid {
 	display: grid;
 	gap: 2px;
@@ -7161,9 +7161,6 @@ select[name="attr_damage_bonus"] {
 	width: 100%;
 }
 
-/* Row 2: Prec Choke spans cols 1-2, Slug Barrel col 3 */
-.ui-dialog .tab-content .charsheet .sheet-weapon-barrel-grid .barrel-prec-choke { grid-column: 1 / span 2; }
-.ui-dialog .tab-content .charsheet .sheet-weapon-barrel-grid .barrel-slug       { grid-column: 3; }
 
 /* Base: incompatible — greyed, blocked */
 .ui-dialog .tab-content .charsheet .sheet-barrel-btn {
@@ -7243,6 +7240,18 @@ select[name="attr_damage_bonus"] {
 	color: var(--cs_btn_roll_hover_text);
 }
 
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_btn_barrel_m32_mdr"][value="1"] ~ .sheet-weapon-barrel-grid .barrel-m32,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_btn_barrel_m32_mdr"][value="1"] ~ .sheet-weapon-barrel-grid .barrel-m32 {
+	cursor: pointer;
+	opacity: 1;
+	pointer-events: all;
+}
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_btn_barrel_m32_mdr"][value="1"] ~ .sheet-weapon-barrel-grid .barrel-m32:hover,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_btn_barrel_m32_mdr"][value="1"] ~ .sheet-weapon-barrel-grid .barrel-m32:hover {
+	background: var(--cs_btn_roll_hover_bg);
+	color: var(--cs_btn_roll_hover_text);
+}
+
 /* Active barrel — highlighted */
 .ui-dialog .tab-content .charsheet input[name="attr_weapon_barrel_mdr"][value="Silencer"]        ~ .sheet-weapon-barrel-grid .barrel-silencer,
 .ui-dialog .tab-content .charsheet input[name="attr_weapon_barrel_mdr"][value="Compensator"]     ~ .sheet-weapon-barrel-grid .barrel-compensator,
@@ -7253,7 +7262,9 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_barrel"][value="Compensator"]     ~ .sheet-weapon-barrel-grid .barrel-compensator,
 .ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_barrel"][value="Suppressor"]      ~ .sheet-weapon-barrel-grid .barrel-suppressor,
 .ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_barrel"][value="Precision Choke"] ~ .sheet-weapon-barrel-grid .barrel-prec-choke,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_barrel"][value="Slug Barrel"]     ~ .sheet-weapon-barrel-grid .barrel-slug {
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_barrel"][value="Slug Barrel"]     ~ .sheet-weapon-barrel-grid .barrel-slug,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_barrel_mdr"][value="M-32"]            ~ .sheet-weapon-barrel-grid .barrel-m32,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_barrel"][value="M-32"]           ~ .sheet-weapon-barrel-grid .barrel-m32 {
 	background: var(--cs_dc_color);
 	border-color: var(--cs_dc_color);
 	color: var(--cs_txt_accent);
@@ -7796,21 +7807,30 @@ select[name="attr_damage_bonus"] {
 	width: 100%;
 }
 
+/* Unavailable unless the weapon can take an Extended Magazine (weaponFeedDataMap) */
 .ui-dialog .tab-content .charsheet .sheet-loadout-btn {
 	background: var(--cs_input_bg);
 	border: 1px solid var(--cs_input_border);
 	border-radius: var(--cs_border_radius_sm);
 	box-sizing: border-box;
 	color: var(--cs_txt_primary);
-	cursor: pointer;
+	cursor: not-allowed;
 	font-size: 78%;
 	font-weight: bold;
+	opacity: var(--cs_opacity_unavailable);
 	padding: 2px 0;
+	pointer-events: none;
 	text-align: center;
 	width: 100%;
 }
-
-.ui-dialog .tab-content .charsheet .sheet-loadout-btn:hover {
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_btn_feed_extmag_mdr"][value="1"]  ~ .sheet-weapon-loadout-grid .loadout-extmag,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_btn_feed_extmag_mdr"][value="1"] ~ .sheet-weapon-loadout-grid .loadout-extmag {
+	cursor: pointer;
+	opacity: 1;
+	pointer-events: all;
+}
+.ui-dialog .tab-content .charsheet input[name="attr_weapon_btn_feed_extmag_mdr"][value="1"]  ~ .sheet-weapon-loadout-grid .loadout-extmag:hover,
+.ui-dialog .tab-content .charsheet input[name="attr_weapon1_btn_feed_extmag_mdr"][value="1"] ~ .sheet-weapon-loadout-grid .loadout-extmag:hover {
 	background: var(--cs_btn_roll_hover_bg);
 	color: var(--cs_btn_roll_hover_text);
 }
@@ -7821,40 +7841,9 @@ select[name="attr_damage_bonus"] {
 	background: var(--cs_dc_color);
 	border-color: var(--cs_dc_color);
 	color: var(--cs_txt_accent);
-}
-
-/* Active — Drum */
-.ui-dialog .tab-content .charsheet input[name="attr_weapon_loadout_mdr"][value="drum"]     ~ .sheet-weapon-loadout-grid .loadout-drum,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_loadout"][value="drum"]    ~ .sheet-weapon-loadout-grid .loadout-drum {
-	background: var(--cs_dc_color);
-	border-color: var(--cs_dc_color);
-	color: var(--cs_txt_accent);
-}
-
-/* Ext. Mag hidden for melee weapons */
-.ui-dialog .tab-content .charsheet input[name="attr_weapon_category_mdr"][value="melee"]    ~ .sheet-weapon-loadout-grid .loadout-extmag,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_category"][value="melee"]   ~ .sheet-weapon-loadout-grid .loadout-extmag,
-/* Ext. Mag hidden for P-Cell weapons or drum_fed weapons */
-.ui-dialog .tab-content .charsheet input[name="attr_weapon_trait_veil_linked_mdr"][value="1"] ~ .sheet-weapon-loadout-grid .loadout-extmag,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_trait_veil_linked"][value="1"] ~ .sheet-weapon-loadout-grid .loadout-extmag,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon_trait_drum_fed_mdr"][value="1"] ~ .sheet-weapon-loadout-grid .loadout-extmag,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_trait_drum_fed"][value="1"] ~ .sheet-weapon-loadout-grid .loadout-extmag {
-	cursor: not-allowed;
-	opacity: var(--cs_opacity_unavailable);
-	pointer-events: none;
-}
-
-/* Drum dimmed unless drum_eligible = "1" (cap=6 AND drum_fed trait) */
-.ui-dialog .tab-content .charsheet .sheet-weapon-loadout-grid .loadout-drum {
-	cursor: not-allowed;
-	opacity: var(--cs_opacity_unavailable);
-	pointer-events: none;
-}
-.ui-dialog .tab-content .charsheet input[name="attr_weapon_drum_eligible_mdr"][value="1"]  ~ .sheet-weapon-loadout-grid .loadout-drum,
-.ui-dialog .tab-content .charsheet input[name="attr_weapon1_mdr_drum_eligible"][value="1"] ~ .sheet-weapon-loadout-grid .loadout-drum {
 	cursor: pointer;
 	opacity: 1;
-	pointer-events: auto;
+	pointer-events: all;
 }
 
 /* ── Cap tracking cell ───────────────────────────────────────────────────── */

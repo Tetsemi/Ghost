@@ -4,7 +4,7 @@ Compiled 2026-12-19, updated the same day with Kameron's answers, and on 2026-12
 
 ## Open questions
 
-Seven questions are with the author, in one group each: Q40 (asked 2026-12-26, after the author answered Q27 to Q39 the same day), Q41 (2026-12-27), Q42 and Q43 (2026-12-29), Q44 (2026-12-31) and Q45 and Q46 (2027-01-01). Each group is one Discord message below (under 2,000 characters).
+Eight questions are with the author, in one group each: Q40 (asked 2026-12-26, after the author answered Q27 to Q39 the same day), Q41 (2026-12-27), Q42 and Q43 (2026-12-29), Q44 (2026-12-31) Q45 and Q46 (2027-01-01) and Q47 (2027-01-02). Each group is one Discord message below (under 2,000 characters).
 
 | Q | Book | Question | Todo | Asked | Note |
 |---|---|---|---|---|---|
@@ -15,11 +15,12 @@ Seven questions are with the author, in one group each: Q40 (asked 2026-12-26, a
 | Q44 | Volume II, Ch. 11 | The Lifeline VitalBand: what is its rarity? | 57 | 2026-12-31 | The entry prints only its price (750 Cr); the sheet lists it as Common until the author says (Kameron, 2026-12-31) |
 | Q45 | Volume II, Ch. 10 | Two-Handed Weapons: are bows and crossbows two-handed? | 184 | 2027-01-01 | The rule names rifles, shotguns, SMGs, machine guns and most heavy weapons, not bows; the sheet treats Archery as two-handed (Kameron, 2027-01-01) |
 | Q46 | Volume II, Ch. 10 | Which melee, thrown and heavy weapons impale? | 56 | 2027-01-01 | The combat rule gives classes, and few entries print Impaling or Non-Impaling. The sheet's reading until he answers is in the message |
+| Q47 | Volume II, Ch. 10 and 15 | Does a shotgun firing slugs (Slug Barrel or Breacher Slugs) impale? | 56 | 2027-01-02 | The combat rule makes shotgun shell loads Non-Impaling and says nothing of slugs; the sheet leaves every shotgun Non-Impaling, and the player can tick the Impale box |
 
 ## Discord messages
 
 ````
-**Sheet question for the author (1/7): Volume I: Alteri Ancestral Memory**
+**Sheet question for the author (1/8): Volume I: Alteri Ancestral Memory**
 **Q40. What is Ancestral Memory in Play, and how is it tracked?** In Revision 1.2 the Alteri entry has a section between its Ancestry Features and its Talent Tree, "Ancestral Memory in Play" (Remembering a Fragment, Knowledge and Understanding), that is not one of the three Features, not the Inherent Trait and not a Talent, so the sheet shows nothing for it. The Features introduction says fragmented memory is "part of their ordinary physiology" and that its mechanical benefits come from the Features and Talents. No other ancestry has a section like it: theirs are "Playing a…" guidance and Guide sidebars. (The Alteri Shifting Rules sit in the same place, but the sheet already carries them in Shifting Form and the Prepared Masks panel.)
 1. What should the sheet call it: a rule of the ancestry, part of Fixed Tell or Shifting Form, or a feature of its own?
 2. Does it have a cost, a usage limit or anything to track (for example fragments a Guide has introduced), or is it free roleplay that the Guide adjudicates, with no roll and no limit?
@@ -28,7 +29,7 @@ Seven questions are with the author, in one group each: Q40 (asked 2026-12-26, a
 ````
 
 ````
-**Sheet question for the author (2/7): Volume I: Alteri Masks**
+**Sheet question for the author (2/8): Volume I: Alteri Masks**
 **Q41. Can a prepared Mask be a generic identity?** We have ruled for the sheet that a prepared Mask is always a specific person, and that taking on a generic look is what the Shifting talents do (an Unprepared Appearance, Fluid Identity), not a Mask. The sheet no longer asks whether a Mask is Generic or Specific. Revision 1.2 still describes generic Masks in five places:
 1. The Shifting Rules table: Prepared Mask, "Assume a practiced generic identity or a studied individual's appearance and voice."
 2. Prepared Masks: each Mask represents "a generic identity or a specific person."
@@ -39,7 +40,7 @@ Should 1 to 4 drop the generic Mask, so that a prepared Mask is always a studied
 ````
 
 ````
-**Sheet question for the author (3/7): Volume I: weapon gear and the +20% cap**
+**Sheet question for the author (3/8): Volume I: weapon gear and the +20% cap**
 **Q42. Do a weapon's aim, range and Smartlink bonuses count toward the +20% cap?** §9.3 *One Pool, One Total* puts every ordinary flat modifier, equipment included, in one pool capped at +20% and floored at −20%, then adds Bloodied, Tired and Majorly Wounded, with the final value never worse than −30%. Volume II's Smartlink (+10%), Quick or Focused Aim (+10%) and range (Short +10%, Long −10%, Extreme −20%) are flat modifiers, so the sheet now rolls them inside that pool. So a weapon already at +20% or more from gear gains nothing from a further situational bonus, and at +30% from gear a −10% penalty changes nothing either. Is that intended?
 Example: SMG 60% (a RazorLine "Nixie" with Smartlink), Quick Aim, Short range: +30% from gear. Target number as the sheet reads §9.3 now (A), and if weapon gear were added after the cap and the floor (B):
 ```
@@ -63,7 +64,7 @@ Gear  Other modifiers           A    B
 ````
 
 ````
-**Sheet question for the author (4/7): Volume I: the shared talent follow-up limit**
+**Sheet question for the author (4/8): Volume I: the shared talent follow-up limit**
 **Q43. Is the shared talent follow-up limit retired?** The November career talent file ended 19 talents with "This uses your shared talent follow-up: at most one between the starts of your turns across all careers." Revision 1.2 prints those talents without that sentence, and neither Chapter 8 nor Chapter 9 states the limit anywhere else. The talents:
 Stormweaver: Woven Assault. Veil Dancer: Borrowed Momentum, Unbound Dance, Heaven-Shattering Sequence. Marksman: Sidearm Bailout, Counter-Sniper Protocol, Ghost Window. Operator: Sweep and Reposition, Kinetic Retaliation. Pilot: Combat Integration Mesh, Tethered Assault AI. Shadowblade: Phantom Execution, Phantom Reversal, Final Knife. Street Ronin: Interception Cut, Counterguard Precision, No Second Strike, Last Breath. Vanguard: Controlled Withdrawal.
 The sheet follows Revision 1.2, so its rules text no longer mentions the limit, and nothing on the sheet ever counted it.
@@ -73,26 +74,33 @@ The sheet follows Revision 1.2, so its rules text no longer mentions the limit, 
 ````
 
 ````
-**Sheet question for the author (5/7): Volume II: the Lifeline VitalBand**
+**Sheet question for the author (5/8): Volume II: the Lifeline VitalBand**
 **Q44. What is the Lifeline VitalBand's rarity?** Chapter 11's Medical Equipment section prints "Lifeline VitalBand™ • 750 Cr" with its rules, but no rarity, and it is not in the Medical Equipment Catalog table. The sheet now offers it as a Medtech preset and lists it as Common for now.
 1. Is it Common, Permit Required, or something else?
 2. Should it join the Medical Equipment Catalog table?
 ````
 
 ````
-**Sheet question for the author (6/7): Volume II: bows and two hands**
+**Sheet question for the author (6/8): Volume II: bows and two hands**
 **Q45. Are bows and crossbows two-handed weapons?** Chapter 10's Two-Handed Weapons rule says rifles, shotguns, submachine guns, machine guns and most heavy weapons need two hands, and a one-handed attempt takes two penalty dice. It does not mention bows or crossbows. The sheet now treats Archery as two-handed: a Crippled arm (either one) notes on an Archery roll that a two-handed weapon cannot be used, as it does for Rifle, Shotgun, SMG and Heavy Weapons.
 1. Are bows and crossbows two-handed, so the rule should name them?
 2. Is any archery weapon one-handed (a hand crossbow, say), and if so, which?
 ````
 
 ````
-**Sheet question for the author (7/7): Volume II: which weapons impale**
+**Sheet question for the author (7/8): Volume II: which weapons impale**
 **Q46. Which Chapter 10 weapons are Impaling?** Chapter 15 says firearms, penetrating blades, spears, arrows and bolts impale, and blunt weapons, unarmed attacks, most explosions and shotgun shell loads do not. Only the Forged Combat Blade, the Monofilament Garrote, the Flechette Launcher and the Hush pair print it in their own entries. The sheet now sets each weapon's critical rule, and reads the rest this way:
 Impaling: every handgun, SMG, rifle and machine gun (the Veil-Linked ones too), the ArcLance, the Crownbreaker, Arc-Blade, Arc-Katana, Combat Axe, Combat Knife, Mono-Blade Katana, Warded Glaive, Veil Renders, Wraith Claws, Throwing Knife and Tomahawk.
 Non-Impaling: every shotgun, Stun Baton, Improvised Club and both Improvised Weapons, Glass Bottle, Arc Disruptor, Riftpiercer, Tempest and Veilcore.
 1. Is anything on the wrong side? We are least sure of the Combat Axe, the Glass Bottle, the Arc Disruptor and the Tempest.
 2. Could each catalog entry print Impaling or Non-Impaling, as the new entries do?
+````
+
+````
+**Sheet question for the author (8/8): Volume II: slugs and impaling**
+**Q47. Does a shotgun firing slugs impale?** Chapter 15 says firearms impale but "shotgun shell loads" do not. A Slug Barrel, or Breacher Slugs, fires one solid projectile (2d8 plus the fixed modifier) in place of the shot. The sheet treats every shotgun as Non-Impaling, slugs or not, and the player can tick the Impale box by hand.
+1. Does a slug use the Impaling or the Non-Impaling Critical Hit rule?
+2. Is the answer the same for a Slug Barrel and for Breacher Slugs?
 ````
 
 ## Answered and withdrawn

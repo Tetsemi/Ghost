@@ -293,6 +293,8 @@ The damage gap was spotted from a console log asymmetry: four `[parseDamageStrin
 
 ### One Attr, Two Independent Restrictions
 
+(Since 2027-01-02 only a Slug Barrel caps the modes; the Silencer and Suppressor caps below are how it was when the lesson was learned.)
+
 `weapon_modes_available_mdr` carries the barrel cap (Silencer → SS only, from `barrelModeRestrict`) and the rounds-remaining gate in `updateCapCounter` (FA needs ≥3, BF ≥2). Each writer rebuilt the attr from `modes_base`, the weapon's unrestricted list, so whichever ran last discarded the other. Symptom: fitting a Silencer to an SA-only Handgun correctly showed SS, then clicking Ext Mag (or firing, reloading or ticking a cap box) restored SA.
 
 - On 2026-08-07 subsonic's suppressed-BF allowance was added to `updateCapCounter` and the bug did not move: `modes_available` has **three** writers. The barrel button handler computed the restriction through `applyBarrelModeRestriction`, and an ammo change recomputed nothing. `applyBarrelModeRestriction` gained the ammo parameters and `updateCapCounter` delegates to it.

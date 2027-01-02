@@ -25,7 +25,7 @@ const file = process.argv[4];
 const raw = fs.readFileSync(path, "utf8");
 const js = raw.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
 
-const BTNS = ["sl", "co", "su", "pc", "sb"];
+const BTNS = ["sl", "co", "su", "pc", "sb", "m32"];
 /* Internal-mod buttons share the same three-scope duplication as the barrel
    buttons, so the same save/check recipe covers them. */
 /* Ammo button values are extracted from the sheet, not copied. A hardcoded
@@ -223,18 +223,20 @@ for (const sc of SCOPES) {
 if (typeof updateCapCounter === "function") {
   const pad = (n) => (n < 10 ? "0" + n : "" + n);
   const CAP = [
-    { label: "silencer + full mag",   barrel: "Silencer",    base: "sa",       spent: 0,  want: "ss" },
+    /* since Volume II (2027-01-02) only a Slug Barrel caps the modes */
+    { label: "silencer + full mag",   barrel: "Silencer",    base: "sa",       spent: 0,  want: "sa" },
+    { label: "slug barrel caps fa",   barrel: "Slug Barrel", base: "sa fa",    spent: 0,  want: "sa" },
     { label: "no barrel + full mag",  barrel: "",            base: "sa",       spent: 0,  want: "sa" },
-    { label: "suppressor caps bf",    barrel: "Suppressor",  base: "sa bf",    spent: 0,  want: "sa" },
+    { label: "suppressor keeps bf",   barrel: "Suppressor",  base: "sa bf",    spent: 0,  want: "sa bf" },
     { label: "rounds gate only",      barrel: "",            base: "sa bf fa", spent: 11, want: "sa" },
-    { label: "both restrictions",     barrel: "Silencer",    base: "sa bf",    spent: 11, want: "ss" },
+    { label: "both restrictions",     barrel: "Slug Barrel", base: "ss bf",    spent: 11, want: "ss" },
     { label: "unrestricting barrel",  barrel: "Slug Barrel", base: "ss sa",    spent: 0,  want: "ss sa" },
   ];
   /* The selected mode must be clamped to the available list, whether it was
      excluded by the barrel cap or by rounds remaining. */
   const CLAMP = [
-    { label: "clamp: silencer vs SA", barrel: "Silencer",   base: "sa",       spent: 0,  mode: "sa", want: "ss" },
-    { label: "clamp: suppressor vs BF", barrel: "Suppressor", base: "sa bf",  spent: 0,  mode: "bf", want: "sa" },
+    { label: "clamp: slug barrel vs FA", barrel: "Slug Barrel", base: "sa fa", spent: 0,  mode: "fa", want: "sa" },
+    { label: "clamp: suppressor keeps BF", barrel: "Suppressor", base: "sa bf",  spent: 0,  mode: "bf", want: "bf" },
     { label: "clamp: rounds vs FA",   barrel: "",           base: "sa bf fa", spent: 11, mode: "fa", want: "sa" },
     { label: "clamp: valid mode kept", barrel: "",          base: "sa bf",    spent: 0,  mode: "sa", want: "sa" },
   ];

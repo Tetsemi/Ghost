@@ -65,6 +65,11 @@ const src = [
   extract("weaponModBarrelLabel"),
   extract("weaponModDataMap"),
   extract("reachableBand"),
+  extract("ammoDataMap"),
+  extract("weaponFeedDataMap"),
+  extract("weaponFittedParts"),
+  extract("ammoEffects"),
+  extract("weaponBarrelIdle"),
   extract("weaponTagInputs"),
   extract("deriveWeaponTags"),
 ].join("\n");
@@ -83,7 +88,12 @@ const canonical = (g, x) => ({
   irs:         g("mod_internal") === "irs" ? "1" : "",
   loadout:     g("loadout") || "",
   maxRange:    g("max_range") || "",
-  optics:      g("optics") || (g("trait_scoped") === "1" ? "magnification" : ""),
+  /* 2027-01-02 (Todo 56): Scoped is its own input; it is no longer read as a Magnification Scope. */
+  optics:      g("optics") || "",
+  scoped:      g("trait_scoped") === "1",
+  slugs:       g("barrel") === "Slug Barrel" || (g("ammo_active") === "1" && g("ammo_type") === "breacher_slugs"),
+  barrelIdle:  ["Silencer", "Suppressor", "Compensator", "Precision Choke"].includes(g("barrel")) && ["bf", "fa"].includes(g("mode"))
+                && !(g("barrel") === "Suppressor" && g("mode") === "bf" && g("ammo_active") === "1" && g("ammo_type") === "subsonic_rounds"),
   prone:       g("target_prone") || "",
   qls:         g("mod_internal") === "qls" ? "1" : "",
   qst:         g("mod_internal") === "qst" ? "1" : "",
@@ -104,11 +114,13 @@ const DOMAIN = {
   trait_scoped:     ["", "1"],
   optics:           ["", "reflex"],
   ammo_active:      ["", "0", "1"],
-  ammo_type:        ["", "standard", "ap_rounds"],
+  ammo_type:        ["", "standard", "ap_rounds", "breacher_slugs", "subsonic_rounds"],
+  barrel:           ["", "Suppressor", "Slug Barrel", "Silencer"],
+  mode:             ["", "sa", "bf", "fa"],
   trait_cq:         ["", "1"],
   trait_concealable:["", "1"],
   trait_silent:     ["", "1"],
-  loadout:          ["", "drum", "extmag"],
+  loadout:          ["", "extmag"],
   category:         ["", "rifle", "handgun"],
   range_band:       ["", "short", "long"],
   max_range:        ["", "S", "L"],
@@ -142,7 +154,8 @@ function compare(vals, globals, scope) {
 /* Exhaustive over the interacting attrs; the independent ones are swept
    pairwise since they cannot influence each other's branches. */
 const INTERACTING = ["mod_internal", "trait_smartlink", "trait_scoped", "optics",
-                     "ammo_active", "ammo_type", "mod_penalty_reduce"];
+                     "ammo_active", "ammo_type", "mod_penalty_reduce",
+                     "barrel", "mode"];
 function sweep(scope) {
   const idx = cores.map(() => 0);
   const interIdx = INTERACTING.map((c) => cores.indexOf(c));
@@ -181,7 +194,7 @@ Object.keys(sandbox.weaponTagInputs).forEach((k) => {
 });
 
 console.log(`combinations checked : ${checked}`);
-console.log(`assertions           : ${checked * 17 + 4 + Object.keys(sandbox.weaponTagInputs).length}`);
+console.log(`assertions           : ${checked * 20 + 4 + Object.keys(sandbox.weaponTagInputs).length}`);
 if (failures.length) {
   console.log(`\nFAIL — ${failures.length} mismatch(es):\n`);
   failures.slice(0, 20).forEach((f) => console.log("   ", JSON.stringify(f)));

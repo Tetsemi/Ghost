@@ -31,7 +31,7 @@ try {
 	m = new Function(worker + "\nreturn { initWeapon1ModButtons, initWeaponComputedAttrs, weaponDataMap, weaponPresetSlotBySkill };")();
 } catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 
-const FLAGS = ["trait_smartlink", "trait_scoped", "trait_cq", "trait_veil_linked", "trait_concealable", "trait_silent", "trait_drum_fed", "drum_eligible", "traits_display"];
+const FLAGS = ["trait_smartlink", "trait_scoped", "trait_cq", "trait_veil_linked", "trait_concealable", "trait_silent", "trait_drum_fed", "traits_display"];
 const R = "repeating_weaponsmdr_-r_";
 let checked = 0;
 for (const [key, entry] of Object.entries(m.weaponDataMap)) {
@@ -41,7 +41,6 @@ for (const [key, entry] of Object.entries(m.weaponDataMap)) {
 	S = { [`weapon1_mdr_weapon_preset_${slot}`]: key, weapon1_mdr_traits_display: "stale" };
 	const has = (t) => (entry.traits || []).includes(t);
 	["smartlink", "scoped", "cq", "veil_linked", "concealable", "silent", "drum_fed"].forEach((t) => { S[`weapon1_mdr_trait_${t}`] = has(t) ? "" : "1"; });
-	S.weapon1_mdr_drum_eligible = "stale";
 	m.initWeapon1ModButtons();
 	const w1 = Object.fromEntries(FLAGS.map((f) => [f, S[`weapon1_mdr_${f}`] || ""]));
 	["smartlink", "scoped", "cq", "veil_linked", "concealable", "silent", "drum_fed"].forEach((t) => {

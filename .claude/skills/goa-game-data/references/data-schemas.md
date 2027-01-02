@@ -180,6 +180,16 @@ It is now wired through a single consumer, `ammoEffects(ammoType, ammoActive)`, 
 - `damage_profile: "2d8"` (Breacher Slugs) replaces the dice and keeps the fixed modifier.
 - Printed on the card but not applied: `damage_type_override` and `on_fumble` (Veil-Charged), `removes_trait` and `forces_single_target` (Breacher). Do not delete the fields; `difftest_ammo.js` holds them as GAPs.
 
+### `weaponModDataMap` and `weaponFeedDataMap` (Volume II, 2027-01-02, Todo 56)
+
+- `cost`, `rarity`, `slot`, and the limits `weaponPartFits(entry, part)` reads: `compatible_categories`, `compatible_subcategories`, `incompatible_traits`, `requires_mode` (one of these), `requires_mode_count`, `requires_max_range`, `requires_feed` (`weaponFeed`: mag, drum, belt, pcell, rounds). The weapon's own `mod_slots` always decide first. A manual row has no feed or range, so those limits do not apply to it. A new limit is a field and one line in `weaponPartFits`.
+- **A barrel mod that stops helping is not a mode cap.** `effective_modes` lists where a Silencer, Suppressor, Compensator or Precision Choke works; BF and FA stay selectable and the Active line says "(no effect)" (`weaponBarrelIdle`; Subsonic Rounds keep a Suppressor working in BF). Only the Slug Barrel has `mode_restriction`.
+- A Magnification Scope and the Scoped trait change the distance modifier (`weaponRangeMod`), not the dice, and count once together. Scoped is its own input in `weaponTagInputs`; it is no longer read as a Magnification Scope, so another optic does not hide it.
+- A Slug Barrel's `damage_profile` beats the loaded ammunition's, and `computeEffectiveDamage` takes the barrel as its last argument: every caller passes it.
+- `weaponFittedParts` links each stored value (`barrel` label, `optics`, `mod_internal`, `loadout`) to its entry. On open `removeUnfitParts` uses it to take off what no longer fits, with a Change Log line.
+- The M-32 is the mod `coreline_m32`; a grenade row's M-32 button fires it, and nothing links the two.
+- A mod's price, rarity and effect text are data only; no screen shows them (Todo 200).
+
 ### Lifestyle DataMap Schemas
 
 **`districtDataMap`** — one entry per district. Keys are snake_case district names.

@@ -20,7 +20,7 @@ Object.assign(globalThis,{on:(e,f)=>String(e).split(/\s+/).forEach(k=>(H[k]=H[k]
  },
  getSectionIDs:(s,cb)=>cb(SEC[s]||[]),getTranslationByKey:k=>TR[k]!==undefined?TR[k]:k,
  generateRowID:()=>"-n",removeRepeatingRow:()=>{}});
-new Function(js+"\nregisterWeaponToggleWatchers('repeating','repeating_weaponsmdr');registerWeaponBarrelWatchers('repeating','repeating_weaponsmdr');")();
+const tags=new Function(js+"\nregisterWeaponToggleWatchers('repeating','repeating_weaponsmdr');registerWeaponBarrelWatchers('repeating','repeating_weaponsmdr');return (t)=>weaponBarrelIdle(t.barrel,t.mode,t.ammo_type,t.ammo_active);")();
 const P="repeating_weaponsmdr_-nix_";
 const st=()=>`avail=${(STORE[P+"weapon_modes_available_mdr"]||"").padEnd(7)} mode=${(STORE[P+"weapon_mode_mdr"]||"").padEnd(3)} barrel=${JSON.stringify(STORE[P+"weapon_barrel_mdr"]||"")} ammo=${STORE[P+"weapon_ammo_type_mdr"]||"standard"}`;
 const seed=()=>{STORE={[P+"weapon_modes_base_mdr"]:"sa bf",[P+"weapon_modes_available_mdr"]:"sa bf",
@@ -43,13 +43,15 @@ click("ammo-su");   console.log("   -subsonic       "+st());
 console.log("\nD) compensator + subsonic must NOT lift");
 seed(); click("ammo-su"); click("barrel-co"); console.log("   comp+subsonic   "+st());
 
-/* assertions */
-seed(); click("barrel-su"); eq(av(),"sa","suppressor alone caps to SA");
-click("ammo-su");           eq(av(),"sa bf","subsonic lifts the suppressor BF cap");
-click("ammo-su");           eq(av(),"sa","removing subsonic restores the cap");
-seed(); click("ammo-su"); click("barrel-su"); eq(av(),"sa bf","order independent");
-seed(); click("ammo-su"); click("barrel-co"); eq(av(),"sa","compensator must NOT lift");
-seed(); click("ammo-su"); click("barrel-sl"); eq(av(),"ss","silencer must NOT lift");
-seed(); click("barrel-su"); click("ammo-ap"); eq(av(),"sa","non-subsonic ammo must NOT lift");
+/* assertions. Until 2027-01-02 a Suppressor capped the weapon to SA and Subsonic Rounds lifted the cap. In Volume II it never caps: BF stays available without
+   its benefit, and Subsonic Rounds keep it working. Only a Slug Barrel caps the modes. */
+const idle=()=>tags({barrel:STORE[P+"weapon_barrel_mdr"]||"",mode:"bf",ammo_type:STORE[P+"weapon_ammo_type_mdr"]||"",ammo_active:STORE[P+"weapon_ammo_active_mdr"]||""});
+["su","sl","co"].forEach(b=>{seed(); click("barrel-"+b); eq(av(),"sa bf",b+" leaves BF available"); eq(idle(),true,b+" has no effect in BF");});
+seed(); click("barrel-su"); click("ammo-su"); eq(idle(),false,"Subsonic Rounds keep the Suppressor working in BF"); eq(av(),"sa bf","and change no mode");
+seed(); click("ammo-su"); click("barrel-su"); eq(idle(),false,"order independent");
+seed(); click("ammo-su"); click("barrel-sl"); eq(idle(),true,"not a Silencer");
+seed(); click("barrel-su"); click("ammo-ap"); eq(idle(),true,"not with other ammunition");
+seed(); click("barrel-sb"); eq(av(),"sa","a Slug Barrel caps to SA"); click("barrel-pc"); eq(av(),"sa bf","replacing it gives BF back");
+seed(); click("barrel-sb"); click("barrel-sb"); eq(av(),"sa bf","removing it gives BF back");
 if(fails.length){console.log(`\nFAIL — ${fails.length}:`);fails.forEach(f=>console.log("   "+f));process.exit(1);}
-console.log("\nPASS — subsonic lifts the suppressor BF cap, and only that.");
+console.log("\nPASS — a Suppressor works in BF only with Subsonic Rounds, and only a Slug Barrel caps the modes.");

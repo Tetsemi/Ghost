@@ -81,19 +81,10 @@ const results = [];
 const check = (mod, field, mapVal, codeVal, ok, note) =>
   results.push({ mod, field, mapVal: JSON.stringify(mapVal), codeVal: JSON.stringify(codeVal), ok, note: note || "" });
 
-/* ── 1. magnification_scope die ranges ───────────────────────────────── */
-let magPen = codeArray(/magPenDice\s*=\s*\(optics === "magnification" && \[([^\]]*)\]\.includes\(range\)\)/);
-let magWired = /magPenDice\s*=\s*\(optics === "magnification" && magBands\(magScope\.penalty_die_range\)/.test(js);
-if (!magPen && magWired) magPen = expand(M.magnification_scope.penalty_die_range);
-let magBon = codeArray(/magBonusDice\s*=\s*\(optics === "magnification" && \[([^\]]*)\]\.includes\(range\)\)/);
-if (!magBon && /magBonusDice\s*=\s*\(optics === "magnification" && magBands\(magScope\.bonus_die_range\)/.test(js))
-  magBon = expand(M.magnification_scope.bonus_die_range);
-check("magnification_scope", "penalty_die_range",
-      expand(M.magnification_scope.penalty_die_range), magPen,
-      eq(expand(M.magnification_scope.penalty_die_range), magPen));
-check("magnification_scope", "bonus_die_range",
-      expand(M.magnification_scope.bonus_die_range), magBon,
-      eq(expand(M.magnification_scope.bonus_die_range), magBon));
+/* ── 1. magnification_scope range penalty (Volume II, 2027-01-02) ─────── */
+const scopeRead = /scope\.range_penalty_reduction/.test(js) && /weaponBandsOf\(scope\.range_penalty_bands\)/.test(js);
+check("magnification_scope", "range_penalty_reduction", 10, M.magnification_scope.range_penalty_reduction, scopeRead && M.magnification_scope.range_penalty_reduction === 10, "read from map (wired)");
+check("magnification_scope", "range_penalty_bands", ["long", "extreme"], expand(M.magnification_scope.range_penalty_bands), scopeRead && eq(expand(M.magnification_scope.range_penalty_bands), ["long", "extreme"]));
 
 /* ── 2. reflex_sight hit bonus ───────────────────────────────────────── */
 const reflexPct = js.match(/reflexBonus\s*=\s*\(optics === "reflex" && aimActive && \[([^\]]*)\]\.includes\(range\)[^)]*\)\s*\?\s*(\d+)/);
@@ -124,7 +115,7 @@ check("internal_recoil_system", "fa_penalty_reduction",
 
 /* ── 5. mode restrictions (barrel mods) ──────────────────────────────── */
 const LABEL = { silencer: "Silencer", compensator: "Compensator", suppressor: "Suppressor",
-                precision_choke: "Precision Choke", slug_barrel: "Slug Barrel" };
+                precision_choke: "Precision Choke", slug_barrel: "Slug Barrel", coreline_m32: "M-32" };
 for (const key of Object.keys(LABEL)) {
   const declared = (M[key].mode_restriction || []).map((s) => s.toLowerCase());
   const impl = barrelModeRestrict[LABEL[key]];

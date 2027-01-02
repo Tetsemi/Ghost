@@ -20,6 +20,6 @@ eq(m.stepDownDie("6"), 4, "a stored string die steps too");
 eq(m.stepDownDie(2), 2, "a die below the ladder never steps up");
 eq(m.stepDownDie(20), 12, "a die above the ladder steps to the top rung");
 const ap = Object.keys(m.computeEffectiveDamage(1, 4, 0, "ap_rounds", "1", "w", "w")).length > 0 ? m.computeEffectiveDamage(1, 4, 0, "ap_rounds", "1", "w", "w") : {};
-eq([ap.w_damage, ap.w_dicesize], ["1d3", 3], "AP rounds on a d4 weapon roll a d3, not a d2");
+eq([ap.w_numdice, ap.w_dicesize], [1, 3], "AP rounds on a d4 weapon roll a d3, not a d2");
 if (fails.length) { say("FAIL (" + fails.length + ")\n  - " + fails.join("\n  - ")); process.exit(1); }
 say("PASS — the damage die steps down d12 to d3 and stops at d3");

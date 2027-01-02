@@ -80,7 +80,9 @@ dice("D7 focused + mag long + fa", w({ aim: "focused", optics: "magnification", 
 dice("D7 focused + mag long + sa", w({ aim: "focused", optics: "magnification", range_band: "long", mode: "sa" }), 2, 0);
 dice("D7 focused in bf", w({ aim: "focused", mode: "bf" }), 0, 1);
 
-const dmg = (type, active, size) => W.computeEffectiveDamage(3, size, 2, type, active, "x").x_damage;
+/* the three parts the roll buttons build the dice from (Todo 56) */
+const parts = (e) => `${e.x_numdice}d${e.x_dicesize}${e.x_bonus ? "+" + e.x_bonus : ""}`;
+const dmg = (type, active, size) => parts(W.computeEffectiveDamage(3, size, 2, type, active, "x"));
 const down = { 12: 10, 10: 8, 8: 6, 6: 4 };
 eq("D8 standard", dmg("standard", "1", 10), "3d10+2");
 let shifted = 0;
@@ -93,7 +95,7 @@ for (const [type, data] of Object.entries(W.ammoDataMap)) {
 	}
 }
 eq("D8 at least one ammo type shifts the die", shifted > 0, true);
-eq("D8 no dice", W.computeEffectiveDamage(0, 0, 0, "standard", "0", "x").x_damage, "0");
+eq("D8 no dice rolls 0d1, never a d0", parts(W.computeEffectiveDamage(0, 0, 0, "standard", "0", "x")), "0d1");
 
 if (fails.length) { say(`FAIL — ${fails.length} of ${n}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
 say(`PASS — weapon dice (${n} checks)`);

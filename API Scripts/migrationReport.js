@@ -412,6 +412,10 @@
 			}
 		},
 		mergedGearSections: ["comms", "disguise"],
+		weaponRevisions: {
+			base: "2027-01-01",
+			latest: { razorline_mg7_lmg: "2027-01-01", vaultline_torchwall_hmg: "2027-01-01" }
+		},
 		weaponSetup: {
 			arc_disruptor_rifle: "brace",
 			arclance_anti_armor_rifle: "bipod",
@@ -455,6 +459,13 @@
 	const cyberRows = (a) => Object.entries(DATA.cyberRevisions || {}).flatMap(([, sec]) => {
 		const re = new RegExp(sec.pattern);
 		return Object.keys(a).filter((n) => re.test(n) && a[n]).map((n) => ({ key: a[n], rev: a[n.replace(/_preset$/, "_rev")] || "", sec }));
+	});
+
+	/* The weapon rows (Todo 56): each preset slot holding a weapon, with its row's revision date. */
+	const weaponRows = (a) => Object.keys(a).flatMap((n) => {
+		const m = n.match(/^(repeating_weaponsmdr_[^_]+_)weapon_preset_[a-z]+_mdr$/);
+		const rev = m ? `${m[1]}weapon_rev_mdr` : (/^weapon1_mdr_weapon_preset_[a-z]+$/.test(n) ? "weapon1_mdr_rev" : "");
+		return rev && a[n] ? [{ key: a[n], rev: a[rev] || "" }] : [];
 	});
 
 	/* ---- the checks ----------------------------------------------------------------------------------------------- */
@@ -514,6 +525,8 @@
 		{ id: "merged_manual_rows", group: "convert", label: "Typed row of a merged gear section, not yet moved (migrateMergedManualRows)",
 			find: (a) => (DATA.mergedGearSections || []).flatMap((s) => [...new Set(Object.keys(a).map((n) => (n.match(new RegExp(`^repeating_${s}manual_([^_]+)_`)) || [])[1]).filter(Boolean))]
 				.map((id) => a[`repeating_${s}manual_${id}_${s}_name_mdr`] || `${s} row`)) },
+		{ id: "weapon_revisions", group: "convert", label: "Weapon not opened since its Impale box or a rules update reached it (initWeaponComputedAttrs, initWeapon1ModButtons)",
+			find: (a) => weaponRows(a).filter((row) => ((DATA.weaponRevisions.latest || {})[row.key] || DATA.weaponRevisions.base) > row.rev).map((row) => row.key) },
 		{ id: "cyber_revisions", group: "convert", label: "Cyberware a rules update changed, not yet updated and logged (the cyberware init functions)",
 			find: (a) => cyberRows(a).filter((row) => (row.sec.latest[row.key] || "") > row.rev).map((row) => row.key) },
 		{ id: "cyber_moved", group: "convert", label: "Cyberware a rules update moved to another section, not yet moved (moveCyberRow)",

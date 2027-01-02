@@ -56,6 +56,8 @@ function extractStmt(name) {           // arrow consts with an expression body
 
 const src = [
   extract("weaponPresetBareCores"),
+  extract("weaponPresetOddRep"),
+  extract("weaponPresetOddW1"),
   extractStmt("weaponPresetAttrRep"),
   extractStmt("weaponPresetAttrW1"),
   extract("effectiveAim"),

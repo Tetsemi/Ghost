@@ -23202,7 +23202,7 @@
 							<div class="flex-row">
 								<div class="flex-cell weapon-name sheet-readonly"><input type="text" placeholder="Unarmed" data-i18n-placeholder="unarmed-u"/></div>
 								<div class="flex-cell weapon-rarity"></div>
-								<div class="flex-cell weapon-impale"><input type="checkbox" name="attr_attack_impale_checkbox" value="1"/></div>
+								<div class="flex-cell weapon-impale"></div>
 								<div class="flex-cell weapon-skill"><input type="text" placeholder="Unarmed" data-i18n-placeholder="unarmed-u" disabled="true"/></div>
 								<div class="flex-cell-wrapper sheet-val-roll-static">
 									<input class="sheet-readonly" type="text" name="attr_unarmed_mdr"/>
@@ -23239,9 +23239,8 @@
 								<input type="hidden" name="attr_weapon1_mdr_damage_numdice" value="0"/>
 								<input type="hidden" name="attr_weapon1_mdr_damage_dicesize" value="0"/>
 								<input type="hidden" name="attr_weapon1_mdr_damage_bonus" value="0"/>
-								<input type="hidden" name="attr_weapon1_mdr_effective_damage" value="0"/>
 								<input type="hidden" name="attr_weapon1_mdr_effective_numdice" value="0"/>
-								<input type="hidden" name="attr_weapon1_mdr_effective_dicesize" value="0"/>
+								<input type="hidden" name="attr_weapon1_mdr_effective_dicesize" value="1"/>
 								<input type="hidden" name="attr_weapon1_mdr_effective_bonus" value="0"/>
 								<input type="hidden" name="attr_weapon1_mdr_mode_mult" value="1"/>
 								<input type="hidden" name="attr_weapon1_mdr_capped_hit" value="0"/>
@@ -23261,6 +23260,7 @@
 								<input type="hidden" name="attr_weapon1_mdr_cover_effective" value=""/>
 								<input type="hidden" name="attr_weapon1_mdr_mode_label" value="SS"/>
 								<input type="hidden" name="attr_weapon1_mdr_mode_num" value="10"/>
+								<input type="hidden" name="attr_weapon1_mdr_rev" value=""/>
 								<input type="hidden" name="attr_weapon1_mdr_mode_penalty" value="0"/>
 								<input type="hidden" name="attr_weapon1_mdr_ammo_type_label" value=""/>
 								<input type="hidden" name="attr_weapon1_mdr_ap_total" value="0"/>
@@ -23437,8 +23437,8 @@
 									<input class="sheet-readonly" type="text" name="attr_weapon1_skill_mdr_display"/>
 									<div class="weapon-roll">
 										<input type="hidden" name="attr_attack_mode_toggle" class="sheet-attack-toggle sheet-readonly" value="noimpale"/>
-										<button type="roll" class="new-roll sheet-roll-noimpale" name="roll_weapon1_mdr_attack_noimpale" value="&{template:coc-attack-1-noimpale} {{name=@{weapon1_mdr_roll_title}}} {{mode=@{weapon1_mdr_mode_label}}} {{ammo=@{weapon1_mdr_roll_ammo_label}}} {{ammonote=@{weapon1_mdr_ammo_note}}} {{tranq=@{weapon1_mdr_tranq_note}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon1_mdr_capped_hit}]]}} {{success=[[{0, @{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty}}kh1]]}} {{rating=[[@{weapon1_skill_mdr}]]}} {{hard=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/2)}kh1]]}} {{extreme=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/5)}kh1]]}} {{malf=@{weapon1_mdr_malf}}} {{roll1=[[1d100]]}} @{weapon1_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon1_mdr_mode_num}/10) * (@{weapon1_mdr_effective_damage})@{weapon1_mdr_db}]]}} {{extremedamage=[[floor(@{weapon1_mdr_mode_num}/10) * ((@{weapon1_mdr_effective_numdice}*@{weapon1_mdr_effective_dicesize})+@{weapon1_mdr_effective_bonus})@{weapon1_mdr_db}]]}} {{strain=[[0 + @{weapon1_mdr_strain}]]}}"></button>
-										<button type="roll" class="new-roll sheet-roll-impale" name="roll_weapon1_mdr_attack_impale" value="&{template:coc-attack-1-impale} {{name=@{weapon1_mdr_roll_title}}} {{mode=@{weapon1_mdr_mode_label}}} {{ammo=@{weapon1_mdr_roll_ammo_label}}} {{ammonote=@{weapon1_mdr_ammo_note}}} {{tranq=@{weapon1_mdr_tranq_note}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon1_mdr_capped_hit}]]}} {{success=[[{0, @{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty}}kh1]]}} {{rating=[[@{weapon1_skill_mdr}]]}} {{hard=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/2)}kh1]]}} {{extreme=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/5)}kh1]]}} {{malf=@{weapon1_mdr_malf}}} {{roll1=[[1d100]]}} @{weapon1_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon1_mdr_mode_num}/10) * (@{weapon1_mdr_effective_damage})@{weapon1_mdr_db}]]}} {{basedamage=[[floor(@{weapon1_mdr_mode_num}/10) * (@{weapon1_mdr_effective_damage})@{weapon1_mdr_db}]]}} {{extremedamage=[[floor(@{weapon1_mdr_mode_num}/10) * ((@{weapon1_mdr_effective_numdice}*@{weapon1_mdr_effective_dicesize})+@{weapon1_mdr_effective_bonus})]]}} {{strain=[[0 + @{weapon1_mdr_strain}]]}}"></button>
+										<button type="roll" class="new-roll sheet-roll-noimpale" name="roll_weapon1_mdr_attack_noimpale" value="&{template:coc-attack-1-noimpale} {{name=@{weapon1_mdr_roll_title}}} {{mode=@{weapon1_mdr_mode_label}}} {{ammo=@{weapon1_mdr_roll_ammo_label}}} {{ammonote=@{weapon1_mdr_ammo_note}}} {{tranq=@{weapon1_mdr_tranq_note}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon1_mdr_capped_hit}]]}} {{success=[[{0, @{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty}}kh1]]}} {{rating=[[@{weapon1_skill_mdr}]]}} {{hard=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/2)}kh1]]}} {{extreme=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/5)}kh1]]}} {{malf=@{weapon1_mdr_malf}}} {{roll1=[[1d100]]}} @{weapon1_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[ [[floor(@{weapon1_mdr_mode_num}/10) * @{weapon1_mdr_effective_numdice}]]d@{weapon1_mdr_effective_dicesize} + floor(@{weapon1_mdr_mode_num}/10) * (@{weapon1_mdr_effective_bonus})@{weapon1_mdr_db}]]}} {{extremedamage=[[floor(@{weapon1_mdr_mode_num}/10) * ((@{weapon1_mdr_effective_numdice}*@{weapon1_mdr_effective_dicesize})+@{weapon1_mdr_effective_bonus})@{weapon1_mdr_db}]]}} {{strain=[[0 + @{weapon1_mdr_strain}]]}}"></button>
+										<button type="roll" class="new-roll sheet-roll-impale" name="roll_weapon1_mdr_attack_impale" value="&{template:coc-attack-1-impale} {{name=@{weapon1_mdr_roll_title}}} {{mode=@{weapon1_mdr_mode_label}}} {{ammo=@{weapon1_mdr_roll_ammo_label}}} {{ammonote=@{weapon1_mdr_ammo_note}}} {{tranq=@{weapon1_mdr_tranq_note}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon1_mdr_capped_hit}]]}} {{success=[[{0, @{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty}}kh1]]}} {{rating=[[@{weapon1_skill_mdr}]]}} {{hard=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/2)}kh1]]}} {{extreme=[[{0, floor((@{weapon1_skill_mdr}+@{dice_modifier_checkbox}+@{weapon1_mdr_capped_hit}+@{weapon1_mdr_mode_penalty})/5)}kh1]]}} {{malf=@{weapon1_mdr_malf}}} {{roll1=[[1d100]]}} @{weapon1_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[ [[floor(@{weapon1_mdr_mode_num}/10) * @{weapon1_mdr_effective_numdice}]]d@{weapon1_mdr_effective_dicesize} + floor(@{weapon1_mdr_mode_num}/10) * (@{weapon1_mdr_effective_bonus})@{weapon1_mdr_db}]]}} {{basedamage=[[ [[floor(@{weapon1_mdr_mode_num}/10) * @{weapon1_mdr_effective_numdice}]]d@{weapon1_mdr_effective_dicesize} + floor(@{weapon1_mdr_mode_num}/10) * (@{weapon1_mdr_effective_bonus})@{weapon1_mdr_db}]]}} {{extremedamage=[[(@{weapon1_mdr_effective_numdice}*@{weapon1_mdr_effective_dicesize})+@{weapon1_mdr_effective_bonus}]]}} {{strain=[[0 + @{weapon1_mdr_strain}]]}}"></button>
 										<!-- a weapon that cannot fire until set up posts this card and rolls nothing (Todo 7); the CSS shows it in place of the attack -->
 										<button type="roll" class="new-roll sheet-roll-setup-warn" name="roll_weapon1_setup_warn" value="&{template:coc-dice-roll} {{name=@{weapon1_mdr_roll_title}}} {{modifier=[[0]]}} {{norolled=1}} {{result=^{weapon_setup_cannot_fire_card-u}}}"></button>
 									</div>
@@ -23694,9 +23694,8 @@
 									<input type="hidden" name="attr_damage_numdice" value="0"/>
 									<input type="hidden" name="attr_damage_dicesize" value="0"/>
 									<input type="hidden" name="attr_damage_bonus" value="0"/>
-									<input type="hidden" name="attr_weapon_effective_damage" value="0"/>
 									<input type="hidden" name="attr_weapon_effective_numdice" value="0"/>
-									<input type="hidden" name="attr_weapon_effective_dicesize" value="0"/>
+									<input type="hidden" name="attr_weapon_effective_dicesize" value="1"/>
 									<input type="hidden" name="attr_weapon_effective_bonus" value="0"/>
 									<input type="hidden" name="attr_weapon_mode_mult_mdr" value="1"/>
 									<input type="hidden" name="attr_weapon_capped_hit_mdr" value="0"/>
@@ -23716,6 +23715,7 @@
 									<input type="hidden" name="attr_weapon_cover_effective_mdr" value=""/>
 									<input type="hidden" name="attr_weapon_mode_label_mdr" value="SS"/>
 									<input type="hidden" name="attr_weapon_mode_num_mdr" value="10"/>
+									<input type="hidden" name="attr_weapon_rev_mdr" value=""/>
 									<input type="hidden" name="attr_weapon_mode_penalty_mdr" value="0"/>
 									<input type="hidden" name="attr_weapon_ammo_type_label_mdr" value=""/>
 									<input type="hidden" name="attr_weapon_ap_total_mdr" value="0"/>
@@ -23893,8 +23893,8 @@
 										<input type="text" name="attr_weaponskill_mdr_display" class="sheet-readonly"/>
 										<div class="weapon-roll">
 											<input type="hidden" name="attr_attack_mode_toggle" class="sheet-attack-toggle" value="noimpale"/>
-											<button type="roll" class="new-roll sheet-roll-noimpale" name="roll_weaponskill_mdr_check_noimpale" value="&{template:coc-attack-1-noimpale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{tranq=@{weapon_tranq_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} @{weapon_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
-											<button type="roll" class="new-roll sheet-roll-impale" name="roll_weaponskill_mdr_check_impale" value="&{template:coc-attack-1-impale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{tranq=@{weapon_tranq_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} @{weapon_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{basedamage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
+											<button type="roll" class="new-roll sheet-roll-noimpale" name="roll_weaponskill_mdr_check_noimpale" value="&{template:coc-attack-1-noimpale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{tranq=@{weapon_tranq_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} @{weapon_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[ [[floor(@{weapon_mode_num_mdr}/10) * @{weapon_effective_numdice}]]d@{weapon_effective_dicesize} + floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
+											<button type="roll" class="new-roll sheet-roll-impale" name="roll_weaponskill_mdr_check_impale" value="&{template:coc-attack-1-impale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{tranq=@{weapon_tranq_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} @{weapon_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[ [[floor(@{weapon_mode_num_mdr}/10) * @{weapon_effective_numdice}]]d@{weapon_effective_dicesize} + floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{basedamage=[[ [[floor(@{weapon_mode_num_mdr}/10) * @{weapon_effective_numdice}]]d@{weapon_effective_dicesize} + floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{extremedamage=[[(@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus}]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
 											<!-- a weapon that cannot fire until set up posts this card and rolls nothing (Todo 7); the CSS shows it in place of the attack -->
 											<button type="roll" class="new-roll sheet-roll-setup-warn" name="roll_weapon_setup_warn" value="&{template:coc-dice-roll} {{name=@{weapon_roll_title_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=^{weapon_setup_cannot_fire_card-u}}}"></button>
 										</div>
@@ -24153,9 +24153,8 @@
 									<input type="hidden" name="attr_damage_bonus" value="0"/>
 									<input type="hidden" name="attr_weapon_capped_hit_mdr" value="0"/>
 									<input type="hidden" name="attr_weapon_computed_hit_mdr" value="0"/>
-									<input type="hidden" name="attr_weapon_effective_damage" value="0"/>
 									<input type="hidden" name="attr_weapon_effective_numdice" value="0"/>
-									<input type="hidden" name="attr_weapon_effective_dicesize" value="0"/>
+									<input type="hidden" name="attr_weapon_effective_dicesize" value="1"/>
 									<input type="hidden" name="attr_weapon_effective_bonus" value="0"/>
 									<input type="hidden" name="attr_weapon_mode_label_mdr" value="SS"/>
 									<input type="hidden" name="attr_weapon_mode_num_mdr" value="10"/>
@@ -24190,8 +24189,8 @@
 									<div class="flex-cell-wrapper sheet-val-roll-static">
 										<input type="text" name="attr_weaponskill_mdr_display" class="sheet-readonly"/>
 										<div class="weapon-roll">
-											<button type="roll" class="new-roll sheet-roll-noimpale" name="roll_weaponmanual_noimpale" value="&{template:coc-attack-1-noimpale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} @{weapon_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
-											<button type="roll" class="new-roll sheet-roll-impale" name="roll_weaponmanual_impale" value="&{template:coc-attack-1-impale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} @{weapon_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{basedamage=[[floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_damage})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
+											<button type="roll" class="new-roll sheet-roll-noimpale" name="roll_weaponmanual_noimpale" value="&{template:coc-attack-1-noimpale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} @{weapon_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[ [[floor(@{weapon_mode_num_mdr}/10) * @{weapon_effective_numdice}]]d@{weapon_effective_dicesize} + floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{extremedamage=[[floor(@{weapon_mode_num_mdr}/10) * ((@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
+											<button type="roll" class="new-roll sheet-roll-impale" name="roll_weaponmanual_impale" value="&{template:coc-attack-1-impale} {{name=@{weapon_roll_title_mdr}}} {{mode=@{weapon_mode_label_mdr}}} {{ammo=@{weapon_roll_ammo_label_mdr}}} {{ammonote=@{weapon_ammo_note_mdr}}} {{modifier=[[0 + @{dice_modifier_checkbox} + @{weapon_capped_hit_mdr}]]}} {{success=[[{0, @{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr}}kh1]]}} {{rating=[[@{weaponskill_mdr}]]}} {{hard=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/2)}kh1]]}} {{extreme=[[{0, floor((@{weaponskill_mdr}+@{dice_modifier_checkbox}+@{weapon_capped_hit_mdr}+@{weapon_mode_penalty_mdr})/5)}kh1]]}} {{malf=@{weaponmalf_mdr}}} {{roll1=[[1d100]]}} @{weapon_crippled_ref} {{bonusbtn=[Bonus/Penalty](@{bonuspenalty_link})}} {{damage=[[ [[floor(@{weapon_mode_num_mdr}/10) * @{weapon_effective_numdice}]]d@{weapon_effective_dicesize} + floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{basedamage=[[ [[floor(@{weapon_mode_num_mdr}/10) * @{weapon_effective_numdice}]]d@{weapon_effective_dicesize} + floor(@{weapon_mode_num_mdr}/10) * (@{weapon_effective_bonus})@{weapondb_mdr}]]}} {{extremedamage=[[(@{weapon_effective_numdice}*@{weapon_effective_dicesize})+@{weapon_effective_bonus}]]}} {{strain=[[0 + @{weaponstrain_mdr}]]}}"></button>
 											<!-- a weapon that cannot fire until set up posts this card and rolls nothing (Todo 7); the CSS shows it in place of the attack -->
 											<button type="roll" class="new-roll sheet-roll-setup-warn" name="roll_weaponmanual_setup_warn" value="&{template:coc-dice-roll} {{name=@{weapon_roll_title_mdr}}} {{modifier=[[0]]}} {{norolled=1}} {{result=^{weapon_setup_cannot_fire_card-u}}}"></button>
 										</div>
@@ -62871,6 +62870,9 @@ const weaponSetupTag = (rule, state) => {
 };
 
 const weaponDataMap = {
+	/* impaling (Todo 56, 2027-01-01): which Critical Hit rule the weapon uses (Volume II, Critical Hits and Impaling Hits). Firearms and
+	   blades impale; blunt and improvised weapons, shotgun shell loads, rockets, plasma, fragments and the Hush weapons do not. Picking a weapon
+	   sets its Impale box from it. `revisions` as in armorDataMap; the damage of a machine gun is its one base copy, since the mode multiplies it. */
 	/* MELEE & THROWN */
 	/* Melee */
 	arc_blade: {
@@ -62883,6 +62885,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: true,
 		ap: 2,
 		traits: ["ap_2", "veil_linked"],
 		mode: [],
@@ -62904,6 +62907,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: true,
 		ap: 3,
 		traits: ["ap_3", "veil_linked"],
 		mode: [],
@@ -62925,6 +62929,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		ap: 1,
 		traits: ["ap_1", "heavy"],
 		mode: [],
@@ -62946,6 +62951,7 @@ const weaponDataMap = {
 		dice_size: 4,
 		damage_bonus: 2,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["concealable"],
 		mode: [],
 		mr: [0, 0],
@@ -62966,6 +62972,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["cheap", "improvised", "unbalanced"],
 		mode: [],
 		mr: [0, 0],
@@ -62986,6 +62993,7 @@ const weaponDataMap = {
 		dice_size: 4,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["improvised"],
 		mode: [],
 		mr: [0, 0],
@@ -63006,6 +63014,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["improvised", "heavy", "unbalanced"],
 		mode: [],
 		mr: [0, 0],
@@ -63026,6 +63035,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		ap: 2,
 		traits: ["ap_2"],
 		mode: [],
@@ -63047,6 +63057,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["stunning", "electric"],
 		mode: [],
 		mr: [0, 0],
@@ -63067,6 +63078,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: true,
 		traits: ["heavy", "sigilbound", "veil_linked", "reach"],
 		mode: [],
 		mr: [0, 0],
@@ -63088,6 +63100,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: true,
 		ap: 2,
 		traits: ["ap_2", "concealed", "cyberware"],
 		mode: [],
@@ -63109,6 +63122,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		ap: 1,
 		traits: ["ap_1", "concealed", "cyberware"],
 		mode: [],
@@ -63131,6 +63145,7 @@ const weaponDataMap = {
 		dice_size: 4,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["thrown", "improvised", "cheap"],
 		mode: [],
 		mr: [0, 0],
@@ -63151,6 +63166,7 @@ const weaponDataMap = {
 		dice_size: 4,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["thrown", "multi_throw", "concealable"],
 		mode: [],
 		mr: [0, 0],
@@ -63171,6 +63187,7 @@ const weaponDataMap = {
 		dice_size: 3,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["thrown", "multi_throw", "concealable"],
 		mode: [],
 		mr: [0, 0],
@@ -63191,6 +63208,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		ap: 1,
 		traits: ["thrown", "ap_1"],
 		mode: [],
@@ -63214,6 +63232,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["silent", "concealable"],
 		mode: ["SA"],
 		mr: [98, 100],
@@ -63234,6 +63253,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["concealable", "silent", "fast_draw", "micro_frame"],
 		mode: ["SS"],
 		mr: [95, 100],
@@ -63255,6 +63275,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["loud", "unstable"],
 		mode: ["SA", "BF"],
 		mr: [96, 100],
@@ -63275,6 +63296,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["smartlink"],
 		mode: ["SA"],
 		mr: [0, 0],
@@ -63295,6 +63317,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["silent", "concealable", "biometric"],
 		mode: ["SA"],
 		mr: [0, 0],
@@ -63315,6 +63338,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 2,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["fast_draw", "concealable"],
 		mode: ["SA"],
 		mr: [98, 100],
@@ -63335,6 +63359,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 2,
 		damage_type: "veil",
+		impaling: true,
 		traits: ["veil_linked", "smartlink", "concealable"],
 		mode: ["SA"],
 		mr: [96, 100],
@@ -63355,6 +63380,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 2,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["smartlink", "burst_capable"],
 		mode: ["SA", "BF"],
 		mr: [98, 100],
@@ -63375,6 +63401,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["smartlink", "reliable"],
 		mode: ["SA"],
 		mr: [0, 0],
@@ -63396,6 +63423,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["double_barrel", "loud", "unstable"],
 		mode: ["SS"],
 		mr: [94, 100],
@@ -63416,6 +63444,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		ap: 2,
 		traits: ["ap_2", "loud"],
 		mode: ["SS"],
@@ -63437,6 +63466,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: true,
 		traits: ["veil_linked", "veil_residue"],
 		mode: ["SA"],
 		mr: [98, 100],
@@ -63457,6 +63487,7 @@ const weaponDataMap = {
 		dice_size: 12,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		ap: 3,
 		traits: ["loud", "ap_3", "smartlink", "heavy"],
 		mode: ["SA"],
@@ -63478,6 +63509,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		ap: 2,
 		traits: ["ap_2", "loud", "heavy"],
 		mode: ["SA"],
@@ -63500,6 +63532,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["loud", "drum_fed", "unstable"],
 		mode: ["SA", "BF"],
 		mr: [94, 100],
@@ -63520,6 +63553,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 2,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["full_auto", "unstable", "smartlink"],
 		mode: ["SA", "BF", "FA"],
 		mr: [96, 100],
@@ -63540,6 +63574,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["concealable", "unstable", "cq"],
 		mode: ["SA", "BF"],
 		mr: [96, 100],
@@ -63561,6 +63596,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		ap: 1,
 		traits: ["ap_1", "loud", "unstable"],
 		mode: ["SA", "FA"],
@@ -63582,6 +63618,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 2,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["cq", "drum_fed", "scatter_spray", "unstable"],
 		mode: ["SA", "BF"],
 		mr: [94, 100],
@@ -63602,6 +63639,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["loud", "cheap", "unstable"],
 		mode: ["SA", "BF"],
 		mr: [96, 100],
@@ -63622,6 +63660,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["concealable", "cq", "smartlink"],
 		mode: ["SA", "BF"],
 		mr: [98, 100],
@@ -63642,6 +63681,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: true,
 		traits: ["veil_linked", "smartlink"],
 		mode: ["SA", "BF"],
 		mr: [98, 100],
@@ -63662,6 +63702,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["smartlink", "reliable"],
 		mode: ["SA", "BF"],
 		mr: [0, 0],
@@ -63682,6 +63723,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["smartlink"],
 		mode: ["SA", "BF"],
 		mr: [0, 0],
@@ -63702,6 +63744,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: true,
 		traits: ["veil_linked", "unstable"],
 		mode: ["SA", "BF", "FA"],
 		mr: [94, 100],
@@ -63722,6 +63765,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["silent", "concealable", "cq"],
 		mode: ["SA", "BF"],
 		mr: [0, 0],
@@ -63742,6 +63786,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["drum_fed", "loud", "unstable"],
 		mode: ["SA", "BF", "FA"],
 		mr: [96, 100],
@@ -63763,6 +63808,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["concealable", "cq", "double_barrel", "unstable"],
 		mode: ["SS"],
 		mr: [94, 100],
@@ -63783,6 +63829,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["flechette", "scatter_spray", "cq", "unstable"],
 		mode: ["SS", "BF"],
 		mr: [94, 100],
@@ -63803,6 +63850,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["loud", "reliable", "cq"],
 		mode: ["SS"],
 		mr: [0, 0],
@@ -63823,6 +63871,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: false,
 		traits: ["veil_linked", "cq", "knockback"],
 		mode: ["SS"],
 		mr: [98, 100],
@@ -63843,6 +63892,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["smartlink"],
 		mode: ["SA"],
 		mr: [0, 0],
@@ -63863,6 +63913,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: false,
 		traits: ["veil_linked", "smartlink", "knockback"],
 		mode: ["SS"],
 		mr: [98, 100],
@@ -63883,6 +63934,7 @@ const weaponDataMap = {
 		dice_size: 6,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["drum_fed", "brutal", "unstable"],
 		mode: ["SA", "FA"],
 		mr: [96, 100],
@@ -63905,6 +63957,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 2,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["smartlink", "cq"],
 		mode: ["SA", "FA"],
 		mr: [94, 100],
@@ -63925,6 +63978,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 3,
 		damage_type: "physical",
+		impaling: true,
 		ap: 3,
 		traits: ["reliable", "ap_3"],
 		mode: ["SA"],
@@ -63946,6 +64000,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["smartlink", "precision_burst"],
 		mode: ["SA", "BF"],
 		mr: [0, 0],
@@ -63966,6 +64021,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: true,
 		traits: ["veil_linked", "smartlink", "knockback"],
 		mode: ["SA", "BF"],
 		mr: [96, 100],
@@ -63986,6 +64042,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 2,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["smartlink"],
 		mode: ["SA", "BF"],
 		mr: [0, 0],
@@ -64006,6 +64063,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["loud", "unstable"],
 		mode: ["SA", "FA"],
 		mr: [96, 100],
@@ -64027,6 +64085,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		ap: 1,
 		traits: ["smartlink", "concealable", "ap_1"],
 		mode: ["SA", "BF"],
@@ -64049,6 +64108,7 @@ const weaponDataMap = {
 		dice_size: 12,
 		damage_bonus: 2,
 		damage_type: "physical",
+		impaling: true,
 		ap: 2,
 		traits: ["scoped", "ap_2", "smartlink"],
 		mode: ["SA"],
@@ -64071,6 +64131,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 4,
 		damage_type: "physical",
+		impaling: true,
 		ap: 5,
 		traits: ["loud", "ap_5", "knockback"],
 		mode: ["SS"],
@@ -64092,6 +64153,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 1,
 		damage_type: "physical",
+		impaling: true,
 		ap: 3,
 		traits: ["scoped", "loud", "ap_3"],
 		mode: ["SA"],
@@ -64113,6 +64175,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 2,
 		damage_type: "veil",
+		impaling: true,
 		ap: 4,
 		traits: ["veil_linked", "smartlink", "silent", "ap_4"],
 		mode: ["SS"],
@@ -64134,6 +64197,7 @@ const weaponDataMap = {
 		dice_size: 8,
 		damage_bonus: 4,
 		damage_type: "physical",
+		impaling: true,
 		ap: 4,
 		traits: ["reliable", "heavy", "scoped", "ap_4", "minimum_floor"],
 		mode: ["SS"],
@@ -64155,6 +64219,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 2,
 		damage_type: "physical",
+		impaling: true,
 		ap: 4,
 		traits: ["smartlink", "scoped", "ap_4"],
 		mode: ["SS"],
@@ -64176,6 +64241,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		ap: 3,
 		traits: ["silent", "scoped", "ap_3"],
 		mode: ["SS"],
@@ -64199,6 +64265,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: false,
 		traits: ["veil_linked", "brace_recommended"],
 		mode: ["SS"],
 		mr: [0, 0],
@@ -64220,6 +64287,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["bipod_required"],
 		mode: ["SS"],
 		mr: [0, 0],
@@ -64241,6 +64309,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: [],
 		mode: ["SS"],
 		mr: [0, 0],
@@ -64262,6 +64331,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: [],
 		mode: ["SS"],
 		mr: [0, 0],
@@ -64283,6 +64353,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["scatter_spray", "half_damage_heavy_armor"],
 		mode: ["SS"],
 		mr: [0, 0],
@@ -64304,6 +64375,7 @@ const weaponDataMap = {
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "veil",
+		impaling: false,
 		traits: ["veil_linked"],
 		mode: ["SS"],
 		mr: [0, 0],
@@ -64321,11 +64393,12 @@ const weaponDataMap = {
 		category: "heavy",
 		subcategory: "machine_gun",
 		skill: "heavy_weapons",
-		damage: "2d10",
-		num_dice: 2,
+		damage: "1d10",
+		num_dice: 1,
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		traits: ["bipod_required", "suppression"],
 		mode: ["BF", "FA"],
 		mr: [0, 0],
@@ -64335,6 +64408,7 @@ const weaponDataMap = {
 		setup: "bipod",
 		cost: 9500,
 		rarity: "restricted",
+		revisions: [ { date: "2027-01-01", from: { damage: "2d10" } } ],
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" },
 	},
 	vaultline_torchwall_hmg: {
@@ -64342,22 +64416,24 @@ const weaponDataMap = {
 		category: "heavy",
 		subcategory: "machine_gun",
 		skill: "heavy_weapons",
-		damage: "3d10",
-		num_dice: 3,
+		damage: "1d10",
+		num_dice: 1,
 		dice_size: 10,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: true,
 		ap: 0,
 		ap_conditional: { value: 2, condition_key: "ap_2_heavy_targets" },
 		traits: ["tripod_required", "suppression", "ap_2_heavy_targets"],
-		mode: ["BF", "FA"],
-		mr: [0, 0],
+		mode: ["FA"],
+		mr: [98, 100],
 		cap: { rating: "belt_15", pcell: false },
 		mod_slots: ["optics"],
 		range: ["E", "S", "M", "L"],
 		setup: "tripod",
 		cost: 14000,
 		rarity: "restricted",
+		revisions: [ { date: "2027-01-01", from: { damage: "3d10", mode: [ "BF", "FA" ], mr: [ 0, 0 ] } } ],
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "heavy-u" },
 	},
 	/* TRANQUILIZER */
@@ -64371,6 +64447,7 @@ const weaponDataMap = {
 		dice_size: 4,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["tranquilizing", "silent"],
 		mode: ["SS"],
 		mr: [0, 0],
@@ -64391,6 +64468,7 @@ const weaponDataMap = {
 		dice_size: 4,
 		damage_bonus: 0,
 		damage_type: "physical",
+		impaling: false,
 		traits: ["tranquilizing", "silent", "concealable"],
 		mode: ["SS"],
 		mr: [0, 0],
@@ -71836,6 +71914,52 @@ const weaponPresetSkillRefBySlot = {
 const retiredWeaponKeyMap = {
 };
 
+/* ── Weapon revisions: a rules update reaching weapons already owned (Todo 56, ruled by Kameron 2027-01-01) ──
+   A weapon row is not re-applied on open, as a Gear row is: a fresh pick clears its mods, ammo and capacity. Instead a row whose preset carries a
+   revision newer than its stored rev takes the book's value for each field the revision names, over whatever the row holds, a typed value included,
+   and gets one Change Log line per revision. weaponRevisionWriters turns a changed field into the row's attrs; a field the two init functions
+   write on every open (ap, traits, setup, the name) needs no writer. Every row also takes its weapon's Impale box once, when it has no rev: the box
+   was ticked by hand before 2027-01-01. WEAPON_REV_BASE, the first date rows were stamped, is stored for a weapon with no revision, so that happens once. */
+const WEAPON_REV_BASE = "2027-01-01";
+const weaponRevStamp = (entry) => {
+	const latest = gearRevisionLatest(entry);
+	return latest > WEAPON_REV_BASE ? latest : WEAPON_REV_BASE;
+};
+const weaponImpaleCores = (entry) => ({ impale: entry.impaling ? "1" : "0", impale_toggle: entry.impaling ? "impale" : "noimpale" });
+const weaponRevisionWriters = {
+	damage: (entry) => ({ damage: entry.damage }),
+	mode:   (entry, mode) => {
+		const modes = entry.mode.map((m) => m.toLowerCase());
+		return { attacks: entry.mode.join("/"), modes_available: modes.join(" "), modes_base: modes.join(" "), mode: modes.includes(mode) ? mode : modes[0] };
+	},
+	mr:     (entry) => ({ malf: mrDisplayStr(entry.mr) }),
+};
+const weaponRevisionFields = {
+	damage: ["damage-u", String],
+	mode:   ["weapon_mode-u", (v) => v.join("/")],
+	mr:     ["malf-u", mrDisplayStr],
+};
+/* { updates, logRows } for one row; attr maps a core name to the row's attribute, and v holds the row's stored rev, impale and mode. */
+const weaponRevisionUpdates = (entry, v, attr) => {
+	const rev     = v[attr("rev")] || "";
+	const cores   = { rev: weaponRevStamp(entry) };
+	const logRows = [];
+	if (!rev) {
+		Object.assign(cores, weaponImpaleCores(entry));
+		if ((v[attr("impale")] === "1") !== !!entry.impaling) {
+			logRows.push({ by: "sheet", area: "weapon", change: "updated", subject: changeLogLabel(entry.name_key, entry.name_key),
+				detail: tr(entry.impaling ? "changelog_detail_impale_on-u" : "changelog_detail_impale_off-u") });
+		}
+	}
+	(entry.revisions || []).filter((r) => r.date > rev).forEach((r) => Object.keys(r.from || {}).forEach((f) => {
+		if (weaponRevisionWriters[f]) Object.assign(cores, weaponRevisionWriters[f](entry, v[attr("mode")] || ""));
+	}));
+	logRows.push(...gearRevisionLogRows("weapon", entry, rev, "weapon"));
+	const updates = {};
+	Object.keys(cores).forEach((c) => { updates[attr(c)] = cores[c]; });
+	return { updates, logRows };
+};
+
 /* When true the reconciler also realigns the row's skill <select> and CSS
    controller to the weapon's new slot. Without it a relocated value lands in
    the correct attr but the visible <select> is still the old one, so the row
@@ -71976,6 +72100,8 @@ const weaponPresetAttrDefaults = {
 	loadout:                { def: "",         both: true  },
 	malf:                   { def: "",         both: true  },
 	max_range:              { def: "",         both: true  },
+	impale:                 { def: "0",        both: true  },
+	impale_toggle:          { def: "noimpale", both: true  },
 	mod_internal:           { def: "",         both: true  },
 	mod_penalty_reduce_eff: { def: "0",        both: false },
 	mode:                   { def: "",         both: true  },
@@ -71995,6 +72121,7 @@ const weaponPresetAttrDefaults = {
 	penalty_dice_display:   { def: "0",        both: false },
 	range:                  { def: "",         both: true  },
 	rarity:                 { def: " ",        both: true  },
+	rev:                    { def: "",         both: true  },
 	roll_ammo_label:        { def: "",         both: true  },
 	setup_rule:             { def: "none",     both: true  },
 	setup_state:            { def: "unset",    both: true  },
@@ -72011,13 +72138,16 @@ const weaponPresetAttrDefaults = {
 	tranq_note:             { def: "",         both: true  },
 };
 
-/* Five repeating attrs predate the weapon_*_mdr convention. weapon1 is regular
-   except rarity, which is weapon1_rarity rather than weapon1_mdr_rarity. */
+/* Five repeating attrs predate the weapon_*_mdr convention, and the Impale box and
+   its button toggle never followed it. weapon1 is regular except those two and
+   rarity, which is weapon1_rarity rather than weapon1_mdr_rarity. */
 const weaponPresetBareCores = ["attacks", "damage", "malf", "name", "range"];
+const weaponPresetOddRep = { impale: "attack_impale_checkbox", impale_toggle: "attack_mode_toggle" };
+const weaponPresetOddW1  = { impale: "roll_weapon1_mdr_attack_impale_checkbox", impale_toggle: "attack_mode_toggle", rarity: "weapon1_rarity" };
 const weaponPresetAttrRep = (core) =>
-	weaponPresetBareCores.indexOf(core) >= 0 ? `weapon${core}_mdr` : `weapon_${core}_mdr`;
+	weaponPresetOddRep[core] || (weaponPresetBareCores.indexOf(core) >= 0 ? `weapon${core}_mdr` : `weapon_${core}_mdr`);
 const weaponPresetAttrW1  = (core) =>
-	core === "rarity" ? "weapon1_rarity" : `weapon1_mdr_${core}`;
+	weaponPresetOddW1[core] || `weapon1_mdr_${core}`;
 
 /* Returns the full blank-state updates object for one weapon row.
    scope "repeating" needs `prefix` (repeating_weaponsmdr_<id>_); scope
@@ -75851,20 +75981,20 @@ const initWeaponComputedAttrs = () => {
 			/* diagnostic only — CSS controller + skill ref for preset-render tracing */
 			`repeating_weaponsmdr_${id}_weapon_skill_class_mdr`,
 			`repeating_weaponsmdr_${id}_weaponskill_mdr`,
-			`repeating_weaponsmdr_${id}_weaponstrain_mdr`
+			`repeating_weaponsmdr_${id}_weaponstrain_mdr`,
+			`repeating_weaponsmdr_${id}_weapon_rev_mdr`,
+			`repeating_weaponsmdr_${id}_attack_impale_checkbox`
 		]));
 
 		getAttrs([...fetchKeys, ...weaponSkillValueAttrs, "cw_smartlink_installed"], (rows) => {
 			const updates = {};
+			const logRows = [];
 
 			ids.forEach(id => {
-				const mode     = rows[`repeating_weaponsmdr_${id}_weapon_mode_mdr`] || "ss";
 				const ammoType = rows[`repeating_weaponsmdr_${id}_weapon_ammo_type_mdr`] || "standard";
 				const ammoAct  = rows[`repeating_weaponsmdr_${id}_weapon_ammo_active_mdr`];
 				const labelSet = rows[`repeating_weaponsmdr_${id}_weapon_ammo_type_label_mdr`];
 
-				updates[`repeating_weaponsmdr_${id}_weapon_mode_num_mdr`]     = numMap[mode]   || "10";
-				updates[`repeating_weaponsmdr_${id}_weapon_mode_label_mdr`]   = labelMap[mode] || "SS";
 				/* 0, as every other writer of this attr writes (Todo 110). Burst and Full Auto cost penalty dice, which
 				   computeWeaponDice counts below, not a flat percentage: this init kept the March 2026 -10% per die after the
 				   summary writers moved to dice, and the on-open result hung on which write landed last. */
@@ -75921,6 +76051,11 @@ const initWeaponComputedAttrs = () => {
 					});
 				}
 				if (entry) {
+					/* A book change goes into rows as well, so the damage, mode and tags below are built from the new values (Todo 56) */
+					const owned = weaponRevisionUpdates(entry, rows, (core) => `repeating_weaponsmdr_${id}_${weaponPresetAttrRep(core)}`);
+					Object.assign(updates, owned.updates);
+					Object.assign(rows, owned.updates);
+					logRows.push(...owned.logRows);
 					if (!modesAvail && entry.mode && entry.mode.length) {
 						updates[`repeating_weaponsmdr_${id}_weapon_modes_available_mdr`] =
 							entry.mode.map(m => m.toLowerCase()).join(" ");
@@ -75957,6 +76092,10 @@ const initWeaponComputedAttrs = () => {
 				   row (and its card title, refreshed in done below) on open (Todo 86) */
 					updates[`repeating_weaponsmdr_${id}_weaponname_mdr`]               = tr(entry.name_key);
 				}
+
+				const mode = rows[`repeating_weaponsmdr_${id}_weapon_mode_mdr`] || "ss";
+				updates[`repeating_weaponsmdr_${id}_weapon_mode_num_mdr`]   = numMap[mode]   || "10";
+				updates[`repeating_weaponsmdr_${id}_weapon_mode_label_mdr`] = labelMap[mode] || "SS";
 
 				if (!labelSet) {
 					updates[`repeating_weaponsmdr_${id}_weapon_ammo_type_label_mdr`] =
@@ -76036,7 +76175,7 @@ const initWeaponComputedAttrs = () => {
 			};
 			/* recalcDiceModifier: the computed hits written here feed each row's capped hit (Todo 102); refreshRollTitles: the card
 			   title reads the name written here (Todo 86) */
-			const done = () => { healModes(); recalcDiceModifier(); refreshRollTitles("repeating_weaponsmdr", ids); };
+			const done = () => { healModes(); recalcDiceModifier(); refreshRollTitles("repeating_weaponsmdr", ids); logChange(logRows, { always: true }); };
 			if (Object.keys(updates).length) setAttrs(updates, { silent: true }, done);
 			else done();
 		});
@@ -76057,7 +76196,8 @@ const initWeapon1ModButtons = () => {
 		"weapon1_mdr_weapon_preset_heavy",
 	];
 	getAttrs([...presetKeys, ...weaponSkillValueAttrs, "weapon1_skill_class", "weapon1_skill_mdr",
-		"weapon1_mdr_strain", "weapon1_mdr_damage", "weapon1_mdr_ammo_type", "weapon1_mdr_ammo_active"], (v) => {
+		"weapon1_mdr_strain", "weapon1_mdr_damage", "weapon1_mdr_ammo_type", "weapon1_mdr_ammo_active", "weapon1_mdr_mode",
+		...["rev", "impale"].map(weaponPresetAttrW1)], (v) => {
 		/* Repair any preset value parked in the wrong slot before resolving it.
 		   Written silently below — a non-silent weapon1_skill_mdr write would fire
 		   the skill watcher, which blanks every preset and undoes the relocation. */
@@ -76090,6 +76230,10 @@ const initWeapon1ModButtons = () => {
 				});
 			}
 			const entry = presetKey ? weaponDataMap[presetKey] : null;
+			/* a book change goes into v as well, so the damage below is parsed from the new value (Todo 56) */
+			const owned = entry ? weaponRevisionUpdates(entry, v, weaponPresetAttrW1) : { updates: {}, logRows: [] };
+			Object.assign(updates, owned.updates);
+			Object.assign(v, owned.updates);
 			if (entry) {
 				const tr = (k) => (k && typeof getTranslationByKey === "function") ? (getTranslationByKey(k) || k) : (k || "");
 				Object.assign(updates, computeModButtons(entry, "weapon1_"), {
@@ -76141,7 +76285,7 @@ const initWeapon1ModButtons = () => {
 			};
 		/* Single batch so a relocation still commits even when no entry resolves. The trait flags are written silently,
 		   so the summary that reads Scoped, Smartlink and CQ is recomputed here rather than by its watcher. */
-			if (Object.keys(updates).length) setAttrs(updates, { silent: true }, () => { healModes(); if (entry) refreshWeapon1Summary(); });
+			if (Object.keys(updates).length) setAttrs(updates, { silent: true }, () => { healModes(); if (entry) refreshWeapon1Summary(); logChange(owned.logRows, { always: true }); });
 			else healModes();
 		});
 };
@@ -77550,12 +77694,15 @@ const initWeaponManualAttrs = () => {
 			...skillKeys,
 			...ids.map(id => `${S}_${id}_weaponskill_mdr`),
 			...ids.map(id => `${S}_${id}_weapon_category_mdr`),
+			...ids.map(id => `${S}_${id}_weapon_effective_dicesize`),
 		];
 		getAttrs(fetchKeys, (v) => {
 			const updates = {};
 			ids.forEach(id => {
 				const p        = `${S}_${id}_`;
 				const skillRef = v[p + "weaponskill_mdr"] || "";
+				/* a row whose damage was unreadable holds a d0 from before the buttons built the dice from the parts (Todo 56) */
+				if (String(v[p + "weapon_effective_dicesize"]) === "0") updates[p + "weapon_effective_dicesize"] = 1;
 				const skillKey = skillRef.replace(/^@{|}$/g, "");
 				/* Display value */
 				updates[p + "weaponskill_mdr_display"] = v[skillKey] || "0";
@@ -80572,12 +80719,11 @@ function computeEffectiveDamage(numdice, dicesize, bonus, ammoType, ammoActive, 
 	   damage_die_shift the map declares outside {0, -1} as unrepresentable. */
 	const dieShift    = ammoEffects(ammoType, ammoActive).dieShift;
 	const effDicesize = dieShift < 0 ? stepDownDie(dicesize) : dicesize;
-	const bonusStr    = bonus > 0 ? "+" + bonus : bonus < 0 ? String(bonus) : "";
-	const effExpr     = (numdice > 0 && effDicesize > 0) ? `${numdice}d${effDicesize}${bonusStr}` : "0";
+	/* The roll buttons build the dice from these three: the mode multiplies the number of dice, not the total of one roll (Volume II, Automatic Fire
+	   Damage; Todo 56). A row with no readable damage rolls 0d1, so its die is never a d0. */
 	return {
-		[`${out}_damage`]:   effExpr,
 		[`${out}_numdice`]:  numdice,
-		[`${out}_dicesize`]: effDicesize,
+		[`${out}_dicesize`]: effDicesize || 1,
 		[`${out}_bonus`]:    bonus
 	};
 }
@@ -81997,9 +82143,9 @@ const applyGearPreset = (section, prefix, presetKey) => {
 const gearRevisionLatest = (entry) => (entry && entry.revisions && entry.revisions.length) ? entry.revisions[entry.revisions.length - 1].date : "";
 
 const gearRarityKey = { common: "rarity_common-u", permit: "rarity_permit-u", restricted: "rarity_restricted-u", illegal: "rarity_illegal-u" };
-/* A cyberware section is not in gearPresetSections (Todo 62): its prices are already text ("2,500 Cr"), and its other changed fields are
+/* A cyberware section and the weapons (weaponRevisionFields, Todo 56) are not in gearPresetSections (Todo 62): a cyberware entry's prices are already text ("2,500 Cr"), and its other changed fields are
    labelled as their column headings read. */
-const gearRevisionField = (section, field) => ((gearPresetSections[section] || {}).revisionFields || {})[field]
+const gearRevisionField = (section, field) => (section === "weapon" ? weaponRevisionFields : (gearPresetSections[section] || {}).revisionFields || {})[field]
 	|| ({
 		cost:             ["gear_price-u", (v) => (typeof v === "number" ? gearPriceText({ cost: v }) : String(v))],
 		rarity:           ["gear_rarity-u", (v) => tr(gearRarityKey[v] || "")],
@@ -86508,6 +86654,9 @@ on("change:repeating_weaponsmdr:weapon_preset_melee_mdr change:repeating_weapons
 				[p + "weapon_cap_base_num_mdr"]:         String(parseCapRating(capRating).capCount),
 				[p + "weapon_ammo_type_mdr"]:            "standard",
 				[p + "weapon_ammo_active_mdr"]:          "0",
+				[p + "attack_impale_checkbox"]:          entry.impaling ? "1" : "0",
+				[p + "attack_mode_toggle"]:              entry.impaling ? "impale" : "noimpale",
+				[p + "weapon_rev_mdr"]:                  weaponRevStamp(entry),
 				...computeModButtons(entry, p + "weapon_"),
 			}), () => {
 			/* Re-run summary after full batch commits — prevents race where change
@@ -86669,6 +86818,9 @@ on("change:weapon1_mdr_weapon_preset_melee change:weapon1_mdr_weapon_preset_thro
 				weapon1_rarity:                 tr(rarityAbbrevKey[entry.rarity] || ""),
 				weapon1_mdr_ammo_type:          "standard",
 				weapon1_mdr_ammo_active:        "0",
+				roll_weapon1_mdr_attack_impale_checkbox: entry.impaling ? "1" : "0",
+				attack_mode_toggle:             entry.impaling ? "impale" : "noimpale",
+				weapon1_mdr_rev:                weaponRevStamp(entry),
 				...computeModButtons(entry, "weapon1_"),
 			}), () => { refreshWeapon1Summary(); });
 		});

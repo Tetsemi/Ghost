@@ -38,13 +38,13 @@ const LONG = "This is a long help text written to check that the bubble wraps it
 			let p = b.parentElement;
 			while (p && !(p.offsetParent !== null && p.getBoundingClientRect().width > 0)) p = p.parentElement;
 			if (!p || b.getBoundingClientRect().width === 0) return;	// hidden by its own rule set (a collapsed row): nothing to measure
-			const spans = [ ...b.querySelectorAll("span[name]") ];
+			const spans = [ ...b.querySelectorAll("span[name], span[data-i18n]") ];	// printed text is measured as it stands
 			if (!spans.length) return;
 			const where = (() => { let e = b.parentElement; while (e && !/(^| )(sheet-|cw-|flex-cell)/.test(e.className || "")) e = e.parentElement; return e ? e.className : ""; })();
 			const cut = spans.find((s) => { const cs = getComputedStyle(s); return cs.whiteSpace === "nowrap" || cs.textOverflow === "ellipsis" || s.scrollWidth > s.clientWidth + 1; });
 			const r = b.getBoundingClientRect();
-			if (cut) out.push(`cut    ${cut.getAttribute("name")}  (${where})`);
-			else if (r.right > sheet.right + 1 || r.left < sheet.left - 1) out.push(`off    ${spans[0].getAttribute("name")}  (${where}) spans ${Math.round(r.left - sheet.left)} to ${Math.round(r.right - sheet.left)}`);
+			if (cut) out.push(`cut    ${cut.getAttribute("name") || cut.getAttribute("data-i18n")}  (${where})`);
+			else if (r.right > sheet.right + 1 || r.left < sheet.left - 1) out.push(`off    ${spans[0].getAttribute("name") || spans[0].getAttribute("data-i18n")}  (${where}) spans ${Math.round(r.left - sheet.left)} to ${Math.round(r.right - sheet.left)}`);
 		});
 		return out;
 	}, LONG);

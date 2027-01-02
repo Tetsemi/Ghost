@@ -3159,7 +3159,8 @@ select[name="attr_damage_bonus"] {
 }
 
 /* Tooltip bubble — hidden by default */
-.ui-dialog .tab-content .charsheet .sheet-skill-tooltip .sheet-tooltip-bubble {
+.ui-dialog .tab-content .charsheet .sheet-skill-tooltip .sheet-tooltip-bubble,
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip .sheet-tooltip-bubble {
 	visibility: hidden;
 	opacity: 0;
 	pointer-events: none;
@@ -3185,7 +3186,8 @@ select[name="attr_damage_bonus"] {
 }
 
 /* Arrow */
-.ui-dialog .tab-content .charsheet .sheet-skill-tooltip .sheet-tooltip-bubble::before {
+.ui-dialog .tab-content .charsheet .sheet-skill-tooltip .sheet-tooltip-bubble::before,
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip .sheet-tooltip-bubble::before {
 	content: "";
 	position: absolute;
 	top: -6px;
@@ -3194,7 +3196,8 @@ select[name="attr_damage_bonus"] {
 	border-top: none;
 	border-bottom-color: var(--cs_tooltip_border);
 }
-.ui-dialog .tab-content .charsheet .sheet-skill-tooltip .sheet-tooltip-bubble::after {
+.ui-dialog .tab-content .charsheet .sheet-skill-tooltip .sheet-tooltip-bubble::after,
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip .sheet-tooltip-bubble::after {
 	content: "";
 	position: absolute;
 	top: -5px;
@@ -3205,7 +3208,8 @@ select[name="attr_damage_bonus"] {
 }
 
 /* Show on hover ONLY when has-notes is present */
-.ui-dialog .tab-content .charsheet .sheet-skill-tooltip.has-notes:hover .sheet-tooltip-bubble {
+.ui-dialog .tab-content .charsheet .sheet-skill-tooltip.has-notes:hover .sheet-tooltip-bubble,
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip:hover .sheet-tooltip-bubble {
 	visibility: visible;
 	opacity: 1;
 }
@@ -7152,6 +7156,45 @@ select[name="attr_damage_bonus"] {
 
 
 
+/* Help bubble on a weapon mod button (Todo 200). Roll20 does not recognise an action button in a repeating row under a positioned
+   element, so the wrapper has no position: the bubble keeps its static place, under the button, and the Internal column moves it left
+   with a margin to keep it on the sheet. The wrapper takes the hover, since a button the weapon cannot use ignores the pointer. */
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip {
+	min-width: 0;
+	pointer-events: auto;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip .sheet-tooltip-bubble {
+	left: auto;
+	margin-top: 5px;
+	max-width: none;
+	top: auto;
+	width: 210px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip.tip-internal-biocoded .sheet-tooltip-bubble {
+	margin-left: -60px;
+}
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip.tip-internal-biocoded .sheet-tooltip-bubble::before {
+	left: 70px;
+}
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip.tip-internal-biocoded .sheet-tooltip-bubble::after {
+	left: 71px;
+}
+
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip.tip-internal-irs .sheet-tooltip-bubble,
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip.tip-internal-qst .sheet-tooltip-bubble {
+	margin-left: -140px;
+}
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip.tip-internal-irs .sheet-tooltip-bubble::before,
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip.tip-internal-qst .sheet-tooltip-bubble::before {
+	left: 150px;
+}
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip.tip-internal-irs .sheet-tooltip-bubble::after,
+.ui-dialog .tab-content .charsheet .sheet-weapon-mod-tip.tip-internal-qst .sheet-tooltip-bubble::after {
+	left: 151px;
+}
+
 /* ── Barrel / Muzzle 3+3 button grid ────────────────────────────────── */
 .ui-dialog .tab-content .charsheet .sheet-weapon-barrel-grid {
 	display: grid;
@@ -7283,8 +7326,8 @@ select[name="attr_damage_bonus"] {
 }
 
 /* Row 2: Quick-Load spans cols 1-2, Quick-Sel col 3 */
-.ui-dialog .tab-content .charsheet .sheet-weapon-internal-grid .internal-qls { grid-column: 1 / span 2; }
-.ui-dialog .tab-content .charsheet .sheet-weapon-internal-grid .internal-qst { grid-column: 3; }
+.ui-dialog .tab-content .charsheet .sheet-weapon-internal-grid .tip-internal-qls { grid-column: 1 / span 2; }
+.ui-dialog .tab-content .charsheet .sheet-weapon-internal-grid .tip-internal-qst { grid-column: 3; }
 
 /* Base: incompatible — greyed, blocked */
 .ui-dialog .tab-content .charsheet .sheet-internal-btn {

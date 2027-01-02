@@ -10,7 +10,8 @@
  *               slugs under Breacher Slugs; the M-32 takes the barrel slot; Ext. Mag adds one, and is refused where it does not fit
  *   O  open     an owned weapon loses a part it cannot take and an add-on Drum, with a Change Log line each, once, and gets its capacity back; what fits
  *               stays; a Slug Barrel fitted before gets its damage; a manual row loses the Drum
- *   U  display  each grid has the button, its flag and a rule that lights it; no Drum button, attr or rule is left
+ *   U  display  each grid has the button, its flag and a rule that lights it; no Drum button, attr or rule is left;
+ *               every mod button has a help bubble whose name, price, rarity and effect are the map's, under a wrapper with no position (Todo 200)
  *
  * Usage: node test_weapon_mods.js ghost_of_arcadia.html
  */
@@ -167,13 +168,34 @@ STORE = {}; ROWS.manual.pick("talon_s13_recon"); Object.assign(STORE, { [`${M}we
 eq("O8 a manual row loses the Drum and gets the new buttons", [ STORE[`${M}weapon_loadout_mdr`], STORE[`${M}weapon_cap_rating_mdr`], STORE[ROWS.manual.flag("barrel_m32")] ], [ "", "cap_6", "1" ]);
 
 /* ── U. display ───────────────────────────────────────────────────────── */
-eq("U1 a grid of six barrel buttons on each row kind", (markup.match(/<div class="sheet-weapon-barrel-grid">(?:\s*<button[^>]*>[^<]*<\/button>){6}\s*<\/div>/g) || []).length, 3);
+eq("U1 a grid of six barrel buttons on each row kind", (markup.match(/<div class="sheet-weapon-barrel-grid">(?:\s*<div class="sheet-weapon-mod-tip[^"]*">\s*<button[^>]*>[^<]*<\/button>\s*<div class="sheet-tooltip-bubble">.*<\/div>\s*<\/div>){6}\s*<\/div>/g) || []).length, 3);
 [ [ "barrel_m32", "barrel", "barrel-m32" ], [ "feed_extmag", "loadout", "loadout-extmag" ] ].forEach(([ f, g, c ]) => [ "weapon", "weapon1" ].forEach((w) => {
 	check(`U2 ${w} ${f} lights its button`, new RegExp(`input\\[name="attr_${w}_btn_${f}_mdr"\\]\\[value="1"\\]\\s*~ \\.sheet-weapon-${g}-grid \\.${c}[, ]`).test(css));
 	eq(`U3 ${w} ${f} is declared before its grid`, (markup.match(new RegExp(`name="attr_${w}_btn_${f}_mdr" value="0"/>\\s*<div class="sheet-weapon-${g}-grid">`, "g")) || []).length, w === "weapon1" ? 1 : 2);
 }));
 check("U4 nothing is left of the add-on Drum", !/loadout-drum|drum_eligible/.test(html + css) && !TRANS["weapon_loadout_drum-u"]);
 check("U5 the M-32 fires to Long", /Long range/.test(TRANS["grenade_m32_medium-u"]) && /Long range/.test(TRANS["grenade_delivery_note_m32-u"]) && !/M-32 — Medium/.test(html));
+
+/* U6 to U9, the help bubble on each mod button (Todo 200): name, price and rarity, effect, all from the DataMaps */
+const MODS = { ...W.weaponModDataMap, ...W.weaponFeedDataMap };
+const RARITY = { common: "ct_rarity_common-u", permit: "ct_rarity_permit-u", restricted: "ct_rarity_restricted-u", illegal: "ct_rarity_illegal-u" };
+const tips = [ ...markup.matchAll(/<div class="sheet-weapon-mod-tip tip-([\w-]+)">\s*<button type="action" class="sheet-\w+-btn ([\w-]+)"[^>]*>[^<]*<\/button>\s*<div class="sheet-tooltip-bubble"><div class="tooltip-label" data-i18n="([^"]+)">([^<]*)<\/div><span data-i18n="([^"]+)">([^<]*)<\/span><span data-i18n="([^"]+)">([^<]*)<\/span><\/div>\s*<\/div>/g) ];
+eq("U6 a bubble on every mod button of the three row kinds", [ tips.length, (markup.match(/class="sheet-(?:optics|barrel|internal|loadout)-btn /g) || []).length ], [ 45, 45 ]);
+tips.forEach(([ , tip, btn, name, nameText, price, priceText, effect, effectText ]) => {
+	eq(`U6 ${btn} is wrapped under its own name`, tip, btn);
+	const entry = Object.values(MODS).find((m) => m.name_key === name);
+	check(`U7 ${btn} names a part`, !!entry);
+	if (!entry) return;
+	const cost = `${entry.cost.toLocaleString("en-US")} Cr${entry.cost_or_half_weapon ? ", or half the price of the weapon if that is higher" : ""} • ${TRANS[RARITY[entry.rarity]]}`;
+	eq(`U7 ${btn} shows the map's price and rarity, and its effect`, [ TRANS[price], effect ], [ cost, entry.effect_summary_key ]);
+	eq(`U7 ${btn} falls back to the same English`, [ nameText, priceText, effectText ], [ TRANS[name], TRANS[price], TRANS[effect] ]);
+});
+const live = css.replace(/\/\*[\s\S]*?\*\//g, "");
+const tipRules = [ ...live.matchAll(/([^{}]*)\{([^{}]*)\}/g) ].filter((r) => r[1].split(",").some((x) => /\.sheet-weapon-mod-tip(?:\.[\w-]+)?\s*$/.test(x.trim())));
+check("U8 the wrapper of an action button has no position, and takes the hover", tipRules.length > 0 && tipRules.every((r) => !/position\s*:/.test(r[2])) && tipRules.some((r) => /pointer-events: auto/.test(r[2])));
+check("U8 no mod button sits in the positioned tooltip wrapper", !/sheet-skill-tooltip[^>]*>\s*<button type="action" class="sheet-(?:optics|barrel|internal|loadout)-btn/.test(markup));
+check("U9 a hover shows the bubble", /\.sheet-weapon-mod-tip:hover \.sheet-tooltip-bubble \{\s*visibility: visible;/.test(live));
+check("U9 Quick-Load keeps its two columns", /\.tip-internal-qls \{ grid-column: 1 \/ span 2; \}/.test(live) && /\.tip-internal-qst \{ grid-column: 3; \}/.test(live));
 
 if (fails.length) { say(`FAIL — ${fails.length} of ${n}:`); fails.slice(0, 40).forEach((f) => say("   " + f)); process.exit(1); }
 say(`PASS — weapon mods and feed options (${n} checks)`);

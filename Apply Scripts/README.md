@@ -48,7 +48,7 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_major_wound_records.py` | `test_major_wound_records.js` | no arguments | 16 of 16 caught, each by the check it names (added 2026-12-30, Todo 70) |
 | `mut_ammunition.py` | `test_ammunition.js` | no arguments | 22 of 22 caught, each by the check it names (added 2027-01-02, Todo 56) |
 | `mut_weapon_catalog.py` | `test_weapon_catalog.js` | no arguments | 19 of 19 caught, each by the check it names (added 2027-01-02, Todo 56) |
-| `mut_weapon_mods.py` | `test_weapon_mods.js` | no arguments | 27 of 27 caught, each by the check it names (added 2027-01-02, Todo 56) |
+| `mut_weapon_mods.py` | `test_weapon_mods.js` | no arguments | 31 of 31 caught, each by the check it names (added 2027-01-02, Todo 56; the help bubbles the same day, Todo 200) |
 | `mut_weapon_traits.py` | `test_weapon_dice.js`, `test_weapon1_traits_on_open.js` | no arguments | 10 of 10 caught, each by the check it names (added 2027-01-02, Todo 199) |
 | `mut_weapon_rows_kept.py` | `test_weapon_rows_kept.js` | no arguments | 10 of 10 caught, each by the check it names (added 2027-01-01, Todo 198) |
 | `mut_weapon_damage.py` | `test_weapon_damage.js` | no arguments | 24 of 24 caught, each by the check it names (added 2027-01-01, Todo 56) |

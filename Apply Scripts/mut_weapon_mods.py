@@ -35,6 +35,10 @@ MUTANTS = [
 	("weapon1 opens without its barrel", H, '...["rev", "impale", ...Object.keys(weaponFittedParts)]', '...["rev", "impale"]', "O1 weapon1"),
 	("a manual row keeps the Drum", H, 'if (v[p + "weapon_loadout_mdr"] === "drum") {', 'if (false) {', "O8"),
 	("the M-32 button never lights", C, 'input[name="attr_weapon_btn_barrel_m32_mdr"]', 'input[name="attr_weapon_btn_barrel_mm_mdr"]', "U2 weapon barrel_m32"),
+	("the bubble shows an old price", J, '"mod_suppressor_price-u": "1,800 Cr', '"mod_suppressor_price-u": "1,000 Cr', "U7 barrel-suppressor"),
+	("the bubble shows another mod's effect", J, '"mod_silencer_effect-u": "In SS and SA', '"mod_silencer_effect-u": "In SS', "U7 barrel-silencer"),
+	("the wrapper is positioned", C, '.sheet-weapon-mod-tip {\n\tmin-width: 0;', '.sheet-weapon-mod-tip {\n\tposition: relative;\n\tmin-width: 0;', "U8 the wrapper"),
+	("the bubble never opens", C, '.sheet-weapon-mod-tip:hover .sheet-tooltip-bubble', '.sheet-weapon-mod-tip:focus .sheet-tooltip-bubble', "U9 a hover"),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:

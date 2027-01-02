@@ -189,7 +189,7 @@ It is now wired through a single consumer, `ammoEffects(ammoType, ammoActive)`, 
 - A Slug Barrel's `damage_profile` beats the loaded ammunition's, and `computeEffectiveDamage` takes the barrel as its last argument: every caller passes it.
 - `weaponFittedParts` links each stored value (`barrel` label, `optics`, `mod_internal`, `loadout`) to its entry. On open `removeUnfitParts` uses it to take off what no longer fits, with a Change Log line.
 - The M-32 is the mod `coreline_m32`; a grenade row's M-32 button fires it, and nothing links the two.
-- A mod's price, rarity and effect text are data only; no screen shows them (Todo 200).
+- A mod's price, rarity and effect show in the help bubble on its button (Todo 200): the keys `name_key`, `mod_<key>_price-u` (`feed_<key>_price-u`) and `effect_summary_key`. The price line is a translation written from `cost` and `rarity`, so change it with them; `test_weapon_mods.js` U7 compares the two.
 
 ### Lifestyle DataMap Schemas
 

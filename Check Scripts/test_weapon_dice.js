@@ -14,6 +14,9 @@
  *   D7  stacking           penalties from different sources add up, and bonus and penalty dice are reported separately
  *   D8  damage die         each ammo type shifts the die by its declared step, and only while the ammo is active
  *
+ *   D9  traits             Precision Burst drops the BF die and only that one; Unbalanced costs one die in every mode, and penalty
+ *                          reduction does not touch it. The Active line names both (Todo 199)
+ *
  * Usage: node test_weapon_dice.js ghost_of_arcadia.html */
 const html = require("fs").readFileSync(process.argv[2] || "ghost_of_arcadia.html", "utf8");
 const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
@@ -21,7 +24,7 @@ const noop = () => {};
 const say = console.log.bind(console);
 console.log = noop; console.warn = noop;
 const W = new Function("on", "getAttrs", "setAttrs", "getSectionIDs", "getTranslationByKey", worker +
-	"\nreturn { computeWeaponDice, deriveWeaponTags, computeEffectiveDamage, weaponPresetAttrW1, weaponPresetAttrRep, ammoDataMap };")(noop, noop, noop, noop, (k) => k);
+	"\nreturn { buildTagsStr, computeWeaponDice, deriveWeaponTags, computeEffectiveDamage, weaponPresetAttrW1, weaponPresetAttrRep, ammoDataMap };")(noop, noop, noop, noop, (k) => k);
 const fails = [];
 let n = 0;
 const eq = (name, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
@@ -98,6 +101,15 @@ for (const [type, data] of Object.entries(W.ammoDataMap)) {
 }
 eq("D8 at least one ammo type shifts the die", shifted > 0, true);
 eq("D8 no dice rolls 0d1, never a d0", parts(W.computeEffectiveDamage(0, 0, 0, "standard", "0", "x")), "0d1");
+
+for (const [mode, pen] of [["ss", 0], ["sa", 0], ["bf", 0], ["fa", 2]]) dice(`D9 Precision Burst ${mode}`, w({ mode, trait_precision_burst: "1" }), 0, pen);
+dice("D9 Precision Burst at a prone target", w({ mode: "bf", trait_precision_burst: "1", target_prone: "1" }), 0, 1);
+for (const [mode, pen] of [["ss", 1], ["sa", 1], ["bf", 2], ["fa", 3]]) dice(`D9 Unbalanced ${mode}`, w({ mode, trait_unbalanced: "1" }), 0, pen);
+dice("D9 Unbalanced melee", w({ category: "melee", max_range: "E", range_band: "engaged", trait_unbalanced: "1" }), 0, 1);
+dice("D9 Unbalanced is not reduced", w({ mode: "sa", trait_unbalanced: "1", mod_internal: "irs" }), 0, 1);
+const active = (o) => W.buildTagsStr(W.deriveWeaponTags(Object.fromEntries(Object.entries(w(o)).map(([k, x]) => [W.weaponPresetAttrW1(k), x])), "weapon1", "", {}));
+eq("D9 the Active line", [active({ mode: "bf", trait_precision_burst: "1" }), active({ mode: "sa", trait_precision_burst: "1" }), active({ mode: "fa", trait_precision_burst: "1" }), active({ mode: "sa", trait_unbalanced: "1" })],
+	["BF ×2  •  Precision Burst", "SA", "FA ×3 (−2 dice)", "SA  •  Unbalanced (−1 die)"]);
 
 if (fails.length) { say(`FAIL — ${fails.length} of ${n}:`); fails.forEach((f) => say("   " + f)); process.exit(1); }
 say(`PASS — weapon dice (${n} checks)`);

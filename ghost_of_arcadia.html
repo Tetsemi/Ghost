@@ -23667,6 +23667,8 @@
 											<input type="hidden" name="attr_weapon1_mdr_mod_internal" value=""/>
 											<input type="hidden" name="attr_weapon1_mdr_trait_smartlink" value=""/>
 											<input type="hidden" name="attr_weapon1_mdr_trait_cq" value=""/>
+											<input type="hidden" name="attr_weapon1_mdr_trait_precision_burst" value=""/>
+											<input type="hidden" name="attr_weapon1_mdr_trait_unbalanced" value=""/>
 											<input type="hidden" name="attr_weapon1_mdr_trait_concealable" value=""/>
 											<input type="hidden" name="attr_weapon1_mdr_trait_drum_fed" value=""/>
 											<input type="hidden" name="attr_weapon1_mdr_loadout" value=""/>
@@ -24134,6 +24136,8 @@
 												<input type="hidden" name="attr_weapon_mod_internal_mdr" value=""/>
 												<input type="hidden" name="attr_weapon_trait_smartlink_mdr" value=""/>
 												<input type="hidden" name="attr_weapon_trait_cq_mdr" value=""/>
+												<input type="hidden" name="attr_weapon_trait_precision_burst_mdr" value=""/>
+												<input type="hidden" name="attr_weapon_trait_unbalanced_mdr" value=""/>
 												<input type="hidden" name="attr_weapon_trait_concealable_mdr" value=""/>
 												<input type="hidden" name="attr_weapon_trait_drum_fed_mdr" value=""/>
 												<input type="hidden" name="attr_weapon_loadout_mdr" value=""/>
@@ -72008,10 +72012,12 @@ const weaponPresetAttrDefaults = {
 	tags_display:           { def: " ",        both: false },
 	trait_concealable:      { def: "",         both: true  },
 	trait_cq:               { def: "",         both: true  },
+	trait_precision_burst:  { def: "",         both: true  },
 	trait_drum_fed:         { def: "",         both: true  },
 	trait_scoped:           { def: "",         both: true  },
 	trait_silent:           { def: "",         both: true  },
 	trait_smartlink:        { def: "",         both: true  },
+	trait_unbalanced:       { def: "",         both: true  },
 	trait_veil_linked:      { def: "",         both: true  },
 	traits_display:         { def: "",         both: true  },
 	tranq_note:             { def: "",         both: true  },
@@ -72085,6 +72091,7 @@ const weaponTagInputs = {
 	maxRange:    { attrs: ["max_range"],                          derive: g => g("max_range") || "" },
 	mode:        { attrs: ["mode"],                               derive: g => g("mode") || "ss" },
 	optics:      { attrs: ["optics"],                             derive: g => g("optics") || "" },
+	precisionBurst: { attrs: ["trait_precision_burst"],           derive: g => g("trait_precision_burst") === "1" },
 	prone:       { attrs: ["target_prone"],                       derive: g => g("target_prone") || "" },
 	qls:         { attrs: ["mod_internal"],                       derive: g => g("mod_internal") === "qls" ? "1" : "" },
 	qst:         { attrs: ["mod_internal"],                       derive: g => g("mod_internal") === "qst" ? "1" : "" },
@@ -72104,6 +72111,7 @@ const weaponTagInputs = {
 	sl:          { attrs: ["mod_internal", "trait_smartlink"],
 		derive: (g, x) => ((g("mod_internal") === "smartlink" || g("trait_smartlink") === "1")
 				&& x["cw_smartlink_installed"] === "1") ? "1" : "" },
+	unbalanced:  { attrs: ["trait_unbalanced"],                   derive: g => g("trait_unbalanced") === "1" },
 };
 
 /* Deduped list of row attrs the tag layer needs. Feed into getAttrs alongside
@@ -75970,6 +75978,10 @@ const initWeaponComputedAttrs = () => {
 					updates[`repeating_weaponsmdr_${id}_weapon_tranq_note_mdr`]        = (entry.traits || []).includes("tranquilizing") ? tr("weapon_tranq_roll_note-u") : "";
 					updates[`repeating_weaponsmdr_${id}_weapon_trait_scoped_mdr`]      = (entry.traits || []).includes("scoped")      ? "1" : "";
 					updates[`repeating_weaponsmdr_${id}_weapon_trait_cq_mdr`]          = (entry.traits || []).includes("cq")          ? "1" : "";
+					/* into rows too: a weapon picked before these two changed the roll gets its dice and tags from them at once (Todo 199) */
+					[ "precision_burst", "unbalanced" ].forEach((t) => {
+						updates[rowAttr(`trait_${t}`)] = rows[rowAttr(`trait_${t}`)] = (entry.traits || []).includes(t) ? "1" : "";
+					});
 					updates[`repeating_weaponsmdr_${id}_weapon_trait_veil_linked_mdr`] = (entry.traits || []).includes("veil_linked") ? "1" : "";
 					updates[`repeating_weaponsmdr_${id}_weapon_ap_total_mdr`]          = entry.ap || 0;
 					updates[`repeating_weaponsmdr_${id}_weapon_price_mdr`]             = weaponPriceText(entry);
@@ -76140,6 +76152,8 @@ const initWeapon1ModButtons = () => {
 					weapon1_mdr_trait_smartlink:   (entry.traits || []).includes("smartlink")   ? "1" : "",
 					weapon1_mdr_trait_scoped:      (entry.traits || []).includes("scoped")      ? "1" : "",
 					weapon1_mdr_trait_cq:          (entry.traits || []).includes("cq")          ? "1" : "",
+					weapon1_mdr_trait_precision_burst: (entry.traits || []).includes("precision_burst") ? "1" : "",
+					weapon1_mdr_trait_unbalanced:  (entry.traits || []).includes("unbalanced")  ? "1" : "",
 					weapon1_mdr_trait_veil_linked: (entry.traits || []).includes("veil_linked") ? "1" : "",
 					weapon1_mdr_trait_concealable: (entry.traits || []).includes("concealable") ? "1" : "",
 					weapon1_mdr_trait_silent:      (entry.traits || []).includes("silent")      ? "1" : "",
@@ -77782,7 +77796,7 @@ const registerWeaponManualWatchers = () => {
 					p+"weapon_optics_mdr", p+"weapon_mod_internal_mdr", p+"weapon_range_band_mdr",
 					p+"weapon_barrel_mdr", p+"weapon_category_mdr", p+"weapon_max_range_mdr",
 					p + "weapon_setup_rule_mdr", p + "weapon_setup_state_mdr",
-					p+"weapon_trait_smartlink_mdr", p+"weapon_trait_scoped_mdr", p+"weapon_trait_cq_mdr",
+					p+"weapon_trait_smartlink_mdr", p+"weapon_trait_scoped_mdr", p+"weapon_trait_cq_mdr", p+"weapon_trait_precision_burst_mdr", p+"weapon_trait_unbalanced_mdr",
 					p+"weapon_aim_mdr", p+"weapon_target_prone_mdr", p+"weapon_target_cover_mdr",
 					p+"weapon_ap_total_mdr",
 					p+"weapon_ammo_type_mdr", p+"weapon_ammo_active_mdr",
@@ -78429,7 +78443,7 @@ const recalcWeaponSmartlink = (section) => {
 				p+"weapon_optics_mdr", p+"weapon_mod_internal_mdr", p+"weapon_range_band_mdr",
 				p+"weapon_barrel_mdr", p+"weapon_category_mdr", p+"weapon_max_range_mdr",
 				p + "weapon_setup_rule_mdr", p + "weapon_setup_state_mdr",
-				p+"weapon_trait_smartlink_mdr", p+"weapon_trait_scoped_mdr", p+"weapon_trait_cq_mdr",
+				p+"weapon_trait_smartlink_mdr", p+"weapon_trait_scoped_mdr", p+"weapon_trait_cq_mdr", p+"weapon_trait_precision_burst_mdr", p+"weapon_trait_unbalanced_mdr",
 				p+"weapon_aim_mdr", p+"weapon_target_prone_mdr", p+"weapon_target_cover_mdr",
 				p+"weapon_ap_total_mdr",
 				p+"weapon_ammo_type_mdr", p+"weapon_ammo_active_mdr",
@@ -81338,17 +81352,17 @@ function computeWeaponHit(t) {
 
 /* Compute bonus and penalty dice separately from hit%.
    Bonus: Focused Aim +1.
-   Penalty: mode dice (after IRS reduction), engaged, out-of-range, prone, cover. Scopes change the distance modifier instead (weaponRangeMod).
+   Penalty: mode dice (after IRS reduction; none in BF with Precision Burst), Unbalanced, engaged, out-of-range, prone, cover. Scopes change the distance modifier instead (weaponRangeMod).
    Returns { bonusDice, penaltyDice } as non-negative integers. */
 function computeWeaponDice(t) {
 	/* Consumes the deriveWeaponTags bag. Previously 12 positional args drawn
 	   from the same 7 derivation blocks as buildTagsStr; proved equivalent at
 	   all sites by verify_tag_derivations.py before collapsing. */
-	const { aim, mode, reduceEff, range, category, maxRange, barrel, cq, prone, cover, setupRule, setupState } = t;
+	const { aim, mode, reduceEff, range, category, maxRange, barrel, cq, precisionBurst, prone, cover, setupRule, setupState, unbalanced } = t;
 	const bandOrder   = ["engaged", "short", "medium", "long", "extreme"];
 	const maxRangeMap = { E: "engaged", S: "short", M: "medium", L: "long", X: "extreme" };
 	const longArms    = ["rifle", "shotgun", "heavy"];
-	const penDiceMap  = { ss: 0, sa: 0, bf: 1, fa: 2 };
+	const penDiceMap  = { ss: 0, sa: 0, bf: precisionBurst ? 0 : 1, fa: 2 };	/* Precision Burst ignores the BF die (Todo 199) */
 
 	/* Bonus dice */
 	const focusedBonus = aim === "focused" ? 1 : 0;
@@ -81381,7 +81395,7 @@ function computeWeaponDice(t) {
 	const coverPenalty = cover === "partial" ? 1 : 0;
 	/* Setup and bracing (Todo 7): a bipod not deployed, a weapon unbraced, a tripod partly set up */
 	const setupPenDice = weaponSetupPenaltyDice(setupRule, setupState);
-	const penaltyDice  = netModeDice + engagedPenDice + oorPenDice + pronePenalty + coverPenalty + setupPenDice;
+	const penaltyDice  = netModeDice + engagedPenDice + oorPenDice + pronePenalty + coverPenalty + setupPenDice + (unbalanced ? 1 : 0);
 	const bonusDice    = focusedBonus + proneBonus;
 	return { bonusDice, penaltyDice, fullCover: cover === "full" };
 }
@@ -81394,10 +81408,13 @@ function buildTagsStr(t) {
 	const maxRangeMap = { E: "engaged", S: "short", M: "medium", L: "long", X: "extreme" };
 	const longArms     = ["rifle", "shotgun", "heavy"];
 	const labelMap   = { ss: "SS", sa: "SA", bf: "BF ×2", fa: "FA ×3" };
-	const penDiceMap = { ss: 0, sa: 0, bf: 1, fa: 2 };
+	const penDiceMap = { ss: 0, sa: 0, bf: t.precisionBurst ? 0 : 1, fa: 2 };
 	const modePenDice = penDiceMap[mode] || 0;
 	const modeLabel = labelMap[mode] || "SS";
 	const tags = [modePenDice > 0 ? `${modeLabel} (−${modePenDice} ${modePenDice === 1 ? "die" : "dice"})` : modeLabel];
+
+	if (t.precisionBurst && mode === "bf") tags.push("Precision Burst");
+	if (t.unbalanced) tags.push("Unbalanced (−1 die)");
 
 	/* ── Mod tags ── */
 	const slActive     = sl === "1";
@@ -81484,7 +81501,7 @@ function refreshWeapon1Summary() {
 	dbgStart("refreshWeapon1Summary");
 	getAttrs(["weapon1_mdr_optics", "weapon1_mdr_mod_internal", "weapon1_mdr_range_band",
 		"weapon1_mdr_mod_penalty_reduce", "weapon1_mdr_mode", "weapon1_mdr_barrel",
-		"weapon1_mdr_category", "weapon1_mdr_max_range", "weapon1_mdr_setup_rule", "weapon1_mdr_setup_state", "weapon1_mdr_trait_smartlink", "weapon1_mdr_trait_scoped", "weapon1_mdr_trait_cq", "weapon1_mdr_aim", "weapon1_mdr_target_prone", "weapon1_mdr_target_cover", "weapon1_mdr_ammo_type", "weapon1_mdr_ammo_active", "weapon1_mdr_ap_total", "weapon1_mdr_trait_concealable", "weapon1_mdr_trait_silent", "weapon1_mdr_loadout", "cw_smartlink_installed",
+		"weapon1_mdr_category", "weapon1_mdr_max_range", "weapon1_mdr_setup_rule", "weapon1_mdr_setup_state", "weapon1_mdr_trait_smartlink", "weapon1_mdr_trait_scoped", "weapon1_mdr_trait_cq", "weapon1_mdr_trait_precision_burst", "weapon1_mdr_trait_unbalanced", "weapon1_mdr_aim", "weapon1_mdr_target_prone", "weapon1_mdr_target_cover", "weapon1_mdr_ammo_type", "weapon1_mdr_ammo_active", "weapon1_mdr_ap_total", "weapon1_mdr_trait_concealable", "weapon1_mdr_trait_silent", "weapon1_mdr_loadout", "cw_smartlink_installed",
 		"weapon1_mdr_name", "weapon1_skill_mdr"], (v) => {
 			const internal = v.weapon1_mdr_mod_internal       || "";
 			const irs      = internal === "irs"        ? "1" : undefined;
@@ -85700,7 +85717,7 @@ on("change:repeating_weaponsmdr:weapon_mode_mdr change:repeating_weaponsmdr:weap
 				p + "weapon_optics_mdr", p + "weapon_mod_internal_mdr", p + "weapon_range_band_mdr",
 				p + "weapon_barrel_mdr", p + "weapon_category_mdr", p + "weapon_max_range_mdr",
 				p + "weapon_setup_rule_mdr", p + "weapon_setup_state_mdr",
-				p + "weapon_trait_smartlink_mdr", p + "weapon_trait_scoped_mdr", p + "weapon_trait_cq_mdr",
+				p + "weapon_trait_smartlink_mdr", p + "weapon_trait_scoped_mdr", p + "weapon_trait_cq_mdr", p + "weapon_trait_precision_burst_mdr", p + "weapon_trait_unbalanced_mdr",
 				p + "weapon_aim_mdr",
 				p + "weapon_target_prone_mdr",
 				p + "weapon_target_cover_mdr",
@@ -86532,6 +86549,8 @@ on("change:repeating_weaponsmdr:weapon_preset_melee_mdr change:repeating_weapons
 				[p + "weapon_trait_smartlink_mdr"]:      (entry.traits || []).includes("smartlink")   ? "1" : "",
 				[p + "weapon_trait_scoped_mdr"]:         (entry.traits || []).includes("scoped")       ? "1" : "",
 				[p + "weapon_trait_cq_mdr"]:             (entry.traits || []).includes("cq")           ? "1" : "",
+				[p + "weapon_trait_precision_burst_mdr"]: (entry.traits || []).includes("precision_burst") ? "1" : "",
+				[p + "weapon_trait_unbalanced_mdr"]:     (entry.traits || []).includes("unbalanced")   ? "1" : "",
 				[p + "weapon_trait_veil_linked_mdr"]:    (entry.traits || []).includes("veil_linked")  ? "1" : "",
 				[p + "weapon_ap_total_mdr"]:             entry.ap || 0,
 				[p + "weapon_ammo_note_mdr"]:            "",
@@ -86561,7 +86580,7 @@ on("change:repeating_weaponsmdr:weapon_preset_melee_mdr change:repeating_weapons
 					p + "weapon_optics_mdr", p + "weapon_mod_internal_mdr", p + "weapon_range_band_mdr",
 					p + "weapon_barrel_mdr", p + "weapon_category_mdr", p + "weapon_max_range_mdr",
 					p + "weapon_setup_rule_mdr", p + "weapon_setup_state_mdr",
-					p + "weapon_trait_smartlink_mdr", p + "weapon_trait_scoped_mdr", p + "weapon_trait_cq_mdr",
+					p + "weapon_trait_smartlink_mdr", p + "weapon_trait_scoped_mdr", p + "weapon_trait_cq_mdr", p + "weapon_trait_precision_burst_mdr", p + "weapon_trait_unbalanced_mdr",
 					p + "weapon_aim_mdr",
 					p + "weapon_target_prone_mdr",
 					p + "weapon_target_cover_mdr",
@@ -86690,6 +86709,8 @@ on("change:weapon1_mdr_weapon_preset_melee change:weapon1_mdr_weapon_preset_thro
 				weapon1_mdr_trait_smartlink:    (entry.traits || []).includes("smartlink")  ? "1" : "",
 				weapon1_mdr_trait_scoped:       (entry.traits || []).includes("scoped")      ? "1" : "",
 				weapon1_mdr_trait_cq:           (entry.traits || []).includes("cq")          ? "1" : "",
+				weapon1_mdr_trait_precision_burst: (entry.traits || []).includes("precision_burst") ? "1" : "",
+				weapon1_mdr_trait_unbalanced:   (entry.traits || []).includes("unbalanced")  ? "1" : "",
 				weapon1_mdr_trait_veil_linked:  (entry.traits || []).includes("veil_linked") ? "1" : "",
 				weapon1_mdr_ap_total:           entry.ap || 0,
 				weapon1_mdr_ammo_note:          "",

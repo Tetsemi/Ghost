@@ -8,6 +8,8 @@
  *       the weapon is scoped)
  *   T3  executed: the hidden stored name, written only from the preset, follows a renamed label on open on weapon1 and on a
  *       repeating row (the VexMod 'Hush' Tranq Pistol was labelled Handgun), and so does each card title
+ *   T4  executed: a weapon picked before Precision Burst and Unbalanced changed the roll gets its penalty dice and Active line from
+ *       them on open, on both kinds of row (Todo 199)
  * Usage: node test_weapon1_traits_on_open.js ghost_of_arcadia.html */
 const fs = require("fs");
 const html = fs.readFileSync(process.argv[2] || "ghost_of_arcadia.html", "utf8").replace(/\r/g, "");
@@ -31,7 +33,7 @@ try {
 	m = new Function(worker + "\nreturn { initWeapon1ModButtons, initWeaponComputedAttrs, weaponDataMap, weaponPresetSlotBySkill };")();
 } catch (e) { say("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 
-const FLAGS = ["trait_smartlink", "trait_scoped", "trait_cq", "trait_veil_linked", "trait_concealable", "trait_silent", "trait_drum_fed", "traits_display"];
+const FLAGS = ["trait_smartlink", "trait_scoped", "trait_cq", "trait_precision_burst", "trait_unbalanced", "trait_veil_linked", "trait_concealable", "trait_silent", "trait_drum_fed", "traits_display"];
 const R = "repeating_weaponsmdr_-r_";
 let checked = 0;
 for (const [key, entry] of Object.entries(m.weaponDataMap)) {
@@ -40,10 +42,10 @@ for (const [key, entry] of Object.entries(m.weaponDataMap)) {
 	/* weapon1: every flag stored as the opposite of what the entry gives, the display as a stale string */
 	S = { [`weapon1_mdr_weapon_preset_${slot}`]: key, weapon1_mdr_traits_display: "stale" };
 	const has = (t) => (entry.traits || []).includes(t);
-	["smartlink", "scoped", "cq", "veil_linked", "concealable", "silent", "drum_fed"].forEach((t) => { S[`weapon1_mdr_trait_${t}`] = has(t) ? "" : "1"; });
+	["smartlink", "scoped", "cq", "precision_burst", "unbalanced", "veil_linked", "concealable", "silent", "drum_fed"].forEach((t) => { S[`weapon1_mdr_trait_${t}`] = has(t) ? "" : "1"; });
 	m.initWeapon1ModButtons();
 	const w1 = Object.fromEntries(FLAGS.map((f) => [f, S[`weapon1_mdr_${f}`] || ""]));
-	["smartlink", "scoped", "cq", "veil_linked", "concealable", "silent", "drum_fed"].forEach((t) => {
+	["smartlink", "scoped", "cq", "precision_burst", "unbalanced", "veil_linked", "concealable", "silent", "drum_fed"].forEach((t) => {
 		if (w1[`trait_${t}`] !== (has(t) ? "1" : "")) fails.push(`T1 ${key}: weapon1 ${t} is "${w1[`trait_${t}`]}" after open, the entry says ${has(t)}`);
 	});
 	if (w1.traits_display === "stale") fails.push(`T1 ${key}: weapon1 traits display not refreshed on open`);
@@ -87,6 +89,24 @@ if (m.weaponDataMap[hushKey]) {
 	if (!String(S[`${R}weapon_roll_title_mdr`] || "").includes(label)) fails.push(`T3: repeating row card title is "${S[`${R}weapon_roll_title_mdr`]}" after open, want the label`);
 	ROWS = {};
 } else fails.push(`T3: ${hushKey} is not in weaponDataMap`);
+
+/* T4: the dice follow the two traits at the first open */
+[["krontek_peacekeeper", "bf", "0", "Precision Burst"], ["improvised_club", "ss", "−1", "Unbalanced"]].forEach(([key, mode, want, tag]) => {
+	const entry = m.weaponDataMap[key], slot = m.weaponPresetSlotBySkill[entry.skill];
+	const check = (kind, dice, tags) => {
+		if (dice !== want) fails.push(`T4 ${kind} ${key}: penalty dice "${dice}" after open, want "${want}"`);
+		if (!String(tags).includes(tag)) fails.push(`T4 ${kind} ${key}: Active line "${tags}" does not name ${tag}`);
+	};
+	ROWS = {};
+	S = { [`weapon1_mdr_weapon_preset_${slot}`]: key, weapon1_mdr_mode: mode, weapon1_mdr_category: entry.category, weapon1_mdr_range_band: entry.category === "melee" ? "engaged" : "medium", weapon1_mdr_penalty_dice_display: "stale" };
+	m.initWeapon1ModButtons();
+	check("weapon1", S.weapon1_mdr_penalty_dice_display, Object.values(S).join(" | "));
+	ROWS = { repeating_weaponsmdr: ["-r"] };
+	S = { [`${R}weapon_preset_${slot}_mdr`]: key, [`${R}weapon_mode_mdr`]: mode, [`${R}weapon_category_mdr`]: entry.category, [`${R}weapon_range_band_mdr`]: entry.category === "melee" ? "engaged" : "medium", [`${R}weapon_penalty_dice_display_mdr`]: "stale" };
+	m.initWeaponComputedAttrs();
+	check("repeating", S[`${R}weapon_penalty_dice_display_mdr`], Object.values(S).join(" | "));
+	ROWS = {};
+});
 
 if (fails.length) { say(`FAIL — ${fails.length} problem(s):\n  ` + fails.slice(0, 40).join("\n  ")); process.exit(1); }
 say(`PASS — weapon1 refreshes its trait flags on open for all ${checked} weapons, matching the repeating rows, and recomputes its summary; both refresh the stored name and card title`);

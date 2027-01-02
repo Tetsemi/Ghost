@@ -94,6 +94,9 @@ const canonical = (g, x) => ({
   slugs:       g("barrel") === "Slug Barrel" || (g("ammo_active") === "1" && g("ammo_type") === "breacher_slugs"),
   barrelIdle:  ["Silencer", "Suppressor", "Compensator", "Precision Choke"].includes(g("barrel")) && ["bf", "fa"].includes(g("mode"))
                 && !(g("barrel") === "Suppressor" && g("mode") === "bf" && g("ammo_active") === "1" && g("ammo_type") === "subsonic_rounds"),
+  /* 2027-01-02 (Todo 199): two traits that always change the dice. */
+  precisionBurst: g("trait_precision_burst") === "1",
+  unbalanced:  g("trait_unbalanced") === "1",
   prone:       g("target_prone") || "",
   qls:         g("mod_internal") === "qls" ? "1" : "",
   qst:         g("mod_internal") === "qst" ? "1" : "",
@@ -118,6 +121,8 @@ const DOMAIN = {
   barrel:           ["", "Suppressor", "Slug Barrel", "Silencer"],
   mode:             ["", "sa", "bf", "fa"],
   trait_cq:         ["", "1"],
+  trait_precision_burst: ["", "1"],
+  trait_unbalanced: ["", "1"],
   trait_concealable:["", "1"],
   trait_silent:     ["", "1"],
   loadout:          ["", "extmag"],

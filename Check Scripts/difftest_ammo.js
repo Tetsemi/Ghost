@@ -75,7 +75,8 @@ const tableKeys = Object.keys(STORED_TO_MAP).sort();
 if (JSON.stringify(storedValues) !== JSON.stringify(tableKeys))
   bad(`button values ${JSON.stringify(storedValues)} do not match the translation table ${JSON.stringify(tableKeys)}`);
 
-const mapKeys = Object.keys(M).sort();
+/* "standard" is the load a weapon has with no button lit; the map holds its price (2027-01-02) */
+const mapKeys = Object.keys(M).filter((k) => k !== "standard").sort();
 const translated = Object.values(STORED_TO_MAP).sort();
 if (JSON.stringify(mapKeys) !== JSON.stringify(translated))
   bad(`translated values ${JSON.stringify(translated)} do not cover ammoDataMap keys ${JSON.stringify(mapKeys)}`);
@@ -214,6 +215,8 @@ const ammoDataMapReads = (codeOnly.match(/ammoDataMap\s*[\[.]/g) || []).length;
 if (ammoDataMapReads < 1) bad("ammoDataMap is still not read by any code");
 notes.push(`ammoDataMap reads: ${ammoDataMapReads}   hardcoded AP sites: ${apSites}`);
 
+/* The target-dependent damage (Hollow Point, Shock, Breacher), the Breacher profile and what fits a weapon are implemented since 2027-01-02:
+   test_ammunition.js. */
 /* ── 4. Declared but NOT implemented ──────────────────────────────────
    These are live combat effects the map declares and the sheet ignores.
    Unlike weaponModDataMap's deferrals these are not documented decisions, so
@@ -223,14 +226,8 @@ notes.push(`ammoDataMap reads: ${ammoDataMapReads}   hardcoded AP sites: ${apSit
 const UNIMPLEMENTED = [
   { key: "veil_charged_rounds", field: "damage_type_override", expected: "veil",
     why: "damage type is never overridden; the weapon's own damage_type always wins" },
-  { key: "shock_rounds", field: "bonus_damage_condition", expected: "mechanical_targets_only",
-    why: "target class is unknown to the sheet; +2d6 vs mechanical is never applied" },
-  { key: "breacher_slugs", field: "structural_damage_multiplier", expected: 2,
-    why: "structural x2 vs objects and barriers is never applied" },
   { key: "breacher_slugs", field: "forces_single_target", expected: true,
     why: "no code consumes it; scatter_spray removal is not applied either" },
-  { key: "subsonic_rounds", field: "requires_suppressor", expected: true,
-    why: "no code consumes it; subsonic is selectable without a suppressor fitted" },
   { key: "veil_charged_rounds", field: "on_fumble", expected: "veil_burnout",
     why: "no fumble hook exists" },
 ];
@@ -248,13 +245,6 @@ UNIMPLEMENTED.forEach((u) => {
         "this rule is unimplemented but authoritative; do not drop it from the map");
   else gaps.push(u);
 });
-/* hollow_point.soak_modifier is a nested object; check its shape survives. */
-const sm = M.hollow_point && M.hollow_point.soak_modifier;
-if (!sm || !sm.low_soak || !sm.high_soak)
-  bad("DATA LOST hollow_point.soak_modifier: expected low_soak/high_soak branches");
-else gaps.push({ key: "hollow_point", field: "soak_modifier", expected: "(nested)",
-                 why: "soak-threshold branching is never applied" });
-
 /* ── report ──────────────────────────────────────────────────────────── */
 console.log(`ammo types: ${Object.keys(M).length}   hardcoded AP sites: ${apSites}   ammoDataMap reads: ${ammoDataMapReads}\n`);
 

@@ -46,7 +46,7 @@ let mod;
 try { mod = new Function(js + "\nreturn { ammoEffects, ammoDataMap, weaponPresetAttrDefaults };")(); }
 catch (e) { console.log("FAIL — worker threw at load:\n  " + e.message); process.exit(1); }
 
-Object.keys(mod.ammoDataMap).forEach((t) => {
+Object.keys(mod.ammoDataMap).filter((t) => t !== "standard").forEach((t) => {
   const note = mod.ammoEffects(t, "1").note;
   const key  = mod.ammoDataMap[t].effect_summary_key;
   if (!note) bad(`${t}: note resolved empty`);

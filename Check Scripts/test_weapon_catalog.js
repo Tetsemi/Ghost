@@ -165,7 +165,7 @@ Object.entries(SC).forEach(([ n, x ]) => {
 });
 eq("P4 a weapon that is not sold shows a dash", [ "improvised_weapon_rifle", "veil_renders" ].map((k) => W.weaponPriceText(MAP[k])), [ "—", "—" ]);
 eq("P5 one Price box on weapon1, a preset row and a manual row; only the manual one is typed",
-	[ ...markup.matchAll(/<input type="text" class="sheet-weapon-price([^"]*)" name="attr_([a-z0-9_]+)"/g) ].map((m) => [ m[2], m[1].trim() ]), [ [ "weapon1_mdr_price", "sheet-readonly" ], [ "weapon_price_mdr", "sheet-readonly" ], [ "weapon_price_mdr", "" ] ]);
+	[ ...markup.matchAll(/<input type="text" class="sheet-weapon-price([^"]*)" name="attr_([a-z0-9_]*price[a-z0-9_]*)"/g) ].map((m) => [ m[2], m[1].trim() ]), [ [ "weapon1_mdr_price", "sheet-readonly" ], [ "weapon_price_mdr", "sheet-readonly" ], [ "weapon_price_mdr", "" ] ]);
 
 /* ── C. what a weapon adds to its card ────────────────────────────────── */
 Object.keys(MAP).forEach((k) => {
@@ -179,7 +179,7 @@ check("C3 the Veilcore rolls 5d10 against stationary objects, 50 on a critical",
 eq("C4 the weapons with a note", Object.keys(MAP).filter((k) => MAP[k].card_note_key).sort(), [ "arc_disruptor_rifle", "tempest_shard_scattergun", "vaultline_torchwall_hmg", "veilcore_breach_cannon" ]);
 const btn = (n) => (markup.match(new RegExp(`name="${n}" value="([^"]*)"`)) || [])[1] || "";
 [ [ "roll_weaponskill_mdr_check_noimpale", "@{weapon_card_extra_mdr}" ], [ "roll_weaponskill_mdr_check_impale", "@{weapon_card_extra_mdr}" ], [ "roll_weapon1_mdr_attack_noimpale", "@{weapon1_mdr_card_extra}" ], [ "roll_weapon1_mdr_attack_impale", "@{weapon1_mdr_card_extra}" ] ]
-	.forEach(([ n, a ]) => check(`C5 ${n} ends with the card text`, btn(n).endsWith(` ${a}`)));
+	.forEach(([ n, a ]) => check(`C5 ${n} ends with the card text, then the ammunition's`, / @\{weapon(1_mdr)?_effective_ammo_card\}$/.test(btn(n)) && btn(n).replace(/ @\{[^}]*\}$/, "").endsWith(` ${a}`)));
 check("C5 a manual row has none", btn("roll_weaponmanual_noimpale").length > 100 && !/card_extra/.test(btn("roll_weaponmanual_noimpale") + btn("roll_weaponmanual_impale")));
 [ "impale", "noimpale" ].forEach((t) => {
 	const body = (html.match(new RegExp(`<rolltemplate class="sheet-rolltemplate-coc-attack-1-${t}">([\\s\\S]*?)</rolltemplate>`)) || [])[1] || "";

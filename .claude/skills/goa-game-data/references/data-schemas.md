@@ -133,7 +133,7 @@ modes, all found in `explosivesDataMap` on 2026-08-06:
 - `revisions` works as on gear, but a weapon row is not re-applied on open, since a fresh pick clears its mods, ammo and capacity. `weaponRevisionUpdates` writes only the fields a newer revision names, over a typed value (Kameron, 2027-01-01). **Revising a new field needs an entry in `weaponRevisionWriters` and `weaponRevisionFields`**; `test_weapon_damage.js` R3 fails without one. Write no apostrophe in a comment inside a DataMap: `difftest_modbuttons.js` reads it as an open string. Two revisions on the same day need different dates to both be logged, so add a letter to the second (`2027-01-01b`).
 - `damage_versus: { damage, label_key }` (the Veilcore's 5d10 against stationary objects) and `card_note_key` (a rule the player needs at the roll) reach the chat card through `weaponCardExtra`, which writes whole roll template properties into one attr (`weapon_card_extra_mdr`, `weapon1_mdr_card_extra`) at the end of the preset rows' roll strings: the second damage uses the spells' `damage2` rows, now on the impale card too, and the note is the `weaponnote` row. Damage that depends on the target is an extra row, never a button (Kameron, 2027-01-01). Keep `{`, `}` and `|` out of the note's text.
 - `mr: null` is a weapon with no Malfunction Range and shows "—"; `[0, 0]` is the book's 00.
-- The advanced panel's Price (`weapon_price_mdr`, `weapon1_mdr_price`) is refreshed on every open; a manual row types its own.
+- The advanced panel's Price (`weapon_price_mdr`, `weapon1_mdr_price`) is refreshed on every open; a manual row types its own. The Full Load box beside it is always worked out.
 
 ### `weaponDataMap` — AP fields
 
@@ -161,7 +161,7 @@ not of the form `ap_<n>` must declare `ap_conditional` with `ap: 0`, and the
 
 `ammoDataMap` was **entirely orphaned** until 2026-08-06 — the identifier appeared exactly once, its own declaration. Every ammo rule was hardcoded: the AP magnitude at ten sites, the die shift in a `reducingAmmo` array, the display name derived by stripping underscores from the key.
 
-It is now wired through a single consumer, `ammoEffects(ammoType, ammoActive)`, returning `{ ap, dieShift, label, note }`. It returns zeroed effects for inactive ammo, `"standard"`, and unknown keys — **unknown must not throw**, since a stored value can outlive a map entry and every caller feeds either a dice expression or a display attr.
+It is now wired through a single consumer, `ammoEffects(ammoType, ammoActive)`, returning `{ ap, dieShift, profile, extra, label, shortLabel, note }`. It returns zeroed effects for inactive ammo, `"standard"`, and unknown keys — **unknown must not throw**, since a stored value can outlive a map entry and every caller feeds either a dice expression or a display attr.
 
 **Stored `ammo_type` values ARE `ammoDataMap` keys** as of 2026-08-06. They previously were not (`subsonic` vs `subsonic_rounds`), which made `ammoDataMap[stored]` undefined for four of six types. That fails **open**, not loud: an `ap_modifier` lookup returns 0 and looks correct, while subsonic would have silently lost its die step-down. `retiredAmmoKeyMap` + `reconcileAmmoTypes` repair stored rows; the map is append-only and permanent.
 
@@ -171,24 +171,14 @@ It is now wired through a single consumer, `ammoEffects(ammoType, ammoActive)`, 
 
 **Validate display strings before wiring them to output.** Two `name_key` values carried authoring annotations — `"AP Rounds (+AP2, −1 die)"` and `"Hollow Point (cond)"` — which would have rendered as `AP Rounds (+AP2, −1 die) · AP (2)`. Neither key was referenced from the HTML. A DataMap string being present does not mean it was written for the surface you are about to put it on.
 
-#### Deferred vs enforceable ammo rules
+#### Volume II ammunition (2027-01-02, Todo 56)
 
-Eight declared fields have no implementation. Six are **correctly** text-only — they depend on the target, which Roll20 cannot supply — and are surfaced in the roll output via `effect_summary_key` → `{{ammonote}}`, the same treatment as the tranq note: `veil_charged_rounds.damage_type_override`, `.on_fumble`, `shock_rounds.bonus_damage_condition`, `hollow_point.soak_modifier`, `breacher_slugs.structural_damage_multiplier`, `.forces_single_target`.
-
-`subsonic_rounds.suppressed_bf_enabled` was **implemented** on 2026-08-07 (Suppressor only), leaving seven unimplemented fields rather than eight.
-
-Two more are **enforceable sheet-side** but **deferred by author ruling
-(2026-08-06)**. Unlike the six above, the sheet has the state it would need —
-these are scoping decisions, not limitations, and the data stays authoritative:
-
-| field | enforceable because | status |
-|---|---|---|
-| `subsonic_rounds.requires_suppressor` | the barrel state is in the same row; subsonic is currently selectable with no suppressor fitted | deferred — GM-adjudicated |
-| `breacher_slugs.removes_trait: ["scatter_spray"]` / `forces_single_target` | the weapon's traits are known to the sheet | deferred — GM-adjudicated |
-
-Do not "fix" these by deleting the fields. If `difftest_ammo.js` gains a DEFER
-section, they belong in it with this rationale, the way `weaponModDataMap`'s
-three deferrals are recorded.
+- `cost_full_load: { handgun, rifle, shotgun, smg }` is the price of one Full Load per class, and **a class it leaves out cannot load that ammunition**; there is no separate compatibility list. `weaponAmmoClass(entry)` maps a machine pistol to `smg`. `standard` is an entry too, for its price; it has no button, and `ammoEffects` returns nothing for it.
+- A weapon that takes only its own ammunition, or a Standard P-CELL (300 Cr), has `full_load` in `weaponDataMap` and takes no special ammunition.
+- `weaponAmmoFits(entry)` writes the list a weapon can load into `weapon_ammo_fits_mdr` / `weapon1_mdr_ammo_fits`. The buttons light from it (`[value~="ap_rounds"]`) and the click handler checks it, so a new rule about what fits goes there, not into CSS. A loaded type always unloads. Subsonic Rounds have `requires_mod: "suppressor"`: the weapon must be able to take one, though none need be fitted (the book gives no noise benefit without it).
+- `extra_damage: { weapon_dice | roll, label_key }` is damage against one kind of target (Hollow Point, Shock, Breacher). `computeEffectiveDamage` writes it as whole roll template properties into `weapon_effective_ammo_card` / `weapon1_mdr_effective_ammo_card`, which ends all six weapon roll strings, and the cards print it as the Extra Dam row: added once after the mode, never raised by a critical (Volume II, Combining Offensive Talents).
+- `damage_profile: "2d8"` (Breacher Slugs) replaces the dice and keeps the fixed modifier.
+- Printed on the card but not applied: `damage_type_override` and `on_fumble` (Veil-Charged), `removes_trait` and `forces_single_target` (Breacher). Do not delete the fields; `difftest_ammo.js` holds them as GAPs.
 
 ### Lifestyle DataMap Schemas
 

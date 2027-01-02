@@ -31,8 +31,8 @@ MUTANTS = [
 	("a revised field has no writer", H, 'revisions: [ { date: "2027-01-01", from: { damage: "2d10" } },', 'revisions: [ { date: "2027-01-01", from: { damage: "2d10", mod_slots: [] } },', "R3"),
 	("a revision that changes nothing", H, 'revisions: [ { date: "2027-01-01", from: { damage: "2d10" } },', 'revisions: [ { date: "2027-01-01", from: { damage: "1d10" } },', "R2"),
 	("Unarmed has an Impale box", H, '<div class="flex-cell weapon-impale"></div>', '<div class="flex-cell weapon-impale"><input type="checkbox" name="attr_attack_impale_checkbox" value="1"/></div>', "M2"),
-	("an empty weapon rolls a d0", H, '[`${out}_dicesize`]: effDicesize || 1,', '[`${out}_dicesize`]: effDicesize,\n\t\t[`${out}_numdice`]:  effDicesize ? numdice : 1,', "M5"),
-	("a typed row keeps its stored d0", H, 'if (String(v[p + "weapon_effective_dicesize"]) === "0") updates[p + "weapon_effective_dicesize"] = 1;', '', "O10"),
+	("an empty weapon rolls a d0", H, '[`${out}_dicesize`]:  effDicesize || 1,', '[`${out}_dicesize`]:  effDicesize,', "O10"),
+	("a typed row keeps its stored d0", H, '\t\t\t\tObject.assign(updates, dmg, computeEffectiveDamage(', '\t\t\t\tObject.assign({}, dmg, computeEffectiveDamage(', "O10"),
 	("the log line loses its text", J, '"changelog_area_weapon-u": "Weapon"', '"changelog_area_weapon-u": "Gear"', "O9"),
 ]
 bad = 0

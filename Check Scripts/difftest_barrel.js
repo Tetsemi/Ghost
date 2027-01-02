@@ -177,8 +177,8 @@ const OTHER = {
            seed: () => ({}) },
 };
 const AMMO_ATTR = (sc) => sc.scope === "weapon1"
-  ? { type: "weapon1_mdr_ammo_type", act: "weapon1_mdr_ammo_active", sub: "weapon1_mdr_subcategory" }
-  : { type: "weapon_ammo_type_mdr", act: "weapon_ammo_active_mdr", sub: "weapon_subcategory_mdr" };
+  ? { type: "weapon1_mdr_ammo_type", act: "weapon1_mdr_ammo_active", sub: "weapon1_mdr_subcategory", fits: "weapon1_mdr_ammo_fits" }
+  : { type: "weapon_ammo_type_mdr", act: "weapon_ammo_active_mdr", sub: "weapon_subcategory_mdr", fits: "weapon_ammo_fits_mdr" };
 const OTHER_STATES = [
   { label: "default" }, { label: "self active" }, { label: "tranq" },
   { label: "avail ss only" }, { label: "avail all" },
@@ -202,6 +202,8 @@ for (const sc of SCOPES) {
         if (family === "ammo") {
           const A = AMMO_ATTR(sc);
           if (st.label === "self active") { _store[P + A.type] = spec.btns[btn]; _store[P + A.act] = "1"; }
+          /* the worker writes what the weapon can load (weaponAmmoFits, 2027-01-02): nothing for a tranquilizer platform */
+          _store[P + A.fits] = st.label === "tranq" ? "" : Object.values(spec.btns).join(" ");
           if (st.label === "tranq") { _store[P + A.sub] = "tranq"; }
         }
         try { h({ sourceAttribute: P + "weapon-" + family + "-" + btn, triggerName: ev }); }

@@ -90,7 +90,8 @@ for (const [type, data] of Object.entries(W.ammoDataMap)) {
 	const shift = data.damage_die_shift || 0;
 	if (shift) shifted++;
 	for (const size of [12, 10, 8, 6]) {
-		eq(`D8 ${type} d${size} active`, dmg(type, "1", size), `3d${shift < 0 ? down[size] : size}+2`);
+		/* Breacher Slugs replace the dice and keep the modifier (Todo 56) */
+		eq(`D8 ${type} d${size} active`, dmg(type, "1", size), data.damage_profile ? `${data.damage_profile}+2` : `3d${shift < 0 ? down[size] : size}+2`);
 		eq(`D8 ${type} d${size} inactive`, dmg(type, "0", size), `3d${size}+2`);
 	}
 }

@@ -35,8 +35,8 @@ const cells = [...body.matchAll(/<td class="(template_label[^"]*)"[^>]*>([\s\S]*
 const wrapCells = cells.filter(m => /template_label_wrap/.test(m[1]));
 // The per-spell roll note (test_spell_roll_note.js) is a label and value row since 2026-12-29 (Todo 170), so it no longer has a wrapping cell. The Remaining Strain label wraps because the fixed
 // 45 percent label column (Todo 36) is narrower than that label in a chat of about 240 pixels.
-ok(wrapCells.length === 4 && wrapCells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3 && wrapCells.filter(m => /remaining_strain-u/.test(m[0])).length === 1,
-	"N9 exactly the three second-damage label cells and the Remaining Strain label carry template_label_wrap");
+ok(wrapCells.length === 5 && wrapCells.filter(m => /\{\{ammodamagelabel\}\}/.test(m[2])).length === 1 && wrapCells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3 && wrapCells.filter(m => /remaining_strain-u/.test(m[0])).length === 1,
+	"N9 exactly the three second-damage label cells, the ammunition extra damage label and the Remaining Strain label carry template_label_wrap");
 ok(cells.filter(m => /\{\{damage2label\}\}/.test(m[2])).length === 3, "N10 every second-damage label cell is one of them");
 
 // Weapons use the impale attack template too: both live attack cards must hold the Value row and the labels on one line.

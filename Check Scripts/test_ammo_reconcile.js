@@ -27,7 +27,7 @@ const eq = (g, w, what) => { if (g !== w) fails.push(`${what}: got ${JSON.string
 
 /* 1. Button values are now exactly the map's keys. */
 const btnVals = Object.values(mod.weaponToggleFamilies.ammo.btns).sort();
-const mapKeys = Object.keys(mod.ammoDataMap).sort();
+const mapKeys = Object.keys(mod.ammoDataMap).filter(k => k !== "standard").sort();	/* Standard is the load a weapon has with no button lit */
 eq(JSON.stringify(btnVals), JSON.stringify(mapKeys), "btn values == ammoDataMap keys");
 
 /* 2. Every retired key resolves to a real map entry. */

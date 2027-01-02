@@ -25,7 +25,7 @@ const P="repeating_weaponsmdr_-nix_";
 const st=()=>`avail=${(STORE[P+"weapon_modes_available_mdr"]||"").padEnd(7)} mode=${(STORE[P+"weapon_mode_mdr"]||"").padEnd(3)} barrel=${JSON.stringify(STORE[P+"weapon_barrel_mdr"]||"")} ammo=${STORE[P+"weapon_ammo_type_mdr"]||"standard"}`;
 const seed=()=>{STORE={[P+"weapon_modes_base_mdr"]:"sa bf",[P+"weapon_modes_available_mdr"]:"sa bf",
  [P+"weapon_mode_mdr"]:"bf",[P+"weapon_barrel_mdr"]:"",[P+"weapon_ammo_type_mdr"]:"standard",
- [P+"weapon_ammo_active_mdr"]:"0",[P+"weapon_cap_rating_mdr"]:"cap_4"};};
+ [P+"weapon_ammo_active_mdr"]:"0",[P+"weapon_ammo_fits_mdr"]:"ap_rounds hollow_point shock_rounds subsonic_rounds veil_charged_rounds",[P+"weapon_cap_rating_mdr"]:"cap_4"};};
 const click=(b)=>H[`clicked:repeating_weaponsmdr:weapon-${b}`][0]({sourceAttribute:P+`weapon-${b}`});
 
 const fails=[];

@@ -166,6 +166,8 @@ def main():
     i18n_path = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_I18N
 
     raw = open(html_path, "rb").read().decode("utf-8", "replace")
+    # A separator option is value="sep" (Todo 198); read it as the empty, disabled option the checks below skip.
+    raw = raw.replace('<option value="sep" disabled', '<option value="" disabled')
     i18n_raw = open(i18n_path, "rb").read().decode("utf-8", "replace")
     i18n_keys = set(re.findall(r'^\s*"([^"]+)"\s*:', i18n_raw, re.M))
 

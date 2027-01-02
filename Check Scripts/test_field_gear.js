@@ -30,7 +30,7 @@ const nodePath = require("path");
 const say = console.log.bind(console);
 console.log = () => {};
 const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
-const html = fs.readFileSync(htmlPath, "utf8").replace(/\r/g, "");
+const html = fs.readFileSync(htmlPath, "utf8").replace(/\r/g, "").replace(/<option value="sep" disabled/g, '<option value="" disabled');	/* a separator reads as an empty disabled option below; its real value is test_weapon_rows_kept.js S1 */
 const TRANS = JSON.parse(fs.readFileSync(nodePath.join(nodePath.dirname(htmlPath), "translation.json"), "utf8"));
 const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
 const markup = html.slice(0, html.indexOf('<script type="text/worker">')).replace(/<!--[\s\S]*?-->/g, "");

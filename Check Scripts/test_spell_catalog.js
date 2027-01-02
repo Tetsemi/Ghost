@@ -34,7 +34,7 @@ const say = console.log.bind(console);
 const LIVE = [];
 
 const htmlPath = process.argv[2] || "ghost_of_arcadia.html";
-const html = fs.readFileSync(htmlPath, "utf8").replace(/\r\n/g, "\n");
+const html = fs.readFileSync(htmlPath, "utf8").replace(/\r\n/g, "\n").replace(/<option value="sep" disabled/g, '<option value="" disabled');	/* a separator reads as an empty disabled option below; its real value is test_weapon_rows_kept.js S1 */
 const TRANS = JSON.parse(fs.readFileSync(path.join(path.dirname(htmlPath), "translation.json"), "utf8"));
 const CAT = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "Source", "GoA_Spells.json"), "utf8"));
 const previewSrc = fs.readFileSync(path.join(__dirname, "..", "API Scripts", "spellPreview.js"), "utf8");

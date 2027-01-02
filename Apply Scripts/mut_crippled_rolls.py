@@ -29,6 +29,11 @@ MUTANTS = [
 	("the open path does not sync", H, '\t\t\tsyncCrippledRefs();', '\t\t\t', "O2"),
 	("the Move bubble loses the note", H, '<span name="attr_crippled_move_note"></span>', '', "M1"),
 	("the Eye box shows on every row", C, '.ui-dialog .tab-content .charsheet .sheet-mw-row input.sheet-mw-loc-flag:not([value="head"]) ~ .mw-location .sheet-mw-eye { display: none; }\n', '', "M5"),
+	("bows are one-handed", H, 'two_handed: [ "archery", "firearms_rifle",', 'two_handed: [ "firearms_rifle",', "C6"),
+	("the Locations are listed with commas", H, '.replace("{list}", sources.join("; "))', '.replace("{list}", sources.join(", "))', "C3"),
+	("the cards' value cell is a class the attack cards do not style", H, '<td class="template_value">{{crippled}}</td>', '<td class="template_value_bold">{{crippled}}</td>', "T2"),
+	("the edit-mode colours hide the red", C, '.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input.sheet-overflow-mirror[value="1"] ~ input.sheet-edit-toggle-field[name="attr_mov"] {', '.ui-dialog .tab-content .charsheet input.sheet-overflow-mirror[value="1"] ~ input.sheet-edit-toggle-field[name="attr_mov"] {', "M6"),
+	("the roll overlay covers the label", C, '\tposition: relative;\n\tz-index: 3;\n}', '\tposition: relative;\n}', "M7"),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:
@@ -36,9 +41,9 @@ for name, f, old, new, want in MUTANTS:
 	for x in (H, J, C): shutil.copy(x, d)
 	p = os.path.join(d, f)
 	s = open(p, encoding="utf-8", newline="").read().replace("\r\n", "\n")
-	if s.count(old) < 1 or (s.count(old) > 1 and want != "T1"):
+	if s.count(old) < 1 or (s.count(old) > 1 and want not in ("T1", "T2")):
 		print("MUTANT DID NOT APPLY:", name, s.count(old)); bad += 1; shutil.rmtree(d); continue
-	open(p, "w", encoding="utf-8", newline="").write(s.replace(old, new, 1 if want != "T1" else -1))
+	open(p, "w", encoding="utf-8", newline="").write(s.replace(old, new, 1 if want not in ("T1", "T2") else -1))
 	r = subprocess.run(["node", T, os.path.join(d, H)], capture_output=True, text=True)
 	caught = r.returncode != 0 and want in r.stdout
 	print("caught " if caught else "MISSED ", name, ("— " + want) if caught else ("— wanted " + want + "; got: " + r.stdout.strip()[:200]))

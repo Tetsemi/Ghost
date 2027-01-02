@@ -2311,6 +2311,20 @@ select[name="attr_damage_bonus"] {
 	border: 1px solid var(--cs_disabled_border);
 }
 
+/* A Crippled condition that limits movement (Todo 184) lays the overflow red over the Move rate, as the overflow warning's cell form does;
+   the flag sits just before the field, and this outranks the rule above. */
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * input.sheet-overflow-mirror[value="1"] ~ input.sheet-edit-toggle-field[name="attr_mov"],
+.ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * input.sheet-overflow-mirror[value="1"] ~ input.sheet-edit-toggle-field[name="attr_mov"] {
+	background-image: linear-gradient(var(--cs_budget_over_bg), var(--cs_budget_over_bg));
+	color: var(--cs_budget_text);
+}
+
+/* The Move rate label carries its help bubble (Todo 184): it sits above the roll overlay, which then rolls from the number only */
+.ui-dialog .tab-content .charsheet .sheet-move-wrapper .sheet-move-tip {
+	position: relative;
+	z-index: 3;
+}
+
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="off"] ~ * .sheet-move-roll,
 .ui-dialog .tab-content .charsheet .sheet-layout .sheet-edit-controller[value="on"] ~ * .sheet-move-roll {
 	display: block;

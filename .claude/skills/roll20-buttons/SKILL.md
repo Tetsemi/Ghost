@@ -22,6 +22,7 @@ Read https://wiki.roll20.net/Button before the first build, not after a failed t
 - An inline roll that is not a dice expression (`[[all]]`, a word, an empty attr) makes Roll20 post no card at all, and nothing is logged. A value written into a roll from data must be checked as a dice expression, with a no-roll card for any other value. GoA case: CryoChill IV's `strain_restore: "all"` reached `[[@{strain_restore_mdr}]]`, so its Use button did nothing (2026-12-31).
 - What the card shows (rows, helper functions, `computed::` values) is roll20-roll-templates.
 - Roll names should reference a display attr. A select's attr holds the option key, not its label.
+- An attr's value may itself be an `@{...}` reference, and Roll20 expands it in the roll, through a second level too. So a row can carry a reference to the right attr for its pick rather than a copy of its value. GoA case (Todo 184, confirmed in the sandbox 2027-01-01): `weapon_crippled_ref` holds "@{firearms_rifle_crippled_roll}", whose value is a whole `{{crippled=...}}` property, and the rifle's card showed the row; `weaponskill_mdr` holding "@{firearms_rifle_mdr}" is the older case.
 
 ## Debugging a dead button
 1. Check the name for underscores.

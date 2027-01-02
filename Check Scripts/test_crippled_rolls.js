@@ -95,8 +95,8 @@ eq("C2 Head: a die on a roll no group names", card(""), die("Head"));
 eq("C2 Head: a die on Perception", card("perception"), die("Head"));
 eq("C2 Head: one die on a rifle, no eye", card("firearms_rifle"), die("Head"));
 run([ { roll: CAT, loc: "head", eye: true } ]);
-eq("C3 Head and eye: two dice on a rifle", card("firearms_rifle"), "{{crippled=+2 Penalty Dice (Head, Head, eye)}}");
-eq("C3 Head and eye: two on Perception", card("perception"), "{{crippled=+2 Penalty Dice (Head, Head, eye)}}");
+eq("C3 Head and eye: two dice on a rifle", card("firearms_rifle"), "{{crippled=+2 Penalty Dice (Head; Head, eye)}}");
+eq("C3 Head and eye: two on Perception", card("perception"), "{{crippled=+2 Penalty Dice (Head; Head, eye)}}");
 eq("C3 Head and eye: one on Medicine", card("medicine"), die("Head"));
 run([ { roll: CAT, loc: "chest" } ]);
 eq("C4 Chest: STR", card("str"), die("Chest"));
@@ -109,6 +109,7 @@ run([ { roll: CAT, loc: "dominant_arm" } ]);
 eq("C6 dominant arm: Electronics", card("electronics"), die("Dominant Arm"));
 eq("C6 dominant arm: a rifle, with the two-handed note", card("firearms_rifle"), `{{crippled=+1 Penalty Die (Dominant Arm); ${TR["mw_crip_card_two_handed-u"]}}}`);
 eq("C6 dominant arm: a handgun, no note", card("firearms_handgun"), die("Dominant Arm"));
+eq("C6 dominant arm: a bow, with the two-handed note (Kameron, 2027-01-01)", card("archery"), `{{crippled=+1 Penalty Die (Dominant Arm); ${TR["mw_crip_card_two_handed-u"]}}}`);
 eq("C6 dominant arm: nothing on STR", card("str"), "");
 run([ { roll: CAT, loc: "non_dominant_arm" } ]);
 eq("C7 non-dominant arm: the note alone on a shotgun", card("firearms_shotgun"), `{{crippled=${TR["mw_crip_card_two_handed-u"]}}}`);
@@ -125,7 +126,7 @@ eq("C11 Protective Cyberware takes 100 to 90: nothing", card(""), "");
 run([ { roll: 100, loc: "head", p: true, type: "veil" } ]);
 eq("C12 a Veil wound keeps its roll", card(""), die("Head"));
 run([ { roll: CAT, loc: "head" }, { roll: 100, loc: "chest" } ]);
-eq("C13 Head and Chest: two dice on Athletics", card("athletics"), "{{crippled=+2 Penalty Dice (Head, Chest)}}");
+eq("C13 Head and Chest: two dice on Athletics", card("athletics"), "{{crippled=+2 Penalty Dice (Head; Chest)}}");
 run([ { roll: CAT, loc: "head" }, { roll: 99, loc: "head" } ]);
 eq("C14 two Head wounds: one condition", card(""), die("Head"));
 run([ { roll: CAT, loc: "chest", eye: true } ]);
@@ -195,6 +196,8 @@ check("B8 the spell cast card carries the general row", /\{\{roll1=\[\[1d100\]\]
 	const body = m ? m[1] : "";
 	const i = body.indexOf("{{#crippled}}"), j = body.indexOf("{{#bonusbtn}}");
 	check(`T1 ${t} shows the Crippled row before Bonus/Penalty`, i > -1 && j > i && /\{\{#crippled\}\}[\s\S]*?data-i18n="mw_crip_card-u"[\s\S]*?\{\{crippled\}\}[\s\S]*?\{\{\/crippled\}\}/.test(body.slice(i, j)));
+	/* the value cell every card bolds (K5 of test_roll_template_columns.js); template_value_bold is styled on coc-1 only, and printed plain on the attack cards */
+	check(`T2 ${t}'s Crippled value is a template_value cell`, /<td class="template_value">\{\{crippled\}\}<\/td>/.test(body.slice(i, j)));
 });
 
 /* ── O. open ── */
@@ -207,7 +210,11 @@ eq("O3 recalcMajorWounds writes the cards", card("str"), die("Chest"));
 
 /* ── M. markup ── */
 check("M1 the Move rate bubble lists the note", /sheet-move-tip[\s\S]{0,600}data-i18n="move_rate_help-u"[\s\S]{0,300}name="attr_crippled_move_note"/.test(markup));
-check("M2 the red flag sits just before the Move rate", /<input type="hidden" class="sheet-overflow-mirror" name="attr_crippled_move" value="0"\/>\s*<input class="[^"]*sheet-overflow-sensitive[^"]*" type="text" name="attr_mov"\/>/.test(markup));
+check("M2 the red flag sits just before the Move rate", /<input type="hidden" class="sheet-overflow-mirror" name="attr_crippled_move" value="0"\/>\s*<input class="sheet-attr-input sheet-edit-toggle-field" type="text" name="attr_mov"\/>/.test(markup));
+/* the edit-mode rules give the Move rate its disabled colours in both modes, so the red must outrank them in both (sandbox, 2027-01-01) */
+[ "off", "on" ].forEach((m) => check(`M6 the red reaches the Move rate with edit mode ${m}`, new RegExp(`\\.sheet-layout \\.sheet-edit-controller\\[value="${m}"\\] ~ \\* input\\.sheet-overflow-mirror\\[value="1"\\] ~ input\\.sheet-edit-toggle-field\\[name="attr_mov"\\][\\s\\S]*?\\{[^}]*background-image: linear-gradient\\(var\\(--cs_budget_over_bg\\)`).test(stripCss(css))));
+/* the roll overlay covers the whole Move wrapper at z-index 2, so the label's bubble must sit above it (sandbox, 2027-01-01) */
+check("M7 the Move rate label sits above the roll overlay", /\.sheet-move-wrapper \.sheet-move-tip \{\s*position: relative;\s*z-index: 3;\s*\}/.test(stripCss(css)));
 const row = (markup.match(/<div class="flex-row sheet-mw-row">([\s\S]*?)<button/) || [])[1] || "";
 check("M3 the Location flag comes before the Location cell", /<input type="hidden" class="sheet-mw-loc-flag" name="attr_mw_location" value=""\/>\s*<div class="flex-cell mw-location">/.test(row));
 check("M4 the Eye box and its bubble sit in the Location cell", /mw-location">[\s\S]*?<\/select>\s*<div class="sheet-skill-tooltip has-notes sheet-mw-eye">[\s\S]*?name="attr_mw_eye"[\s\S]*?data-i18n="mw_eye_help-u"/.test(row));

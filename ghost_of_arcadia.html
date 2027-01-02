@@ -335,7 +335,7 @@
 							</div>
 							<div class="sheet-grid-move">
 								<input type="hidden" class="sheet-overflow-mirror" name="attr_crippled_move" value="0"/>
-								<input class="sheet-attr-input sheet-edit-toggle-field sheet-overflow-sensitive" type="text" name="attr_mov"/>
+								<input class="sheet-attr-input sheet-edit-toggle-field" type="text" name="attr_mov"/>
 								<button class="sheet-move-roll" type="roll" name="roll_mov_check" value="&{template:coc-dice-roll} {{name=Initiative (Chase) - @{name}}} {{modifier=[[0]]}} {{diceroll=[[{0d0, 1d10 + @{mov}}kh1 &{tracker}]]}}"></button>
 							</div>
 						</div>
@@ -39341,7 +39341,7 @@ Body Hit Location---------------------------------------------------------------
 		{{#crippled}}
 			<tr>
 				<td class="template_label" data-i18n="mw_crip_card-u">Crippled:</td>
-				<td class="template_value_bold">{{crippled}}</td>
+				<td class="template_value">{{crippled}}</td>
 			</tr>
 		{{/crippled}}
 
@@ -39549,7 +39549,7 @@ Body Hit Location---------------------------------------------------------------
 		{{#crippled}}
 			<tr>
 				<td class="template_label" data-i18n="mw_crip_card-u">Crippled:</td>
-				<td class="template_value_bold">{{crippled}}</td>
+				<td class="template_value">{{crippled}}</td>
 			</tr>
 		{{/crippled}}
 
@@ -39790,7 +39790,7 @@ Body Hit Location---------------------------------------------------------------
 		{{#crippled}}
 			<tr>
 				<td class="template_label" data-i18n="mw_crip_card-u">Crippled:</td>
-				<td class="template_value_bold">{{crippled}}</td>
+				<td class="template_value">{{crippled}}</td>
 			</tr>
 		{{/crippled}}
 
@@ -41005,7 +41005,7 @@ const majorWoundDataMap = {
 			ranged:     [ "archery", "firearms_handgun", "firearms_rifle", "firearms_shotgun", "firearms_smg", "gunnery", "heavy_weapons", "throw" ],
 			perception: [ "perception" ],
 			athletics:  [ "athletics" ],
-			two_handed: [ "firearms_rifle", "firearms_shotgun", "firearms_smg", "heavy_weapons" ]
+			two_handed: [ "archery", "firearms_rifle", "firearms_shotgun", "firearms_smg", "heavy_weapons" ]
 		},
 		dice:  { head: [ "all" ], chest: [ "physical" ], abdomen: [ "physical" ], dominant_arm: [ "hands" ] },
 		eye:   [ "ranged", "perception" ],
@@ -82780,7 +82780,7 @@ const crippledCardFor = (key, active, eye) => {
 	Object.entries(cr.dice).forEach(([loc, groups]) => { if (active.includes(loc) && groups.some(inGroup)) sources.push(tr(majorWoundDataMap.locations[loc].label)); });
 	if (eye && active.includes("head") && cr.eye.some(inGroup)) sources.push(tr("mw_crip_card_eye-u"));
 	const parts = [];
-	if (sources.length) parts.push(tr(sources.length === 1 ? "mw_crip_card_die-u" : "mw_crip_card_dice-u").replace("{n}", sources.length).replace("{list}", sources.join(", ")));
+	if (sources.length) parts.push(tr(sources.length === 1 ? "mw_crip_card_die-u" : "mw_crip_card_dice-u").replace("{n}", sources.length).replace("{list}", sources.join("; ")));
 	cr.notes.forEach((n) => { if (n.location.some((l) => active.includes(l)) && inGroup(n.group)) parts.push(tr(n.text)); });
 	const clean = (t) => String(t).replace(/[{}|]/g, " ");
 	return parts.length ? `{{crippled=${clean(parts.join("; "))}}}` : "";

@@ -39,7 +39,7 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_ancestry_lyranni.py` | the same | no arguments | 13 of 13 caught |
 | `mut_ancestry_paths.py` | `test_ancestry_paths.js` | no arguments | 11 of 11 caught (added 2026-12-26, Todo 101) |
 | `mut_ancestry_veyra.py` | the same | no arguments | 14 of 14 caught |
-| `mut_card_columns.py` | `test_roll_template_columns.js` K5 | no arguments | 5 of 5 caught (added 2026-12-29, Todo 171) |
+| `mut_card_columns.py` | `test_roll_template_columns.js` K5 and K6 | no arguments | 7 of 7 caught (added 2026-12-29, Todo 171; K6 2027-01-01, Todo 184) |
 | `mut_cyberware_update.py` | `test_cyberware_update.js` | no arguments | 24 of 24 caught, each by the check it names (added 2026-12-31, Todo 62) |
 | `mut_debug_output.py` | `test_debug_output.js` | no arguments | 12 of 12 caught (added 2026-12-28, Todo 163) |
 | `mut_gear_revisions.py` | `test_gear_revisions.js` | no arguments | 19 of 19 caught, each by the check it names (added 2026-12-30, Todo 57) |
@@ -49,7 +49,7 @@ Each `mut_*.py` breaks a copy of the sheet one way at a time and requires the na
 | `mut_medical_gear.py` | `test_medical_gear.js` | no arguments | 22 of 22 caught, each by the check it names (added 2026-12-31, Todo 57) |
 | `mut_protective_cyberware.py` | `test_protective_cyberware.js` | no arguments | 23 of 23 caught, each by the check it names (added 2027-01-01, Todo 188; Todo 197's the same day) |
 | `mut_fixed_gear_rows.py` | `test_fixed_gear_rows.js` | no arguments | 13 of 13 caught, each by the check it names (added 2027-01-01, Todo 190) |
-| `mut_crippled_rolls.py` | `test_crippled_rolls.js` | no arguments | 21 of 21 caught, each by the check it names (added 2027-01-01, Todo 184) |
+| `mut_crippled_rolls.py` | `test_crippled_rolls.js` | no arguments | 26 of 26 caught, each by the check it names (added 2027-01-01, Todo 184) |
 | `mut_ui_standards.py` | `test_ui_standards.js` | no arguments | 22 of 22 caught, each by the check it names (added 2027-01-01, Todo 195; Todo 194's, the vehicle weapon row's and Todo 193's added the same day) |
 | `mut_cybertech_effect.py` | `test_cybertech_effect.js` | no arguments | 14 of 14 caught, each by the check it names (added 2027-01-01, Todo 191; Todo 192's two added the same day) |
 | `mut_cyber_prereqs.py` | `test_cyber_prereqs.js` | no arguments | 12 of 12 caught, each by the check it names (added 2027-01-01, Todo 189) |

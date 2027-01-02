@@ -111,7 +111,7 @@ const SECTIONDataMap = {
 
 > **A RULES UPDATE TO AN EXISTING ENTRY (ruled by Kameron 2026-12-30, Todo 57)**
 >
-> `initGearPresets` re-applies every row's preset on open, so editing an entry reaches every owner. Record what the entry held before in a `revisions` list, oldest first: `revisions: [ { date: "YYYY-MM-DD", from: { cost: 1200, traits: ["flexible"] } } ]`, naming only the fields that changed, with their old values. Each owner then gets one Change Log line on the next open (Gear, Updated, each field old to new), once. An item the rules dropped is never deleted: leave it as it was, add `retired: true` and `revisions: [ { date, retired: true } ]` (one Retired line), and list it disabled in the picker after the `select_sep_retired_gear-u` separator. An item the rules moved to another section is retired the same way but with `moved_to: { section, key }` naming its new entry, and no retirement revision: on open `moveGearRow` rebuilds each owned repeating row in the target section, carrying the fields both sections name in `carry` (5a), and logs one Moved line (ruled by Kameron 2026-12-31; ShockBright and the BioKnit Recovery Patch). The Change Log names `cost` and `rarity` for every section; a section whose own fields can change names them in its `revisionFields` (5a). `Check Scripts/test_gear_revisions.js` holds this for armor; armor's entry is the example.
+> `initGearPresets` re-applies every row's preset on open, so editing an entry reaches every owner. Record what the entry held before in a `revisions` list, oldest first: `revisions: [ { date: "YYYY-MM-DD", from: { cost: 1200, traits: ["flexible"] } } ]`, naming only the fields that changed, with their old values. Each owner then gets one Change Log line on the next open (Gear, Updated, each field old to new), once. An item the rules dropped is never deleted: leave it as it was, add `retired: true` and `revisions: [ { date, retired: true } ]` (one Retired line), and list it disabled in the picker after the `select_sep_retired_gear-u` separator. An item the rules moved to another section is retired the same way but with `moved_to: { section, key }` naming its new entry, and no retirement revision: on open `moveGearRow` rebuilds each owned repeating row in the target section, carrying the fields both sections name in `carry` (5a), and logs one Moved line (ruled by Kameron 2026-12-31; ShockBright, the BioKnit Recovery Patch and the Veil-Sight Goggles). A preset Volume II does not print is not retired (ruled by Kameron 2027-01-01, Todo 57): it carries `legacy: true`, keeps its data and stays pickable in its own group after the `select_sep_legacy_gear-u` separator ("Not in Volume II"), between the book's items and the retired ones, until the author answers Q33 (Todo 83); a legacy item is never logged. A changed effect is recorded as `from: { effect_short_key: "<item>_short_before-u" }`, a key holding the old summary. The Change Log names `cost` and `rarity` for every section; a section whose own fields can change names them in its `revisionFields` (5a). `Check Scripts/test_gear_revisions.js` holds this for armor; armor's entry is the example.
 
 ---
 
@@ -514,20 +514,20 @@ The Gear tab's DataMaps, generated from `ghost_of_arcadia.html` on 2026-12-23. *
 
 | Const name | Entries | Prefix | Extra fields |
 |---|---|---|---|
-| `arcaneSuppliesDataMap` | 4 | `gear_` | `uses` |
+| `arcaneSuppliesDataMap` | 8 | `gear_` | `legacy`, `revisions`, `skill`, `skill_bonus_pct`, `uses` (Volume II since 2027-01-01, Todo 57) |
 | `armorDataMap` | 15 | `armor_` | `layer`, `layer_key`, `pcell_required`, `physical`, `retired`, `revisions`, `traits`, `unpowered`, `veil` (Volume II catalog since 2026-12-30, Todo 57; the retired Duskweave Jacket keeps its old `category`, `category_key` and `trait_keys`) |
 | `botsDataMap` | 5 | `bot_` | `armed`, `security_rating` |
 | `bypassToolsDataMap` | 4 | `gear_` | `skill_bonus_pct` |
-| `clothingDataMap` | 10 | `clothing_` | — |
+| `clothingDataMap` | 16 | `clothing_` | `legacy`, `revisions` (Volume II since 2027-01-01, Todo 57) |
 | `commsDataMap` | 5 | `gear_` | `skill`, `skill_bonus_pct` |
 | `disguiseGearDataMap` | 4 | `gear_` | `skill`, `skill_bonus_die`, `skill_bonus_pct` |
 | `dronesDataMap` | 7 | `drone_` | `armed`, `disposable` |
 | `entertainmentDataMap` | 19 | `ent_` | `category`, `cost_max`, `cost_min`, `illegal_risk`, `lang_rating`, `requires_skill_rig`, `skill_bonus_pct`, `uses` |
 | `medtechDataMap` | 11 | `gear_` | `extra_benefit`, `field_treatment`, `heal_roll`, `heals_strain`, `revisions`, `roll_required`, `skill_bonus_pct`, `ticks_saturation`, `uses` (Volume II since 2026-12-31, Todo 57) |
-| `omnidecksDataMap` | 8 | `gear_` | `mod_slots`, `program_slots`, `stability` |
-| `omniDevicesDataMap` | 5 | `gear_omni_` | `arcane_compat`, `privacy_mode`, `profiles`, `veil_reg` |
+| `omnidecksDataMap` | 8 | `gear_` | `mod_slots`, `program_slots`, `revisions`, `stability` (Volume II since 2027-01-01, Todo 57) |
+| `omniDevicesDataMap` | 10 | `gear_` | `legacy`, `profiles` (Volume II since 2027-01-01, Todo 57; the five legacy Omnis keep `arcane_compat`, `privacy_mode` and `veil_reg`) |
 | `pharmaceuticalsDataMap` | 14 | `pharma_` | `moved_to`, `retired`, `revisions` (Volume II since 2026-12-31; ShockBright's name key is `gear_shockbright-u`, shared with its retired Strain Compound entry) |
 | `strainCompoundsDataMap` | 6 | `gear_` | `dose_count`, `moved_to`, `retired`, `revisions`, `strain_restore` (Volume II since 2026-12-31: `daily_limit` is gone; the retired ShockBright and VoxStim keep theirs) |
 | `surveillanceDataMap` | 6 | `gear_` | — |
 | `survivalGearDataMap` | 7 | `gear_` | `skill`, `skill_bonus_die`, `skill_bonus_pct`, `uses` |
-| `utilityGearDataMap` | 13 | `gear_` | `skill`, `skill_bonus_pct` |
+| `utilityGearDataMap` | 13 | `gear_` | `moved_to`, `retired`, `skill`, `skill_bonus_pct` |

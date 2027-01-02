@@ -269,9 +269,20 @@
 				repeating: "repeating_straingear",
 				preset: "strain_preset",
 				keys: ["shockbright"]
+			},
+			utility: {
+				repeating: "repeating_utilitygear",
+				preset: "utility_preset",
+				keys: ["veil_sight_goggles"]
 			}
 		},
 		gearRevisions: {
+			arcanesupply: {
+				repeating: "repeating_arcanesupplygear",
+				preset: "arcanesupply_preset",
+				latest: { ritual_supply_pack: "2027-01-01" },
+				retired: []
+			},
 			armor: {
 				repeating: "repeating_armorsmdr",
 				preset: "armor_preset_mdr",
@@ -292,6 +303,12 @@
 					wraithguard_armor: "2026-12-30"
 				},
 				retired: ["duskweave_jacket"]
+			},
+			clothing: {
+				repeating: "repeating_clothinggear",
+				preset: "clothing_preset",
+				latest: { dreamline_formal_attire: "2027-01-01", house_courtier_attire: "2027-01-01" },
+				retired: []
 			},
 			entertainment: {
 				repeating: "repeating_entertainmentgear",
@@ -316,6 +333,21 @@
 					sterile_field_emitter: "2026-12-30",
 					stimpax_advanced: "2026-12-30",
 					stimpax_basic: "2026-12-30"
+				},
+				retired: []
+			},
+			omnideck: {
+				repeating: "repeating_omnidecksmdr",
+				preset: "omnideck_preset",
+				latest: {
+					neuronedge_x_drive: "2027-01-01",
+					omni_core_pro: "2027-01-01",
+					omni_lite_c1: "2027-01-01",
+					omniphantom_mkiii: "2027-01-01",
+					stratos_v_trace: "2027-01-01",
+					streetplug_mini: "2027-01-01",
+					vantix_void_mirror: "2027-01-01",
+					wraith_x_ghostdeck: "2027-01-01"
 				},
 				retired: []
 			},

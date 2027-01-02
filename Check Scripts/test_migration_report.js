@@ -83,7 +83,7 @@ const race = Object.keys(D.retiredAncestryTalents || {})[0], raceTalent = race &
 const [rcCareer, rcSkills] = Object.entries(D.retiredCareerSkills || {})[0] || [];
 const [rbBg, rbSkills] = Object.entries(D.retiredBackgroundSkills || {})[0] || [];
 /* a gear section with a revision: a row holding a changed preset with no revision date, and a row holding a retired one (Todo 57) */
-const gearKey = Object.keys(D.gearRevisions || {})[0];
+const gearKey = Object.keys(D.gearRevisions || {}).find((k) => D.gearRevisions[k].retired.length);	/* the first section with both */
 const gearSec = (D.gearRevisions || {})[gearKey] || { repeating: "", preset: "", latest: {}, retired: [""] };
 /* a fixed gear row not yet moved to an added row (Todo 190) */
 const [fixKey, fixSec] = Object.entries(D.fixedGearRows || {})[0] || [ "", { preset: "", typed: [] } ];

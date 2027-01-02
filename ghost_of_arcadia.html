@@ -33783,6 +33783,7 @@
 											<div class="sheet-tooltip-bubble">
 												<div class="tooltip-label" data-i18n="cw_prerequisites-u">Prerequisites</div>
 												<span name="attr_int_prerequisites_mdr"></span>
+												<span name="attr_int_replaced_note"></span>
 											</div>
 										</div>
 									</div>
@@ -69302,7 +69303,9 @@ const cyberAudioModDataMap = {
 /* ── Internal Body Cyberware ────────────────────────────────────────── */
 /* protective: Protective Cyberware (Volume II Chapter 12): a Physical Major Wound at a protected location takes 10 off its Severity Roll,
    once, the single best reduction, never against Veil damage (Todo 188; the wound row's P box). soak_physical: Physical Soak the
-   implant adds to the Armor Totals; a higher level replaces a lower, so the best one counts (Dermal Plating, Todo 188). */
+   implant adds to the Armor Totals; a higher level replaces a lower, so the best one counts (Dermal Plating, Todo 188).
+   replaces: { group, tier }: a higher tier of the same group replaces a lower one (Volume II: "replaces previous Bone Lacing", "It
+   replaces Level 1"), so only the best installed row's bonuses count and the others are flagged (Kameron, 2027-01-01, Todo 197). */
 const internalCyberDataMap = {
 	anti_scan_shielding: {
 		name_key:         "cw_int_anti_scan_shielding-u",
@@ -69366,6 +69369,7 @@ const internalCyberDataMap = {
 		stat_bonus_key:   "cw_int_bone_lacing_arcanotech_bonus-u",
 		effect_short_key: "cw_int_bone_lacing_arcanotech_short-u",
 		effect_key:       "cw_int_bone_lacing_arcanotech_rules-u",
+		replaces:         { group: "bone_lacing", tier: 3 },
 		protective:       true,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
 	},
@@ -69382,6 +69386,7 @@ const internalCyberDataMap = {
 		effect_short_key: "cw_int_bone_lacing_duracore_short-u",
 		effect_key:       "cw_int_bone_lacing_duracore_rules-u",
 		revisions:        [ { date: "2026-12-31", from: { cost: "15,000 Cr" } } ],
+		replaces:         { group: "bone_lacing", tier: 1 },
 		protective:       true,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
 	},
@@ -69398,6 +69403,7 @@ const internalCyberDataMap = {
 		effect_short_key: "cw_int_bone_lacing_titanium_short-u",
 		effect_key:       "cw_int_bone_lacing_titanium_rules-u",
 		revisions:        [ { date: "2026-12-31", from: { cost: "35,000 Cr" } } ],
+		replaces:         { group: "bone_lacing", tier: 2 },
 		protective:       true,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
 	},
@@ -69448,6 +69454,7 @@ const internalCyberDataMap = {
 		effect_short_key: "cw_int_dermal_plating_level_1_short-u",
 		effect_key:       "cw_int_dermal_plating_level_1_rules-u",
 		revisions:        [ { date: "2026-12-31", from: { cost: "15,000 Cr", hp_bonus: 5 } } ],
+		replaces:         { group: "dermal_plating", tier: 1 },
 		protective:       true,
 		soak_physical:    1,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
@@ -69463,6 +69470,7 @@ const internalCyberDataMap = {
 		effect_short_key: "cw_int_dermal_plating_level_2_short-u",
 		effect_key:       "cw_int_dermal_plating_level_2_rules-u",
 		revisions:        [ { date: "2026-12-31", from: { cost: "40,000 Cr", hp_bonus: 10 } } ],
+		replaces:         { group: "dermal_plating", tier: 2 },
 		protective:       true,
 		soak_physical:    2,
 		source: { doc: "field_reference-u", version: "3.261221", date: "2026-12-21", section: "cyberware-u" },
@@ -77730,10 +77738,13 @@ const recalcCyberwareBonuses = () => {
 				`repeating_internal_${id}_int_preset`,
 			]));
 			getAttrs(keys, (rows) => {
+				/* a Bone Lacing or Dermal Plating a better one replaces adds nothing (Todo 197) */
+				const replaced = cyberReplacedBy(ids.map((id) => ({ id, key: rows[`repeating_internal_${id}_int_preset`] || "" })));
 				ids.forEach(id => {
 					const entry = internalCyberDataMap[rows[`repeating_internal_${id}_int_preset`]];
 					if (entry && entry.protective) protective = true;
 					if (entry && entry.soak_physical && (!soakBest || entry.soak_physical > soakBest.soak_physical)) soakBest = entry;
+					if (replaced[id]) return;
 					hpTotal        += parseInt(rows[`repeating_internal_${id}_int_hp_bonus`],  10) || 0;
 					internalStrSum += parseInt(rows[`repeating_internal_${id}_int_str_bonus`], 10) || 0;
 					accumulateUnarmed(rows[`repeating_internal_${id}_int_unarmed_bonus`]);
@@ -77789,6 +77800,26 @@ const CYBER_PREREQ_SECTIONS = [
 	{ section: "internal",   prefix: "int_", map: () => internalCyberDataMap },
 ];
 
+/* cyberReplacedBy(rows): for Internal rows [{ id, key }], the rows a better one of the same replaces group makes redundant, as
+   { id: the replacing row's entry }. The highest tier wins; of two rows of one tier the first counts (Todo 197). */
+const cyberReplacedBy = (rows) => {
+	const best = {};
+	rows.forEach((r) => {
+		const e = internalCyberDataMap[r.key];
+		if (!e || !e.replaces) return;
+		const b = best[e.replaces.group];
+		if (!b || e.replaces.tier > internalCyberDataMap[b.key].replaces.tier) best[e.replaces.group] = r;
+	});
+	const out = {};
+	rows.forEach((r) => {
+		const e = internalCyberDataMap[r.key];
+		if (!e || !e.replaces) return;
+		const b = best[e.replaces.group];
+		if (b && b.id !== r.id) out[r.id] = internalCyberDataMap[b.key];
+	});
+	return out;
+};
+
 const recalcCyberPrereqs = () => {
 	dbgStart("recalcCyberPrereqs");
 	const ids = {};
@@ -77813,16 +77844,21 @@ const recalcCyberPrereqs = () => {
 					return !!r && r.keys.some((k) => installed[r.section].has(k));
 				};
 				const update = {};
+				/* a row a better Bone Lacing or Dermal Plating replaces is flagged in the same red cell (Kameron, 2027-01-01, Todo 197) */
+				const replaced = cyberReplacedBy((ids.internal || []).map((id) => ({ id, key: v[rowAttr("internal", id)] || "" })));
 				CYBER_PREREQ_SECTIONS.forEach((s) => {
 					const map = s.map();
 					ids[s.section].forEach((id) => {
 						const p = `repeating_${s.section}_${id}_${s.prefix}`;
 						const entry = map[v[rowAttr(s.section, id)] || ""];
 						const missing = ((entry && entry.prerequisites) || []).filter((req) => !has(req));
-						update[p + "prereq_missing"] = missing.length ? "1" : "0";
-						update[p + "prereq_missing_mdr"] = missing.length
-							? tr("cw_prereq_missing-u").replace("{list}", missing.map((req) => tr(cyberPrereqDataMap[req].label)).join(", "))
-							: " ";
+						const by = s.section === "internal" ? replaced[id] : null;
+						const notes = [];
+						if (by) notes.push(tr("cw_replaced_by-u").replace("{name}", tr(by.name_key)));
+						if (missing.length) notes.push(tr("cw_prereq_missing-u").replace("{list}", missing.map((req) => tr(cyberPrereqDataMap[req].label)).join(", ")));
+						update[p + "prereq_missing"] = notes.length ? "1" : "0";
+						update[p + "prereq_missing_mdr"] = notes.length ? notes.join("; ") : " ";
+						if (s.section === "internal") update[p + "replaced_note"] = by ? tr("cw_replaced_note-u").replace("{name}", tr(by.name_key)) : " ";
 						if (missing.length) dbgValue("recalcCyberPrereqs", p + "preset missing", missing.join(", "));
 					});
 				});
@@ -82559,7 +82595,8 @@ const majorWoundRowAttrs = (prefix, roll, location, bioknit) => {
 /* Every row's readouts, the Active Major Wounds count (the number of rows) and Majorly Wounded (on while any row exists), all
    written silently so the whole-section watcher does not hear its own writes; the dice modifier and Speed Rating follow when
    Majorly Wounded changes. The count watcher above skips worker writes, so this sets the checkbox itself. */
-const recalcMajorWounds = (done) => {
+/* event: the row a player's edit touched, { id (lowercase), field, value }, so a new row is decided at its first edit (Todo 188) */
+const recalcMajorWounds = (done, event) => {
 	dbgStart("recalcMajorWounds");
 	getSectionIDs("repeating_majorwounds", (ids) => {
 		const keys = ids.flatMap((id) => [ "mw_roll", "mw_location", "mw_bioknit", "mw_type", "mw_protected", "mw_protected_set" ].map((f) => `repeating_majorwounds_${id}_${f}`))
@@ -82569,10 +82606,13 @@ const recalcMajorWounds = (done) => {
 			ids.forEach((id) => {
 				const p = `repeating_majorwounds_${id}_`;
 				let box = v[`${p}mw_protected`];
-				/* a row added with +Add (which fires nothing) has its P box decided when its roll is first entered: ticked while Protective
-				   Cyberware is installed, on a Physical wound; after that the player's tick stands (Todo 188) */
-				if (v[`${p}mw_protected_set`] !== "1" && String(v[`${p}mw_roll`] || "").trim() !== "") {
-					box = v.ct_protective === "1" && v[`${p}mw_type`] !== "veil" ? "1" : "0";
+				/* a row added with +Add (which fires nothing) has its P box decided at its first edit, whichever field it is (the Todo 188
+				   sandbox found a roll-only decision missed a row whose Location was picked first), or when a roll is found: ticked while
+				   Protective Cyberware is installed, on a Physical wound; after that the player's tick stands */
+				const touched = event && event.id === id.toLowerCase();
+				if (v[`${p}mw_protected_set`] !== "1" && (touched || String(v[`${p}mw_roll`] || "").trim() !== "")) {
+					/* ticked while Protective Cyberware is installed on a Physical wound, or when the player's first touch was ticking it */
+					box = (v.ct_protective === "1" && v[`${p}mw_type`] !== "veil") || (touched && event.field === "mw_protected" && event.value === "1") ? "1" : "0";
 					out[`${p}mw_protected`] = box;
 					out[`${p}mw_protected_set`] = "1";
 				}
@@ -82645,13 +82685,9 @@ on("clicked:repeating_majorwounds:mw-heal", (eventInfo) => {
 /* Any edit to a wound row (or a row added with +Add, at its first edit) and any removal recounts and refreshes the rows. */
 on("change:repeating_majorwounds remove:repeating_majorwounds", (eventInfo) => {
 	dbgWatch("change:repeating_majorwounds remove:repeating_majorwounds", eventInfo);
-	/* the player's own P tick stands: it is never decided again when the roll is entered (Todo 188) */
-	const src = String((eventInfo && eventInfo.sourceAttribute) || "");
-	if (eventInfo && eventInfo.sourceType === "player" && /_mw_protected$/.test(src)) {
-		setAttrs({ [src.replace(/_mw_protected$/, "_mw_protected_set")]: "1" }, { silent: true }, () => recalcMajorWounds());
-		return;
-	}
-	recalcMajorWounds();
+	/* the row a player's edit touched is decided at that first edit (Todo 188) */
+	const m = String((eventInfo && eventInfo.sourceAttribute) || "").match(/^repeating_majorwounds_([^_]+)_(.+)$/i);
+	recalcMajorWounds(null, m && eventInfo.sourceType === "player" ? { id: m[1].toLowerCase(), field: m[2], value: String(eventInfo.newValue || "") } : null);
 });
 
 on("change:major_wounds_active", (eventInfo) => {

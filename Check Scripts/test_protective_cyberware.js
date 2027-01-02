@@ -9,9 +9,11 @@
  *                carries either
  *   S  soak      recalcCyberwareBonuses writes the best implant's Soak (Level 1 and Level 2 together give 2) and whether any Protective
  *                Cyberware is installed; the Armor Totals add the Soak to worn armor and Khadra's +1, and the bubble names the parts
+ *   R  replaced  (Todo 197) of two Bone Lacings or Dermal Platings only the best row's HP, Unarmed and Soak count, and the others'
+ *                Prerequisites cell turns red naming what replaces them, with a note in its bubble
  *   W  wounds    the P box: a wound from the Major Wounds button starts ticked while Protective Cyberware is installed; a ticked
- *                Physical wound's Severity counts its roll less 10, a Veil or unticked one its roll; a +Add row is decided when its roll is
- *                entered, and a player's untick stands; the migration keeps rows from before the box unticked, once; the BioKnit pick
+ *                Physical wound's Severity counts its roll less 10, a Veil or unticked one its roll; a +Add row is decided at its first edit,
+ *                whatever the field, and a player's later untick stands; the migration keeps rows from before the box unticked, once; the BioKnit pick
  *                names the wound by the same Severity
  *   M  markup    the P column sits after Roll with its themed bubble, the row holds the box and its hidden decided flag, the Armor Totals
  *                bubble shows the parts, and the column has its width
@@ -49,7 +51,7 @@ Object.assign(globalThis, {
 });
 const quiet = console.log; console.log = () => {};
 let W;
-try { W = new Function(worker + "\nreturn { internalCyberDataMap, majorWoundDataMap, recalcCyberwareBonuses, recalcArmorTotals, recalcMajorWounds, migrateMajorWoundProtection, mwEffectiveRoll };")(); }
+try { W = new Function(worker + "\nreturn { internalCyberDataMap, majorWoundDataMap, recalcCyberPrereqs, recalcCyberwareBonuses, recalcArmorTotals, recalcMajorWounds, migrateMajorWoundProtection, mwEffectiveRoll };")(); }
 catch (e) { console.log = quiet; say("FAIL — worker threw at load: " + e.message); process.exit(1); }
 console.log = quiet;
 const fire = (event, info) => { const q = console.log; console.log = () => {}; (handlers[event] || []).forEach((fn) => fn(info || {})); console.log = q; };
@@ -66,7 +68,11 @@ eq("D2 Dermal Plating's Physical Soak", Object.fromEntries(Object.keys(icd).filt
 const IN = "repeating_internal";
 const soakRun = (presets, extra) => {
 	STORE = Object.assign({ showracials: "human" }, extra || {});
-	presets.forEach((k, i) => { STORE[`${IN}_-i${i}_int_preset`] = k; });
+	presets.forEach((k, i) => {
+		STORE[`${IN}_-i${i}_int_preset`] = k;
+		STORE[`${IN}_-i${i}_int_hp_bonus`] = String(icd[k].hp_bonus || 0);
+		STORE[`${IN}_-i${i}_int_unarmed_bonus`] = String(icd[k].unarmed_damage_bonus || 0);
+	});
 	call(W.recalcCyberwareBonuses);
 };
 soakRun([ "dermal_plating_level_1" ]);
@@ -80,6 +86,23 @@ eq("S4 no Protective Cyberware", [ STORE.ct_soak_physical_total, STORE.ct_protec
 soakRun([ "dermal_plating_level_2" ], { showracials: "khadra", "repeating_armorsmdr_-a1_armor_equipped_checkbox": "on", "repeating_armorsmdr_-a1_armor_physical_mdr": "3", "repeating_armorsmdr_-a1_armor_arcane_mdr": "1", "repeating_armorsmdr_-a1_armor_layer_mdr": "" });
 eq("S5 the total adds worn armor, the implant and Khadra", [ STORE.armor_total_physical, STORE.armor_total_arcane ], [ "6", "1" ]);
 eq("S6 the bubble names the parts", STORE.armor_total_physical_parts, TR["armor_physical_parts-u"].replace("{parts}", `${TR["armor_part_worn-u"].replace("{n}", 3)}, ${TR[icd.dermal_plating_level_2.name_key]} +2, ${TR["khadra-u"]} +1`));
+
+/* ── R. replaced implants (Todo 197) ── */
+soakRun([ "bone_lacing_duracore", "bone_lacing_titanium" ]);
+eq("R1 two Bone Lacings: only Titanium's HP and Unarmed count", [ STORE.ct_hp_bonus_total, STORE.ct_unarmed_bonus_total ], [ "8", "2" ]);
+soakRun([ "bone_lacing_arcanotech", "bone_lacing_duracore" ]);
+eq("R2 Arcanotech over Duracore", [ STORE.ct_hp_bonus_total, STORE.ct_unarmed_bonus_expr ], [ "10", "1d4" ]);
+soakRun([ "bone_lacing_duracore", "cybernetic_heart" ]);
+eq("R3 one Bone Lacing counts in full", STORE.ct_hp_bonus_total, "4");
+const RP = (presets) => { STORE = {}; presets.forEach((k, i) => { STORE[`${IN}_-i${i}_int_preset`] = k; }); call(W.recalcCyberPrereqs); };
+RP([ "bone_lacing_duracore", "bone_lacing_titanium", "dermal_plating_level_1", "dermal_plating_level_2", "bio_monitor" ]);
+eq("R4 the replaced rows turn red and name what replaces them", [ STORE[`${IN}_-i0_int_prereq_missing`], STORE[`${IN}_-i0_int_prereq_missing_mdr`], STORE[`${IN}_-i2_int_prereq_missing_mdr`] ],
+	[ "1", TR["cw_replaced_by-u"].replace("{name}", TR[icd.bone_lacing_titanium.name_key]), TR["cw_replaced_by-u"].replace("{name}", TR[icd.dermal_plating_level_2.name_key]) ]);
+eq("R5 the best rows and others are not flagged", [ STORE[`${IN}_-i1_int_prereq_missing`], STORE[`${IN}_-i3_int_prereq_missing`], STORE[`${IN}_-i4_int_prereq_missing`] ], [ "0", "0", "0" ]);
+check("R6 the replaced row's bubble explains", STORE[`${IN}_-i0_int_replaced_note`] === TR["cw_replaced_note-u"].replace("{name}", TR[icd.bone_lacing_titanium.name_key]) && STORE[`${IN}_-i1_int_replaced_note`] === " ");
+eq("R7 the groups and tiers", Object.fromEntries(Object.keys(icd).filter((k) => icd[k].replaces).map((k) => [ k, `${icd[k].replaces.group} ${icd[k].replaces.tier}` ])),
+	{ bone_lacing_arcanotech: "bone_lacing 3", bone_lacing_duracore: "bone_lacing 1", bone_lacing_titanium: "bone_lacing 2", dermal_plating_level_1: "dermal_plating 1", dermal_plating_level_2: "dermal_plating 2" });
+check("R8 the Internal bubble holds the note", /<span name="attr_int_prerequisites_mdr"><\/span>\s*<span name="attr_int_replaced_note"><\/span>/.test(markup));
 
 /* ── W. wounds ── */
 const MW = "repeating_majorwounds";
@@ -105,11 +128,19 @@ eq("W6 a +Add row with no roll is not decided yet", [ STORE[`${MW}_-Add1_mw_prot
 STORE[`${MW}_-Add1_mw_roll`] = "58";
 call(W.recalcMajorWounds);
 eq("W7 entering its roll ticks it while Protective Cyberware is installed", [ STORE[`${MW}_-Add1_mw_protected`], STORE[`${MW}_-Add1_mw_severity_display`] ], [ "1", sev(48) ]);
-STORE[`${MW}_-Add2_mw_type`] = "physical"; STORE[`${MW}_-Add2_mw_protected`] = "0";
-fire("change:repeating_majorwounds", { sourceAttribute: `${MW}_-Add2_mw_protected`, sourceType: "player" });
+/* the Todo 188 sandbox: a row whose Location was picked first was never ticked */
+STORE[`${MW}_-Add2_mw_location`] = "leg";
+fire("change:repeating_majorwounds", { sourceAttribute: `${MW}_-add2_mw_location`, sourceType: "player", newValue: "leg" });
+eq("W8 a +Add row is decided at its first edit, whatever the field", [ STORE[`${MW}_-Add2_mw_protected`], STORE[`${MW}_-Add2_mw_protected_set`] ], [ "1", "1" ]);
+STORE[`${MW}_-Add2_mw_protected`] = "0";
+fire("change:repeating_majorwounds", { sourceAttribute: `${MW}_-add2_mw_protected`, sourceType: "player", newValue: "0" });
 STORE[`${MW}_-Add2_mw_roll`] = "58";
-call(W.recalcMajorWounds);
-eq("W8 a player's untick stands when the roll is entered", [ STORE[`${MW}_-Add2_mw_protected`], STORE[`${MW}_-Add2_mw_severity_display`] ], [ "0", sev(58) ]);
+fire("change:repeating_majorwounds", { sourceAttribute: `${MW}_-add2_mw_roll`, sourceType: "player", newValue: "58" });
+eq("W8 then the player's untick stands when the roll is entered", [ STORE[`${MW}_-Add2_mw_protected`], STORE[`${MW}_-Add2_mw_severity_display`] ], [ "0", sev(58) ]);
+STORE.ct_protective = "0"; STORE[`${MW}_-Add4_mw_protected`] = "1";
+fire("change:repeating_majorwounds", { sourceAttribute: `${MW}_-add4_mw_protected`, sourceType: "player", newValue: "1" });
+eq("W8 a first touch that ticks P stands without Protective Cyberware", STORE[`${MW}_-Add4_mw_protected`], "1");
+STORE.ct_protective = "1";
 STORE[`${MW}_-Add3_mw_type`] = "veil"; STORE[`${MW}_-Add3_mw_roll`] = "70";
 call(W.recalcMajorWounds);
 eq("W9 a +Add Veil wound is left unticked", STORE[`${MW}_-Add3_mw_protected`], "0");

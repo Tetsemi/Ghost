@@ -527,8 +527,8 @@ The Gear tab's DataMaps, generated from `ghost_of_arcadia.html` on 2026-12-23. *
 | `omnidecksDataMap` | 8 | `gear_` | `mod_slots`, `program_slots`, `revisions`, `stability` (Volume II since 2027-01-01, Todo 57) |
 | `omniDevicesDataMap` | 10 | `gear_` | `legacy`, `profiles` (Volume II since 2027-01-01, Todo 57; the five legacy Omnis keep `arcane_compat`, `privacy_mode` and `veil_reg`) |
 | `pharmaceuticalsDataMap` | 14 | `pharma_` | `moved_to`, `retired`, `revisions` (Volume II since 2026-12-31; ShockBright's name key is `gear_shockbright-u`, shared with its retired Strain Compound entry) |
-| `professionalToolsDataMap` | 5 | `gear_` | `skill`, `skill_bonus_die`, `skill_bonus_pct` (new 2027-01-01, Todo 57) |
+| `professionalToolsDataMap` | 10 | `gear_` | `legacy`, `revisions`, `skill`, `skill_bonus_die`, `skill_bonus_pct` (new 2027-01-01, Todo 57) |
 | `strainCompoundsDataMap` | 6 | `gear_` | `dose_count`, `moved_to`, `retired`, `revisions`, `strain_restore` (Volume II since 2026-12-31: `daily_limit` is gone; the retired ShockBright and VoxStim keep theirs) |
-| `surveillanceDataMap` | 24 | `gear_` | `legacy`, `skill`, `skill_bonus_pct` (Communications, Surveillance & Sensors, Volume II since 2027-01-01, Todo 57) |
-| `survivalGearDataMap` | 7 | `gear_` | `skill`, `skill_bonus_die`, `skill_bonus_pct`, `uses` |
-| `utilityGearDataMap` | 13 | `gear_` | `moved_to`, `retired`, `skill`, `skill_bonus_pct` |
+| `surveillanceDataMap` | 25 | `gear_` | `legacy`, `skill`, `skill_bonus_pct` (Communications, Surveillance & Sensors, Volume II since 2027-01-01, Todo 57) |
+| `survivalGearDataMap` | 29 | `gear_` | `legacy`, `skill`, `skill_bonus_die`, `skill_bonus_pct`, `uses` (Volume II since 2027-01-01, Todo 57) |
+| `utilityGearDataMap` | 13 | `gear_` | `legacy`, `moved_to`, `retired`, `revisions`, `skill`, `skill_bonus_pct` (the P-CELLs and the Smartlink HUD Visor; the other nine moved to other sections 2027-01-01, Todo 57) |

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* test_field_gear.js — the Volume II field gear catalogs: clothing, Omnis, OmniDecks, arcane supplies, security, communications and
- * professional tools (Todo 57, 2027-01-01).
+/* test_field_gear.js — the Volume II field gear catalogs: clothing, Omnis, OmniDecks, arcane supplies, security, communications,
+ * professional tools, P-CELLs and survival gear (Todo 57, 2027-01-01).
  *
  * Kameron ruled 2027-01-01: a preset Volume II does not print stays pickable until the author answers Q33 (Todo 83), flagged `legacy: true`
  * and listed in its own group, "Not in Volume II", after the book's items. Executes the whole worker under stub Roll20 globals.
@@ -51,10 +51,10 @@ Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs, removeRepeati
 let W;
 try {
 	CAPTURE = HANDLERS;
-	W = new Function(worker + "\nreturn { clothingDataMap, omniDevicesDataMap, omnidecksDataMap, arcaneSuppliesDataMap, utilityGearDataMap, bypassToolsDataMap, surveillanceDataMap, professionalToolsDataMap, disguiseGearDataMap, commsDataMap, MERGED_GEAR_SECTIONS, MANUAL_GEAR_FIELDS, initGearPresets, applyGearPreset, migrateMergedManualRows, migrateFixedGearRows };")();
+	W = new Function(worker + "\nreturn { clothingDataMap, omniDevicesDataMap, omnidecksDataMap, arcaneSuppliesDataMap, utilityGearDataMap, bypassToolsDataMap, surveillanceDataMap, professionalToolsDataMap, disguiseGearDataMap, commsDataMap, survivalGearDataMap, MERGED_GEAR_SECTIONS, MANUAL_GEAR_FIELDS, initGearPresets, applyGearPreset, migrateMergedManualRows, migrateFixedGearRows };")();
 } catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 CAPTURE = null;
-const MAPS = { clothing: W.clothingDataMap, omnidevice: W.omniDevicesDataMap, omnideck: W.omnidecksDataMap, arcanesupply: W.arcaneSuppliesDataMap, utility: W.utilityGearDataMap, bypass: W.bypassToolsDataMap, surveillance: W.surveillanceDataMap, tools: W.professionalToolsDataMap };
+const MAPS = { clothing: W.clothingDataMap, omnidevice: W.omniDevicesDataMap, omnideck: W.omnidecksDataMap, arcanesupply: W.arcaneSuppliesDataMap, utility: W.utilityGearDataMap, bypass: W.bypassToolsDataMap, surveillance: W.surveillanceDataMap, tools: W.professionalToolsDataMap, survival: W.survivalGearDataMap };
 
 /* ── A. the catalogs ──────────────────────────────────────────────────── */
 /* Volume II: Field Reference, Chapter 11. Clothing [cost, rarity] (Common unless sourced specially) */
@@ -88,18 +88,35 @@ const COMMS = {
 	long_range_burst_transmitter: [ 1500, "permit" ], multispectrum_optics: [ 1800, "permit" ], privacy_field_generator: [ 2500, "permit" ], signal_jammer: [ 3500, "restricted" ],
 };
 /* Professional & Technical Tools Catalog [cost, rarity, equipment bonus] */
-const TOOLS = { cosmetic_disguise_kit: [ 300, "common", 10 ], field_repair_kit: [ 500, "common", 10 ], forensic_field_kit: [ 750, "common", 10 ], arcanotech_service_kit: [ 1500, "permit", undefined ], portable_workshop: [ 4000, "common", 20 ] };
-const FIELDS = { bypass: [], surveillance: [], tools: [ "skill_bonus_pct" ], clothing: [], omnidevice: [ "profiles" ], omnideck: [ "stability", "program_slots", "mod_slots" ], arcanesupply: [ "uses" ] };
-const BOOK = { clothing: CLOTHING, omnidevice: OMNI, omnideck: DECK, arcanesupply: ARCANE, bypass: SECURITY, surveillance: COMMS, tools: TOOLS };
+const TOOLS = { cybernetic_install_kit: [ 2000, "permit", 0 ],	/* the book's Cyberware Installation Kit, Field equipment and supplies (Kameron, 2027-01-01: the same item) */
+	cosmetic_disguise_kit: [ 300, "common", 10 ], field_repair_kit: [ 500, "common", 10 ], forensic_field_kit: [ 750, "common", 10 ], arcanotech_service_kit: [ 1500, "permit", undefined ], portable_workshop: [ 4000, "common", 20 ] };
+/* P-CELLs [cost, rarity] */
+const PCELL = { standard_pcell: [ 300, "permit" ], industrial_pcell: [ 1500, "permit" ] };
+/* Survival & Environmental Gear Catalog, and Field equipment and supplies [cost, rarity, equipment bonus] */
+const SURVIVAL = {
+	thermal_emergency_wrap: [ 75, "common", undefined ], veil_stable_field_lamp: [ 200, "common", undefined ], expedition_shelter: [ 500, "common", 10 ], heated_field_layer: [ 600, "common", undefined ],
+	wet_weather_field_gear: [ 250, "common", 10 ], hot_weather_field_gear: [ 300, "common", 10 ], cold_weather_field_gear: [ 350, "common", 10 ],
+	professional_wet_weather_gear: [ 750, "common", 20 ], professional_hot_weather_gear: [ 900, "common", 20 ], professional_cold_weather_gear: [ 1000, "common", 20 ],
+	veil_zone_field_gear: [ 750, "common", 10 ], cold_veil_operations_gear: [ 1500, "permit", 10 ], professional_veil_zone_gear: [ 2000, "permit", 20 ], professional_cold_veil_operations_gear: [ 3500, "permit", 20 ],
+	field_climbing_kit: [ 400, "common", undefined ], industrial_respirator: [ 150, "common", undefined ], resonance_containment_wrap: [ 1200, "permit", 20 ],
+	expedition_survival_kit: [ 300, "common", undefined ], aquatic_rebreather: [ 1500, "common", undefined ], aquatic_operations_suit: [ 1200, "common", 10 ],
+	field_evacuation_kit: [ 400, "common", undefined ], emergency_fire_suppressant: [ 150, "common", undefined ],
+};
+const FIELDS = { utility: [], survival: [ "skill_bonus_pct" ], bypass: [], surveillance: [], tools: [ "skill_bonus_pct" ], clothing: [], omnidevice: [ "profiles" ], omnideck: [ "stability", "program_slots", "mod_slots" ], arcanesupply: [ "uses" ] };
+const BOOK = { clothing: CLOTHING, omnidevice: OMNI, omnideck: DECK, arcanesupply: ARCANE, bypass: SECURITY, surveillance: COMMS, tools: TOOLS, utility: PCELL, survival: SURVIVAL };
 /* The list sent to the author for Q33: key to its price there */
 const legacyList = {};
 const listPath = nodePath.join(__dirname, "..", "Documentation", "GoA_Legacy_Presets.json");
 Object.values(JSON.parse(fs.readFileSync(listPath, "utf8")).presets).flat().forEach((r) => { legacyList[`${r.datamap}.${r.key}`] = Number(String(r.cost).replace(/[^0-9]/g, "")); });
 /* the list names the map each preset was in on 2026-12-26; these are the maps whose presets each section now holds */
 const MAP_NAME = { clothing: [ "clothingDataMap" ], omnidevice: [ "omniDevicesDataMap" ], omnideck: [ "omnidecksDataMap" ], arcanesupply: [ "arcaneSuppliesDataMap" ], tools: [ "professionalToolsDataMap" ],
-	bypass: [ "bypassToolsDataMap", "disguiseGearDataMap" ], surveillance: [ "surveillanceDataMap", "commsDataMap" ] };
-const MOVED_IN = { bypass: [ "utilityGearDataMap.standard_restraint_kit", "utilityGearDataMap.veil_binders" ] };
-const listedFor = (sec) => Object.keys(legacyList).filter((x) => MAP_NAME[sec].includes(x.split(".")[0]) || (MOVED_IN[sec] || []).includes(x));
+	bypass: [ "bypassToolsDataMap", "disguiseGearDataMap" ], surveillance: [ "surveillanceDataMap", "commsDataMap" ], utility: [ "utilityGearDataMap" ], survival: [ "survivalGearDataMap" ] };
+const MOVED_IN = {
+	bypass: [ "utilityGearDataMap.standard_restraint_kit", "utilityGearDataMap.veil_binders" ], surveillance: [ "utilityGearDataMap.tactical_optics_visor" ],
+	tools: [ "arcano_calibration_lens", "cybernetic_install_kit", "field_mechanic_rig", "micro_welder_torch", "tech_tool_basic_kit" ].map((k) => `utilityGearDataMap.${k}`),
+};
+const movedOut = new Set(Object.values(MOVED_IN).flat());
+const listedFor = (sec) => Object.keys(legacyList).filter((x) => (MAP_NAME[sec].includes(x.split(".")[0]) && !movedOut.has(x)) || (MOVED_IN[sec] || []).includes(x));
 Object.entries(BOOK).forEach(([ sec, book ]) => {
 	const map = MAPS[sec];
 	Object.keys(book).forEach((k) => {
@@ -108,10 +125,10 @@ Object.entries(BOOK).forEach(([ sec, book ]) => {
 		check(`A2 ${sec}.${k} is current and cites Volume II`, !e.retired && !e.legacy && e.source && e.source.doc === "field_reference-u" && e.source.version === "3.261221");
 		check(`A3 ${sec}.${k} has its name and effect text`, !!TRANS[e.name_key] && !!TRANS[e.effect_key]);
 	});
-	const rest = Object.keys(map).filter((k) => !book[k]);
+	const rest = Object.keys(map).filter((k) => !book[k] && !map[k].moved_to);
 	rest.forEach((k) => check(`A4 ${sec}.${k} is legacy, not retired, and on the author's list at its price`,
 		map[k].legacy === true && !map[k].retired && listedFor(sec).some((x) => x.split(".")[1] === k && legacyList[x] === map[k].cost)));
-	const listed = listedFor(sec).map((x) => x.split(".")[1]).sort();
+	const listed = listedFor(sec).map((x) => x.split(".")[1]).filter((k) => !book[k]).sort();
 	eq(`A5 ${sec} keeps every preset on the author's list`, rest.sort(), listed);
 });
 eq("A6 the goggles' old entry moves to Arcane Supplies", [ MAPS.utility.veil_sight_goggles.retired, MAPS.utility.veil_sight_goggles.moved_to ], [ true, { section: "arcanesupply", key: "veil_sight_goggles" } ]);
@@ -172,6 +189,20 @@ W.applyGearPreset("clothing", "repeating_clothinggear_-n1_", "dreamline_formal_a
 W.initGearPresets();
 eq("L4 a fresh pick logs nothing", logRows().length, 0);
 
+STORE = {
+	"repeating_utilitygear_-k1_utility_preset": "cybernetic_install_kit", "repeating_utilitygear_-k1_utility_qty": "2", "repeating_utilitygear_-k2_utility_preset": "field_mechanic_rig",
+	"repeating_utilitygear_-k3_utility_preset": "tactical_optics_visor", "repeating_utilitygear_-k4_utility_preset": "standard_pcell", "repeating_utilitygear_-k5_utility_preset": "heavy_pcell",
+};
+W.initGearPresets();
+const mv = (k, to) => [ T("changelog_change_moved-u"), T(k), T("changelog_detail_gear_moved-u").replace("{from}", T("general_utility_gear-u")).replace("{to}", T(to)) ];
+eq("L5 the tools and the optics visor leave Utility Gear, the install kit's price and effect named, and the P-CELL's price and rarity", logRows().sort(), [
+	mv("gear_cybernetic_install_kit-u", "professional_tools-u"), mv("gear_field_mechanic_rig-u", "professional_tools-u"), mv("gear_tactical_optics_visor-u", "surveillance_equipment-u"),
+	[ upd, "Cyberware Installation Kit", `${price("1,000", "2,000")}; ${eff("gear_cybernetic_install_kit_short_before-u", "gear_cybernetic_install_kit_short-u")}` ],
+	[ upd, "Standard P-CELL", `${price("200", "300")}; ${T("gear_rarity-u")} ${T("rarity_common-u")} → ${T("rarity_permit-u")}` ],
+].sort());
+eq("L6 only the P-CELLs stay", rowIds("repeating_utilitygear").map((id) => STORE[`repeating_utilitygear_${id}_utility_preset`]).sort(), [ "heavy_pcell", "standard_pcell" ]);
+eq("L7 the kit keeps its Qty", rowIds("repeating_toolsgear").filter((id) => STORE[`repeating_toolsgear_${id}_tools_preset`] === "cybernetic_install_kit").map((id) => STORE[`repeating_toolsgear_${id}_tools_qty`]), [ "2" ]);
+
 /* ── G. the merged sections ───────────────────────────────────────────── */
 eq("G1 what merged into what", W.MERGED_GEAR_SECTIONS, { comms: "surveillance", disguise: "bypass" });
 [ [ "disguise", W.disguiseGearDataMap ], [ "comms", W.commsDataMap ] ].forEach(([ sec, map ]) => Object.keys(map).forEach((k) => {
@@ -230,4 +261,4 @@ eq("M6 the headings", [ T("bypass_tools-u"), T("surveillance_equipment-u"), T("p
 Object.keys(BOOK).forEach((sec) => check(`M1 the ${sec} row holds its revision date`, new RegExp(`<input type="hidden" name="attr_${sec}_rev" value=""/>\\s*<select name="attr_${sec}_preset"`).test(markup)));
 
 if (fails.length) { say(`FAIL — ${fails.length}:\n   ${fails.join("\n   ")}`); process.exit(1); }
-say("PASS — seven field gear sections follow Volume II; presets the book lacks stay pickable in their own group; moved and merged sections' rows move once, whole and logged");
+say("PASS — nine field gear sections follow Volume II; presets the book lacks stay pickable in their own group; moved and merged sections' rows move once, whole and logged");

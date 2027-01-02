@@ -283,7 +283,7 @@
 			utility: {
 				repeating: "repeating_utilitygear",
 				preset: "utility_preset",
-				keys: ["standard_restraint_kit", "veil_binders", "veil_sight_goggles"]
+				keys: ["arcano_calibration_lens", "cybernetic_install_kit", "field_mechanic_rig", "micro_welder_torch", "standard_restraint_kit", "tactical_optics_visor", "tech_tool_basic_kit", "veil_binders", "veil_sight_goggles"]
 			}
 		},
 		gearRevisions: {
@@ -397,6 +397,18 @@
 					voxstim: "2026-12-30"
 				},
 				retired: ["voxstim"]
+			},
+			tools: {
+				repeating: "repeating_toolsgear",
+				preset: "tools_preset",
+				latest: { cybernetic_install_kit: "2027-01-01" },
+				retired: []
+			},
+			utility: {
+				repeating: "repeating_utilitygear",
+				preset: "utility_preset",
+				latest: { standard_pcell: "2027-01-01" },
+				retired: []
 			}
 		},
 		mergedGearSections: ["comms", "disguise"],

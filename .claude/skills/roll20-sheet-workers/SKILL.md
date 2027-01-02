@@ -45,6 +45,8 @@ description: "Use when writing or debugging Roll20 character sheet workers, incl
 - Renaming an attr or DataMap key that players may have filled needs an idempotent migration in the same change, called on open. Omitting one is a decision to state.
 - Moving an `<option>` between selects moves its stored value between attrs.
 - Roll20 does not write back a select value that matches no option, so an on-open reconciler can repair it until the player touches that select. Example: renaming option `subsonic` to `subsonic_rounds` needs a map from old to new, applied on open.
+- To retire a repeating section, keep its `<fieldset>` in the page, hidden, with a hidden input for every field the migration reads, until every character has been opened; then delete both. `getSectionIDs`, `getAttrs` and `removeRepeatingRow` all work on a hidden section. GoA case (Todo 57, confirmed in the sandbox 2027-01-01): the Disguise and Communications rows moved out of hidden fieldsets with every field.
+- A migration that writes a row another on-open function should then pick up must handle that row itself: the other function's `getSectionIDs` can be answered before the write, so the row waits until the next open, unseen if its section is hidden. Same case: an old fixed row is sent straight to its final section.
 - A retired value of a CSS tab controller leaves a blank tab. Keep an alias CSS rule or ship a reconciler.
 
 ## Code shape

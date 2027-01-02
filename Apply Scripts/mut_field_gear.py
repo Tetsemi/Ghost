@@ -35,6 +35,10 @@ MUTANTS = [
 	('the typed rows are never moved', H, '\t\t\tmigrateMergedManualRows();', '\t\t\t', 'G11'),
 	('the merged sections lose a field', H, '<input type="hidden" name="attr_comms_price_mdr" value=""/>', '', 'M3'),
 	('the merged block shows', C, '.sheet-merged-gear-sections { display: none; }', '.sheet-merged-gear-sections { display: block; }', 'M5'),
+	('the Standard P-CELL keeps its old rarity', H, '\t\trarity:     "permit",\n\t\teffect_key: "gear_standard_pcell_effect-u",', '\t\trarity:     "common",\n\t\teffect_key: "gear_standard_pcell_effect-u",', 'A1'),
+	('the Expedition Shelter gives +20%', H, '\t\tskill_bonus_pct:  10,\n\t\teffect_key:       "gear_expedition_shelter_effect-u",', '\t\tskill_bonus_pct:  20,\n\t\teffect_key:       "gear_expedition_shelter_effect-u",', 'A1'),
+	("the install kit's change is not recorded", H, 'from: { cost: 1000, effect_short_key: "gear_cybernetic_install_kit_short_before-u" }', 'from: { cost: 1000 }', 'L5'),
+	('the optics visor stays behind', H, '\t\tmoved_to: { section: "surveillance", key: "tactical_optics_visor" },\n', '', 'L5'),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:

@@ -71,6 +71,8 @@ const SCEN=[
 	S("attack, malf row","coc-attack-1-impale",{name:"Corvus 'Flatline'",success:60,hard:30,extreme:12,malf:"96-100",roll1:75,damage:7,bonusbtn:BTN}),
 	S("attack, extreme + max dam","coc-attack-1-noimpale",{name:"Fred vs.",success:75,hard:37,extreme:15,roll1:12,damage:3,extremedamage:6,damage2:1,damage2label:"(Veil)",extremedamage2:0,bonusbtn:BTN}),
 	S("attack, ammo + tranq rows","coc-attack-1-noimpale",{name:"Tranq Rifle",ammo:"Sleep Dart",success:95,hard:47,extreme:19,roll1:88,ammonote:"Target saves or is knocked out for 1d4 rounds",tranq:3,damage:2,bonusbtn:BTN}),
+	S("Veilcore: note + damage against objects, critical","coc-attack-1-noimpale",{name:"Veilcore Breach Cannon",success:55,hard:27,extreme:11,malf:"00",roll1:8,damage:17,extremedamage:30,damage2:28,damage2label:TR["weapon_versus_stationary-u"],extremedamage2:50,weaponnote:TR["weapon_veilcore_card_note-u"],bonusbtn:BTN}),
+	S("the same on the impale card","coc-attack-1-impale",{name:"Veilcore Breach Cannon",success:55,hard:27,extreme:11,malf:"00",roll1:8,damage:17,basedamage:17,extremedamage:30,damage2:28,damage2label:TR["weapon_versus_stationary-u"],extremedamage2:50,weaponnote:TR["weapon_tempest_card_note-u"],bonusbtn:BTN}),
 	S("spell attack (strain rows)","coc-attack-1-noimpale",{name:"Mystic Disruption",success:75,hard:37,extreme:15,roll1:66,damage:3,damage2:3,damage2label:"(Veil)",strain:2,spellstrain_left:13,spellstrain_max:23,bonusbtn:BTN}),
 	S("strain only","coc-dice-roll",{name:"Reactive Mend - Strain",diceroll:2,remaining_strain:17,remaining_strain_max:23}),
 	S("strain + damage","coc-dice-roll",{name:"Smartshot - Strain",diceroll:2,damage:4,spellstrain_left:15,spellstrain_max:23}),

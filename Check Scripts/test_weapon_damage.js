@@ -151,11 +151,11 @@ Object.entries(SCOPES).forEach(([ scope, { open, a, preset } ]) => {
 	const torch = { [preset("vaultline_torchwall_hmg")]: "vaultline_torchwall_hmg", [a.damage]: "3d10", [a.malf]: "00", [a.mode]: "bf", [a.avail]: "bf fa", [a.base]: "bf fa", [a.attacks]: "BF/FA", [a.cap]: "belt_15", [a.ammo]: "ap_rounds", [a.barrel]: "" };
 	STORE = { ...torch }; open();
 	eq(`O1 ${scope} an owned Torchwall takes the book's damage, MR and mode`, [ "damage", "malf", "mode", "num", "base", "avail", "attacks", "n", "size" ].map((x) => STORE[a[x]]), [ "1d10", "98-100", "fa", "32", "fa", "fa", "FA", "1", "10" ]);
-	eq(`O2 ${scope} its Impale box is set and the row stamped; its ammo is left`, [ STORE[a.box], STORE[a.toggle], STORE[a.rev], STORE[a.ammo] ], [ "1", "impale", "2027-01-01", "ap_rounds" ]);
-	eq(`O3 ${scope} one line for the box and one for the change`, logs().sort(), [ "Damage 3d10 → 1d10; Mode BF/FA → FA; Malf 00 → 98-100", TRANS["changelog_detail_impale_on-u"] ].sort());
+	eq(`O2 ${scope} its Impale box is set and the row stamped; its ammo is left`, [ STORE[a.box], STORE[a.toggle], STORE[a.rev], STORE[a.ammo] ], [ "1", "impale", "2027-01-02", "ap_rounds" ]);
+	eq(`O3 ${scope} one line for the box and one for each revision`, logs().sort(), [ "Damage 3d10 → 1d10; Mode BF/FA → FA; Malf 00 → 98-100", "Weapon Traits Tripod Required, Suppression, AP (2) Heavy → Tripod Required, Suppression, Armor Defeat", TRANS["changelog_detail_impale_on-u"] ].sort());
 	fire(a.box, "0");
 	open();
-	eq(`O4 ${scope} the next open logs nothing and keeps the player's box`, [ logs().length, STORE[a.box], STORE[a.toggle] ], [ 2, "0", "noimpale" ]);
+	eq(`O4 ${scope} the next open logs nothing and keeps the player's box`, [ logs().length, STORE[a.box], STORE[a.toggle] ], [ 3, "0", "noimpale" ]);
 	STORE = { ...torch, [a.damage]: "4d6" }; open();
 	eq(`O5 ${scope} a typed value is overwritten too (ruled 2027-01-01)`, STORE[a.damage], "1d10");
 	STORE = { [preset("ironbrand_riot_870")]: "ironbrand_riot_870", [a.damage]: "5d6", [a.box]: "1", [a.toggle]: "impale", [a.cap]: "tracked_5" }; open();
@@ -171,13 +171,16 @@ check("O9 the Weapon area is labelled", TRANS["changelog_area_weapon-u"] === "We
 
 /* ── R. revisions ─────────────────────────────────────────────────────── */
 /* fields the two init functions write from the entry on every open, so a revision of one reaches its owner without a writer */
-const ON_OPEN = [ "ap", "setup", "traits" ];
+const ON_OPEN = [ "ap", "cost", "setup", "traits" ];
+/* a field no attr holds: only the Change Log shows it */
+const LOG_ONLY = [ "damage_type" ];
+const SHARED_LABELS = [ "cost", "rarity" ];		/* gearRevisionField labels these for every section */
 KEYS.forEach((k) => (MAP[k].revisions || []).forEach((r, i, all) => {
 	check(`R1 ${k} revision is dated`, /^\d{4}-\d{2}-\d{2}[a-z]?$/.test(r.date));
 	Object.keys(r.from || {}).forEach((f) => {
 		const later = all.slice(i + 1).find((n) => n.from && f in n.from);
 		check(`R2 ${k}.${f} changed`, JSON.stringify(r.from[f]) !== JSON.stringify(later ? later.from[f] : MAP[k][f]));
-		check(`R3 ${k}.${f} reaches an owned row and has a label`, (W.weaponRevisionWriters[f] || ON_OPEN.includes(f)) && W.weaponRevisionFields[f] && !!TRANS[W.weaponRevisionFields[f][0]]);
+		check(`R3 ${k}.${f} reaches an owned row and has a label`, (W.weaponRevisionWriters[f] || ON_OPEN.includes(f) || LOG_ONLY.includes(f)) && (SHARED_LABELS.includes(f) || (W.weaponRevisionFields[f] && !!TRANS[W.weaponRevisionFields[f][0]])));
 	});
 }));
 

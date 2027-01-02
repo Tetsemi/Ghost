@@ -109,6 +109,7 @@ const oldChar = { id: "c2", name: "Bram Old", attrs: {
 	background_choice: rbBg, [`bg_${rbSkills[0]}_mdr_checkbox`]: "1",
 	"repeating_weaponsmdr_-ab1_weapon_preset_heavy_mdr": heavy,
 	"repeating_weaponsmdr_-ab2_weapon_category_mdr": "tranq",
+	"repeating_grenadesmdr_-eg1_grenade_preset_mdr": "flashbang_grenade",	/* Todo 56 */
 	"repeating_safehouses_-sh1_safehouse_tier": "streets",
 	[`${career}_${careerTalent}`]: "1",
 	[`${race}_${raceTalent}`]: "1",
@@ -124,6 +125,7 @@ const oldChar = { id: "c2", name: "Bram Old", attrs: {
 /* Same attrs, but converted: what an older character holds after it is opened */
 const openedChar = { id: "c3", name: "Cass Opened", attrs: { ...oldChar.attrs, [D.renamedAncestryTalents[0]]: "0", [`${fixKey}1_${fixSec.preset}`]: "", mw_protected_migrated: "1", skill_points_talent_refund: "0",
 	background_xp: "0", xp_credits_sync_stamp: "1", [`cs_${rcCareer}_${rcSkills[0]}_mdr_checkbox`]: "0", [`bg_${rbSkills[0]}_mdr_checkbox`]: "0",
+	"repeating_grenadesmdr_-eg1_grenade_rev_mdr": D.weaponRevisions.explosives.flashbang_grenade,
 	"repeating_weaponsmdr_-ab1_weapon_rev_mdr": (D.weaponRevisions.latest[heavy] || D.weaponRevisions.base),	/* Todo 56 */
 	"repeating_weaponsmdr_-ab1_weapon_setup_rule_mdr": D.weaponSetup[heavy], "repeating_weaponsmdr_-ab2_weapon_category_mdr": "handgun",
 	"repeating_safehouses_-sh1_safehouse_tier": "low", [`${career}_${careerTalent}`]: "0", [`${race}_${raceTalent}`]: "0",
@@ -143,6 +145,8 @@ const wantOld = [...(D.stamps || []).map((s) => `stamp:${s.attr}`), "renamed_anc
 	"xp_credits_sync", "retired_career_skills", "retired_background_skills", "setup_rule", "safehouse_streets", "retired_career_talents", "retired_ancestry_talents",
 	"retired_ammo_keys", "retired_vehicle_mods", "retired_ledger_rows", "gear_revisions", "retired_gear", "gear_moved", "merged_manual_rows", "strain_dose_count", "weapon_revisions", "cyber_revisions", "retired_cyber", "cyber_moved", "major_wound_protection"].sort();
 ok(JSON.stringify(ids(repOld)) === JSON.stringify(wantOld), `F2 an older character's findings are ${ids(repOld).join(", ")}; want ${wantOld.join(", ")}`);
+const weaponFinding = (repOld.findings.find((f) => f.id === "weapon_revisions") || { items: [] });
+ok(JSON.stringify(weaponFinding).includes(heavy) && JSON.stringify(weaponFinding).includes("flashbang_grenade"), `F2 the weapon finding names the weapon and the explosive: ${JSON.stringify(weaponFinding)}`);
 ok(repOld.build === "2026-11-02" && repOld.counts.rules === (D.stamps || []).length, `F2 the older character's build and rules count are ${repOld.build} and ${repOld.counts.rules}`);
 const setupFinding = repOld.findings.find((f) => f.id === "setup_rule");
 ok(setupFinding && setupFinding.items[0] === heavy, `F2 the setup finding names ${setupFinding && setupFinding.items}, not ${heavy}`);

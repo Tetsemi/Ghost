@@ -414,7 +414,40 @@
 		mergedGearSections: ["comms", "disguise"],
 		weaponRevisions: {
 			base: "2027-01-01",
-			latest: { razorline_mg7_lmg: "2027-01-01", vaultline_torchwall_hmg: "2027-01-01" }
+			latest: {
+				arc_blade: "2027-01-02",
+				arc_disruptor_rifle: "2027-01-02",
+				arc_katana: "2027-01-02",
+				arclance_anti_armor_rifle: "2027-01-02",
+				blackforge_twinser: "2027-01-02",
+				blackforge_wasp: "2027-01-02",
+				havokline_mkzero: "2027-01-02",
+				ironbrand_striker: "2027-01-02",
+				mono_blade_katana: "2027-01-02",
+				razorline_mg7_lmg: "2027-01-02",
+				riftpiercer_rocket_launcher: "2027-01-02",
+				sablecorp_emberlash_ar: "2027-01-02",
+				sablecorp_emberlash_pistol: "2027-01-02",
+				sablecorp_veilburst_smg: "2027-01-02",
+				sentryguard_r40: "2027-01-02",
+				skyline_firehawk: "2027-01-02",
+				stun_baton: "2027-01-02",
+				talon_s50_sentinel: "2027-01-02",
+				talon_s6_compact: "2027-01-02",
+				tempest_shard_scattergun: "2027-01-02",
+				vaelion_arcflare: "2027-01-02",
+				vaelion_arclance_6: "2027-01-02",
+				vaelion_eclipse: "2027-01-02",
+				vaelion_paladin_50_exec: "2027-01-02",
+				vaultline_torchwall_hmg: "2027-01-02",
+				veilcore_breach_cannon: "2027-01-02",
+				vexmod_ghostline_v2: "2027-01-02",
+				vexmod_linecutter_mk4: "2027-01-02",
+				vexmod_whisper_mk2: "2027-01-02",
+				volkov_f74_drumfire: "2027-01-02",
+				volkov_reaver_22: "2027-01-02"
+			},
+			explosives: { flashbang_grenade: "2027-01-02" }
 		},
 		weaponSetup: {
 			arc_disruptor_rifle: "brace",
@@ -526,7 +559,9 @@
 			find: (a) => (DATA.mergedGearSections || []).flatMap((s) => [...new Set(Object.keys(a).map((n) => (n.match(new RegExp(`^repeating_${s}manual_([^_]+)_`)) || [])[1]).filter(Boolean))]
 				.map((id) => a[`repeating_${s}manual_${id}_${s}_name_mdr`] || `${s} row`)) },
 		{ id: "weapon_revisions", group: "convert", label: "Weapon not opened since its Impale box or a rules update reached it (initWeaponComputedAttrs, initWeapon1ModButtons)",
-			find: (a) => weaponRows(a).filter((row) => ((DATA.weaponRevisions.latest || {})[row.key] || DATA.weaponRevisions.base) > row.rev).map((row) => row.key) },
+			find: (a) => weaponRows(a).filter((row) => ((DATA.weaponRevisions.latest || {})[row.key] || DATA.weaponRevisions.base) > row.rev).map((row) => row.key)
+				.concat(Object.keys(a).filter((n) => /^repeating_grenadesmdr_[^_]+_grenade_preset_mdr$/.test(n)
+					&& ((DATA.weaponRevisions.explosives || {})[a[n]] || "") > (a[n.replace(/_preset_mdr$/, "_rev_mdr")] || "")).map((n) => a[n])) },
 		{ id: "cyber_revisions", group: "convert", label: "Cyberware a rules update changed, not yet updated and logged (the cyberware init functions)",
 			find: (a) => cyberRows(a).filter((row) => (row.sec.latest[row.key] || "") > row.rev).map((row) => row.key) },
 		{ id: "cyber_moved", group: "convert", label: "Cyberware a rules update moved to another section, not yet moved (moveCyberRow)",

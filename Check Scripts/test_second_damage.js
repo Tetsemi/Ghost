@@ -58,18 +58,19 @@ eq("M1 the manual row does not declare a hidden twin of the visible damage2 inpu
 
 const templates = [...html.matchAll(/<rolltemplate class="(sheet-rolltemplate-[a-z0-9-]+)">([\s\S]*?)<\/rolltemplate>/g)];
 const withD2 = templates.filter((m) => /damage2/.test(m[2])).map((m) => m[1]);
-eq("M3 only the Strain card and the noimpale attack card print the second damage (Strain card added 2026-12-13, see test_uncontested_damage.js)", withD2, ["sheet-rolltemplate-coc-dice-roll", "sheet-rolltemplate-coc-attack-1-noimpale"]);
-{
-  const body = (templates.find((m) => m[1] === "sheet-rolltemplate-coc-attack-1-noimpale") || [])[2] || "";
+eq("M3 only the Strain card and the two attack cards print the second damage (Strain card added 2026-12-13, see test_uncontested_damage.js; the impale card 2027-01-02, Todo 56)", withD2, ["sheet-rolltemplate-coc-dice-roll", "sheet-rolltemplate-coc-attack-1-impale", "sheet-rolltemplate-coc-attack-1-noimpale"]);
+/* the impale card shows the rolled damage and the maximum on a critical, so its plain row is in all three cases */
+[["noimpale", 1], ["impale", 3]].forEach(([card, plain]) => {
+  const body = (templates.find((m) => m[1] === `sheet-rolltemplate-coc-attack-1-${card}`) || [])[2] || "";
   eq("M3 one 'not 0' wrapper, opened and closed", [(body.match(/\{\{#\^rollTotal\(\) damage2 0\}\}/g) || []).length, (body.match(/\{\{\/\^rollTotal\(\) damage2 0\}\}/g) || []).length], [1, 1]);
   const w = body.match(/\{\{#\^rollTotal\(\) damage2 0\}\}([\s\S]*?)\{\{\/\^rollTotal\(\) damage2 0\}\}/);
   const inner = w ? w[1] : "";
   ["rollGreater() roll1 extreme", "rollTotal() roll1 1", "rollBetween() roll1 2 extreme"].forEach((c) =>
     eq(`M3 the wrapper holds the "${c}" case, balanced`, [(inner.match(new RegExp(`\\{\\{#${c.replace(/[()]/g, "\\$&")}\\}\\}`, "g")) || []).length, (inner.match(new RegExp(`\\{\\{/${c.replace(/[()]/g, "\\$&")}\\}\\}`, "g")) || []).length], [1, 1]));
-  eq("M3 the plain damage row uses {{damage2}} and the two max rows use {{extremedamage2}}", [(inner.match(/\{\{damage2\}\}/g) || []).length, (inner.match(/\{\{extremedamage2\}\}/g) || []).length], [1, 2]);
-  eq("M3 each of the three rows carries the label", (inner.match(/\{\{damage2label\}\}/g) || []).length, 3);
+  eq("M3 the plain damage row uses {{damage2}} and the two max rows use {{extremedamage2}}", [(inner.match(/\{\{damage2\}\}/g) || []).length, (inner.match(/\{\{extremedamage2\}\}/g) || []).length], [plain, 2]);
+  eq("M3 each row carries the label", (inner.match(/\{\{damage2label\}\}/g) || []).length, plain + 2);
   eq("M3 the first damage row is still there, once, and is not inside the second-damage wrapper", [(body.match(/\{\{damage\}\}/g) || []).length, /\{\{damage\}\}/.test(inner)], [1, false]);
-}
+});
 
 /* ── T. translation ───────────────────────────────────────────────────── */
 ["spell_damage2-u", "spell_damage2_short-u", "spell_damage2_type-u"].forEach((k) => check(`T1 ${k} exists and is not empty`, typeof TRANS[k] === "string" && TRANS[k].length > 0));

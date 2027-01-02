@@ -17,7 +17,7 @@ MUTANTS = [
 	("the bubble shows the weapon's name again", H, '	const effectFull = data ? tr("vweapon_details-u")', '	const effectFull = data ? tr(data.name_key) : " "; const unusedDetails = data ? tr("vweapon_details-u")', "V6"),
 	("the mount as a raw key again", H, 'data ? keyLabel("mount", data.mount)  ', 'data ? data.mount.replace(/_/g, " ")', "V5"),
 	("the traits as raw keys again", H, 'data ? (traitsDisplayStr(data.traits) || " ")', 'data ? data.traits.join(", ")', "V5"),
-	("a trait without a label", H, '	automated: "Automated",\n', '', "V3"),
+	("a trait without a label", H, '	automated: "Automated", barrel_overheat', '	barrel_overheat', "V3"),
 	("a mount label missing", J, '	"vweapon_mount_turret-u": "Turret",', '', "V4"),
 	("the targets back in the Traits bubble only", H, '[prefix + "vweapon_target_full_mdr"]:     data ? tr("vweapon_targets_full-u")', '[prefix + "vweapon_target_full_mdr"]:     data ? tr("vweapon_mount_any-u")', "V7"),
 	("the Target cell a plain span again", H, '											<div class="sheet-tooltip-bubble"><span name="attr_vweapon_target_full_mdr"></span></div>\n', '', "V8"),

@@ -709,7 +709,12 @@ def main():
             fail("W6", f"{name}: multiple ap_* traits {ap_traits}")
         if ap_traits and ap_field is None:
             fail("W6", f"{name}: carries trait '{ap_traits[0]}' but declares no `ap` field")
-        if ap_field is not None and not ap_traits:
+        # A conditional AP may sit under a trait the book names otherwise (Armor Defeat, Todo 56): its condition_key is then the trait.
+        cond_key = re.search(r'condition_key:\s*"([^"]+)"', body)
+        named_cond = bool(cond_key and cond_key.group(1) in traits and str(ap_field).strip() == "0")
+        if cond is not None and not named_cond:
+            fail("W8", f"{name}: ap_conditional must name one of the weapon's traits as its condition_key and declare ap: 0")
+        if ap_field is not None and not ap_traits and not named_cond:
             fail("W7", f"{name}: declares ap={ap_field} but carries no ap_* trait to display it")
         if ap_traits:
             t = ap_traits[0]

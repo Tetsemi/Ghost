@@ -131,6 +131,9 @@ modes, all found in `explosivesDataMap` on 2026-08-06:
 - `damage`, `num_dice`, `dice_size` and `damage_bonus` hold one base copy. The roll buttons multiply the number of dice and the fixed bonus by the mode (x2 Burst, x3 Full Auto), so a book table's final BF or FA total is never stored: the MG-7 is 1d10, not 2d10. The Damage Bonus is added once.
 - `impaling` is on every weapon. An Impaling critical adds the base maximum once whatever the mode; a Non-Impaling one maximizes every copy. Picking a weapon sets the Impale box and `attack_mode_toggle` from it; the player may change the box. Shotguns, blunt and improvised weapons, rockets, plasma, fragments and the Hush pair do not impale (Q46 asks the author about the entries the book leaves open).
 - `revisions` works as on gear, but a weapon row is not re-applied on open, since a fresh pick clears its mods, ammo and capacity. `weaponRevisionUpdates` writes only the fields a newer revision names, over a typed value (Kameron, 2027-01-01). **Revising a new field needs an entry in `weaponRevisionWriters` and `weaponRevisionFields`**; `test_weapon_damage.js` R3 fails without one. Write no apostrophe in a comment inside a DataMap: `difftest_modbuttons.js` reads it as an open string. Two revisions on the same day need different dates to both be logged, so add a letter to the second (`2027-01-01b`).
+- `damage_versus: { damage, label_key }` (the Veilcore's 5d10 against stationary objects) and `card_note_key` (a rule the player needs at the roll) reach the chat card through `weaponCardExtra`, which writes whole roll template properties into one attr (`weapon_card_extra_mdr`, `weapon1_mdr_card_extra`) at the end of the preset rows' roll strings: the second damage uses the spells' `damage2` rows, now on the impale card too, and the note is the `weaponnote` row. Damage that depends on the target is an extra row, never a button (Kameron, 2027-01-01). Keep `{`, `}` and `|` out of the note's text.
+- `mr: null` is a weapon with no Malfunction Range and shows "—"; `[0, 0]` is the book's 00.
+- The advanced panel's Price (`weapon_price_mdr`, `weapon1_mdr_price`) is refreshed on every open; a manual row types its own.
 
 ### `weaponDataMap` — AP fields
 
@@ -143,14 +146,16 @@ Conditional AP declares the magnitude without claiming it unconditionally:
 
 ```javascript
 ap: 0,
-ap_conditional: { value: 2, condition_key: "ap_2_heavy_targets" },
-traits: ["tripod_required", "suppression", "ap_2_heavy_targets"],
+ap_conditional: { value: 2, condition_key: "armor_defeat" },
+traits: ["tripod_required", "suppression", "armor_defeat"],
 ```
 
 All four `ap_total` derivations read `entry.ap`. Zero `/^ap_` regex derivations
 remain. `W6`/`W7`/`W8` enforce: an `ap_*` trait requires a matching `ap` field
 and the two must agree; an `ap` field requires a trait to display it; a trait
-not of the form `ap_<n>` must declare `ap_conditional` with `ap: 0`.
+not of the form `ap_<n>` must declare `ap_conditional` with `ap: 0`, and the
+`condition_key` must be one of the weapon's traits, whatever the book calls it
+(Armor Defeat, 2027-01-02).
 
 ### `ammoDataMap`
 

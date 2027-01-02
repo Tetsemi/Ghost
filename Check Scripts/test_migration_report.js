@@ -117,6 +117,7 @@ const oldChar = { id: "c2", name: "Bram Old", attrs: {
 	"repeating_ledger_-lg1_ledger_choice": D.retiredLedgerChoices[0],
 	[`${gearSec.repeating}_-gr0_${gearSec.preset}`]: gearChanged, [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: gearSec.retired[0],
 	[`${moveSec.repeating}_-gm1_${moveSec.preset}`]: moveSec.keys[0],
+	[`repeating_${D.mergedGearSections[0]}manual_-gt1_${D.mergedGearSections[0]}_name_mdr`]: "A typed radio",	/* Todo 57 */
 	strain_meter_1: "1",
 	"repeating_neuralware_-cn1_neu_preset": cyChanged, cyberoptics_mod1_preset: cyOptRetired, "repeating_internal_-ci1_int_preset": cyMoved,
 } };
@@ -129,6 +130,7 @@ const openedChar = { id: "c3", name: "Cass Opened", attrs: { ...oldChar.attrs, [
 	[`${gearSec.repeating}_-gr0_${gearKey}_rev`]: gearSec.latest[gearChanged], [`${gearSec.repeating}_-gr1_${gearSec.preset}`]: "",
 	[`${moveSec.repeating}_-gm1_${moveSec.preset}`]: "", strain_dose_count: "1",
 	"repeating_neuralware_-cn1_neu_rev": cyRev.latest[cyChanged], cyberoptics_mod1_preset: "", "repeating_internal_-ci1_int_preset": "" } };
+Object.keys(openedChar.attrs).filter((n) => /^repeating_[a-z]+manual_-gt1_/.test(n)).forEach((n) => { delete openedChar.attrs[n]; });	/* the moved typed row */
 world.characters.push(newChar, oldChar, openedChar);
 
 /* F: the findings */
@@ -138,7 +140,7 @@ ok(repNew.findings.length === 0, `F1 a new character holds nothing, but the repo
 const repOld = api.analyseCharacter(oldChar.name, oldChar.attrs);
 const wantOld = [...(D.stamps || []).map((s) => `stamp:${s.attr}`), "renamed_ancestry_talents", "tranq_category", "fixed_gear_rows", "talent_skill_refund", "background_xp",
 	"xp_credits_sync", "retired_career_skills", "retired_background_skills", "setup_rule", "safehouse_streets", "retired_career_talents", "retired_ancestry_talents",
-	"retired_ammo_keys", "retired_vehicle_mods", "retired_ledger_rows", "gear_revisions", "retired_gear", "gear_moved", "strain_dose_count", "cyber_revisions", "retired_cyber", "cyber_moved", "major_wound_protection"].sort();
+	"retired_ammo_keys", "retired_vehicle_mods", "retired_ledger_rows", "gear_revisions", "retired_gear", "gear_moved", "merged_manual_rows", "strain_dose_count", "cyber_revisions", "retired_cyber", "cyber_moved", "major_wound_protection"].sort();
 ok(JSON.stringify(ids(repOld)) === JSON.stringify(wantOld), `F2 an older character's findings are ${ids(repOld).join(", ")}; want ${wantOld.join(", ")}`);
 ok(repOld.build === "2026-11-02" && repOld.counts.rules === (D.stamps || []).length, `F2 the older character's build and rules count are ${repOld.build} and ${repOld.counts.rules}`);
 const setupFinding = repOld.findings.find((f) => f.id === "setup_rule");

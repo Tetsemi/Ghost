@@ -25,6 +25,16 @@ MUTANTS = [
 	("House Attire's change is not recorded", H, '\t\trevisions: [ { date: "2027-01-01", from: { effect_short_key: "clothing_house_courtier_attire_short_before-u" } } ],\n', '', 'L1'),
 	('the old summary is lost', J, '"clothing_house_courtier_attire_short_before-u": "Bonus die on Deception and Persuade in House circles."', '"clothing_house_courtier_attire_short_before-u": "Fits functions of one Magi House."', 'L2'),
 	('the OmniDeck row has no revision date', H, '<input type="hidden" name="attr_omnideck_rev" value=""/>', '', 'M1'),
+	('the Signal Jammer is Permit', H, '\t\tcost:             3500,\n\t\trarity:           "restricted",', '\t\tcost:             3500,\n\t\trarity:           "permit",', 'A1'),
+	('the gel keeps its bonus unlogged', H, '\t\trevisions: [ { date: "2027-01-01", from: { effect_short_key: "gear_facial_sculptor_gel_short_before-u" } } ],\n', '', 'G9'),
+	('a comms item moves nowhere', H, 'moved_to: { section: "surveillance", key: "signaltac_whispercom" }', 'moved_to: { section: "surveillance", key: "whispercom" }', 'G2'),
+	('typed prices are not carried', H, '"qty", "price_mdr", "effect_mdr"];', '"qty", "effect_mdr"];', 'G6'),
+	('a blank typed row is copied', H, 'if (!held.some((f) => v[old(id, f)] !== blank[f])) return;', '', 'G6'),
+	('the old typed rows stay', H, 'ids.forEach((id) => removeRepeatingRow(`repeating_${from}manual_${id}`));', '', 'G8'),
+	('a fixed row strands in a merged section', H, 'if (sec.map[m.preset] && sec.map[m.preset].moved_to) logRows.push(...moveGearRow(section, m.id, m.preset, attrs));\n\t\t\t\t\t\telse applyGearPreset', 'applyGearPreset', 'G12'),
+	('the typed rows are never moved', H, '\t\t\tmigrateMergedManualRows();', '\t\t\t', 'G11'),
+	('the merged sections lose a field', H, '<input type="hidden" name="attr_comms_price_mdr" value=""/>', '', 'M3'),
+	('the merged block shows', C, '.sheet-merged-gear-sections { display: none; }', '.sheet-merged-gear-sections { display: block; }', 'M5'),
 ]
 bad = 0
 for name, f, old, new, want in MUTANTS:

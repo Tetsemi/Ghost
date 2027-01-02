@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* measure_effect_summaries.js — every Gear Effect cell's summary fits its cell (Todo 193, 2027-01-01).
  *
- * Not part of the gate: it needs puppeteer and Chrome. For each of the 15 Gear sections whose rows show an Effect cell, renders one
+ * Not part of the gate: it needs puppeteer and Chrome. For each of the 14 Gear sections whose rows show an Effect cell, renders one
  * repeating row per DataMap entry in headless Chrome at Roll20's base text size, writes the entry's summary (effect_short_key) into the
  * cell, and reports each one wider than the cell, where the ellipsis would hide it. test_ui_standards.js (E) holds the data and the
  * markup in the gate; this is the check by eye it cannot make.
@@ -21,7 +21,7 @@ const html = fs.readFileSync(htmlPath, "utf8");
 const css = fs.readFileSync(nodePath.join(dir, "ghost_of_arcadia.css"), "utf8");
 const TR = JSON.parse(fs.readFileSync(nodePath.join(dir, "translation.json"), "utf8"));
 const { SHEET_BASE_CSS } = require(nodePath.join(__dirname, "roll20_base.js"));
-const SECTIONS = [ "arcanesupply", "bots", "bypass", "clothing", "comms", "disguise", "drones", "entertainment", "medtech", "omnidevice", "pharma", "strain", "surveillance", "survival", "utility" ];
+const SECTIONS = [ "arcanesupply", "bots", "bypass", "clothing", "drones", "entertainment", "medtech", "omnidevice", "pharma", "strain", "surveillance", "survival", "tools", "utility" ];
 
 const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
 Object.assign(globalThis, { on() {}, getAttrs: (k, cb) => cb({}), setAttrs: () => {}, getSectionIDs: (s, cb) => cb([]), getTranslationByKey: (k) => TR[k] });

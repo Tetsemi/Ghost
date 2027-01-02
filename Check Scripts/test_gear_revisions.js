@@ -154,7 +154,7 @@ const lines = (rev) => W.gearRevisionLogRows("armor", fake, rev).map((r) => r.de
 eq("L7 two pending revisions: 900 → 1,000, then 1,000 → 1,500", lines(""), [ `${TRANS["gear_price-u"]} 900 → 1,000`, `${TRANS["gear_price-u"]} 1,000 → 1,500` ]);
 eq("L8 a row already told about the first gets only the second", lines("2026-12-30"), [ `${TRANS["gear_price-u"]} 1,000 → 1,500` ]);
 eq("L9 a row told about both gets nothing", lines("2027-02-01"), []);
-check("L10 initGearPresets logs with always (a rules update, not a player choice)", /logChange\(logRows, \{ always: true \}\)/.test(worker.slice(worker.indexOf("const initGearPresets"), worker.indexOf("const registerGearPresetWatchers"))));
+check("L10 initGearPresets logs with always (a rules update, not a player choice)", /logChange\(logRows, \{ always: true \}\)/.test(worker.slice(worker.indexOf("const initGearPresets"), worker.indexOf("const gearMovedDetail"))));
 
 /* ── T. the Traits column ─────────────────────────────────────────────── */
 eq("T1 Veil-Shielded and Modular read as the book writes them", W.armorTraitText(AM.veilguard_operative_coat), `${TRANS["armor_trait_modular_1-u"]}, ${TRANS["armor_trait_veil_shielded-u"]}`);

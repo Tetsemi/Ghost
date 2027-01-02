@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Gear tab Price column (Todo 17, ruled 2026-12-18). Every one of the 15 Gear tab sections has a Price column after Qty: a header cell, a read-only
+/* Gear tab Price column (Todo 17, ruled 2026-12-18). Every one of the 14 Gear tab sections has a Price column after Qty: a header cell, a read-only
  * price in each preset and static row (written from the DataMap's cost by gearPriceText through the section's entry in gearPresetSections and applyGearPreset (Todo 108)), and a typed number in each
  * manual row. The column is 64px, taken from Effect, or from Item in MedTech and Strain Compounds, so each section's columns still total 813px.
  * Display only: the price is not connected to the Money Ledger (Todo 33). Executes the apply functions; the layout checks read the markup and CSS.
@@ -18,9 +18,9 @@ const eq = (g, w, what) => { if (JSON.stringify(g) !== JSON.stringify(w)) fails.
 /* section -> [DataMap, has static rows, attr suffix on preset rows]; no section has static rows since Todo 190 (2027-01-01) */
 const SECTIONS = {
 	arcanesupply: ["arcaneSuppliesDataMap", false, ""], bots: ["botsDataMap", false, ""], bypass: ["bypassToolsDataMap", false, ""], clothing: ["clothingDataMap", false, ""],
-	comms: ["commsDataMap", false, ""], disguise: ["disguiseGearDataMap", false, ""], drones: ["dronesDataMap", false, ""], entertainment: ["entertainmentDataMap", false, ""],
+	drones: ["dronesDataMap", false, ""], entertainment: ["entertainmentDataMap", false, ""],
 	medtech: ["medtechDataMap", false, "_mdr"], omnidevice: ["omniDevicesDataMap", false, ""], pharma: ["pharmaceuticalsDataMap", false, "_mdr"],
-	strain: ["strainCompoundsDataMap", false, "_mdr"], surveillance: ["surveillanceDataMap", false, ""], survival: ["survivalGearDataMap", false, ""], utility: ["utilityGearDataMap", false, ""],
+	strain: ["strainCompoundsDataMap", false, "_mdr"], surveillance: ["surveillanceDataMap", false, ""], survival: ["survivalGearDataMap", false, ""], tools: ["professionalToolsDataMap", false, ""], utility: ["utilityGearDataMap", false, ""],
 };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
@@ -84,4 +84,4 @@ for (const [sec, [map, , suffix]] of Object.entries(SECTIONS)) {
 eq([m.gearPriceText({ cost: 1500 }), m.gearPriceText({ cost: 0 }), m.gearPriceText({ cost_min: 2000, cost_max: 10000 }), m.gearPriceText(null), m.gearPriceText({})], ["1,500", "0", "2,000-10,000", " ", " "], "gearPriceText");
 
 if (fails.length) { say(`FAIL — ${fails.length}:`); fails.slice(0, 40).forEach((f) => say("   " + f)); process.exit(1); }
-say("PASS — all 15 Gear sections have a 64px Price column after Qty, totals unchanged at 813px, and applyGearPreset writes the DataMap cost for each");
+say("PASS — all 14 Gear sections have a 64px Price column after Qty, totals unchanged at 813px, and applyGearPreset writes the DataMap cost for each");

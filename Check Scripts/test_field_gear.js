@@ -1,10 +1,14 @@
 #!/usr/bin/env node
-/* test_field_gear.js — the Volume II clothing, Omni, OmniDeck and arcane supply catalogs (Todo 57, 2027-01-01).
+/* test_field_gear.js — the Volume II field gear catalogs: clothing, Omnis, OmniDecks, arcane supplies, security, communications and
+ * professional tools (Todo 57, 2027-01-01).
  *
  * Kameron ruled 2027-01-01: a preset Volume II does not print stays pickable until the author answers Q33 (Todo 83), flagged `legacy: true`
  * and listed in its own group, "Not in Volume II", after the book's items. Executes the whole worker under stub Roll20 globals.
  *
- *   A  catalog   clothingDataMap, omniDevicesDataMap, omnidecksDataMap and arcaneSuppliesDataMap hold the book's items at its price and
+ * Disguise & Identity Gear merged into Security & Infiltration (bypass) and Communications & Signal into Surveillance, as the book lists
+ * them, with owners' preset and typed rows; the restraints moved there from General Utility Gear (Kameron, same day).
+ *
+ *   A  catalog   each section's DataMap holds the book's items at its price and
  *                rarity (profiles, deck statistics, uses), citing Volume II; every other preset is legacy, is on the list sent to the author
  *                (Documentation/GoA_Legacy_Presets.json) at the price it has there, and is not retired
  *   P  pickers   each preset select lists every key once, in three groups, each sorted by label: the book's items, legacy ones after the
@@ -13,7 +17,11 @@
  *                Moved line; the next open moves and logs nothing
  *   L  log       a changed price, effect summary (old to new) and uses are each named in one Updated line; a legacy row is not logged and
  *                keeps its effect; a fresh pick logs nothing
- *   M  markup    each preset row of the four sections holds its hidden revision date
+ *   G  merge     the two merged sections' preset rows move to the section the book lists them in, with their changed effect logged; every
+ *                typed row moves with every field and one Moved line, a blank one is only removed; a fixed row from before Todo 190 goes
+ *                straight to its new section; the next open does nothing
+ *   M  markup    each preset row holds its hidden revision date; the merged sections keep only hidden fieldsets holding every field the
+ *                moves read, in a block CSS hides; the headings read as the book's lists
  *
  * Usage: node test_field_gear.js ghost_of_arcadia.html
  */
@@ -43,10 +51,10 @@ Object.assign(globalThis, { on, getAttrs, setAttrs, getSectionIDs, removeRepeati
 let W;
 try {
 	CAPTURE = HANDLERS;
-	W = new Function(worker + "\nreturn { clothingDataMap, omniDevicesDataMap, omnidecksDataMap, arcaneSuppliesDataMap, utilityGearDataMap, initGearPresets, applyGearPreset };")();
+	W = new Function(worker + "\nreturn { clothingDataMap, omniDevicesDataMap, omnidecksDataMap, arcaneSuppliesDataMap, utilityGearDataMap, bypassToolsDataMap, surveillanceDataMap, professionalToolsDataMap, disguiseGearDataMap, commsDataMap, MERGED_GEAR_SECTIONS, MANUAL_GEAR_FIELDS, initGearPresets, applyGearPreset, migrateMergedManualRows, migrateFixedGearRows };")();
 } catch (e) { say(`FAIL — worker threw at load: ${e.message}`); process.exit(1); }
 CAPTURE = null;
-const MAPS = { clothing: W.clothingDataMap, omnidevice: W.omniDevicesDataMap, omnideck: W.omnidecksDataMap, arcanesupply: W.arcaneSuppliesDataMap, utility: W.utilityGearDataMap };
+const MAPS = { clothing: W.clothingDataMap, omnidevice: W.omniDevicesDataMap, omnideck: W.omnidecksDataMap, arcanesupply: W.arcaneSuppliesDataMap, utility: W.utilityGearDataMap, bypass: W.bypassToolsDataMap, surveillance: W.surveillanceDataMap, tools: W.professionalToolsDataMap };
 
 /* ── A. the catalogs ──────────────────────────────────────────────────── */
 /* Volume II: Field Reference, Chapter 11. Clothing [cost, rarity] (Common unless sourced specially) */
@@ -67,13 +75,31 @@ const ARCANE = {
 	veil_exposure_badge: [ 150, "common", 1 ], ritual_supply_pack: [ 300, "common", 3 ], null_seal_flask: [ 400, "common", 2 ], veil_survey_meter: [ 600, "common", null ],
 	veil_containment_vessel: [ 800, "permit", null ], veil_echo_dampener: [ 2000, "permit", null ], veil_sight_goggles: [ 15000, "restricted", null ],
 };
-const FIELDS = { clothing: [], omnidevice: [ "profiles" ], omnideck: [ "stability", "program_slots", "mod_slots" ], arcanesupply: [ "uses" ] };
-const BOOK = { clothing: CLOTHING, omnidevice: OMNI, omnideck: DECK, arcanesupply: ARCANE };
+/* Security & Infiltration Gear Catalog [cost, rarity] */
+const SECURITY = {
+	polymer_restraints: [ 25, "common" ], security_cuffs: [ 150, "common" ], precision_lockpick_set: [ 200, "common" ], door_override_spike: [ 500, "permit" ], maglock_service_rig: [ 1000, "permit" ],
+	facial_sculptor_gel: [ 1200, "permit" ], credential_cloner: [ 1500, "restricted" ], ward_survey_probe: [ 2000, "permit" ], thermal_breaching_cutter: [ 2500, "permit" ],
+	biometric_counterfeit_kit: [ 3000, "restricted" ], identity_chip_spoofer: [ 3500, "restricted" ], arcane_suppression_restraints: [ 5000, "restricted" ], deep_cover_identity: [ 8000, "illegal" ],
+};
+/* Communications, Surveillance & Sensors Catalog [cost, rarity] */
+const COMMS = {
+	fiber_optic_inspection_probe: [ 150, "common" ], audio_bug: [ 200, "common" ], tracking_tag: [ 200, "common" ], adhesive_microcamera: [ 250, "common" ], motion_sensor: [ 300, "common" ],
+	secure_team_transceiver: [ 600, "common" ], signal_sweep_scanner: [ 800, "permit" ], directional_microphone: [ 900, "permit" ], signal_repeater: [ 1000, "common" ],
+	long_range_burst_transmitter: [ 1500, "permit" ], multispectrum_optics: [ 1800, "permit" ], privacy_field_generator: [ 2500, "permit" ], signal_jammer: [ 3500, "restricted" ],
+};
+/* Professional & Technical Tools Catalog [cost, rarity, equipment bonus] */
+const TOOLS = { cosmetic_disguise_kit: [ 300, "common", 10 ], field_repair_kit: [ 500, "common", 10 ], forensic_field_kit: [ 750, "common", 10 ], arcanotech_service_kit: [ 1500, "permit", undefined ], portable_workshop: [ 4000, "common", 20 ] };
+const FIELDS = { bypass: [], surveillance: [], tools: [ "skill_bonus_pct" ], clothing: [], omnidevice: [ "profiles" ], omnideck: [ "stability", "program_slots", "mod_slots" ], arcanesupply: [ "uses" ] };
+const BOOK = { clothing: CLOTHING, omnidevice: OMNI, omnideck: DECK, arcanesupply: ARCANE, bypass: SECURITY, surveillance: COMMS, tools: TOOLS };
 /* The list sent to the author for Q33: key to its price there */
 const legacyList = {};
 const listPath = nodePath.join(__dirname, "..", "Documentation", "GoA_Legacy_Presets.json");
 Object.values(JSON.parse(fs.readFileSync(listPath, "utf8")).presets).flat().forEach((r) => { legacyList[`${r.datamap}.${r.key}`] = Number(String(r.cost).replace(/[^0-9]/g, "")); });
-const MAP_NAME = { clothing: "clothingDataMap", omnidevice: "omniDevicesDataMap", omnideck: "omnidecksDataMap", arcanesupply: "arcaneSuppliesDataMap" };
+/* the list names the map each preset was in on 2026-12-26; these are the maps whose presets each section now holds */
+const MAP_NAME = { clothing: [ "clothingDataMap" ], omnidevice: [ "omniDevicesDataMap" ], omnideck: [ "omnidecksDataMap" ], arcanesupply: [ "arcaneSuppliesDataMap" ], tools: [ "professionalToolsDataMap" ],
+	bypass: [ "bypassToolsDataMap", "disguiseGearDataMap" ], surveillance: [ "surveillanceDataMap", "commsDataMap" ] };
+const MOVED_IN = { bypass: [ "utilityGearDataMap.standard_restraint_kit", "utilityGearDataMap.veil_binders" ] };
+const listedFor = (sec) => Object.keys(legacyList).filter((x) => MAP_NAME[sec].includes(x.split(".")[0]) || (MOVED_IN[sec] || []).includes(x));
 Object.entries(BOOK).forEach(([ sec, book ]) => {
 	const map = MAPS[sec];
 	Object.keys(book).forEach((k) => {
@@ -84,8 +110,8 @@ Object.entries(BOOK).forEach(([ sec, book ]) => {
 	});
 	const rest = Object.keys(map).filter((k) => !book[k]);
 	rest.forEach((k) => check(`A4 ${sec}.${k} is legacy, not retired, and on the author's list at its price`,
-		map[k].legacy === true && !map[k].retired && legacyList[`${MAP_NAME[sec]}.${k}`] === map[k].cost, String(legacyList[`${MAP_NAME[sec]}.${k}`])));
-	const listed = Object.keys(legacyList).filter((x) => x.startsWith(MAP_NAME[sec] + ".")).map((x) => x.split(".")[1]).sort();
+		map[k].legacy === true && !map[k].retired && listedFor(sec).some((x) => x.split(".")[1] === k && legacyList[x] === map[k].cost)));
+	const listed = listedFor(sec).map((x) => x.split(".")[1]).sort();
 	eq(`A5 ${sec} keeps every preset on the author's list`, rest.sort(), listed);
 });
 eq("A6 the goggles' old entry moves to Arcane Supplies", [ MAPS.utility.veil_sight_goggles.retired, MAPS.utility.veil_sight_goggles.moved_to ], [ true, { section: "arcanesupply", key: "veil_sight_goggles" } ]);
@@ -146,8 +172,62 @@ W.applyGearPreset("clothing", "repeating_clothinggear_-n1_", "dreamline_formal_a
 W.initGearPresets();
 eq("L4 a fresh pick logs nothing", logRows().length, 0);
 
+/* ── G. the merged sections ───────────────────────────────────────────── */
+eq("G1 what merged into what", W.MERGED_GEAR_SECTIONS, { comms: "surveillance", disguise: "bypass" });
+[ [ "disguise", W.disguiseGearDataMap ], [ "comms", W.commsDataMap ] ].forEach(([ sec, map ]) => Object.keys(map).forEach((k) => {
+	const to = map[k].moved_to || {};
+	check(`G2 ${sec}.${k} is retired and moves to a current entry`, map[k].retired === true && MAPS[to.section] && MAPS[to.section][to.key] && !MAPS[to.section][to.key].retired);
+}));
+const movedLine = (name, from, to) => [ T("changelog_change_moved-u"), name, T("changelog_detail_gear_moved-u").replace("{from}", T(from)).replace("{to}", T(to)) ];
+STORE = {
+	"repeating_disguisegear_-d1_disguise_preset": "facial_sculptor_gel", "repeating_disguisegear_-d1_disguise_qty": "3", "repeating_disguisegear_-d1_disguise_equipped_checkbox": "on",
+	"repeating_disguisegear_-d2_disguise_preset": "cosmetic_disguise_kit",
+	"repeating_commsgear_-c1_comms_preset": "signaltac_whispercom", "repeating_commsgear_-c1_comms_qty": "4",
+	"repeating_utilitygear_-u1_utility_preset": "veil_binders",
+	"repeating_disguisemanual_-m1_disguise_name_mdr": "Mask of Nobody", "repeating_disguisemanual_-m1_disguise_rarity_mdr": "I", "repeating_disguisemanual_-m1_disguise_equipped_checkbox": "on",
+	"repeating_disguisemanual_-m1_disguise_qty": "2", "repeating_disguisemanual_-m1_disguise_price_mdr": "950", "repeating_disguisemanual_-m1_disguise_effect_mdr": "Looks like nobody",
+	"repeating_disguisemanual_-m2_disguise_rarity_mdr": "C", "repeating_disguisemanual_-m2_disguise_qty": "1",
+	"repeating_commsmanual_-m3_comms_effect_mdr": "Hums",
+	comms1_preset: "echolock_comms_encoder", comms1_qty: "5",
+};
+W.migrateFixedGearRows(); W.initGearPresets(); W.migrateMergedManualRows();
+const held = (sec) => rowIds(`repeating_${sec}gear`).map((id) => [ STORE[`repeating_${sec}gear_${id}_${sec}_preset`], STORE[`repeating_${sec}gear_${id}_${sec}_qty`] || "", STORE[`repeating_${sec}gear_${id}_${sec}_equipped_checkbox`] || "" ]).sort();
+eq("G3 the security rows", held("bypass"), [ [ "facial_sculptor_gel", "3", "on" ], [ "veil_binders", "", "" ] ]);
+eq("G4 the tools row", held("tools"), [ [ "cosmetic_disguise_kit", "", "" ] ]);
+eq("G5 the communications rows, the old fixed row's included", held("surveillance"), [ [ "echolock_comms_encoder", "5", "" ], [ "signaltac_whispercom", "4", "" ] ]);
+const typed = (sec) => rowIds(`repeating_${sec}manual`).map((id) => W.MANUAL_GEAR_FIELDS.map((f) => STORE[`repeating_${sec}manual_${id}_${sec}_${f}`] || ""));
+eq("G6 a typed row keeps every field; a blank one is not copied", typed("bypass"), [ [ "Mask of Nobody", "I", "on", "2", "950", "Looks like nobody" ] ]);
+eq("G7 a typed row with no name still moves", typed("surveillance"), [ [ "", "", "", "", "", "Hums" ] ]);
+eq("G8 nothing is left in the merged sections", [ "commsgear", "commsmanual", "disguisegear", "disguisemanual", "utilitygear" ].flatMap((s) => rowIds(`repeating_${s}`)), []);
+eq("G9 the Change Log: one Moved line each, and the gel's changed effect", logRows().sort(), [
+	movedLine(T("gear_facial_sculptor_gel-u"), "disguise_gear-u", "bypass_tools-u"), movedLine("Disguise Kit", "disguise_gear-u", "professional_tools-u"),
+	movedLine(T("gear_signaltac_whispercom-u"), "comms_signal-u", "surveillance_equipment-u"), movedLine(T("gear_echolock_comms_encoder-u"), "comms_signal-u", "surveillance_equipment-u"),
+	movedLine(T("gear_veil_binders-u"), "general_utility_gear-u", "bypass_tools-u"), movedLine("Mask of Nobody", "disguise_gear-u", "bypass_tools-u"),
+	movedLine(T("changelog_item_unnamed-u"), "comms_signal-u", "surveillance_equipment-u"),
+	[ upd, T("gear_facial_sculptor_gel-u"), eff("gear_facial_sculptor_gel_short_before-u", "gear_facial_sculptor_gel_short-u") ],
+].sort());
+const before = JSON.stringify(STORE);
+W.migrateFixedGearRows(); W.initGearPresets(); W.migrateMergedManualRows();
+eq("G10 the next open changes nothing", JSON.stringify(STORE) === before, true);
+/* Roll20 answers initGearPresets with the rows that existed before migrateFixedGearRows wrote, so the move cannot be left to it: the new row would sit unseen until the next open */
+STORE = { disguise1_preset: "facial_sculptor_gel", disguise1_qty: "2" };
+W.migrateFixedGearRows();
+eq("G12 an old fixed row goes straight to its new section", [ held("bypass"), rowIds("repeating_disguisegear") ], [ [ [ "facial_sculptor_gel", "2", "" ] ], [] ]);
+const openSrc = worker.slice(worker.indexOf("const afterAllSets"));
+check("G11 the open path moves the typed rows after the presets", openSrc.indexOf("initGearPresets();") > 0 && openSrc.indexOf("migrateMergedManualRows();") > openSrc.indexOf("initGearPresets();"));
+
 /* ── M. markup ────────────────────────────────────────────────────────── */
+const mergedBlock = (markup.match(/<div class="sheet-merged-gear-sections">([\s\S]*?)<\/div>/) || [])[1] || "";
+Object.keys(W.MERGED_GEAR_SECTIONS).forEach((sec) => {
+	const fs1 = (s) => (mergedBlock.match(new RegExp(`<fieldset class="repeating_${sec}${s}">([\\s\\S]*?)</fieldset>`)) || [])[1] || "";
+	[ "preset", "rev", "qty", "equipped_checkbox" ].forEach((f) => check(`M2 the hidden ${sec} preset rows hold ${f}`, fs1("gear").includes(`type="hidden" name="attr_${sec}_${f}"`)));
+	W.MANUAL_GEAR_FIELDS.forEach((f) => check(`M3 the hidden ${sec} typed rows hold ${f}`, fs1("manual").includes(`type="hidden" name="attr_${sec}_${f}"`)));
+	check(`M4 ${sec} has no other markup`, (markup.match(new RegExp(`repeating_${sec}(gear|manual)"`, "g")) || []).length === 2 && !markup.includes(`gear_${sec}_collapse`));
+});
+const css = fs.readFileSync(nodePath.join(nodePath.dirname(htmlPath), "ghost_of_arcadia.css"), "utf8").replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+check("M5 CSS hides the merged block", /\.sheet-merged-gear-sections \{ display: none; \}/.test(css));
+eq("M6 the headings", [ T("bypass_tools-u"), T("surveillance_equipment-u"), T("professional_tools-u") ], [ "Security & Infiltration", "Communications, Surveillance & Sensors", "Professional & Technical Tools" ]);
 Object.keys(BOOK).forEach((sec) => check(`M1 the ${sec} row holds its revision date`, new RegExp(`<input type="hidden" name="attr_${sec}_rev" value=""/>\\s*<select name="attr_${sec}_preset"`).test(markup)));
 
 if (fails.length) { say(`FAIL — ${fails.length}:\n   ${fails.join("\n   ")}`); process.exit(1); }
-say("PASS — clothing, Omnis, OmniDecks and arcane supplies follow Volume II; presets the book lacks stay pickable in their own group; the goggles move with their rows");
+say("PASS — seven field gear sections follow Volume II; presets the book lacks stay pickable in their own group; moved and merged sections' rows move once, whole and logged");

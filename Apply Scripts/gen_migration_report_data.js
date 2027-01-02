@@ -34,7 +34,7 @@ const W = new Function(js + `
 	;return { SKILL_POOL_RULES_CURRENT, skillPoolFormulaStamps, RETIRED_CAREER_SKILLS,
 		RETIRED_BACKGROUND_SKILLS, RETIRED_VEHICLE_MODS, RETIRED_LEDGER_CHOICES, retiredWeaponKeyMap, retiredAmmoKeyMap,
 		retiredSpellKeyMap, careerDataMap, ancestryDataMap, weaponDataMap, initNewCharacterSkills, migrateRetiredAncestryTalents,
-		FIXED_GEAR_SECTIONS, FIXED_GEAR_TYPED, fixedGearFields, gearPresetSections, cosmeticwareDataMap, neuralwareDataMap, cyberOpticsDataMap, cyberOpticsModDataMap,
+		FIXED_GEAR_SECTIONS, FIXED_GEAR_TYPED, MERGED_GEAR_SECTIONS, fixedGearFields, gearPresetSections, cosmeticwareDataMap, neuralwareDataMap, cyberOpticsDataMap, cyberOpticsModDataMap,
 		cyberAudioDataMap, cyberAudioModDataMap, internalCyberDataMap, cyberlimbDataMap, cyberlimbModDataMap };`)();
 console.log = quiet;
 
@@ -138,6 +138,7 @@ const data = {
 	cyberRevisions,
 	gearMoves,
 	gearRevisions,
+	mergedGearSections: Object.keys(W.MERGED_GEAR_SECTIONS).sort(),
 	weaponSetup: Object.fromEntries(Object.keys(W.weaponDataMap).sort()
 		.filter((k) => W.weaponDataMap[k].setup && W.weaponDataMap[k].setup !== "none")
 		.map((k) => [k, W.weaponDataMap[k].setup])),

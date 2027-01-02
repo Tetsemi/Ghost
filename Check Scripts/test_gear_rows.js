@@ -46,7 +46,7 @@ rules.forEach((r) => {
 
 /* 3. Every Gear and Vehicles section carries the class the shared rule needs, and every Gear or Vehicles repeating
       section sits inside one. */
-if (sections.length < 18) fails.push(`only ${sections.length} .sheet-gear-collapsible sections found; expected the 15 Gear and 3 Vehicles sections`);
+if (sections.length < 17) fails.push(`only ${sections.length} .sheet-gear-collapsible sections found; expected the 14 Gear and 3 Vehicles sections`);
 const tabBody = (name) => { const a = markup.indexOf(`<div class="sheet-tab-content sheet-${name}">`); const b = markup.indexOf('<div class="sheet-tab-content', a + 10); return a < 0 ? "" : markup.slice(a, b < 0 ? undefined : b); };
 for (const tab of ["gear", "vehicles"]) {
 	const body = tabBody(tab);

@@ -11,7 +11,7 @@ MUTANTS = [
 	("the migration is not called on open", H, '			migrateFixedGearRows();				/* one-time attr migration', '			/* one-time attr migration', "W7"),
 	("the fixed row is not emptied", H, '					setAttrs(clear, { silent: true });\n', '', "X5"),
 	("no shared Qty fallback", H, '						if (f === "qty" && isUnset(val) && !isUnset(v[shared]) && v[shared] !== "1") val = v[shared];\n', '', "X10"),
-	("the moved rows go last", H, 'const order   = moved.map((m) => m.id).concat(ordered, ids.filter((id) => !lower.includes(id.toLowerCase())));', 'const order   = ordered.concat(ids.filter((id) => !lower.includes(id.toLowerCase())), moved.map((m) => m.id));', "X8"),
+	("the moved rows go last", H, 'const order   = moved.filter((m) => !(sec.map[m.preset] && sec.map[m.preset].moved_to)).map((m) => m.id).concat(ordered, ids.filter((id) => !lower.includes(id.toLowerCase())));', 'const order   = ordered.concat(ids.filter((id) => !lower.includes(id.toLowerCase())), moved.map((m) => m.id));', "X8"),
 	("the ids are not lowercased", H, 'order.map((id) => id.toLowerCase()));', 'order);', "X6"),
 	("an Armor row with typed Soak only is left", H, 'const FIXED_GEAR_TYPED = { armor: ["physical_mdr", "arcane_mdr", "layer_mdr", "traits_mdr"] };', 'const FIXED_GEAR_TYPED = {};', "X13"),
 	("a chip's Active state is dropped", H, 'entertainment: ["preset", "rev", "qty", "equipped_checkbox", "used_mdr", "chip_on", "chip_cat",', 'entertainment: ["preset", "rev", "qty", "equipped_checkbox", "used_mdr", "chip_cat",', "X18"),

@@ -30,11 +30,10 @@ const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1]
 const SECTIONS = [
 	["armor", "armorDataMap", 0, null, "repeating_armorsmdr", "armor_preset_mdr"],
 	["clothing", "clothingDataMap", 0, null, "repeating_clothinggear", "clothing_preset"],
-	["disguise", "disguiseGearDataMap", 0, null, "repeating_disguisegear", "disguise_preset"],
 	["bypass", "bypassToolsDataMap", 0, null, "repeating_bypassgear", "bypass_preset"],
-	["comms", "commsDataMap", 0, null, "repeating_commsgear", "comms_preset"],
 	["omnidevice", "omniDevicesDataMap", 0, null, "repeating_omnidevicegear", "omnidevice_preset"],
 	["surveillance", "surveillanceDataMap", 0, null, "repeating_surveillancegear", "surveillance_preset"],
+	["tools", "professionalToolsDataMap", 0, null, "repeating_toolsgear", "tools_preset"],
 	["arcanesupply", "arcaneSuppliesDataMap", 0, null, "repeating_arcanesupplygear", "arcanesupply_preset"],
 	["medtech", "medtechDataMap", 0, null, "repeating_medtechgear", "medtech_preset"],
 	["strain", "strainCompoundsDataMap", 0, null, "repeating_straingear", "strain_preset"],

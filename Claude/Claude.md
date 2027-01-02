@@ -319,7 +319,7 @@ DataMaps are the **single source of truth** for all game data. Do not hard-code 
 
 ### Complete List of DataMaps (in `ghost_of_arcadia.html`)
 
-Fifty `const …DataMap` declarations, listed in the order the sheet declares them. Nine cyberware maps (`cosmeticwareDataMap` through `cyberlimbModDataMap`, between `vehicleModsDataMap` and `districtDataMap`) were missing from this list until the 2026-10-15 completeness check. The maps are not alphabetical — the alphabetical rule applies to the entries *within* each map.
+Fifty-one `const …DataMap` declarations, listed in the order the sheet declares them. Nine cyberware maps (`cosmeticwareDataMap` through `cyberlimbModDataMap`, between `vehicleModsDataMap` and `districtDataMap`) were missing from this list until the 2026-10-15 completeness check. The maps are not alphabetical — the alphabetical rule applies to the entries *within* each map.
 
 ```
 skillDataMap
@@ -338,12 +338,13 @@ detonatorDataMap
 weaponModDataMap
 armorDataMap
 clothingDataMap
-disguiseGearDataMap
-bypassToolsDataMap
-commsDataMap
+disguiseGearDataMap    (merged into bypassToolsDataMap and professionalToolsDataMap 2027-01-01, Todo 57; retired entries kept while owners' rows move)
+bypassToolsDataMap     (Security & Infiltration since 2027-01-01, Todo 57)
+commsDataMap           (merged into surveillanceDataMap 2027-01-01, Todo 57; retired entries kept while owners' rows move)
 omniDevicesDataMap
 omnidecksDataMap
-surveillanceDataMap
+surveillanceDataMap    (Communications, Surveillance & Sensors since 2027-01-01, Todo 57)
+professionalToolsDataMap (Professional & Technical Tools, Volume II Chapter 11, Todo 57; added 2027-01-01)
 arcaneSuppliesDataMap
 medtechDataMap
 strainCompoundsDataMap

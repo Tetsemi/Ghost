@@ -1595,22 +1595,25 @@
 }
 /* -------------------------------------------------- */
 
-/* ---- Disguise & Identity Gear section flex-cell column sizing ---- */
-.ui-dialog .tab-content .charsheet .disguise-name     { width: 190px; }
-.ui-dialog .tab-content .charsheet .disguise-rarity   { width: 24px; text-align: center; }
-.ui-dialog .tab-content .charsheet .disguise-equipped { width: 24px; }
-.ui-dialog .tab-content .charsheet .disguise-qty      { width: 40px; flex: 0 0 40px; text-align: center; }
-.ui-dialog .tab-content .charsheet .disguise-price { width: 64px; flex: 0 0 64px; text-align: center; }
-.ui-dialog .tab-content .charsheet .disguise-effect   { width: 471px; position: relative; }
+/* The gear sections merged into others (Todo 57): kept in the page, unseen, until every old row has moved */
+.ui-dialog .tab-content .charsheet .sheet-merged-gear-sections { display: none; }
+
+/* ---- Professional & Technical Tools section flex-cell column sizing ---- */
+.ui-dialog .tab-content .charsheet .tools-name     { width: 190px; }
+.ui-dialog .tab-content .charsheet .tools-rarity   { width: 24px; text-align: center; }
+.ui-dialog .tab-content .charsheet .tools-equipped { width: 24px; }
+.ui-dialog .tab-content .charsheet .tools-qty      { width: 40px; flex: 0 0 40px; text-align: center; }
+.ui-dialog .tab-content .charsheet .tools-price { width: 64px; flex: 0 0 64px; text-align: center; }
+.ui-dialog .tab-content .charsheet .tools-effect   { width: 471px; position: relative; }
 
 /* Tooltip wrapper fills the effect cell */
-.ui-dialog .tab-content .charsheet .disguise-effect .sheet-skill-tooltip {
+.ui-dialog .tab-content .charsheet .tools-effect .sheet-skill-tooltip {
 	width: 100%;
 	min-width: 0;
 }
 
 /* Preview div — single line, truncated with ellipsis */
-.ui-dialog .tab-content .charsheet .disguise-effect .disguise-effect-preview {
+.ui-dialog .tab-content .charsheet .tools-effect .tools-effect-preview {
 	display: block;
 	white-space: nowrap;
 	overflow: hidden;
@@ -1622,7 +1625,7 @@
 }
 
 /* Full text in tooltip bubble — anchored right */
-.ui-dialog .tab-content .charsheet .disguise-effect .sheet-tooltip-bubble {
+.ui-dialog .tab-content .charsheet .tools-effect .sheet-tooltip-bubble {
 	min-width: 280px;
 	max-width: 380px;
 	left: auto;
@@ -1659,42 +1662,6 @@
 
 /* Full text in tooltip bubble — anchored right */
 .ui-dialog .tab-content .charsheet .bypass-effect .sheet-tooltip-bubble {
-	min-width: 280px;
-	max-width: 380px;
-	left: auto;
-	right: 0;
-	color: var(--cs_txt_primary);
-}
-/* -------------------------------------------------- */
-
-/* ---- Communications & Signal section flex-cell column sizing ---- */
-.ui-dialog .tab-content .charsheet .comms-name     { width: 190px; }
-.ui-dialog .tab-content .charsheet .comms-rarity   { width: 24px; text-align: center; }
-.ui-dialog .tab-content .charsheet .comms-equipped { width: 24px; }
-.ui-dialog .tab-content .charsheet .comms-qty      { width: 40px; flex: 0 0 40px; text-align: center; }
-.ui-dialog .tab-content .charsheet .comms-price { width: 64px; flex: 0 0 64px; text-align: center; }
-.ui-dialog .tab-content .charsheet .comms-effect   { width: 471px; position: relative; }
-
-/* Tooltip wrapper fills the effect cell */
-.ui-dialog .tab-content .charsheet .comms-effect .sheet-skill-tooltip {
-	width: 100%;
-	min-width: 0;
-}
-
-/* Preview div — single line, truncated with ellipsis */
-.ui-dialog .tab-content .charsheet .comms-effect .comms-effect-preview {
-	display: block;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	width: 100%;
-	padding: 0 4px;
-	color: var(--cs_txt_primary);
-	cursor: help;
-}
-
-/* Full text in tooltip bubble — anchored right */
-.ui-dialog .tab-content .charsheet .comms-effect .sheet-tooltip-bubble {
 	min-width: 280px;
 	max-width: 380px;
 	left: auto;
@@ -6215,12 +6182,11 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-arcanesupply-divider,
 .ui-dialog .tab-content .charsheet .sheet-bypass-divider,
 .ui-dialog .tab-content .charsheet .sheet-clothing-divider,
-.ui-dialog .tab-content .charsheet .sheet-comms-divider,
-.ui-dialog .tab-content .charsheet .sheet-disguise-divider,
 .ui-dialog .tab-content .charsheet .sheet-entertainment-divider,
 .ui-dialog .tab-content .charsheet .sheet-omnidevice-divider,
 .ui-dialog .tab-content .charsheet .sheet-survival-divider,
 .ui-dialog .tab-content .charsheet .sheet-surveillance-divider,
+.ui-dialog .tab-content .charsheet .sheet-tools-divider,
 .ui-dialog .tab-content .charsheet .sheet-utility-divider {
 	border: none;
 	border-top: 1px solid var(--cs_input_border);
@@ -6495,8 +6461,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-bots-header,
 .ui-dialog .tab-content .charsheet .sheet-bypass-header,
 .ui-dialog .tab-content .charsheet .sheet-clothing-header,
-.ui-dialog .tab-content .charsheet .sheet-comms-header,
-.ui-dialog .tab-content .charsheet .sheet-disguise-header,
 .ui-dialog .tab-content .charsheet .sheet-drones-header,
 .ui-dialog .tab-content .charsheet .sheet-entertainment-header,
 .ui-dialog .tab-content .charsheet .sheet-inventory-item-header,
@@ -6507,6 +6471,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-strain-header,
 .ui-dialog .tab-content .charsheet .sheet-surveillance-header,
 .ui-dialog .tab-content .charsheet .sheet-survival-header,
+.ui-dialog .tab-content .charsheet .sheet-tools-header,
 .ui-dialog .tab-content .charsheet .sheet-utility-header,
 .ui-dialog .tab-content .charsheet .sheet-mw-header,
 .ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head {
@@ -6526,8 +6491,6 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-bots-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-bypass-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-clothing-header .flex-cell,
-.ui-dialog .tab-content .charsheet .sheet-comms-header .flex-cell,
-.ui-dialog .tab-content .charsheet .sheet-disguise-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-drones-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-entertainment-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-inventory-item-header .flex-cell,
@@ -6538,6 +6501,7 @@ select[name="attr_damage_bonus"] {
 .ui-dialog .tab-content .charsheet .sheet-strain-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-surveillance-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-survival-header .flex-cell,
+.ui-dialog .tab-content .charsheet .sheet-tools-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-utility-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-mw-header .flex-cell,
 .ui-dialog .tab-content .charsheet .sheet-vehicle-stat-head .flex-cell {

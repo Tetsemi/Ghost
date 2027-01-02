@@ -260,6 +260,16 @@
 			}
 		},
 		gearMoves: {
+			comms: {
+				repeating: "repeating_commsgear",
+				preset: "comms_preset",
+				keys: ["blackgrid_pocket_jammer", "counter_surveillance_sweep_unit", "echolock_comms_encoder", "nullread_enclosure_bag", "signaltac_whispercom"]
+			},
+			disguise: {
+				repeating: "repeating_disguisegear",
+				preset: "disguise_preset",
+				keys: ["cosmetic_disguise_kit", "deep_cover_document_set", "facial_sculptor_gel", "identity_chip_spoofer"]
+			},
 			pharma: {
 				repeating: "repeating_pharmagear",
 				preset: "pharma_preset",
@@ -273,7 +283,7 @@
 			utility: {
 				repeating: "repeating_utilitygear",
 				preset: "utility_preset",
-				keys: ["veil_sight_goggles"]
+				keys: ["standard_restraint_kit", "veil_binders", "veil_sight_goggles"]
 			}
 		},
 		gearRevisions: {
@@ -303,6 +313,12 @@
 					wraithguard_armor: "2026-12-30"
 				},
 				retired: ["duskweave_jacket"]
+			},
+			bypass: {
+				repeating: "repeating_bypassgear",
+				preset: "bypass_preset",
+				latest: { facial_sculptor_gel: "2027-01-01", identity_chip_spoofer: "2027-01-01" },
+				retired: []
 			},
 			clothing: {
 				repeating: "repeating_clothinggear",
@@ -383,6 +399,7 @@
 				retired: ["voxstim"]
 			}
 		},
+		mergedGearSections: ["comms", "disguise"],
 		weaponSetup: {
 			arc_disruptor_rifle: "brace",
 			arclance_anti_armor_rifle: "bipod",
@@ -482,6 +499,9 @@
 				const re = new RegExp(`^${sec.repeating}_[^_]+_${sec.preset}$`);
 				return Object.keys(a).filter((n) => re.test(n) && sec.keys.includes(a[n])).map((n) => a[n]);
 			}) },
+		{ id: "merged_manual_rows", group: "convert", label: "Typed row of a merged gear section, not yet moved (migrateMergedManualRows)",
+			find: (a) => (DATA.mergedGearSections || []).flatMap((s) => [...new Set(Object.keys(a).map((n) => (n.match(new RegExp(`^repeating_${s}manual_([^_]+)_`)) || [])[1]).filter(Boolean))]
+				.map((id) => a[`repeating_${s}manual_${id}_${s}_name_mdr`] || `${s} row`)) },
 		{ id: "cyber_revisions", group: "convert", label: "Cyberware a rules update changed, not yet updated and logged (the cyberware init functions)",
 			find: (a) => cyberRows(a).filter((row) => (row.sec.latest[row.key] || "") > row.rev).map((row) => row.key) },
 		{ id: "cyber_moved", group: "convert", label: "Cyberware a rules update moved to another section, not yet moved (moveCyberRow)",

@@ -11,7 +11,7 @@
  *                and no CSS rule cuts that bubble to one line (Kameron, 2027-01-01). The bubble shows no mod slots: no mod fits a vehicle
  *                weapon, and Volume II gives mounted weapons Hardpoints instead (Kameron, 2027-01-01, item 63).
  *   E  effect    a Gear Effect cell shows a short summary and its bubble the full text (Kameron, 2027-01-01, Todo 193): every entry of the
- *      cells     15 Gear sections with an Effect cell has an effect_short_key that resolves, differs from its full text and is shorter; the
+ *      cells     14 Gear sections with an Effect cell has an effect_short_key that resolves, differs from its full text and is shorter; the
  *                preset fields write the summary to the cell's attr and the full text to the bubble's; every preview span names the summary
  *                attr and every bubble the full one. measure_effect_summaries.js checks in Chrome that each summary fits its cell.
  *
@@ -47,7 +47,7 @@ check("B1 the vehicle weapon bubble opens from the right edge", vw && /left: aut
 
 /* ── E. Gear Effect cells: a summary in the cell, the full text in the bubble ── */
 {
-	const SECTIONS = [ "arcanesupply", "bots", "bypass", "clothing", "comms", "disguise", "drones", "entertainment", "medtech", "omnidevice", "pharma", "strain", "surveillance", "survival", "utility" ];
+	const SECTIONS = [ "arcanesupply", "bots", "bypass", "clothing", "drones", "entertainment", "medtech", "omnidevice", "pharma", "strain", "surveillance", "survival", "tools", "utility" ];
 	const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
 	Object.assign(globalThis, { on() {}, getAttrs: (k, cb) => cb({}), setAttrs: () => {}, getSectionIDs: (s, cb) => cb([]), getTranslationByKey: (k) => TR[k] });
 	const log = console.log; console.log = () => {};
